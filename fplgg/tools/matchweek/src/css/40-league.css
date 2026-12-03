@@ -73,7 +73,7 @@
 .lg-zone + .lg-tr{border-top:0}
 
 /* ---------- block 2: Manager of the Month ---------- */
-.lg-motm-top{padding:14px 14px 12px;background:linear-gradient(120deg,#24123A 0%,var(--card) 70%)}
+.lg-motm-top{padding:14px 14px 12px;background:linear-gradient(180deg,rgba(23,18,29,0) 0,var(--card) 72px),linear-gradient(120deg,#24123A 0%,var(--card) 70%)}   /* the glow stays behind the title; the pips sit on the plain card (a number never sits on purple) */
 .lg-motm-top .hd{display:flex;align-items:flex-start;gap:10px}
 .lg-motm-top .k{color:var(--p100)}
 .lg-motm-top h2{margin:4px 0 2px;font-size:24px;line-height:.95}
