@@ -252,8 +252,8 @@
 .ms-pitch .plate{width:min(64px,calc((100% - 20px) / 5))!important}
 .ms-bench{display:flex;flex-wrap:wrap;justify-content:space-around;align-items:flex-start;gap:8px 6px;margin:8px var(--gutter) 0;padding:10px 12px 12px;background:var(--card);border:1px solid var(--top);border-radius:var(--r-l)}
 .ms-bench .k{flex-basis:100%}
-.ms-bench button{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none;width:54px;min-height:40px;font-size:11px;color:var(--tx2)}
-.ms-bench button span{max-width:54px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ms-bench button{display:flex;flex-direction:column;align-items:center;gap:4px;flex:none;width:60px;min-height:40px;font-size:11px;color:var(--tx2)}
+.ms-bench button span{max-width:60px;text-align:center;line-height:1.15}   /* a name may take two lines and is never cut (gallery, 3 Dec 2026: "João Pedro" lost 2 px in WebKit) */
 .ms-subs{display:flex;flex-direction:column;gap:4px;margin:8px 16px 0;font-size:12px;color:var(--tx3)}
 .ms-subs b{color:var(--tx)}
 
