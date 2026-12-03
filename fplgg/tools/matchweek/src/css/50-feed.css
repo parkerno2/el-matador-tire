@@ -61,7 +61,7 @@
 .dd-ct{position:absolute;right:4cqw;top:5cqw;font-size:3.1cqw;color:#fff;background:rgba(10,10,10,.72);padding:.9cqw 2.2cqw;border-radius:99px}
 .dd-txt{position:absolute;left:4.5cqw;right:4.5cqw;bottom:17cqw;display:flex;flex-direction:column;align-items:flex-start;gap:1.6cqw}
 .dd-nm{color:#fff;line-height:.84;white-space:nowrap;-webkit-text-stroke:2.5px #0A0A0A;paint-order:stroke fill}   /* an outline, as the tabloid cards: the name reads over the photo and the slab alike */
-.dd-sf{font-size:4.6cqw;color:#C6FF00;letter-spacing:.06em;margin-top:1cqw}
+.dd-sf{font-size:4.6cqw;color:#C6FF00;letter-spacing:.06em;margin-top:1cqw;background:#0A0A0A;padding:.5cqw 1.6cqw .3cqw}   /* its own black strip: a light photo behind it took lime to 1.3:1 */
 .dd-to{display:flex;align-items:center;gap:2.2cqw;max-width:100%}
 .dd-to .cr svg{width:8.4cqw;height:auto}
 .dd-to b{color:#fff;line-height:1;white-space:nowrap;-webkit-text-stroke:1.6px #0A0A0A;paint-order:stroke fill}
@@ -540,7 +540,7 @@ button.fl-more{width:calc(100% - 2 * var(--gutter))}
 .finj-t em .chip{flex:none;font-size:11px;padding:1px 6px}
 
 /* Clark's stamp: a scoreline on the terrace */
-.fstamp{position:relative;display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;background:#E8222E;overflow:hidden;isolation:isolate}
+.fstamp{position:relative;display:flex;align-items:center;gap:12px;padding:14px 16px;border-radius:14px;background:#E0202C;overflow:hidden;isolation:isolate}
 .fstamp::before{content:'';position:absolute;right:-10%;top:0;width:44%;height:100%;background:#FFD60A;clip-path:polygon(30% 0,100% 0,100% 100%,0 100%);z-index:-1}
 .fstamp-b{display:flex;flex-direction:column;gap:2px;transform:rotate(-2deg)}
 .fstamp-b b{font-size:46px;color:#FFD60A;--sk:2.4px;white-space:nowrap}
