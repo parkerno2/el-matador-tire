@@ -794,9 +794,12 @@ const shadeHex=(hex,f)=>{const n=parseInt(hex.slice(1),16);const d=x=>Math.round
 const rgba=(hex,a)=>{const n=parseInt(hex.slice(1),16);return 'rgba('+(n>>16)+','+((n>>8)&255)+','+(n&255)+','+a+')'};
 const LAST_TAIL={'Cold Palmers':'LWL','The Soaring Gulls':'LWL','Devils U21s':'LWW','I Am a Baleba':'WLL','Trophy Hunters':'WLW','Kobbie Mainoo Fan':'WLW'};
 function formOf(team){
-  const res=[];
-  D.fx.filter(f=>fin(f.Finished)&&(f.Home===team||f.Away===team)).sort((a,b)=>num(a.GW)-num(b.GW)).forEach(f=>{
-    const me=f.Home===team?num(f['Home pts']):num(f['Away pts']),op=f.Home===team?num(f['Away pts']):num(f['Home pts']);
+  /* the provisional result counts too (Parker, 3 Dec 2026): at full time, before FPL confirms the gameweek, the table
+     already carries it (D.st, provOver), so the form dots carry it the same way, scored as the table scores it */
+  const res=[],provFx=f=>D.provOver&&num(f.GW)===D.gw&&!fin(f.Finished);
+  D.fx.filter(f=>(fin(f.Finished)||provFx(f))&&(f.Home===team||f.Away===team)).sort((a,b)=>num(a.GW)-num(b.GW)).forEach(f=>{
+    const p=provFx(f),hs=p?Math.max(num(f['Home pts']),liveScoreOf(f.Home)):num(f['Home pts']),as2=p?Math.max(num(f['Away pts']),liveScoreOf(f.Away)):num(f['Away pts']);
+    const me=f.Home===team?hs:as2,op=f.Home===team?as2:hs;
     res.push(me>op?'W':me<op?'L':'D')});
   let s=(LAST_TAIL[team]||'')+res.join('');s=s.slice(-5);while(s.length<5)s='-'+s;return s;
 }
