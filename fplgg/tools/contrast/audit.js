@@ -2,8 +2,8 @@
    entire app to make sure that it's following the rules that we've outlined"; the rules are docs/DESIGN.md).
    Opens the built demo league (site/public/demo: the current app on the frozen, anonymised snapshot) in headless
    Chromium at phone width, with the page's clock fixed at the snapshot's own time so the gameweek is in the state the
-   snapshot caught (before kick-off, live, full time), walks every page and sub-tab (Matchday's overview, every matchup
-   with its Formation, List, Stats and History tabs, All matchups, Premier League, Week; My team's six pages, the Lineup
+   snapshot caught (before kick-off, live, full time), walks every page and sub-tab (Matchday's Home, every matchup
+   with its pitch, the first one's other side, List and folded numbers, the Gameweek screen, this week, the one before and the next; My team's six pages, the Lineup
    as pitch and as list; the League's five pages; the Feed's four tabs) and opens the sheets (a player who is owned, a
    free agent and a doubt, with the Matches and Ratings tabs, a manager, the menu and How it works, search, club
    identity, a Feed post), and on every screen measures each visible piece of text against what is really painted
@@ -11,7 +11,7 @@
    so gradients, photos, hairlines, scrims, overlapping layers and opacity are all accounted for. A number (the numeric
    font, class n, or numeric text) needs 7:1 against both the darkest and the lightest pixel behind it, other text
    4.5:1, display type of 24 px and up 3:1; a number never sits on purple and is never purple (the Plate tiers excepted).
-       NODE_PATH=/opt/node22/lib/node_modules node fplgg/tools/contrast/audit.js [--dir DIR] [--shots DIR] [--report FILE] [--width 390] [--list N] [--at ISO] [--no-photos]
+       NODE_PATH=/opt/node22/lib/node_modules node fplgg/tools/contrast/audit.js [--dir DIR] [--shots DIR] [--report FILE] [--width 390] [--list N] [--at ISO] [--no-photos] [--pal NAME]
    A sheet is read on its own layer once its slide-in has finished (10 Oct 2026: read with the page, the scrim under it
    counted as a cover and every sheet read 0 text boxes; a sheet that reads 0 boxes is a failed check now). --no-photos
    refuses every image from another host, so the initials fallback in the face circles is read as a phone without the
@@ -170,6 +170,10 @@ const gradientColors = s => (String(s).match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)
   /* --no-photos: every image from another host is refused (the FPL photos, the crests, the flags), so the screens show
      the fallbacks a phone shows when a photo fails to load (the initials in the face circles), and those are read too */
   const noPhotos = process.argv.includes('--no-photos');
+  /* --pal <name>: the walk in one of the trial palettes (royal, graphite, matchnight; src/palette.js). The remembered
+     choice is written before the page's first script runs, so the page's own inline switch sets html[data-pal] before first paint */
+  const pal = arg('--pal', '');
+  if (pal) await page.addInitScript(p => { try { localStorage.setItem('emt-pal', p); } catch (e) { } }, pal);
   if (noPhotos) await page.route(u => !u.href.startsWith('http://127.0.0.1'), r => r.request().resourceType() === 'image' ? r.abort() : r.continue());
   const errors = [], offsite = [];
   page.on('console', m => { if (m.type() !== 'error') return; const loc = (m.location() || {}).url || ''; if (/\/show\/gw\d+\.json$/.test(loc)) return; if (/^https?:/.test(loc) && !loc.startsWith(base) && /Failed to load resource/.test(m.text())) { offsite.push(loc.slice(0, 80)); return; } errors.push((loc ? loc.slice(-50) + ': ' : '') + m.text().slice(0, 160)); });
@@ -249,23 +253,29 @@ const gradientColors = s => (String(s).match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)
   await page.goto(base, { waitUntil: 'domcontentloaded' }); await settled();
   const team = await page.evaluate(() => (D.st && D.st[0] && D.st[0].Team) || Object.keys(TEAMS)[0]);
   await page.evaluate(t => { try { localStorage.setItem('emt-myteam', t); localStorage.setItem('emt-tm-lview', 'pitch'); } catch (e) { } }, team);
-  await page.goto(base + '#/matchday/overview', { waitUntil: 'domcontentloaded' }); await settled();
+  await page.goto(base + '#/matchday/home', { waitUntil: 'domcontentloaded' }); await settled();
   const now = await page.evaluate(() => new Date().toISOString());
   const state = await page.evaluate(() => ({ gw: D.gw, phase: (window.MW && window.MW.UI && window.MW.UI.statePill && window.MW.UI.statePill().replace(/<[^>]+>/g, '')) || '' }));
-  console.log('demo ' + base + ' at ' + now + ' (snapshot ' + (index.taken || 'unknown') + '), GW' + state.gw + ' ' + state.phase + ', following ' + team + ', ' + width + ' px' + (noPhotos ? ', no photos (the initials fallback)' : ''));
+  console.log('demo ' + base + ' at ' + now + ' (snapshot ' + (index.taken || 'unknown') + '), GW' + state.gw + ' ' + state.phase + ', following ' + team + ', ' + width + ' px' + (pal ? ', palette ' + (await page.evaluate(() => document.documentElement.getAttribute('data-pal')) || 'NOT SET (' + pal + ')') : '') + (noPhotos ? ', no photos (the initials fallback)' : ''));
 
   /* Matchday */
   if (only !== 'sheets') {
-  await scan('matchday overview');
+  await scan('matchday home');
   const fx = await page.evaluate(() => (D.fx || []).filter(f => +f.GW === D.gw).map(f => f.Home + ' v ' + f.Away));
   for (let i = 0; i < fx.length; i++) {
-    await go('#/matchday/matchup/' + i); await page.evaluate(() => { const b = document.querySelector('[data-md-tab="formation"]'); b && b.click(); }); await page.waitForTimeout(300);
-    const bar = await page.evaluate(() => [...document.querySelectorAll('.md-tb')].map(b => ({ team: (b.querySelector('b') || {}).textContent, sub: (b.querySelector('.sub') || {}).textContent })));
-    check('matchup ' + (i + 1) + ' (' + fx[i] + '): the team bars carry a manager line under the team name, never the team name twice', bar.length === 2 && bar.every(b => b.team && b.sub && !b.sub.startsWith(b.team)), JSON.stringify(bar));
-    await scan('matchup ' + (i + 1) + ' formation (' + fx[i] + ')');
-    if (i === 0) { for (const t of ['list', 'stats', 'history']) { await tap('[data-md-tab="' + t + '"]'); await scan('matchup 1 ' + t); } await tap('[data-md-tab="formation"]'); }
+    await go('#/matchday/matchup/' + i); await page.evaluate(() => { const b = document.querySelector('[data-md-view="pitch"]'); b && b.click(); }); await page.waitForTimeout(300);
+    const bar = await page.evaluate(() => [...document.querySelectorAll('#md-mh .k-mh-t')].map(b => ({ team: (b.querySelector('b') || {}).textContent, sub: (b.querySelector('.sub') || {}).textContent })));
+    check('matchup ' + (i + 1) + ' (' + fx[i] + '): the header carries a manager line with each team name, never the team name twice', bar.length === 2 && bar.every(b => b.team && b.sub && !b.sub.startsWith(b.team)), JSON.stringify(bar));
+    await scan('matchup ' + (i + 1) + ' pitch (' + fx[i] + ')');
+    if (i === 0) {
+      await tap('[data-md-side="R"]'); await scan('matchup 1 pitch, the other side'); await tap('[data-md-side="L"]');
+      await tap('[data-md-view="list"]'); await scan('matchup 1 list');
+      await tap('[data-md-fold="why"]'); await scan('matchup 1 list, the numbers open'); await tap('[data-md-fold="why"]'); await tap('[data-md-view="pitch"]');
+    }
   }
-  for (const s of ['all', 'pl', 'week']) { await go('#/matchday/' + s); await scan('matchday ' + s); }
+  await go('#/matchday/gameweek'); await scan('matchday gameweek');
+  if (await tap('[data-md-plall]')) { await scan('matchday gameweek, players shown'); await tap('[data-md-plall]'); }
+  { const g = await page.evaluate(() => D.gw); if (g > 1) { await go('#/matchday/gameweek/' + (g - 1)); await scan('matchday gameweek, the one before'); } await go('#/matchday/gameweek/' + (g + 1)); await scan('matchday gameweek, the next'); }
 
   /* My team */
   await go('#/team/overview');
