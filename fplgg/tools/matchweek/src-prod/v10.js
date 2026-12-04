@@ -244,9 +244,9 @@ function bugHTML(f,i,o){
   o=o||{};
   const s=mscore(f),nm=derbyName(f.Home,f.Away),sr=series(f.Home,f.Away);
   let st,nums,lab;
-  if(s.done||D.provOver){st=s.done?'ft':'prov';nums=[s.hs,s.as2];lab=D.hasXP?'xP '+fmt1(teamXP(f.Home))+' – '+fmt1(teamXP(f.Away)):(s.done?'Full time':'Provisional');}
-  else if(s.liveNow){st='live';nums=[s.hs,s.as2];lab=D.hasEP?'Proj final '+fmt1(teamProj(f.Home))+' – '+fmt1(teamProj(f.Away)):'Live';}
-  else{st='pred';nums=D.hasEP?[fmt1(teamProj(f.Home)),fmt1(teamProj(f.Away))]:['–','–'];lab='Predicted';}
+  if(s.done||D.provOver){st=s.done?'ft':'prov';nums=[s.hs,s.as2];lab=D.hasXP?'xP '+fmt1(teamXP(f.Home))+'-'+fmt1(teamXP(f.Away)):(s.done?'Full time':'Provisional');}
+  else if(s.liveNow){st='live';nums=[s.hs,s.as2];lab=D.hasEP?'Proj final '+fmt1(teamProj(f.Home))+'-'+fmt1(teamProj(f.Away)):'Live';}
+  else{st='pred';nums=D.hasEP?[fmt1(teamProj(f.Home)),fmt1(teamProj(f.Away))]:['-','-'];lab='Predicted';}
   const tag={pred:'<span class="tg">Predicted</span>',live:'<span class="tg live">Live</span>',prov:'<span class="tg prov">Provisional</span>',ft:'<span class="tg ft">Full time</span>'}[st];
   const winL=st==='ft'&&+nums[0]>+nums[1],winR=st==='ft'&&+nums[1]>+nums[0];
   const H=(TEAMS[f.Home]||{}).col||'#5B1A66',A=(TEAMS[f.Away]||{}).col||'#5B1A66';
@@ -259,7 +259,7 @@ function bugHTML(f,i,o){
    +'<div class="brow">'+(nm?'<span class="dname">'+esc(nm)+'</span>':'<span class="dname none">Gameweek '+D.gw+'</span>')
    +'<span class="tags">'+(o.you?'<span class="tg you">You</span>':'')+(o.noTag?'':tag)+'</span></div>'
    +'<div class="bar">'+flank(f.Home,false)
-   +'<div class="mid"><div class="sc"><span class="'+(winL?'win':'')+'">'+nums[0]+'</span><i>–</i><span class="'+(winR?'win':'')+'">'+nums[1]+'</span></div><span class="lab'+(st==='live'?' live':'')+'">'+lab+'</span></div>'
+   +'<div class="mid"><div class="sc"><span class="'+(winL?'win':'')+'">'+nums[0]+'</span><i>-</i><span class="'+(winR?'win':'')+'">'+nums[1]+'</span></div><span class="lab'+(st==='live'?' live':'')+'">'+lab+'</span></div>'
    +flank(f.Away,true)+'</div>'
    +'<div class="frow">'+formHTML(f.Home)+'<span class="srs">'+esc(sr||'')+'</span>'+formHTML(f.Away,'r')+'</div>'
 
@@ -361,15 +361,15 @@ function squadHealth(team){
   const up=rows.filter(r=>r.d>0).sort((a,b)=>b.d-a.d).slice(0,3),dn=rows.filter(r=>r.d<0).sort((a,b)=>a.d-b.d).slice(0,3);
   const li=(r,c)=>'<div class="hr"><b>'+esc(r.p.Player)+'</b><span>'+fmt1(r.l3)+' / GW</span><span class="d '+c+'">'+(r.d>0?'+':'−')+fmt1(Math.abs(r.d))+'</span></div>';
   return '<h2 class="v10">Squad health<span class="lnk" style="cursor:default">last '+last.length+' GW'+(last.length>1?'s':'')+'</span></h2><div class="health">'
-   +'<div class="card"><span class="hk up">▲ Trending up</span>'+(up.length?up.map(r=>li(r,'up')).join(''):'<span class="hr"><span>–</span></span>')+'</div>'
-   +'<div class="card"><span class="hk dn">▼ Trending down</span>'+(dn.length?dn.map(r=>li(r,'dn')).join(''):'<span class="hr"><span>–</span></span>')+'</div></div>';
+   +'<div class="card"><span class="hk up">▲ Trending up</span>'+(up.length?up.map(r=>li(r,'up')).join(''):'<span class="hr"><span>-</span></span>')+'</div>'
+   +'<div class="card"><span class="hk dn">▼ Trending down</span>'+(dn.length?dn.map(r=>li(r,'dn')).join(''):'<span class="hr"><span>-</span></span>')+'</div></div>';
 }
 let FIXOPEN=true; /* the grid no longer collapses (the heading is a heading); kept so nothing that reads it breaks */
 function nextFive(team){
   /* every club in the 15-man squad, XI slots first (the label promises your players' clubs, not your XI's) */
   const sq=squadOf(team).slice().sort((a,b)=>(num(a.Slot)||99)-(num(b.Slot)||99));const clubs=[...new Set(sq.map(p=>p.Club))];
   const gws=[0,1,2,3,4].map(i=>D.gw+i);
-  const cell=(c,g)=>{const fs=(D.cf||[]).filter(x=>num(x.GW)===g&&(x.Home===c||x.Away===c));if(!fs.length)return '<span class="x">–</span>';
+  const cell=(c,g)=>{const fs=(D.cf||[]).filter(x=>num(x.GW)===g&&(x.Home===c||x.Away===c));if(!fs.length)return '<span class="x">-</span>';
     return '<span class="fxc'+(fs.length>1?' dbl':'')+'">'+fs.map(f=>{const h=f.Home===c,opp=h?f.Away:f.Home,n=fdrOf(c,f);
       return '<span class="fd" style="background:'+FDRCOL[n]+';color:'+FDRTXT[n]+'" title="'+esc(clubName(opp))+' ('+(h?'H':'A')+') · difficulty '+n+'">'+badgeImg(opp,16)+'<i>'+(h?'H':'A')+'</i></span>';}).join('')+'</span>';};
   return '<div class="card fixt" style="padding:0;margin:0 0 10px"><div class="fh" id="fixh">Next five · your clubs</div>'
@@ -409,17 +409,17 @@ function renderTeam(){
   const inner=page.querySelector('.sh-right')||page.firstElementChild;
   const tiles=inner&&inner.querySelector('.profstats');
   const avgTxt=tiles?(tiles.children[0]&&tiles.children[0].querySelector('b')||{}).textContent||'':'';
-  const head='<div class="myhead"><span class="cr">'+crestOf(mine,56)+'</span><div class="t"><span class="k">Your clubhouse</span><span class="n">'+esc(mine)+'</span><span class="r">'+esc((TEAMS[mine]||{}).mgr||'')+(pos?' · '+ORD(pos):'')+(row.W!==undefined?' · <span class="num">'+row.W+'–'+row.D+'–'+row.L+'</span>':'')+(avgTxt?' · <span class="num">'+esc(avgTxt)+'</span> avg':'')+'</span></div>'+formHTML(mine,'r')+'</div>';
+  const head='<div class="myhead"><span class="cr">'+crestOf(mine,56)+'</span><div class="t"><span class="k">Your clubhouse</span><span class="n">'+esc(mine)+'</span><span class="r">'+esc((TEAMS[mine]||{}).mgr||'')+(pos?' · '+ORD(pos):'')+(row.W!==undefined?' · <span class="num">'+row.W+'-'+row.D+'-'+row.L+'</span>':'')+(avgTxt?' · <span class="num">'+esc(avgTxt)+'</span> avg':'')+'</span></div>'+formHTML(mine,'r')+'</div>';
   if(inner&&inner.firstElementChild&&/h3/i.test(inner.firstElementChild.innerHTML))inner.firstElementChild.remove();
   if(inner){const nx=inner.querySelector('.sub');if(nx&&/^Next:/.test(nx.textContent))nx.remove();}
   page.insertAdjacentHTML('afterbegin',head);
   /* tiles: THIS GW · POINTS FOR · BEST GW (avg + W-D-L moved into the header) */
   if(tiles&&tiles.children.length>=3){
     const cur=D.fx.filter(f=>num(f.GW)===D.gw).find(f=>f.Home===mine||f.Away===mine);
-    let gwTxt='–',gwSub='This gameweek';
+    let gwTxt='-',gwSub='This gameweek';
     if(cur){const s=mscore(cur);const my=cur.Home===mine?s.hs:s.as2;const opp=cur.Home===mine?cur.Away:cur.Home;
       if(s.done||s.liveNow){gwTxt=my;gwSub='GW'+D.gw+(s.done?' · final':D.hasEP?' · proj '+fmt1(teamProj(mine)):' · live');}
-      else{gwTxt=D.hasEP?fmt1(teamProj(mine)):'–';gwSub='GW'+D.gw+' projected';}}
+      else{gwTxt=D.hasEP?fmt1(teamProj(mine)):'-';gwSub='GW'+D.gw+' projected';}}
     tiles.children[0].innerHTML='<b style="font-size:1.9rem;color:var(--p2)">'+gwTxt+'</b><span>'+esc(gwSub)+'</span>';
     tiles.children[2].innerHTML='<b style="font-size:1.9rem">'+num(row['Pts For'])+'</b><span>Points for'+(pos?' · '+ORD(pos):'')+'</span>';
     tiles.insertAdjacentHTML('beforebegin',teamNextLine(mine));
@@ -459,7 +459,7 @@ function renderTable(){
   const lead=st[0],sec=st[1];
   const togo=Math.max(0,19-D.gwsDone);
   const m90=lead?'<div class="card money90"><div><div class="k">Leader after GW19<span class="tg">$90</span></div><div class="who">'+mg(lead.Team,1)+'<div><b>'+esc(lead.Team)+'</b><em>'
-    +(sec?(num(lead['League Pts'])===num(sec['League Pts'])?'Level with '+esc(sec.Team)+' · ahead on PF '+lead['Pts For']+'–'+sec['Pts For']:((d=>d+(d===1?' pt':' pts'))(num(lead['League Pts'])-num(sec['League Pts'])))+' clear of '+esc(sec.Team)):'')
+    +(sec?(num(lead['League Pts'])===num(sec['League Pts'])?'Level with '+esc(sec.Team)+' · ahead on PF '+lead['Pts For']+'-'+sec['Pts For']:((d=>d+(d===1?' pt':' pts'))(num(lead['League Pts'])-num(sec['League Pts'])))+' clear of '+esc(sec.Team)):'')
     +'</em></div></div></div><div class="big"><b>'+togo+'</b><span>GWs to go</span></div></div>':'';
   const money=document.createElement('div');money.innerHTML='<h2 class="v10">The money</h2>';
   standCard.insertAdjacentElement('afterend',money);
@@ -604,7 +604,7 @@ function fixtureBlock(p){
     const home=f.Home===club,n=fdrOf(club,f),ko=dt(f['Kickoff (UTC)']);
     const done=fin(f.Finished),started=fin(f.Started);
     const hg=f['Home goals'],hasScore=hg!==''&&hg!==undefined&&hg!==null;
-    const mid=started&&hasScore?'<b class="sc num">'+num(hg)+' – '+num(f['Away goals'])+'</b><span class="st '+(done?'ft':'live')+'">'+(done?'FT':'LIVE')+'</span>'
+    const mid=started&&hasScore?'<b class="sc num">'+num(hg)+'-'+num(f['Away goals'])+'</b><span class="st '+(done?'ft':'live')+'">'+(done?'FT':'LIVE')+'</span>'
       :'<span class="v">v</span><span class="ko">'+(ko?esc(koFmt(ko)):'TBC')+'</span>';
     const pts=Math.round(num(p['GW pts'])),mins=Math.round(num(p['GW mins']));
     const foot=gwOf(f)!==D.gw?'<span class="fxst">Gameweek '+gwOf(f)+'</span>'
@@ -651,7 +651,7 @@ function openLineup(team){
   const col=(TEAMS[team]||{}).col||'#5B1A66';
   document.body.insertAdjacentHTML('beforeend','<div id="lgfx" class="lgfx" style="--tc:'+col+'">'
    +'<button class="lgx" id="lgx" aria-label="Close">×</button>'
-   +'<div class="lghead"><span class="cr">'+crestOf(team,64)+'</span><div class="t"><span class="k">Gameweek '+D.gw+(nm?' · '+esc(nm):'')+'</span><span class="n">'+esc(team)+'</span><span class="r">'+esc((TEAMS[team]||{}).mgr||'')+' · '+formation(xi)+(row.W!==undefined?' · <span class="num">'+row.W+'–'+row.D+'–'+row.L+'</span>':'')+(pos?' · '+ORD(pos):'')+'</span>'+formHTML(team,'')+'</div></div>'
+   +'<div class="lghead"><span class="cr">'+crestOf(team,64)+'</span><div class="t"><span class="k">Gameweek '+D.gw+(nm?' · '+esc(nm):'')+'</span><span class="n">'+esc(team)+'</span><span class="r">'+esc((TEAMS[team]||{}).mgr||'')+' · '+formation(xi)+(row.W!==undefined?' · <span class="num">'+row.W+'-'+row.D+'-'+row.L+'</span>':'')+(pos?' · '+ORD(pos):'')+'</span>'+formHTML(team,'')+'</div></div>'
    +'<div class="lgpitch"><div class="in">'+rows+'</div></div>'
    +'<div class="lgfoot">'+mwWordmark(120)+'<span class="k">'+(opp?(nxf.Home===team?'vs ':'at ')+esc(opp)+' · ':'')+'El Matador Tire</span><button class="watch" id="lgre">Replay</button></div>'
    +'</div>');
@@ -736,8 +736,8 @@ const MX_LEN=22.6;
 function mxScore(f){
   const s=mscore(f);let st,nums,lab;
   if(s.done||D.provOver){st=s.done?'ft':'prov';nums=[s.hs,s.as2];lab=s.done?'Full time':'Provisional';}
-  else if(s.liveNow){st='live';nums=[s.hs,s.as2];lab=D.hasEP?'Proj final '+fmt1(teamProj(f.Home))+' – '+fmt1(teamProj(f.Away)):'Live';}
-  else{st='pred';nums=D.hasEP?[teamProj(f.Home).toFixed(1),teamProj(f.Away).toFixed(1)]:['–','–'];lab='Projected';}
+  else if(s.liveNow){st='live';nums=[s.hs,s.as2];lab=D.hasEP?'Proj final '+fmt1(teamProj(f.Home))+'-'+fmt1(teamProj(f.Away)):'Live';}
+  else{st='pred';nums=D.hasEP?[teamProj(f.Home).toFixed(1),teamProj(f.Away).toFixed(1)]:['-','-'];lab='Projected';}
   return {st,nums,lab,s};
 }
 function mxKeyMan(team,xi){
@@ -750,14 +750,14 @@ function mxOverlapText(f){
   const hxi=effXiOf(f.Home,true),axi=effXiOf(f.Away,true);const all=hxi.concat(axi);
   const fx=(D.cf||[]).filter(x=>num(x.GW)===D.gw).map(x=>({x,h:hxi.filter(p=>p.Club===x.Home||p.Club===x.Away).length,a:axi.filter(p=>p.Club===x.Home||p.Club===x.Away).length})).filter(o=>o.h+o.a>=2).sort((a,b)=>(b.h+b.a)-(a.h+a.a)).slice(0,3);
   if(!fx.length)return '';
-  return fx.map(o=>clubName(o.x.Home)+'–'+clubName(o.x.Away)+': '+(o.h?FIRSTOF(f.Home)+' '+o.h:'')+(o.h&&o.a?', ':'')+(o.a?FIRSTOF(f.Away)+' '+o.a:'')).join(' · ')+'.';
+  return fx.map(o=>clubName(o.x.Home)+'-'+clubName(o.x.Away)+': '+(o.h?FIRSTOF(f.Home)+' '+o.h:'')+(o.h&&o.a?', ':'')+(o.a?FIRSTOF(f.Away)+' '+o.a:'')).join(' · ')+'.';
 }
 function mxOverlap(hxi,axi){
   const all=hxi.concat(axi);const by={};
-  (D.cf||[]).filter(x=>num(x.GW)===D.gw).forEach(x=>{const n=all.filter(p=>p.Club===x.Home||p.Club===x.Away).length;if(n>=3)by[x.Home+'–'+x.Away]=n;});
+  (D.cf||[]).filter(x=>num(x.GW)===D.gw).forEach(x=>{const n=all.filter(p=>p.Club===x.Home||p.Club===x.Away).length;if(n>=3)by[x.Home+'-'+x.Away]=n;});
   const top=Object.entries(by).sort((a,b)=>b[1]-a[1])[0];if(!top)return '';
-  const [k,n]=top;const [h,a]=k.split('–');
-  return '<div class="mxov">'+badgeImg(h,18)+'<b>'+n+'</b> of the '+all.length+' starters are in '+esc(clubName(h))+' – '+esc(clubName(a))+badgeImg(a,18)+'</div>';
+  const [k,n]=top;const [h,a]=k.split('-');
+  return '<div class="mxov">'+badgeImg(h,18)+'<b>'+n+'</b> of the '+all.length+' starters are in '+esc(clubName(h))+'-'+esc(clubName(a))+badgeImg(a,18)+'</div>';
 }
 function lowerThird(k,t,delay,cls,out){if(!t)return '';return '<div class="lt '+(cls||'')+'" style="--in:'+(delay||0).toFixed(2)+'s;--out:'+(out===undefined?'999s':out.toFixed(2)+'s')+'">'+(k?'<span class="k">'+esc(k)+'</span>':'')+'<span class="t">'+esc(t)+'</span></div>'}
 const sentences=t=>{const out=[];let cur='';const str=String(t||'').replace(/\s+/g,' ').trim();for(let i=0;i<str.length;i++){cur+=str[i];if(/[.!?]/.test(str[i])&&str[i+1]===' '&&/[A-Z“"(]/.test(str[i+2]||'')){out.push(cur.trim());cur='';i++;}}if(cur.trim())out.push(cur.trim());return out;};
@@ -769,7 +769,7 @@ function mxIntro(team,side,cap,t0){
   return '<div class="intro '+side+'">'+(face||'<span class="cr big">'+crestOf(team,150)+'</span>')
    +(face?'<span class="cr sm">'+crestOf(team,64)+'</span>':'')
    +'<span class="k">'+(side==='h'?'Home':'Away')+'</span><span class="n">'+esc(team)+'</span><span class="mg2">'+esc(pr.manager||(TEAMS[team]||{}).mgr||'')+'</span>'
-   +'<span class="r">'+(pos?ORD(pos)+' · ':'')+(row.W!==undefined?'<span class="num">'+num(row.W)+'–'+num(row.D)+'–'+num(row.L)+'</span> · ':'')+'<span class="num">'+num(row['Pts For'])+'</span> points for</span>'
+   +'<span class="r">'+(pos?ORD(pos)+' · ':'')+(row.W!==undefined?'<span class="num">'+num(row.W)+'-'+num(row.D)+'-'+num(row.L)+'</span> · ':'')+'<span class="num">'+num(row['Pts For'])+'</span> points for</span>'
    +formHTML(team,'')+'</div>'+(cap?lowerThird(cap.k,cap.t,(t0||0)+0.9):'');
 }
 /* the featured player of an XI scene: the article's player to watch when he is in this XI, else the key man */
@@ -813,7 +813,7 @@ function mxFinal(f,art,t0){
   const fact=factFor(f),sr=series(f.Home,f.Away);
   const tag={pred:'Projected',live:'Live',prov:'Provisional',ft:'Full time'}[st];
   const side=(t,cls)=>'<div class="fs '+cls+'"><span class="cr">'+crestOf(t,92)+'</span><b>'+esc(t)+'</b><i>'+esc(FIRSTOF(t))+'</i></div>';
-  return '<div class="faceoff">'+side(f.Home,'h')+'<div class="vsbug">'+(tag===lab?'':'<span class="tg'+(st==='live'?' live':'')+'">'+tag+'</span>')+'<div class="sc"><span class="num">'+nums[0]+'</span><i>–</i><span class="num">'+nums[1]+'</span></div><span class="lab">'+esc(lab)+'</span></div>'+side(f.Away,'a')+'</div>'
+  return '<div class="faceoff">'+side(f.Home,'h')+'<div class="vsbug">'+(tag===lab?'':'<span class="tg'+(st==='live'?' live':'')+'">'+tag+'</span>')+'<div class="sc"><span class="num">'+nums[0]+'</span><i>-</i><span class="num">'+nums[1]+'</span></div><span class="lab">'+esc(lab)+'</span></div>'+side(f.Away,'a')+'</div>'
    +'<div class="frow">'+formHTML(f.Home)+'<span class="srs">'+esc(sr||'First meeting')+'</span>'+formHTML(f.Away,'r')+'</div>'
    +'<div class="tape">'+tr(num(row(f.Home)['Pts For']),num(row(f.Away)['Pts For']),'Points for')+tr(num(row(f.Home)['League Pts']),num(row(f.Away)['League Pts']),'League points')+'</div>'
    +'<div class="keymen">'+(kh?'<div class="km h"><span class="k">Key man</span><b>'+esc(kh.p.Player)+'</b><em class="num">'+(kh.lab==='pts'?Math.round(kh.v):fmt1(kh.v))+' <small>'+kh.lab+'</small></em></div>':'<div></div>')
@@ -847,7 +847,7 @@ function mxStory(f,art){
   const face=art.ptw&&art.ptw.code?'<span class="ph"><img src="faces/'+art.ptw.code+'.png" alt="" onerror="this.parentNode.style.display=\'none\'"></span>':'';
   const hit=art.hits&&art.hits[0];
   return '<div class="story"><div class="sk">'+esc(clip(art.kick||'',60))+'</div>'
-   +'<div class="sface"><span class="cr">'+crestOf(f.Home,64)+'</span><div class="sv"><div class="nn"><b class="num">'+nums[0]+'</b><i>–</i><b class="num">'+nums[1]+'</b></div><span>'+esc(lab)+'</span></div><span class="cr">'+crestOf(f.Away,64)+'</span></div>'
+   +'<div class="sface"><span class="cr">'+crestOf(f.Home,64)+'</span><div class="sv"><div class="nn"><b class="num">'+nums[0]+'</b><i>-</i><b class="num">'+nums[1]+'</b></div><span>'+esc(lab)+'</span></div><span class="cr">'+crestOf(f.Away,64)+'</span></div>'
    +'<p class="st">'+esc(clip(art.story,300))+'</p>'
    +(art.ptw?'<div class="ptw">'+face+'<div class="pt"><span class="k">Player to watch</span><b>'+esc(art.ptw.name)+'</b><span class="l">'+esc(clip(art.ptw.line,150))+'</span></div></div>':'')
    +(hit?'<div class="hit"><b>'+esc(hit.b)+'</b> '+esc(clip(hit.t,140))+'</div>':'')
@@ -1120,14 +1120,14 @@ function showResume(){const q=SHOWQ;if(!q)return;SHOWPAUSED=false;try{navigator.
 /* ---- the cold open and the close card ---- */
 function showOpenHTML(){
   const rows=SHOW.chapters.map(c=>{const f=showFixture(c);if(!f)return '';const {nums}=mxScore(f);const nm=derbyName(f.Home,f.Away);
-    return '<div class="sofx"><span class="cr">'+crestOf(f.Home,34)+'</span><span class="tn">'+esc(f.Home)+'</span><span class="sc"><b class="num">'+nums[0]+'</b><i>–</i><b class="num">'+nums[1]+'</b></span><span class="tn r">'+esc(f.Away)+'</span><span class="cr">'+crestOf(f.Away,34)+'</span>'+(nm?'<em>'+esc(nm)+'</em>':'')+'</div>';}).join('');
+    return '<div class="sofx"><span class="cr">'+crestOf(f.Home,34)+'</span><span class="tn">'+esc(f.Home)+'</span><span class="sc"><b class="num">'+nums[0]+'</b><i>-</i><b class="num">'+nums[1]+'</b></span><span class="tn r">'+esc(f.Away)+'</span><span class="cr">'+crestOf(f.Away,34)+'</span>'+(nm?'<em>'+esc(nm)+'</em>':'')+'</div>';}).join('');
   const dl=gwDeadline(D.gw);
   return '<div class="sopen"><div class="wm">'+mwWordmark(190)+'</div><div class="k">Gameweek '+D.gw+' · The preview</div><div class="ttl">The lineups, the collisions,<br>and the numbers to watch</div>'
    +'<div class="sofxs">'+rows+'</div>'+(dl?'<div class="dl">Deadline '+esc(fmtDL(dl))+'</div>':'')+'</div>';
 }
 function showCloseHTML(){
   const rows=SHOW.chapters.map(c=>{const f=showFixture(c);if(!f)return '';const {nums}=mxScore(f);
-    return '<div class="sofx"><span class="cr">'+crestOf(f.Home,34)+'</span><span class="tn">'+esc(f.Home)+'</span><span class="sc"><b class="num">'+nums[0]+'</b><i>–</i><b class="num">'+nums[1]+'</b></span><span class="tn r">'+esc(f.Away)+'</span><span class="cr">'+crestOf(f.Away,34)+'</span></div>';}).join('');
+    return '<div class="sofx"><span class="cr">'+crestOf(f.Home,34)+'</span><span class="tn">'+esc(f.Home)+'</span><span class="sc"><b class="num">'+nums[0]+'</b><i>-</i><b class="num">'+nums[1]+'</b></span><span class="tn r">'+esc(f.Away)+'</span><span class="cr">'+crestOf(f.Away,34)+'</span></div>';}).join('');
   return '<div class="sopen close"><div class="k">Gameweek '+D.gw+'</div><div class="ttl">That’s the gameweek</div><div class="sofxs">'+rows+'</div><button class="watch elev" id="shread">Read the full preview</button></div>';
 }
 function fmtDL(d){try{return d.toLocaleString([], {weekday:'short',hour:'numeric',minute:'2-digit'})}catch(e){return ''}}
@@ -1267,12 +1267,12 @@ function derbyMeta(r){
   /* scores read in the card's column order (r.a left, r.b right), whichever side was at home that week */
   const bits=[];
   if(r.thisGw){const {st,nums,lab}=mxScore(r.thisGw);const flip=r.thisGw.Home!==r.a;const l=flip?nums[1]:nums[0],rt=flip?nums[0]:nums[1];
-    bits.push('<b class="now">This week</b> · '+esc(FIRSTOF(r.a))+' <span class="num">'+l+'</span> – <span class="num">'+rt+'</span> '+esc(FIRSTOF(r.b))+' <i>'+esc(lab)+'</i>');}
+    bits.push('<b class="now">This week</b> · '+esc(FIRSTOF(r.a))+' <span class="num">'+l+'</span>-<span class="num">'+rt+'</span> '+esc(FIRSTOF(r.b))+' <i>'+esc(lab)+'</i>');}
   else if(r.next){const d=gwDeadline(num(r.next.GW));bits.push('<b>Next</b> · GW'+num(r.next.GW)+(d?' · '+esc(d.toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'})):''));}
   else bits.push('<b>Next</b> · not scheduled this season');
   if(r.last&&!(r.thisGw&&r.last===r.thisGw)){const hp=num(r.last['Home pts']),ap=num(r.last['Away pts']);const w=hp===ap?'draw':(hp>ap?FIRSTOF(r.last.Home):FIRSTOF(r.last.Away))+' won';
     const flip=r.last.Home!==r.a;
-    bits.push('<b>Last</b> · GW'+num(r.last.GW)+' · <span class="num">'+(flip?ap+'–'+hp:hp+'–'+ap)+'</span> '+esc(w));}
+    bits.push('<b>Last</b> · GW'+num(r.last.GW)+' · <span class="num">'+(flip?ap+'-'+hp:hp+'-'+ap)+'</span> '+esc(w));}
   return bits.join('<span class="dot">·</span>');
 }
 function derbyCard(r,idx){
@@ -1326,7 +1326,7 @@ function histRows(code){
     const fx=(D.cf||[]).filter(x=>num(x.GW)===g&&(x.Home===r.Club||x.Away===r.Club));
     const opp=fx.map(x=>{const home=x.Home===r.Club;const o=home?x.Away:x.Home;const hg=x['Home goals'],ag=x['Away goals'];
       const has=hg!==''&&hg!==undefined&&hg!==null&&(fin(x.Started)||fin(x.Finished));
-      const sc=has?(home?num(hg)+'–'+num(ag):num(ag)+'–'+num(hg)):'';
+      const sc=has?(home?num(hg)+'-'+num(ag):num(ag)+'-'+num(hg)):'';
       return {o,home,sc,live:fin(x.Started)&&!fin(x.Finished)};});
     out.push({g,r,opp,xp:xpOf(r)});
   });
@@ -1337,7 +1337,7 @@ function histHTML(p){
   if(!rows.length)return '<div class="hist"><h4>This season</h4><p class="hnone">No gameweeks played yet.</p></div>';
   const T={pts:0,xp:0,min:0,g:0,a:0,cs:0,gc:0};
   const tr=rows.map(({g,r,opp,xp})=>{T.pts+=r.Pts;T.xp+=xp;T.min+=r.Mins;T.g+=r.G;T.a+=r.A;T.cs+=r.CS;T.gc+=r.GC;
-    const o=opp.length?opp.map(x=>badgeImg(x.o,14)+'<span class="oc">'+esc(x.o)+' <i>('+(x.home?'H':'A')+')</i>'+(x.sc?' <em>'+x.sc+'</em>':'')+(x.live?' <u>live</u>':'')+'</span>').join('<br>'):'<span class="oc">–</span>';
+    const o=opp.length?opp.map(x=>badgeImg(x.o,14)+'<span class="oc">'+esc(x.o)+' <i>('+(x.home?'H':'A')+')</i>'+(x.sc?' <em>'+x.sc+'</em>':'')+(x.live?' <u>live</u>':'')+'</span>').join('<br>'):'<span class="oc">-</span>';
     const cls=r.Pts>=10?'p10':r.Pts>=6?'p6':r.Pts<=1?'p1':'';
     return '<tr'+(g===D.gw?' class="cur"':'')+'><td class="gw">'+g+'</td><td class="opp">'+o+'</td><td class="pts"><b class="'+cls+'">'+r.Pts+'</b></td><td class="xp">'+xp.toFixed(1)+'</td><td>'+r.Mins+'</td><td>'+r.G+'</td><td>'+r.A+'</td><td>'+r.CS+'</td><td>'+r.GC+'</td></tr>';}).join('');
   return '<div class="hist"><h4>This season<span>'+rows.length+' gameweek'+(rows.length===1?'':'s')+'</span></h4><div class="hwrap"><table>'
@@ -1359,7 +1359,7 @@ function histHTML(p){
 
 /* v12-clean copy pass (patch_v12_clean.py) */
 /* ===== v10 · the header ↻ button refreshes the SHEET: POST {action:'refresh'} to the web app, which re-runs refreshAll
-   (≈10–30 s, throttled server-side to once per 90 s for everyone), then the app re-reads the sheet. Without an API URL
+   (≈10-30 s, throttled server-side to once per 90 s for everyone), then the app re-reads the sheet. Without an API URL
    (or if the call fails) the button just re-reads the sheet. Status shows in the #ptr toast under the header.
    v11 (13 Sep): the pull-to-refresh gesture is gone — this button is the refresh. ===== */
 let KICKING=false;
@@ -1430,16 +1430,16 @@ function resultsHTML(team){
   const tr=rows.map(r=>{if(!r.live){T[r.res.toLowerCase()]++;}T.pf+=r.my;T.pa+=r.their;
     const oc='<span class="oc">'+mg(r.opp,1)+esc(r.opp)+' <i>('+(r.home?'H':'A')+')</i>'+(r.nm?'<small>'+esc(r.nm)+'</small>':'')+'</span>';
     return '<tr'+(r.g===D.gw?' class="cur"':'')+'><td class="gw">'+r.g+'</td><td class="opp">'+oc+'</td>'
-     +'<td class="sc"><b>'+r.my+'</b><i>–</i>'+r.their+'</td>'
+     +'<td class="sc"><b>'+r.my+'</b><i>-</i>'+r.their+'</td>'
      +'<td class="rs"><b class="'+(r.live?'lv':r.res)+'">'+(r.live?'LIVE':r.res)+'</b></td>'
      +'<td class="ps">'+resOrd(r.pos)+(r.live?'<i>*</i>':'')+'</td>'
-     +'<td class="xp">'+(r.xp===null?'–':r.xp.toFixed(1))+'</td></tr>';}).join('');
+     +'<td class="xp">'+(r.xp===null?'-':r.xp.toFixed(1))+'</td></tr>';}).join('');
   const form=rows.filter(r=>!r.live).slice(-5).map(r=>'<i class="'+r.res+'">'+r.res+'</i>').join('');
   const anyLive=rows.some(r=>r.live);
   return '<div class="hist tres"><h4>Results<span class="form">'+form+'</span></h4><div class="hwrap"><table>'
    +'<thead><tr><th>GW</th><th class="l">Opponent</th><th>Score</th><th></th><th>Pos</th><th>xP</th></tr></thead>'
    +'<tbody>'+tr+'</tbody>'
-   +'<tfoot><tr><td></td><td class="l">'+T.w+'–'+T.d+'–'+T.l+'</td><td class="sc"><b>'+T.pf+'</b><i>–</i>'+T.pa+'</td><td></td><td></td><td></td></tr></tfoot>'
+   +'<tfoot><tr><td></td><td class="l">'+T.w+'-'+T.d+'-'+T.l+'</td><td class="sc"><b>'+T.pf+'</b><i>-</i>'+T.pa+'</td><td></td><td></td><td></td></tr></tfoot>'
    +'</table></div><p class="hnote">Score is this team first. Pos is the league position after that gameweek'+(anyLive?' (* live, moves until FPL confirms)':'')+'. xP is what the XI deserved, bonus left out.</p></div>';
 }
 (function(){
@@ -1465,7 +1465,7 @@ function gridHTML(){
     top[g]=Math.max(top[g]||0,h,a);});});
   const head='<tr><th class="tm">Team</th>'+gws.map(g=>'<th'+(g===D.gw&&cell[st[0]+'|'+g]?.live?' class="lv"':'')+'>'+g+'</th>').join('')+'<th class="tot">PF</th></tr>';
   const body=st.map(t=>{let pf=0;
-    const tds=gws.map(g=>{const c=cell[t+'|'+g];if(!c)return '<td class="none">–</td>';pf+=c.p;
+    const tds=gws.map(g=>{const c=cell[t+'|'+g];if(!c)return '<td class="none">-</td>';pf+=c.p;
       return '<td class="'+c.r+(c.p===top[g]?' wk':'')+(c.live?' live':'')+'">'+c.p+'</td>';}).join('');
     return '<tr><td class="tm" data-prof="'+esc(t)+'">'+mg(t,1)+'<span>'+esc(TEAMS[t].mgr.split(' ')[0])+'</span></td>'+tds+'<td class="tot">'+pf+'</td></tr>';}).join('');
   return '<h2>Scores by gameweek</h2><div class="card sgrid"><div class="gwrap"><table><thead>'+head+'</thead><tbody>'+body+'</tbody></table></div>'

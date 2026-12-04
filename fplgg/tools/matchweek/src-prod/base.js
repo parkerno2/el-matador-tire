@@ -361,7 +361,7 @@ function faceImgHTML(p){
  return '<img decoding="async"'+(isFplPhoto(ok[0])?' class="fpl"':'')+' src="'+ok[0]+'" data-alt="'+ok.slice(1).join('|')+'" alt="" onerror="FACEBAD.add(this.getAttribute(\'src\'));var a=(this.dataset.alt||\'\').split(\'|\').filter(Boolean);if(a.length){this.src=a.shift();this.dataset.alt=a.join(\'|\');this.classList.toggle(\'fpl\',this.src.indexOf(\'premierleague25/photos\')>-1)}else{this.outerHTML=\'<span class=noface>'+initials(p.Player)+'</span>\'}">';
 }
 function projBubble(p){ // pre-match bubble text: the prediction if one exists, otherwise a dash (never a fake 0.0)
-  const e=D.hasEP?epOf(p.Code):null;return e===null?'–':fmt1(e);
+  const e=D.hasEP?epOf(p.Code):null;return e===null?'-':fmt1(e);
 }
 function card(p,i){
   const t=tierOf(p),o=dynOvr(p),fd=formDelta(p);
@@ -473,7 +473,7 @@ function series(h,a){const x=TEAMS[h]?.ini,y=TEAMS[a]?.ini;if(!x||!y)return null
   const sd=SEED[k]||[0,0,0],lv=LIVEH2H[k]||[0,0,0];
   const w1=sd[0]+lv[0],w2=sd[1]+lv[1],dr=sd[2]+lv[2];
   if(w1+w2+dr===0)return'First ever meeting';
-  const rec=(a1,b1)=>a1+'–'+b1+(dr?' ('+dr+' drawn)':'');
+  const rec=(a1,b1)=>a1+'-'+b1+(dr?' ('+dr+' drawn)':'');
   const[wa,wb]=(x===f1)?[w1,w2]:[w2,w1];
   if(wa>wb)return FIRST[x]+' leads '+rec(wa,wb);
   if(wb>wa)return FIRST[y]+' leads '+rec(wb,wa);
@@ -493,7 +493,7 @@ function benchOf(team){
 }
 function formation(xi){
   const c=p=>xi.filter(x=>x.Pos===p).length;
-  return c('DEF')+'–'+c('MID')+'–'+c('FWD');
+  return c('DEF')+'-'+c('MID')+'-'+c('FWD');
 }
 function rowsFor(xi,mirror){
   const order=mirror?['FWD','MID','DEF','GKP']:['GKP','DEF','MID','FWD'];
@@ -563,13 +563,13 @@ function gwsPlayed(p){ // finished GWs + the live one once this player's club ha
   return D.gwsDone+(fxStarted(p.Club)?1:0);
 }
 function avgOf(p){
-  if(!D.started)return'–';
+  if(!D.started)return'-';
   return(seasonTot(p)/Math.max(1,gwsPlayed(p))).toFixed(1);
 }
 function nextFixture(club){
   const f=D.cf.filter(x=>!fin(x.Finished)&&!fin(x.Started)&&(x.Home===club||x.Away===club))
     .sort((a,b)=>num(a.GW)-num(b.GW)||String(a['Kickoff (UTC)']).localeCompare(String(b['Kickoff (UTC)'])))[0];
-  if(!f)return'–';
+  if(!f)return'-';
   return f.Home===club?(f.Away+' (H)'):(f.Home+' (A)');
 }
 
@@ -590,7 +590,7 @@ const RECAPS=[
 const PREVIEWS=[
   {gw:2,href:'preview-gw2.html',title:'The Mr. Marks Bowl, seven City players in the Hasbulla Derby, and Isak at Anfield',
    sub:'Who owns whom in every real game, predicted scores, and the transfer clock'},
-  {gw:3,href:'preview-gw3.html',title:'El Jl\u00e1sico\u2019s 26-point gap, 22 starters in Arsenal\u2013Chelsea, and the Fortnite Derby\u2019s first meeting',
+  {gw:3,href:'preview-gw3.html',title:'El Jl\u00e1sico\u2019s 26-point gap, 22 starters in Arsenal-Chelsea, and the Fortnite Derby\u2019s first meeting',
    sub:'Who owns whom in every real game, predicted scores, and the last transfer clock of the window'},
   {gw:4,href:'preview-gw4.html',title:'A 17-shirt Manchester derby, Gakpo\u2019s 9.3 as the whole margin, and Hull\u2019s zero',
    sub:'Who owns whom in every real game, predicted scores, and the injury clock, now with Malcolm Tyre in the booth'}
@@ -630,7 +630,7 @@ function mscore(f){
   const hp=num(f['Home pts']),ap=num(f['Away pts']);
   const done=fin(f.Finished),liveNow=!done&&(hp+ap>0||D.dlPassed);
   const hs=done?hp:Math.max(hp,liveScoreOf(f.Home)),as2=done?ap:Math.max(ap,liveScoreOf(f.Away));
-  return{done,liveNow,hs,as2,score:(done||liveNow)?(hs+' – '+as2):'vs'};
+  return{done,liveNow,hs,as2,score:(done||liveNow)?(hs+'-'+as2):'vs'};
 }
 function dlChipText(dl){ /* v5.7: the deadline is the app's most time-critical fact — audit found the old
    pale-gray label at ~1.2:1 contrast. Gold chip + live countdown. */
@@ -654,11 +654,11 @@ function renderScoreboard(rows,dl){
      /* xP once the GW is done; projected final while it runs; pure prediction pre-deadline */
      let xline='';
      if((s.done||D.provOver)&&D.hasXP)
-       xline='<div class="xline"><span class="xlab xp">XP</span><b>'+fmt1(teamXP(f.Home))+'</b>–<b>'+fmt1(teamXP(f.Away))+'</b></div>';
+       xline='<div class="xline"><span class="xlab xp">XP</span><b>'+fmt1(teamXP(f.Home))+'</b>-<b>'+fmt1(teamXP(f.Away))+'</b></div>';
      else if(D.dlPassed&&D.hasEP)
-       xline='<div class="xline"><span class="xlab proj">PROJ FINAL</span><b>'+fmt1(teamProj(f.Home))+'</b>–<b>'+fmt1(teamProj(f.Away))+'</b></div>';
+       xline='<div class="xline"><span class="xlab proj">PROJ FINAL</span><b>'+fmt1(teamProj(f.Home))+'</b>-<b>'+fmt1(teamProj(f.Away))+'</b></div>';
      else if(!D.dlPassed&&D.hasEP)
-       xline='<div class="xline"><span class="xlab pred">PREDICTED</span><b>'+fmt1(teamProj(f.Home))+'</b>–<b>'+fmt1(teamProj(f.Away))+'</b></div>';
+       xline='<div class="xline"><span class="xlab pred">PREDICTED</span><b>'+fmt1(teamProj(f.Home))+'</b>-<b>'+fmt1(teamProj(f.Away))+'</b></div>';
      return '<div class="mcard gx g'+((i%4)+1)+'" data-mi="'+i+'">'
       +(nm?'<div class="mname">'+esc(nm)+'</div>':'')
       +'<div class="mrow">'+mg(f.Home)+'<span class="tn2">'+esc(f.Home)+'<em>'+esc(TEAMS[f.Home]?.mgr||'')+'</em></span>'
@@ -703,18 +703,18 @@ function renderMatch(f,dl){
   const sub=s.done?'FULL TIME':s.liveNow?(D.provOver?'FULL TIME · PROVISIONAL':'LIVE'):(dl?('DEADLINE '+dl.toLocaleString(undefined,{weekday:'short',hour:'numeric',minute:'2-digit'}).toUpperCase()):'');
   D.xpview=XPMODE&&D.hasXP; // cards render xP/PROJ bubbles in expected mode
   const allPlayed=s.done||xiOf(f.Home).concat(xiOf(f.Away)).every(p=>fxStarted(p.Club));
-  const scoreTxt=D.xpview?(fmt1(teamXPBlend(f.Home))+' – '+fmt1(teamXPBlend(f.Away))):s.score;
+  const scoreTxt=D.xpview?(fmt1(teamXPBlend(f.Home))+'-'+fmt1(teamXPBlend(f.Away))):s.score;
   const subTxt=D.xpview?(allPlayed?'EXPECTED POINTS':'EXPECTED + PROJECTED'):sub;
   /* the other number stays visible either way */
   /* one companion number, same trajectory as the scoreboard card:
      PREDICTED (pre-deadline) → PROJ FINAL (mid-GW) → xP (finished). */
   let scsub='';
   if(!D.xpview){
-    if((s.done||D.provOver)&&D.hasXP)scsub='<div class="scsub">xP <b>'+fmt1(teamXP(f.Home))+'</b> – <b>'+fmt1(teamXP(f.Away))+'</b></div>';
-    else if(D.dlPassed&&D.hasEP)scsub='<div class="scsub">proj final <b>'+fmt1(teamProj(f.Home))+'</b> – <b>'+fmt1(teamProj(f.Away))+'</b></div>';
-    else if(D.hasEP)scsub='<div class="scsub">predicted <b>'+fmt1(teamProj(f.Home))+'</b> – <b>'+fmt1(teamProj(f.Away))+'</b></div>';
+    if((s.done||D.provOver)&&D.hasXP)scsub='<div class="scsub">xP <b>'+fmt1(teamXP(f.Home))+'</b>-<b>'+fmt1(teamXP(f.Away))+'</b></div>';
+    else if(D.dlPassed&&D.hasEP)scsub='<div class="scsub">proj final <b>'+fmt1(teamProj(f.Home))+'</b>-<b>'+fmt1(teamProj(f.Away))+'</b></div>';
+    else if(D.hasEP)scsub='<div class="scsub">predicted <b>'+fmt1(teamProj(f.Home))+'</b>-<b>'+fmt1(teamProj(f.Away))+'</b></div>';
   }
-  if(D.xpview)scsub='<div class="scsub">actual <b>'+s.hs+'</b> – <b>'+s.as2+'</b></div>';
+  if(D.xpview)scsub='<div class="scsub">actual <b>'+s.hs+'</b>-<b>'+s.as2+'</b></div>';
   const xnote=D.xpview?'<div class="scsub" style="opacity:.8;font-weight:500">Played: what the performance deserved (xP). Yet to play: projected (PROJ). All xP once the gameweek ends.</div>':'';
   document.getElementById('gwbody').innerHTML=
    '<button class="backbtn" id="gwback">‹ All matchups</button>'
@@ -827,7 +827,7 @@ function luckCard(){
     const mx=Math.max(...rows.map(r=>Math.abs(r.d)),1);
     rowsH=rows.map(r=>{
       const w=Math.abs(r.d)/mx*48;
-      const close=(r.cw+r.cl+r.cd)?' · close '+r.cw+'–'+r.cl:'';
+      const close=(r.cw+r.cl+r.cd)?' · close '+r.cw+'-'+r.cl:'';
       const bar=r.d>=0?'<i style="left:50%;width:'+w+'%;background:var(--good)"></i>':'<i style="right:50%;width:'+w+'%;background:var(--bad)"></i>';
       return '<div class="lrow2" data-prof="'+esc(r.t)+'">'+mg(r.t,1)
       +'<span class="lcol"><span class="lmid">'+esc(labShort(r.t))+'</span><span class="lnum">beats '+fmt1(r.beat)+' of '+r.opp+close+'</span></span>'
@@ -904,8 +904,8 @@ function openProfile(team,intoEl){
    +'<div class="sub" style="margin:0">'+esc(TEAMS[team]?.mgr||'')+'</div></div></div>'
    +'<div class="profstats" style="grid-template-columns:repeat(3,1fr);margin:0 0 12px;gap:8px">'
    +'<div><b style="font-size:1.9rem;color:var(--p2)">'+avg.toFixed(1)+'</b><span>Avg pts / GW</span></div>'
-   +'<div><b style="font-size:1.9rem">'+(best?best.p:'–')+'</b><span>Best GW'+(best?(' · GW'+best.g+(best.fin?'':' live')):'')+'</span></div>'
-   +'<div><b style="font-size:1.45rem;line-height:1.5">'+(st.W!==undefined?st.W+'–'+st.D+'–'+st.L:'–')+'</b><span>W – D – L</span></div>'
+   +'<div><b style="font-size:1.9rem">'+(best?best.p:'-')+'</b><span>Best GW'+(best?(' · GW'+best.g+(best.fin?'':' live')):'')+'</span></div>'
+   +'<div><b style="font-size:1.45rem;line-height:1.5">'+(st.W!==undefined?st.W+'-'+st.D+'-'+st.L:'-')+'</b><span>W - D - L</span></div>'
    +'</div>'
    +nxHtml
    +rosterHtml
@@ -1278,9 +1278,9 @@ function mgrTiles(){
     return '<button class="mt" data-prof="'+esc(t)+'" style="--tc:'+TEAMS[t].col+'">'
      +'<b class="mtn">'+esc(t)+'</b><em class="mtm">'+esc(TEAMS[t].mgr||'')+'</em>'
      +'<span class="mtrow">'
-     +'<span><b>'+(g?(pf/g).toFixed(1):'–')+'</b><i>pts / gw</i></span>'
-     +'<span><b>'+(best||'–')+'</b><i>best gw</i></span>'
-     +'<span><b>'+(st.W!==undefined?st.W+'–'+st.D+'–'+st.L:'–')+'</b><i>w · d · l</i></span></span>'
+     +'<span><b>'+(g?(pf/g).toFixed(1):'-')+'</b><i>pts / gw</i></span>'
+     +'<span><b>'+(best||'-')+'</b><i>best gw</i></span>'
+     +'<span><b>'+(st.W!==undefined?st.W+'-'+st.D+'-'+st.L:'-')+'</b><i>w · d · l</i></span></span>'
      +(star?'<span class="mtstar"><i>STAR MAN</i>'+esc(star.Player)+' · '+xiOfP(star)+' pts</span>':'')
      +'</button>';
   }).join('')+'</div>';
@@ -1376,7 +1376,7 @@ function renderTable(){
     const ent=Object.entries(rt).sort((a,b)=>b[1]-a[1]);
     const mx=Math.max(1,ent.length?ent[0][1]:1);
     const liveTag=motmLive?' <span class="livetag">GW'+D.gw+' '+(D.provOver?'PROVISIONAL':'LIVE')+'</span>':'';
-    race='<div class="card race"><span class="lb2">Manager of the Month</span><h3>'+curPer[0]+' · GW'+curPer[1]+'–'+curPer[2]+' · $30'+liveTag+'</h3>'
+    race='<div class="card race"><span class="lb2">Manager of the Month</span><h3>'+curPer[0]+' · GW'+curPer[1]+'-'+curPer[2]+' · $30'+liveTag+'</h3>'
      +(ent.length?ent.map(([n,v],i)=>'<div class="rrow'+(i===0?' lead':'')+'">'+mg(n,1)
        +'<span class="rn">'+esc(n)+'</span><span class="rbar"><i style="width:'+Math.max(2,100*v/mx)+'%;background:'+(TEAMS[n]?.col||'#5B1A66')+'"></i></span><b>'+v+'</b>'+(i===0?'<span class="money">$30</span>':'')+'</div>').join('')
        :'<p class="mnote" style="margin:4px 0 2px">Race starts when the first scores land.</p>')
@@ -1406,11 +1406,11 @@ function renderTable(){
      const complete=(()=>{for(let g=per[1];g<=per[2];g++)if(!done[g])return false;return true})();
      const t=tot(per);
      const ld=Object.entries(t).sort((a,b)=>b[1]-a[1])[0];
-     let who='<span class="who"><em>–</em></span>',tag='<span class="tag wait">Upcoming</span>',money='';
+     let who='<span class="who"><em>-</em></span>',tag='<span class="tag wait">Upcoming</span>',money='';
      if(ld){who='<span class="who">'+mg(ld[0],1)+'<span class="nm4">'+esc(ld[0])+' <em class="num">'+ld[1]+' pts</em></span></span>';
        if(complete){tag='<span class="tag won">Winner</span>';money='<span class="money">$30</span>';}
        else tag='<span class="tag lead">Leading</span>';}
-     return'<div class="mrow"><span class="per2">'+per[0]+'<em>GW'+per[1]+'–'+per[2]+'</em></span>'
+     return'<div class="mrow"><span class="per2">'+per[0]+'<em>GW'+per[1]+'-'+per[2]+'</em></span>'
       +who+'<span class="mtg">'+tag+money+'</span></div>';
    }).join('')+'</div></details>'+upAcc();
 }
@@ -1550,7 +1550,7 @@ function renderXIs_legacy(){ /* retired Manager XIs screen (v2) — dead code, k
    +'<div class="xhero">'
    +(hero?'<div class="hcard"><span class="hlab">Squad leader</span>'+card(hero,D.ro.indexOf(hero))+'</div>':'')
    +'<div class="xstats">'
-   +'<div><span>Record</span><b>'+(D.started&&st.W!==undefined?st.W+'–'+st.D+'–'+st.L:'—')+'</b></div>'
+   +'<div><span>Record</span><b>'+(D.started&&st.W!==undefined?st.W+'-'+st.D+'-'+st.L:'—')+'</b></div>'
    +'<div><span>Points for</span><b>'+(D.started?(st['Pts For']||0):'—')+'</b></div>'
    +'<div><span>Best gameweek</span><b>'+(bestGW!==null?bestGW:'—')+'</b></div>'
    +'<div><span>Squad OVR avg</span><b>'+(sq.length?Math.round(sq.reduce((a,p)=>a+ovrOf(p),0)/sq.length):'—')+'</b></div>'
@@ -1606,7 +1606,7 @@ function openNextGw(){
      return '<div class="mcard gx g5" style="cursor:default">'
       +(nm?'<div class="mname">'+esc(nm)+'</div>':'')
       +'<div class="mrow">'+mg(f.Home)+'<span class="tn2">'+esc(f.Home)+'<em>'+esc(TEAMS[f.Home]?.mgr||'')+'</em></span>'
-      +'<span class="sc">'+fmt1(teamEP(f.Home,ep))+' – '+fmt1(teamEP(f.Away,ep))+'</span>'
+      +'<span class="sc">'+fmt1(teamEP(f.Home,ep))+'-'+fmt1(teamEP(f.Away,ep))+'</span>'
       +'<span class="tn2 a">'+esc(f.Away)+'<em>'+esc(TEAMS[f.Away]?.mgr||'')+'</em></span>'+mg(f.Away)+'</div>'
       +'<div class="st">PREDICTED</div>'
       +(series(f.Home,f.Away)?'<div class="msr">All-time: '+esc(series(f.Home,f.Away))+'</div>':'')
@@ -1657,7 +1657,7 @@ function plStrip(){
     const hg=f['Home goals'];
     const hasScore=hg!==''&&hg!==undefined&&hg!==null;
     const ko=dt(f['Kickoff (UTC)']);
-    const mid=hasScore?('<b>'+num(hg)+' – '+num(f['Away goals'])+'</b>'):(ko?ko.toLocaleString(undefined,{weekday:'short',hour:'numeric',minute:'2-digit'}):'');
+    const mid=hasScore?('<b>'+num(hg)+'-'+num(f['Away goals'])+'</b>'):(ko?ko.toLocaleString(undefined,{weekday:'short',hour:'numeric',minute:'2-digit'}):'');
     const st=done?'FT':(started&&hasScore?'LIVE':'');
     const k=fxKey(f),open=PLALL||PLOPEN.has(k);
     const hp=fxPlayers(f.Home),ap=fxPlayers(f.Away);
@@ -1715,9 +1715,9 @@ function renderFAQ(){
    '<div class="faqtop"><button class="backbtn" id="faqback" type="button">‹ Back</button><h1>How it works</h1></div>'
    +'<h2>The cards</h2><div class="gallery">'
    +demoCard('silver',74,'MID','GRAHN','','<b>Silver</b>: rated under 78','487838.png',2)
-   +demoCard('gold',81,'DEF','TAUNT','','<b>Gold</b>: rated 78–84','492777.png',6)
+   +demoCard('gold',81,'DEF','TAUNT','','<b>Gold</b>: rated 78-84','492777.png',6)
    +demoCard('elite',88,'GKP','GOULD','','<b>Elite</b>: rated 85+','111234.png',7)
-   +demoCard('spec',90,'FWD','NOLAN','R1','<b>Draft special</b>: round 1–2 picks, league colours all season','mgr-nolan.png',8)
+   +demoCard('spec',90,'FWD','NOLAN','R1','<b>Draft special</b>: round 1-2 picks, league colours all season','mgr-nolan.png',8)
    +demoCard('spec',91,'MID','SCANTLEBURY','R2','<b>Round 2 pick</b>: same colours, R2 tag','215413.png',5)
    +demoCard('totw',84,'FWD','KHAROOFA','TOTW','<b>Team of the Week</b>: a 10+ point haul, lasts one week','mgr-baha.png',13)
    +demoCard('potm',89,'MID','SODINI','POTM','<b>Player of the Month</b>: the Premier League award','231416.png',9)
@@ -1734,7 +1734,7 @@ function renderFAQ(){
    +'<div class="faqsec"><h3>Special cards</h3><p><b>Team of the Week:</b> haul 10+ points in a gameweek and the black &amp; gold appears the moment your match goes full time (bonus counts when it lands). It lasts one week, until your next match finishes: keep it with another haul or hand it back. The claret Player of the Month card follows the real Premier League award. If a player qualifies for more than one card, POTM beats TOTW beats the draft special.</p></div>'
    +'<div class="faqsec"><h3>The money: $1,200</h3><p>$600 for first, $180 for second, $60 for third. The leader after GW19 banks $90. Nine Manager of the Month prizes at $30 each: most points in the period, with August folded into September. Buy-in was $150.</p></div>'
    +'<div class="faqsec"><h3>League rules</h3><p>Head-to-head, 3/1/0 scoring across 38 gameweeks. Waivers open all season, no transfer or injury restrictions. Points-for is the tiebreaker.</p></div>'
-   +'<div class="faqsec"><h3>Projected vs expected</h3><p><b>Projected</b> points are the app’s forecast before a player’s match: his expected minutes, his underlying numbers and the fixture. <b>Expected (xP)</b> is what a finished performance deserved: goals scored as xG, assists as xA, clean sheets as the odds of one given the chances faced. The matchup scoreline follows the same path: a projected final while games are in play, then the xP scoreline when the gameweek closes, so “won 41–38 but deserved to lose 33–45” is something your rivals can prove. Bonus is left out of xP.</p></div>'
+   +'<div class="faqsec"><h3>Projected vs expected</h3><p><b>Projected</b> points are the app’s forecast before a player’s match: his expected minutes, his underlying numbers and the fixture. <b>Expected (xP)</b> is what a finished performance deserved: goals scored as xG, assists as xA, clean sheets as the odds of one given the chances faced. The matchup scoreline follows the same path: a projected final while games are in play, then the xP scoreline when the gameweek closes, so “won 41-38 but deserved to lose 33-45” is something your rivals can prove. Bonus is left out of xP.</p></div>'
    +'<div class="faqsec"><h3>The data</h3><p>Scores and lineups flow from the FPL Draft API on a rolling refresh: the app re-pulls whenever you open it and every few minutes while it’s on screen. During live matches it can trail the TV by a few minutes; if you got a red card thirty seconds ago, the card doesn’t know yet.</p></div>'
    +'<div class="faqsec"><h3>Privacy</h3><p>No ads, no analytics. This phone remembers which team you follow and, if you claimed a team, your sign-in. A claimed team’s photo, colours, crest and display name are saved to the league’s Google Sheet, which anyone with the link can view. PINs are kept only as hashes on the league’s server, never in the sheet.</p></div>';
   /* back to wherever the manual was opened from; a cold #faq load goes to Matchday */
@@ -1747,9 +1747,9 @@ function tierExplain(t,p){
   switch(t){
     case'potm':return esc(p.Player)+' holds the Premier League Player of the Month award. This card lasts until the next one is announced.';
     case'totw':return esc(p.Player)+' hauled 10+ points this gameweek. The black &amp; gold lasts until his next match finishes.';
-    case'spec':return'A round 1–2 draft pick carries the league colours all season.';
+    case'spec':return'A round 1-2 draft pick carries the league colours all season.';
     case'elite':return'Elite tier: rated 85+ on current form.';
-    case'gold':return'Gold tier: rated 78–84.';
+    case'gold':return'Gold tier: rated 78-84.';
     default:return'Silver tier: rated under 78.';
   }
 }
@@ -1772,21 +1772,21 @@ function openSheet(p){
     /* hasn't kicked off yet → itemized PROJECTION from his season averages */
     const ep2=epOf(p.Code),hr=histRow(p.Code,p.Pos);
     xpHtml='<div class="xpgrid">'
-     +'<div><b style="color:#5B2D8E">'+(ep2!==null?fmt1(ep2):'–')+'</b><span>PROJ (FPL)</span></div>'
-     +'<div><b>'+(hr?hr.xG.toFixed(2):'–')+'</b><span>AVG xG</span></div>'
-     +'<div><b>'+(hr?hr.xA.toFixed(2):'–')+'</b><span>AVG xA</span></div>'
-     +'<div><b>'+(hr&&hr.Mins>=60&&p.Pos!=='FWD'?Math.round(Math.exp(-hr.xGC)*100)+'%':'–')+'</b><span>CS ODDS</span></div></div>';
+     +'<div><b style="color:#5B2D8E">'+(ep2!==null?fmt1(ep2):'-')+'</b><span>PROJ (FPL)</span></div>'
+     +'<div><b>'+(hr?hr.xG.toFixed(2):'-')+'</b><span>AVG xG</span></div>'
+     +'<div><b>'+(hr?hr.xA.toFixed(2):'-')+'</b><span>AVG xA</span></div>'
+     +'<div><b>'+(hr&&hr.Mins>=60&&p.Pos!=='FWD'?Math.round(Math.exp(-hr.xGC)*100)+'%':'-')+'</b><span>CS ODDS</span></div></div>';
     if(hr){
       const rows=bdOf(hr).filter(b=>b.x!=null&&Math.abs(b.x)>0.01);
       const tot=rows.reduce((s,b)=>s+b.x,0);
       if(rows.length)bdHtml='<div class="bdrow" style="border-bottom:2px solid #E7DEF0"><span style="font-weight:700">Projected gameweek</span><span class="a2"></span><span class="x2" style="font-size:.58rem;color:#5B2D8E">PROJ</span></div>'
        +rows.map(b=>'<div class="bdrow"><span>'+projLbl(b.lbl)+'</span><span class="a2"></span><span class="x2" style="color:#5B2D8E">'+(b.x>=0?'+':'')+b.x.toFixed(2)+'</span></div>').join('')
-       +'<div class="bdrow"><span style="font-weight:700">Itemized total · FPL says</span><span class="a2"></span><span class="x2" style="color:#5B2D8E">'+fmt1(tot)+' · '+(ep2!==null?fmt1(ep2):'–')+'</span></div>'
+       +'<div class="bdrow"><span style="font-weight:700">Itemized total · FPL says</span><span class="a2"></span><span class="x2" style="color:#5B2D8E">'+fmt1(tot)+' · '+(ep2!==null?fmt1(ep2):'-')+'</span></div>'
        +'<p class="sh-note" style="margin-top:6px">Itemized from his averages over '+hr.n+' appearance'+(hr.n>1?'s':'')+' this season, priced with the same math as xP. FPL’s own forecast shown alongside. Flips to the real breakdown at kickoff.</p>';
     }
   }
   else if(gr){
-    const csP=(p.Pos!=='FWD'&&gr.Mins>=60)?Math.round(Math.exp(-gr.xGC)*100)+'%':'–';
+    const csP=(p.Pos!=='FWD'&&gr.Mins>=60)?Math.round(Math.exp(-gr.xGC)*100)+'%':'-';
     xpHtml='<div class="xpgrid">'
      +'<div><b>'+fmt1(xpOf(gr))+'</b><span>GW xP</span></div>'
      +'<div><b>'+gr.xG.toFixed(2)+'</b><span>xG</span></div>'
@@ -1794,7 +1794,7 @@ function openSheet(p){
      +'<div><b>'+csP+'</b><span>CS ODDS</span></div></div>';
     const rows=bdOf(gr);
     if(rows.length)bdHtml='<div class="bdrow" style="border-bottom:2px solid #E7DEF0"><span style="font-weight:700">Gameweek '+D.gw+' breakdown</span><span class="a2" style="color:var(--mid);font-size:.58rem">PTS</span><span class="x2" style="font-size:.58rem">EXPECTED</span></div>'
-     +rows.map(b=>'<div class="bdrow"><span>'+b.lbl+'</span><span class="a2">'+(b.pts>0?'+':'')+b.pts+'</span><span class="x2">'+(b.x==null?'–':(b.x>=0?'+':'')+b.x.toFixed(2))+'</span></div>').join('');
+     +rows.map(b=>'<div class="bdrow"><span>'+b.lbl+'</span><span class="a2">'+(b.pts>0?'+':'')+b.pts+'</span><span class="x2">'+(b.x==null?'-':(b.x>=0?'+':'')+b.x.toFixed(2))+'</span></div>').join('');
   }
   const ep=epOf(p.Code);
   sheet.innerHTML='<div class="sh-grid">'

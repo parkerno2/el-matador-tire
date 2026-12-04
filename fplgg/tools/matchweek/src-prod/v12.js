@@ -401,11 +401,11 @@ renderMatch=function(f,dl){
   try{mpxStage(f)}catch(e){console.warn('mpx matchup numbers',e)}
 };
 
-/* ---- score bug: the live label fits one line at 390px ("Proj 37–38.7"), same for xP at full time ---- */
+/* ---- score bug: the live label fits one line at 390px ("Proj 37-38.7"), same for xP at full time ---- */
 function mpxBugLab(f){
   const s=mscore(f);
-  if(s.done||D.provOver)return D.hasXP?'xP '+fmt1(teamXP(f.Home))+'–'+fmt1(teamXP(f.Away)):null;
-  if(s.liveNow)return D.hasEP?'Proj '+fmt1(teamProj(f.Home))+'–'+fmt1(teamProj(f.Away)):null;
+  if(s.done||D.provOver)return D.hasXP?'xP '+fmt1(teamXP(f.Home))+'-'+fmt1(teamXP(f.Away)):null;
+  if(s.liveNow)return D.hasEP?'Proj '+fmt1(teamProj(f.Home))+'-'+fmt1(teamProj(f.Away)):null;
   return null;
 }
 const __mpxBug=bugHTML;
@@ -436,7 +436,7 @@ function tsxMemo(k,f){
   return k in TSXC?TSXC[k]:(TSXC[k]=f());
 }
 const tsxSgn=(v,d)=>{const r=Math.round(v*Math.pow(10,d||0))/Math.pow(10,d||0);return r>0?'+'+r.toFixed(d||0):r<0?'−'+Math.abs(r).toFixed(d||0):(0).toFixed(d||0)};
-const tsxRec=o=>o.w+'–'+o.d+'–'+o.l;
+const tsxRec=o=>o.w+'-'+o.d+'-'+o.l;
 const TSX_POS=[['GKP','GKP','goalkeeper'],['DEF','DEF','defence'],['MID','MID','midfield'],['FWD','FWD','attack']];
 /* gameweeks whose four H2H matchups are all final */
 function tsxFinGws(){return tsxMemo('fin',()=>{const by={};(D.fx||[]).forEach(f=>{const g=num(f.GW);(by[g]=by[g]||[]).push(f)});
@@ -593,7 +593,7 @@ schedLuck=function(){
 /* ---------- tiles: THIS GW · BEST GW · POINTS FOR, identical on My team and the profile sheet ---------- */
 function tsxThisGw(team){
   const cur=(D.fx||[]).filter(f=>num(f.GW)===D.gw).find(f=>f.Home===team||f.Away===team);
-  if(!cur)return {big:'–',sub:'No match this gameweek'};
+  if(!cur)return {big:'-',sub:'No match this gameweek'};
   const s=mscore(cur),home=cur.Home===team,my=home?s.hs:s.as2,op=home?s.as2:s.hs;
   if(s.done)return {big:my,sub:'GW'+D.gw+' final · '+(my>op?'won by '+(my-op):my<op?'lost by '+(op-my):'drew')};
   if(s.liveNow)return {big:my,sub:'Proj final '+fmt1(teamProj(team))};
@@ -640,7 +640,7 @@ const tsx__op=openProfile;openProfile=function(team,intoEl){
   const pos=st.findIndex(s=>s.Team===team)+1,row=st[pos-1]||{};
   const h3=sh.querySelector('h3'),sub=h3&&h3.nextElementSibling;
   if(sub&&sub.classList.contains('sub')&&row.W!==undefined)
-    sub.innerHTML=esc((TEAMS[team]||{}).mgr||'')+' · '+ORD(pos)+' · <span class="num">'+row.W+'–'+row.D+'–'+row.L+'</span>';
+    sub.innerHTML=esc((TEAMS[team]||{}).mgr||'')+' · '+ORD(pos)+' · <span class="num">'+row.W+'-'+row.D+'-'+row.L+'</span>';
   tsxTiles(tiles,team);tiles.dataset.tsx='1';
 };
 
@@ -711,12 +711,12 @@ function psxFormHTML(p){
   const F=psxForm(p);if(!F)return '';
   const c=(v,l)=>'<div><b class="num">'+v+'</b><span>'+l+'</span></div>';
   return '<div class="psx-form"><h4>Form and value<span>'+F.n+' appearance'+(F.n===1?'':'s')+'</span></h4><div class="psx-fg">'
-    +c(F.perStart===null?'–':fmt1(F.perStart),'Pts per start')
-    +c(F.xg===null?'–':F.xg.toFixed(2),'xG per 90')
-    +c(F.xa===null?'–':F.xa.toFixed(2),'xA per 90')
+    +c(F.perStart===null?'-':fmt1(F.perStart),'Pts per start')
+    +c(F.xg===null?'-':F.xg.toFixed(2),'xG per 90')
+    +c(F.xa===null?'-':F.xa.toFixed(2),'xA per 90')
     +c(Math.round(F.hitRate*100)+'%','6+ pts, '+F.hits+' of '+F.n)
-    +c(F.n>=3?F.floor:'–','Floor')
-    +c(F.n>=3?F.ceil:'–','Ceiling')
+    +c(F.n>=3?F.floor:'-','Floor')
+    +c(F.n>=3?F.ceil:'-','Ceiling')
     +'</div><p class="psx-note">xG and xA per 90 as the projection rates them. Floor and ceiling: 10th and 90th percentile of his gameweek scores'+(F.n<3?', from three appearances':'')+'.</p></div>';
 }
 const psx__os=openSheet;openSheet=function(p){
@@ -770,7 +770,7 @@ function fbxOrder(rows){const mine=myTeam();const me=f=>mine&&(f.Home===mine||f.
   return rows.map((f,i)=>({f,i})).sort((a,b)=>me(a.f)-me(b.f)||a.i-b.i)}
 function fbxShort(t){return (typeof SHORTOF!=='undefined'&&SHORTOF[t])||t}
 function fbxRes(a,b){return a>b?'W':a<b?'L':'D'}
-function fbxRec(t){const s=(D.st||[]).find(x=>x.Team===t);return s&&s.W!==undefined&&s.W!==''?num(s.W)+'–'+num(s.D)+'–'+num(s.L):''}
+function fbxRec(t){const s=(D.st||[]).find(x=>x.Team===t);return s&&s.W!==undefined&&s.W!==''?num(s.W)+'-'+num(s.D)+'-'+num(s.L):''}
 function fbxKicks(g){return (D.cf||[]).filter(x=>num(x.GW)===g).map(x=>dt(x['Kickoff (UTC)'])).filter(Boolean).sort((a,b)=>a-b)}
 function fbxDay(d){try{return d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}catch(e){return ''}}
 function fbxWhen(d){try{return d.toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}catch(e){return ''}}
@@ -802,7 +802,7 @@ function fbxPastHTML(g,rows){
     h+='<button class="fbx-row" data-fbxpast="'+g+'|'+i+'">'
      +'<span class="fbx-k"><span class="fbx-dn">'+(nm?esc(nm):'')+'</span><span class="fbx-go">Lineups'+CHEV+'</span></span>'
      +'<span class="fbx-ln">'+fbxSide(f.Home,'','<b>'+esc(fbxShort(f.Home))+'</b>'+pill(hp,ap))
-     +'<span class="fbx-sc"><b'+(hp>=ap?' class="fbx-w"':'')+'>'+hp+'</b><i>–</i><b'+(ap>=hp?' class="fbx-w"':'')+'>'+ap+'</b></span>'
+     +'<span class="fbx-sc"><b'+(hp>=ap?' class="fbx-w"':'')+'>'+hp+'</b><i>-</i><b'+(ap>=hp?' class="fbx-w"':'')+'>'+ap+'</b></span>'
      +fbxSide(f.Away,'fbx-rt','<b>'+esc(fbxShort(f.Away))+'</b>'+pill(ap,hp))+'</span></button>';
   });
   return h+'</div>';
@@ -817,7 +817,7 @@ function fbxFutureHTML(g,rows){
     const tail=t=>'<span class="fbx-nm"><b>'+esc(fbxShort(t))+'</b><em class="num">'+esc(fbxRec(t))+'</em></span>';
     let mid='<span class="fbx-sc fbx-v">v</span>';
     if(proj){let a=null,b=null;try{a=hpTeam(f.Home,g);b=hpTeam(f.Away,g);}catch(e){}
-      if(a!==null&&b!==null&&isFinite(a)&&isFinite(b))mid='<span class="fbx-sc fbx-pj"><span class="fbx-n"><b>'+(Math.round(a*10)/10).toFixed(1)+'</b><i>–</i><b>'+(Math.round(b*10)/10).toFixed(1)+'</b></span><small>Projected</small></span>';}
+      if(a!==null&&b!==null&&isFinite(a)&&isFinite(b))mid='<span class="fbx-sc fbx-pj"><span class="fbx-n"><b>'+(Math.round(a*10)/10).toFixed(1)+'</b><i>-</i><b>'+(Math.round(b*10)/10).toFixed(1)+'</b></span><small>Projected</small></span>';}
     h+='<div class="fbx-row fbx-fut">'
      +'<span class="fbx-k"><span class="fbx-dn">'+(nm?esc(nm):'')+'</span><span class="fbx-sr">'+esc(sr)+'</span></span>'
      +'<span class="fbx-ln">'+fbxSide(f.Home,'',tail(f.Home))+mid+fbxSide(f.Away,'fbx-rt',tail(f.Away))+'</span></div>';
@@ -864,7 +864,7 @@ function fbxOpenPast(g,i){
   sheet.innerHTML='<div class="sh-right fbx-pm"><button class="sh-x" aria-label="Close">×</button>'
    +'<div class="fbx-pk">Gameweek '+g+(nm?' · '+esc(nm):'')+'</div>'
    +'<div class="fbx-ph">'+sd(f.Home)
-   +'<div class="fbx-psc"><span class="fbx-n"><b'+(s.hs>=s.as2?' class="fbx-w"':'')+'>'+s.hs+'</b><i>–</i><b'+(s.as2>=s.hs?' class="fbx-w"':'')+'>'+s.as2+'</b></span><small>'+(s.done?'Full time':'Not final')+'</small></div>'
+   +'<div class="fbx-psc"><span class="fbx-n"><b'+(s.hs>=s.as2?' class="fbx-w"':'')+'>'+s.hs+'</b><i>-</i><b'+(s.as2>=s.hs?' class="fbx-w"':'')+'>'+s.as2+'</b></span><small>'+(s.done?'Full time':'Not final')+'</small></div>'
    +sd(f.Away)+'</div>'
    +'<div class="fbx-lu"><div class="fbx-col">'+L.html+'</div><div class="fbx-col">'+R.html+'</div></div></div>';
   ov.classList.add('on');sheet.classList.add('on');pushOverlay();
@@ -1197,7 +1197,7 @@ bugHTML=function(f,i,o){o=o||{};const S=lkState(f),nm=derbyName(f.Home,f.Away),s
      +(fact?'<div class="lkfact">'+esc(fact)+'</div>':'')+'</div>';}
   const t=(x,r)=>'<div class="lkt'+(r?' lkr':'')+'">'+crestOf(x,26)+'<b>'+esc(SHORTOF[x]||x)+'</b></div>';
   return '<div class="mcard lkDrow" data-mi="'+i+'" role="button" tabindex="0">'+(nm?'<div class="lkdn">'+esc(nm)+'</div>':'')
-   +'<div class="lkln">'+t(f.Home)+'<div class="lks lkn"><span class="'+lo(S.l,S.r).trim()+'">'+S.l+'</span><i>–</i><span class="'+lo(S.r,S.l).trim()+'">'+S.r+'</span></div>'+t(f.Away,1)+'</div>'
+   +'<div class="lkln">'+t(f.Home)+'<div class="lks lkn"><span class="'+lo(S.l,S.r).trim()+'">'+S.l+'</span><i>-</i><span class="'+lo(S.r,S.l).trim()+'">'+S.r+'</span></div>'+t(f.Away,1)+'</div>'
    +bar+'<div class="lksub"><span>'+esc(sr)+'</span><span>'+esc(w?'':(S.sub||''))+'</span></div></div>';};
 
 /* ---------- previews and recaps: always on Matchday; under your match while fresh, under the league list when old ---------- */
@@ -1242,7 +1242,7 @@ function lkMatchHead(f,dl){
   const when=dl?dl.toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'}):'';
   const stat=S.st==='pred'?'Projected'+(when?' · deadline '+when:''):S.st==='live'?'Live'+(S.sub?' · '+S.sub:''):S.cap+(S.sub?' · '+S.sub:'');
   const html='<div class="lkMH"><div class="lkk">Gameweek '+D.gw+(nm?' · '+esc(nm):'')+'</div><div class="lkrow">'+side(sides[0],f.Home)
-   +'<div class="lkc"><div class="lkbig lkn">'+S.l+'<i>–</i>'+S.r+'</div><div class="lkst'+(S.st==='live'?' lklive':'')+'">'+esc(stat)+'</div>'+(sr?'<div class="lkal">'+esc(sr)+'</div>':'')+'</div>'
+   +'<div class="lkc"><div class="lkbig lkn">'+S.l+'<i>-</i>'+S.r+'</div><div class="lkst'+(S.st==='live'?' lklive':'')+'">'+esc(stat)+'</div>'+(sr?'<div class="lkal">'+esc(sr)+'</div>':'')+'</div>'
    +side(sides[1],f.Away)+'</div></div>';
   const anchor=st.querySelector(':scope > .derby')||st.querySelector(':scope > .gwlab')||st.querySelector(':scope > .vs');
   if(!anchor)return;
@@ -1265,7 +1265,7 @@ function lkNextHTML(team){
   const mine=w?(home?lkWin(w).h:lkWin(w).a):null;
   const me=g===D.gw?(home?S.l:S.r):lk1(hpTeam(team,g)),them=g===D.gw?(home?S.r:S.l):lk1(hpTeam(opp,g));
   const right=S.st==='pred'?'<div class="lkp"><div class="lkn">'+(mine!=null?mine+'%':'')+'</div><span>to win · '+me+' to '+them+'</span></div>'
-    :'<div class="lkp"><div class="lkn">'+me+'–'+them+'</div><span>'+esc(S.cap)+'</span></div>';
+    :'<div class="lkp"><div class="lkn">'+me+'-'+them+'</div><span>'+esc(S.cap)+'</span></div>';
   return '<div class="lkNext" data-lknext="'+g+'|'+esc(f.Home)+'|'+esc(f.Away)+'"><div class="lkk">'+(g===D.gw&&S.st!=='pred'?'This week':'Next')+' · Gameweek '+g+(gwDeadline(g)?' · '+lkDay(gwDeadline(g)):'')+(nm?' · '+esc(nm):'')+'</div>'
    +'<div class="lkl">'+crestOf(opp,32)+'<div><b>'+(home?'vs ':'at ')+esc(opp)+'</b><span>'+esc(FIRSTOF(opp))+' · '+lkOrd(opp)+' · '+lkRec(opp)+'</span></div>'+right+'</div></div>';
 }
@@ -1275,7 +1275,7 @@ function lkSchedHTML(team){
   const row=(f,past)=>{const g=num(f.GW),home=f.Home===team,opp=home?f.Away:f.Home,nm=derbyName(f.Home,f.Away),i=fbxRows(g).indexOf(f);
     let right,sub;
     if(past){const s=mscore(f),me=home?s.hs:s.as2,th=home?s.as2:s.hs,r=me>th?'W':me<th?'L':'D';
-      right='<div class="lksc"><u class="lkres'+r+'">'+r+'</u><span class="lkn">'+me+'–'+th+'</span></div>';sub=nm||FIRSTOF(opp);}
+      right='<div class="lksc"><u class="lkres'+r+'">'+r+'</u><span class="lkn">'+me+'-'+th+'</span></div>';sub=nm||FIRSTOF(opp);}
     else{const w=typeof hpWin==='function'?hpWin(f):null;
       right='<div class="lkwhen"><span class="lkn">'+(w?(home?lkWin(w).h:lkWin(w).a)+'%':'')+'</span><br>to win</div>';
       sub=lkDay(gwDeadline(g))+(nm?' · '+nm:'');}
