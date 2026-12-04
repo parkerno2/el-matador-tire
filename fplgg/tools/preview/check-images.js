@@ -12,7 +12,7 @@
 const fs = require('fs'), path = require('path'), http = require('http');
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > -1 ? process.argv[i + 1] : d; };
 const DIR = path.resolve(arg('--dir', '/tmp/mw-demo')), APP = arg('--path', '/demo/'), width = +arg('--width', 402), shot = arg('--shot', ''), stub = process.argv.includes('--stub-images');
-const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.webmanifest': 'application/manifest+json' };
+const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json' };
 /* a 40 x 50 PNG, opaque, so a stand-in badge or photo has a natural size */
 const PNG = Buffer.from('iVBORw0KGgoAAAANSUhEUgAAACgAAAAyCAIAAACh0Q7HAAAANklEQVR42u3NQQEAQAQAMC6vZjLpcjF4bAWW1RMbXiwRi8VisVgsFovFYrFYLBaLxWKx+EL8AdxDAljiFAjCAAAAAElFTkSuQmCC', 'base64');
 function serve() {
