@@ -45,7 +45,7 @@
 .tm-jw{display:flex;flex-direction:column;min-width:0}
 .tm-jw b{font-size:13px}
 .tm-jw .sub{font-size:11px}
-.tm-count{margin-left:auto;flex:none;font-size:12px;font-weight:700;letter-spacing:.04em;padding:5px 8px;border-radius:6px;background:color-mix(in srgb,var(--p500) 22%,var(--card));color:var(--p100);white-space:nowrap}
+.tm-count{margin-left:auto;flex:none;font-size:12px;font-weight:700;letter-spacing:.04em;padding:5px 8px;border-radius:6px;background:var(--top);color:var(--tx);white-space:nowrap}
 .tm-td{display:flex;gap:12px;padding:14px;border-top:1px solid var(--hair);align-items:flex-start}
 .tm-td p{margin:0;font-size:14px;line-height:1.42;color:var(--tx)}
 .tm-td p b{font-weight:700}
