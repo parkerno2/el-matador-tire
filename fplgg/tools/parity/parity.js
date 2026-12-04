@@ -54,6 +54,13 @@ const TABS = Object.keys(KEYS).filter(t => !UNSERVED.includes(t));
 const ALIAS = Object.assign({}, require('../matchweek/league.json').aliases || {});
 /* each pipeline's own write time: compared and listed, but never a data difference */
 const CLOCK = ['Captured (UTC)', 'Logged (UTC)'];
+/* rows the Sheet alone writes on purpose (Code.gs v3.33: the league's trades in Transactions; Supabase's ingest reads
+   no trades): while Supabase has none of them they are set aside, listed with their count and never counted. Once
+   Supabase has any, they are compared like every other row. Sheet-only columns (GW Stats I, C, T, ICT, Explain;
+   Players I, C, T, ICT, ICT rank) need nothing here: only shared columns are compared, the rest are listed. */
+const SHEET_ONLY_ROWS = {
+  Transactions: { what: 'trade rows', why: 'Code.gs v3.33 writes the league\'s trades; the ingest reads none', test: r => norm(r.Type) === 'Trade' },
+};
 const STATUS = { same: 'same', columns: 'same data, columns differ', differs: 'differs', missing: 'not on Supabase', empty: 'empty on both', error: 'could not compare' };
 const stamp = ms => new Date(ms).toISOString().replace(/\.\d{3}Z$/, 'Z');
 
@@ -104,11 +111,16 @@ function compareTab(name, sheet, sb) {
   if (sheet && sheet.error) { r.status = 'error'; r.error = 'the Sheet: ' + sheet.error; return r; }
   if (sb && sb.error) { r.status = 'error'; r.error = 'Supabase: ' + sb.error; return r; }
   if (!sb) { r.status = 'missing'; r.rows.sheet = sheet.rows.length; r.columns.sheetOnly = sheet.cols.slice(); return r; }
+  const so = SHEET_ONLY_ROWS[name];
+  if (so && !sb.rows.some(so.test)) {
+    const aside = sheet.rows.filter(so.test);
+    if (aside.length) { r.aside = { n: aside.length, what: so.what, why: so.why }; sheet = { cols: sheet.cols, rows: sheet.rows.filter(x => !so.test(x)) }; }
+  }
   const sc = sheet.cols, bc = sb.cols;
   r.columns.shared = sc.filter(c => bc.includes(c));
   r.columns.sheetOnly = sc.filter(c => !bc.includes(c));
   r.columns.supabaseOnly = bc.filter(c => !sc.includes(c));
-  r.rows.sheet = sheet.rows.length; r.rows.supabase = sb.rows.length;
+  r.rows.sheet = sheet.rows.length + (r.aside ? r.aside.n : 0); r.rows.supabase = sb.rows.length;
   const A = keyed(name, sheet.rows), B = keyed(name, sb.rows);
   for (const [k, a] of A) {
     const b = B.get(k);
@@ -171,6 +183,7 @@ function markdown(rep) {
       if (t.rows.supabaseOnly) d.push(t.rows.supabaseOnly + ' rows only on Supabase');
       if (t.rows.differing) d.push(t.rows.differing + ' of ' + t.rows.matched + ' matched rows differ in ' + Object.keys(t.cells).length + ' columns');
       Object.keys(t.clock).forEach(c => d.push(c + ' differs in ' + t.clock[c].n + ' rows (each pipeline\'s own clock, not counted)'));
+      if (t.aside) d.push(t.aside.n + ' ' + t.aside.what + ' only in the Sheet (' + t.aside.why + '), not counted');
     }
     L.push('| ' + t.name + ' | ' + STATUS[t.status] + ' | ' + rows + ' | ' + cols + ' | ' + (d.join('; ') || 'none') + ' |');
   });
@@ -243,7 +256,7 @@ async function main(deps) {
     if (name === 'Club Fixtures') clubFixtures = sheet;
     const t = compareTab(name, sheet, sb);
     tabs.push(t);
-    deps.log((t.status === 'same' || t.status === 'empty' || t.status === 'columns' ? 'ok      ' : t.status === 'differs' ? 'DIFFERS ' : t.status === 'missing' ? 'missing ' : 'ERROR   ') + name + (t.status === 'error' ? ': ' + t.error : t.status === 'missing' ? ': Supabase answers 404 (' + t.rows.sheet + ' rows in the Sheet)' : ': ' + t.rows.sheet + ' / ' + t.rows.supabase + ' rows' + (t.rows.differing ? ', ' + t.rows.differing + ' differ' : '') + (t.rows.sheetOnly ? ', ' + t.rows.sheetOnly + ' only in the Sheet' : '') + (t.rows.supabaseOnly ? ', ' + t.rows.supabaseOnly + ' only on Supabase' : '') + (t.columns.sheetOnly.length ? ', Sheet only: ' + t.columns.sheetOnly.join(', ') : '')));
+    deps.log((t.status === 'same' || t.status === 'empty' || t.status === 'columns' ? 'ok      ' : t.status === 'differs' ? 'DIFFERS ' : t.status === 'missing' ? 'missing ' : 'ERROR   ') + name + (t.status === 'error' ? ': ' + t.error : t.status === 'missing' ? ': Supabase answers 404 (' + t.rows.sheet + ' rows in the Sheet)' : ': ' + t.rows.sheet + ' / ' + t.rows.supabase + ' rows' + (t.rows.differing ? ', ' + t.rows.differing + ' differ' : '') + (t.rows.sheetOnly ? ', ' + t.rows.sheetOnly + ' only in the Sheet' : '') + (t.rows.supabaseOnly ? ', ' + t.rows.supabaseOnly + ' only on Supabase' : '') + (t.columns.sheetOnly.length ? ', Sheet only: ' + t.columns.sheetOnly.join(', ') : '') + (t.aside ? ', ' + t.aside.n + ' ' + t.aside.what + ' set aside' : '')));
   }
   const rep = { at: stamp(now), league: LEAGUE, sheet: SHEET, supabase: SB_BASE, fresh: freshness(meta, health, clubFixtures, now), summary: summarise(tabs), tabs };
   rep.md = markdown(rep);
@@ -251,7 +264,7 @@ async function main(deps) {
   deps.log(compared ? ('compared ' + tabs.filter(t => t.status !== 'error').length + ' tabs: ' + rep.summary.differs + ' differ, ' + rep.summary.missing + ' not on Supabase, ' + (rep.summary.same + rep.summary.columns + rep.summary.empty) + ' agree') : 'nothing could be compared');
   return { code: compared ? 0 : 1, report: rep };
 }
-module.exports = { norm, parseGviz, parseSupabase, keyed, compareTab, groupKeys, summarise, markdown, freshness, main, KEYS, TABS, UNSERVED, ALIAS, CLOCK, STATUS, gvizUrl, sbUrl, SB_BASE, LEAGUE };
+module.exports = { norm, parseGviz, parseSupabase, keyed, compareTab, groupKeys, summarise, markdown, freshness, main, KEYS, TABS, UNSERVED, ALIAS, CLOCK, SHEET_ONLY_ROWS, STATUS, gvizUrl, sbUrl, SB_BASE, LEAGUE };
 if (require.main === module) {
   const a = process.argv.slice(2), arg = k => { const i = a.indexOf(k); return i >= 0 ? a[i + 1] : ''; };
   main().then(r => {

@@ -22,7 +22,12 @@ workflow. The script:
 4. reports, per tab: the columns one side lacks, the rows one side lacks (grouped by gameweek), and the cells that
    differ with three examples per column. `Captured (UTC)` and `Logged (UTC)` are each pipeline's own write time, so
    they are compared and listed but never counted as a difference. The Sheet is the reference: "Sheet only" means
-   Supabase lacks it;
+   Supabase lacks it. A column only one side has is listed, never compared, so the Sheet-only columns of Code.gs v3.33
+   (GW Stats `I`, `C`, `T`, `ICT`, `Explain`; Players `I`, `C`, `T`, `ICT`, `ICT rank`) leave a tab at "same data,
+   columns differ", which counts as agreeing. The Sheet's trade rows in Transactions (Type `Trade`, Code.gs v3.33) are
+   set aside while Supabase has none, since its ingest reads no trades: the report lists how many, never counts them
+   (`SHEET_ONLY_ROWS`), and compares them like any row once Supabase has some. Tabs the app does not read from
+   Supabase (the hidden `Usage` tab among them) are never read;
 5. says how fresh each side was (the Sheet's Meta tab, Supabase's `/health`) and whether a match was on, since live
    columns can then differ by timing alone.
 
