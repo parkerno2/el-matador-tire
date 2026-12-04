@@ -76,6 +76,23 @@ check('Supabase failing: error naming Supabase', r.status === 'error' && /Supaba
 const big = []; for (let i = 0; i < 10; i++) big.push([1, i, i]);
 r = P.compareTab('GW Stats', T(['GW', 'Code', 'Pts'], big), T(['GW', 'Code', 'Pts'], big.map(x => [x[0], x[1], x[2] + 1])));
 check('examples are capped at 3 while the count is complete', r.cells.Pts.n === 10 && r.cells.Pts.examples.length === 3);
+/* ---------- Code.gs v3.33: the Sheet-only columns listed, the trade rows set aside, the Usage tab never read ---------- */
+r = P.compareTab('GW Stats', T(['GW', 'Code', 'Pts', 'Final', 'I', 'C', 'T', 'ICT', 'Explain'], [[1, 10, 6, true, 20.4, 11, 8, 4, 'minutes:90:2']]), T(['GW', 'Code', 'Pts', 'Final'], [[1, 10, 6, 'TRUE']]));
+check('v3.33 GW Stats: the five Sheet-only columns are listed, not compared: "same data, columns differ", which agrees', r.status === 'columns' && r.columns.sheetOnly.join() === 'I,C,T,ICT,Explain' && r.rows.differing === 0 && P.summarise([r]).columns === 1, JSON.stringify(r.columns));
+r = P.compareTab('Players', T(['Code', 'Owner', 'I', 'C', 'T', 'ICT', 'ICT rank'], [[10, 'FREE', 1, 2, 3, 4, 5]]), T(['Code', 'Owner'], [[10, 'FREE']]));
+check('v3.33 Players: the five Sheet-only columns likewise', r.status === 'columns' && r.columns.sheetOnly.join() === 'I,C,T,ICT,ICT rank' && r.rows.differing === 0);
+const TXC = ['GW', 'Team', 'In', 'Out', 'Type', 'Result', 'When (UTC)'];
+const wv = [5, 'A', 'Saka', 'Rice', 'Waiver', 'Accepted', "'2026-09-17T12:01:31Z"], tr = [6, 'B', 'Palmer, Foden', 'Haaland', 'Trade', 'Accepted', "'2026-09-20T10:00:00Z"];
+r = P.compareTab('Transactions', T(TXC, [tr, wv]), T(TXC, [wv]));
+check('v3.33 Transactions: trade rows while Supabase has none are set aside, counted in the Sheet\'s rows, never a difference', r.status === 'same' && r.aside && r.aside.n === 1 && r.rows.sheet === 2 && r.rows.sheetOnly === 0 && r.rows.matched === 1, JSON.stringify(r.rows));
+r = P.compareTab('Transactions', T(TXC, [tr, wv]), T(TXC, [wv, [6, 'B', 'Palmer, Foden', 'Haaland', 'Trade', 'Rejected', '2026-09-20T10:00:00Z']]));
+check('v3.33 Transactions: once Supabase has trade rows they are compared like any other row', !r.aside && r.status === 'differs' && r.cells.Result && r.cells.Result.n === 1);
+r = P.compareTab('Transactions', T(TXC, [tr, wv]), T(TXC, [[5, 'A', 'Saka', 'Rice', 'Waiver', 'Denied', '2026-09-17T12:01:31Z']]));
+check('v3.33 Transactions: a waiver row that differs still differs', r.status === 'differs' && r.aside.n === 1 && r.cells.Result.n === 1);
+const asideRep = { at: 'x', league: 45380, fresh: { sheet: '', supabase: '', gapMin: null, live: false }, tabs: [P.compareTab('Transactions', T(TXC, [tr, wv]), T(TXC, [wv]))] }; asideRep.summary = P.summarise(asideRep.tabs);
+const asideMd = P.markdown(asideRep);
+check('v3.33 the markdown says how many trade rows were set aside and why, and the tab agrees', /\| Transactions \| same \| 2 \/ 1 \| 7 shared \| 1 trade rows only in the Sheet \(Code\.gs v3\.33 writes the league's trades; the ingest reads none\), not counted \|/.test(asideMd) && /Every tab agrees with the Sheet\./.test(asideMd) && !/[–—]/.test(asideMd), asideMd);
+check('v3.33 the hidden Usage tab (app opens) is never read: not a tab the app reads, not keyed', !P.TABS.includes('Usage') && !('Usage' in P.KEYS) && !P.UNSERVED.includes('Usage'));
 check('groupKeys groups by the first key column for multi-column keys, lists keys otherwise', P.groupKeys('Predictions', ['2|1', '2|2', '3|1']) === 'GW 2: 2, GW 3: 1' && P.groupKeys('Players', ['1', '2']) === '1, 2' && P.groupKeys('Players', []) === '');
 
 /* ---------- freshness ---------- */
