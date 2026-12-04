@@ -194,10 +194,10 @@ export function plate(p, w = 100, opt = {}) {
 /* the number a player wears right now, as the Plate's bubble shows it: his banked points once his match is over (bk),
    his live points while it is on (live), else his projection (proj; a dash when there is none, never a fake 0.0) */
 export function plateNum(p) {
-  if (!p) return { st: 'proj', txt: '–' };
+  if (!p) return { st: 'proj', txt: '-' };
   if (typeof fxStarted === 'function' && fxStarted(p.Club)) return { st: fxFinished(p.Club) ? 'bk' : 'live', txt: String(Math.round(num(p['GW pts']))) };
   const e = D.hasEP ? epOf(p.Code) : null;
-  return { st: 'proj', txt: e === null ? '–' : f1(e) };
+  return { st: 'proj', txt: e === null ? '-' : f1(e) };
 }
 /* the bubble a Plate wears, as the full card draws it: PROJ (dashed) before his match, LIVE (green ring) while it is on,
    PTS once it is over; XP in the xP view. b: { st: 'proj'|'live'|'bk'|'xp', txt, cls? } (plateNum, or the matchup page's own) */
@@ -299,8 +299,8 @@ export const day = d => d ? d.toLocaleDateString(undefined, { weekday: 'short', 
 export const dayHm = d => d ? wd(d) + ' ' + hm(d) : '';
 export const dayFull = d => d ? day(d) + ', ' + hm(d) : '';
 export const when = (d, o) => d ? (o ? d.toLocaleString(undefined, o) : dayHm(d)) : '';
-/* a record, always labelled: "3–0–2 W–D–L" (rec() alone where a W–D–L column head or label sits beside it) */
-const J = '\u2060\u2013\u2060'; /* an en dash held to its neighbours, so a record never breaks across lines */
+/* a record, always labelled: "3-0-2 W-D-L" (rec() alone where a W-D-L column head or label sits beside it) */
+const J = '\u2060-\u2060'; /* an en dash held to its neighbours, so a record never breaks across lines */
 export const rec = (w, d, l) => (typeof w === 'object' && w ? rec(w.w, w.d, w.l) : w + J + d + J + l);
 export const recL = (w, d, l) => rec(w, d, l) + '\u00a0W' + J + 'D' + J + 'L';
 /* a number still being worked out (title odds land a moment after first paint) */
