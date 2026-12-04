@@ -1,10 +1,13 @@
 /* Matchweek · El Matador Tire — service worker (build __BUILD__)
  * The app shell, scripts and styles are network-first so a deploy shows up on the next open;
  * the cache is the offline fallback. Images and fonts live in their own cache that survives deploys:
- * faces and icons are served from it at once and refreshed in the background, club badges, flags,
- * player photos and font files from other sites are kept as they are (they never change). */
+ * faces and icons are served from it at once and refreshed in the background, the app's own flags (icons/flags/),
+ * club badges, player photos and font files from other sites are kept as they are (they never change).
+ * A picture from another site arrives opaque, so a failed one (a 403 or 404) cannot be told from a good one here:
+ * the page says which picture failed to draw (message img-bad) and the copy is dropped, so a miss is never kept
+ * for good (4 Dec 2026, a player photo that stayed blank). emt-img-v2 starts every phone from a clean image cache. */
 const VERSION = 'emt-v21-__BUILD__';
-const IMG = 'emt-img-v1';
+const IMG = 'emt-img-v2';
 const CORE = ['./', './index.html', './app.js', './app.css', './core.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-180.png'];
 self.addEventListener('install', e => {
   e.waitUntil(caches.open(VERSION).then(c => c.addAll(CORE.map(u => new Request(u, { cache: 'reload' })))).catch(() => {}).then(() => self.skipWaiting()));
@@ -25,6 +28,10 @@ const swr = (e, req) => caches.open(IMG).then(c => c.match(req).then(hit => {
   if (hit) { e.waitUntil(net); return hit; }
   return net;
 }));
+self.addEventListener('message', e => {
+  const d = e.data || {};
+  if (d.type === 'img-bad' && d.url) e.waitUntil(caches.open(IMG).then(c => c.delete(d.url)).catch(() => {}));
+});
 self.addEventListener('fetch', e => {
   const req = e.request;
   if (req.method !== 'GET') return;
@@ -38,5 +45,6 @@ self.addEventListener('fetch', e => {
     return;
   }
   if (/\.(js|css|html|webmanifest|json)$/.test(url.pathname)) { e.respondWith(fresh(req)); return; }
+  if (url.pathname.indexOf('/icons/flags/') > -1) { e.respondWith(cacheFirst(req)); return; }   /* the app's own flags never change */
   e.respondWith(swr(e, req));
 });
