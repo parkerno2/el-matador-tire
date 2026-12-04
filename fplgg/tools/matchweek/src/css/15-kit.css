@@ -1,0 +1,221 @@
+/* ===== the component kit (src/kit.js; the redesign of 4 Dec 2026) =====
+   One set of components for every list of matchups, players and fixtures. Colour: team colours live on crests only.
+   A win bar is --bar-you v --bar-them when you are in the matchup, else --bar-hi (the favourite) v --bar-lo. Results
+   are --win, --loss, --draw. Interaction is --acc with --acc-tx. No hex colour in this file: tokens only. */
+
+/* ---------- Section: a caps label, no container ---------- */
+.k-sec{display:flex;align-items:center;gap:8px;padding:18px 16px 4px;min-height:40px}
+.k-sec h2{margin:0;font-size:13px;letter-spacing:.09em;text-transform:uppercase;font-weight:800;color:var(--tx2)}
+.k-sec h2 .n{margin-left:4px;font-size:15px;letter-spacing:0;color:var(--num2)}
+.k-sec-a{margin-left:auto;display:inline-flex;align-items:center;justify-content:flex-end;gap:2px;min-height:40px;min-width:40px;padding-left:8px;font-size:13px;font-weight:700;color:var(--tx)}
+.k-sec-a svg{color:var(--tx3);width:14px;height:14px}
+.k-sec-s{margin-left:auto;font-size:12px;color:var(--tx3);text-align:right}
+
+/* ---------- AppBar and StatePill ---------- */
+.k-bar .abar{min-height:calc(48px + var(--safe-t));padding:calc(6px + var(--safe-t)) 12px 6px 16px;gap:8px}
+.k-bar .abar .pt{gap:2px}
+.k-bar .abar .pt-t{font-size:22px}
+.k-back{display:flex;align-items:center;justify-content:center;width:32px;height:36px;margin-left:-10px;color:var(--tx);position:relative}
+.k-back::after{content:'';position:absolute;inset:-4px}
+.k-back svg{width:20px;height:20px}
+.k-sp{margin-left:auto;display:flex;min-width:0}
+.k-pill{gap:5px}
+.k-pill em{font-style:normal;color:var(--tx3)}
+.k-pill u{text-decoration:none;color:var(--tx3)}
+.k-pill .k-lock{display:none;color:var(--tx3);margin-top:-1px}
+.k-pill.dl .k-lock{display:none}
+.k-pill:not(.dl) .k-lock{display:block}
+/* a pushed page, or a narrow phone, has no room for the word: the lock stands for it (the label keeps it) */
+.k-pushed .k-pill.dl em{display:none}
+.k-pushed .k-pill.dl .k-lock{display:block}
+@media (max-width:384px){.k-pill.dl em{display:none}.k-pill.dl .k-lock{display:block}}
+
+/* ---------- FormStrip: position and the last five results ---------- */
+.k-fs{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;--k-on:var(--card)}
+.k-fs > b{font:700 13px/1 var(--f-num);color:var(--num2);min-width:22px}
+.k-fs.r > b{text-align:right}
+.k-fs-c{display:inline-flex;align-items:center}
+/* Parker, 4 Dec 2026: the W and L should look clean, not bold. Solid circles in a deep green, red and slate with a
+   white letter at a medium weight (white reads 5:1 or more on each fill); the latest result is simply the last one */
+.k-fs-c{gap:3px}
+.k-fs i{display:flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:50%;font:600 11px/1 var(--f-ui);font-style:normal;color:var(--res-tx)}
+.k-fs i.w{background:var(--res-w)} .k-fs i.l{background:var(--res-l)} .k-fs i.d{background:var(--res-d)}
+.k-fs i.e{box-shadow:inset 0 0 0 1px var(--top)}
+
+/* ---------- WinBar ---------- */
+.k-wb{display:flex;flex:1;min-width:0;height:6px;border-radius:3px;overflow:hidden;gap:2px}
+.k-wb i{display:block;height:100%;min-width:3px}
+.k-wb i.d{background:var(--line);min-width:0}
+.k-wb i.you{background:var(--bar-you)} .k-wb i.them{background:var(--bar-them)}
+.k-wb i.hi{background:var(--bar-hi)} .k-wb i.lo{background:var(--bar-lo)}
+.k-wb.thin{height:3px;border-radius:2px}
+
+/* ---------- MatchupRow ---------- */
+.k-mr{display:block;position:relative;padding:12px 14px;background:var(--card);border:1px solid var(--top);border-radius:14px;color:var(--tx)}
+.k-mr + .k-mr{margin-top:8px}
+.k-mr.mine{box-shadow:inset 3px 0 0 var(--acc)}
+a.k-mr:active{background:var(--raised)}
+.k-mr-k{display:block;margin-bottom:8px;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--tx3)}
+.k-mr-g{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px}
+.k-mr-t{display:flex;align-items:center;gap:8px;min-width:0}
+.k-mr-t > b{font-size:15px;font-weight:800;line-height:1.15;overflow-wrap:normal;word-break:keep-all}
+.k-mr-t.r{flex-direction:row-reverse;text-align:right}
+.k-mr-f{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px}
+.k-mr-f em{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;line-height:1;color:var(--tx3)}
+.k-mr-s,.k-mh-s{display:flex;flex-direction:column;align-items:center;gap:3px}
+.k-mh-s em{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;line-height:1;color:var(--tx3)}
+.k-mr-s b{font-size:28px;font-weight:700;line-height:1;white-space:nowrap}
+.k-mr-s b.dec{font-size:22px}
+.k-mr-s b i,.k-mh-s b i,.k-pin-s i{font-style:normal;color:var(--tx4);padding:0 3px}
+.k-mr .lo,.k-mh .lo,.k-pin .lo{color:var(--num2)}
+.k-vs{font:600 13px/1 var(--f-ui);color:var(--tx3)}
+.k-mr-w{display:flex;align-items:center;gap:8px;margin-top:10px}
+.k-mr-w b{font:600 13px/1 var(--f-num);color:var(--num2);min-width:28px}
+.k-mr-w b:last-child{text-align:right}
+.k-mr.mine .k-mr-w b:first-child,.k-mh.mine .k-mh-w b:first-child{color:var(--tx)}
+.k-mr-l,.k-mh-l{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:12px;line-height:1.2;color:var(--tx3)}
+.k-lv{white-space:nowrap}
+.k-lv b{font-size:14px;font-weight:700;color:var(--tx)}
+.k-lv u{text-decoration:none;color:var(--tx4);margin:0 4px}
+
+/* ---------- MatchupHeader ---------- */
+.k-mh{display:block;position:relative;margin:0 var(--gutter);padding:10px 14px 12px;background:var(--card);border:1px solid var(--top);border-radius:var(--r-l);color:var(--tx)}
+.k-mh.mine{box-shadow:inset 3px 0 0 var(--acc)}
+a.k-mh:active{background:var(--raised)}
+.k-mh-k{display:flex;align-items:center;gap:8px;min-height:16px;margin-bottom:8px}
+.k-mh-k.pg{min-height:28px;margin-bottom:6px}
+.k-mh-kt{min-width:0;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--tx3)}
+.k-mh-nav{margin-left:auto;display:inline-flex;align-items:center;gap:8px;font:600 13px/1 var(--f-num);color:var(--num2);white-space:nowrap}
+.k-mh-a{display:flex;align-items:center;justify-content:center;width:30px;height:28px;border-radius:8px;background:var(--raised);color:var(--tx);position:relative}
+.k-mh-a::after{content:'';position:absolute;inset:-8px -4px}
+.k-mh-a.off{color:var(--tx4);pointer-events:none}
+.k-mh-as{margin-left:auto;font-size:12px;color:var(--tx3);white-space:nowrap}
+.k-mh-g{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px}
+.k-mh-t{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+div.k-mh-t{cursor:pointer}
+.k-mh-t.r{align-items:flex-end;text-align:right}
+.k-mh-c{display:flex;align-items:center;gap:8px;min-width:0}
+.k-mh-t.r .k-mh-c{flex-direction:row-reverse}
+.k-mh-t > b{margin-top:6px;font-size:17px;font-weight:800;line-height:1.15;overflow-wrap:normal;word-break:keep-all}
+.k-mh-t .k-fs{margin-top:8px}
+.k-mh-s b{font-size:46px;font-weight:700;line-height:.95;white-space:nowrap}
+.k-mh-s b.dec{font-size:32px;line-height:1}
+.k-mh-w{display:flex;align-items:center;gap:10px;margin-top:12px}
+.k-mh-w b{font:700 16px/1 var(--f-num);color:var(--num2);min-width:34px}
+.k-mh-w b:last-child{text-align:right}
+.k-mh-d{display:block;margin-top:5px;text-align:center;font-size:11px;line-height:1;color:var(--tx3)}
+.k-mh-d .n{font-size:12px;color:var(--num2)}
+/* the header's stand-in once it has scrolled away: 56 px, pinned to the top */
+.k-pin{position:sticky;top:0;z-index:18;height:0}
+.k-pin-in{position:absolute;left:0;right:0;top:0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;height:calc(56px + var(--safe-t));padding:var(--safe-t) 14px 3px;
+  background:var(--bar);border-bottom:1px solid var(--top);opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .18s,transform .18s}
+.k-pin.on .k-pin-in{opacity:1;transform:none}
+.k-pin-t{display:flex;align-items:center;gap:8px;min-width:0}
+.k-pin-t.r{flex-direction:row-reverse;text-align:right}
+.k-pin-t b{display:block;font-size:13px;font-weight:800;line-height:1.2}
+.k-pin-t em{display:block;font-style:normal;font-size:11px;line-height:1.2;color:var(--tx3)}
+.k-pin-t em .n{color:var(--num2)}
+.k-pin-s{font-size:26px;font-weight:700;line-height:1;white-space:nowrap}
+.k-pin-s.dec{font-size:21px}
+.k-pin .k-wb{position:absolute;left:0;right:0;bottom:0;border-radius:0;gap:0}
+
+/* ---------- RoleTag ---------- */
+.k-rt{display:inline-flex;align-items:center;flex:none;padding:3px 5px;border-radius:4px;font:700 11px/1 var(--f-ui);letter-spacing:.05em;white-space:nowrap}
+.k-rt.st{padding:3px 0;font-weight:700;color:var(--tx3)}
+.k-rt.ro{color:var(--doubt);box-shadow:inset 0 0 0 1px var(--doubt)}
+.k-rt.fr{color:var(--tx2);box-shadow:inset 0 0 0 1px var(--tx4)}
+.k-rt.db{background:var(--doubt);color:var(--base)}
+.k-rt.out{background:var(--loss);color:var(--base)}
+
+/* ---------- FormChips: points in each of the last five gameweeks ---------- */
+.k-fc{display:inline-flex;gap:3px;flex:none}
+.k-fc i{display:flex;align-items:center;justify-content:center;width:22px;height:20px;border-radius:5px;background:var(--raised);font:600 13px/1 var(--f-num);font-style:normal}
+.k-fc i.c3{color:var(--win)} .k-fc i.c2{color:var(--doubt)} .k-fc i.c1{color:var(--loss)}
+.k-fc i.z{box-shadow:inset 0 0 0 1px var(--top);color:var(--tx3);font-family:var(--f-ui);font-size:11px}
+.k-fc i.e{box-shadow:inset 0 0 0 1px var(--hair)}
+.k-fc.sm{gap:2px}
+.k-fc.sm i{width:19px;height:17px;border-radius:4px;font-size:12px}
+
+/* ---------- event marks ---------- */
+.k-ev{display:inline-flex;align-items:center;gap:2px;flex:none}
+.k-e{display:block;flex:none}
+.k-e.g circle{fill:var(--tx)} .k-e.g path{fill:var(--base)}
+.k-e.a path{fill:var(--tx)}
+.k-e.cs path{fill:var(--win)}
+.k-e.hold path{fill:none;stroke:var(--win);stroke-width:1.5}
+.k-e.b path{fill:var(--tx)}
+.k-e.yc rect{fill:var(--doubt)} .k-e.rc rect{fill:var(--loss)}
+.k-ev em{margin:0 1px 0 -1px;font:700 11px/1 var(--f-num);font-style:normal;color:var(--tx)}
+
+/* ---------- PlayerRow ---------- */
+.k-pr{display:flex;align-items:center;gap:10px;min-height:54px;padding:8px 16px;border-top:1px solid var(--hair);cursor:pointer}
+.k-pr:first-child{border-top:0}
+.k-pr:active{background:var(--card)}
+.k-pr > .cr{margin-right:-4px}
+.k-pr-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.k-pr-n{display:flex;align-items:center;flex-wrap:wrap;gap:3px 6px}
+.k-pr-n b{font-size:14px;font-weight:700;line-height:1.2;overflow-wrap:normal;word-break:keep-all}
+.k-pr .sub{display:flex;align-items:center;flex-wrap:wrap;gap:2px 5px}
+.k-pr > .pb{flex:none;min-width:36px}
+.k-pr.bn .k-pr-n b{color:var(--tx2);font-weight:600}
+
+/* ---------- the two-sided row: a cell, the two figures, a cell ---------- */
+.k-pp{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;padding:9px 14px;border-top:1px solid var(--hair)}
+.k-pp-m{display:grid;grid-template-columns:36px 36px;gap:4px;justify-items:center;align-items:center}
+.k-pc{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;cursor:pointer}
+.k-pc.r{align-items:flex-end;text-align:right}
+.k-pc.none{cursor:default}
+.k-pc-n{display:flex;align-items:center;flex-wrap:wrap;gap:3px 6px}
+.k-pc.r .k-pc-n{justify-content:flex-end}
+.k-pc-n b{font-size:14px;font-weight:700;line-height:1.15;overflow-wrap:normal;word-break:keep-all}
+.k-pc-s{display:flex;align-items:center;flex-wrap:wrap;gap:3px 5px;min-height:15px}
+.k-pc.r .k-pc-s{justify-content:flex-end}
+.k-pc-s .sub{font-size:11px;white-space:nowrap}
+.k-pc-s .chip{font-size:11px}
+
+/* ---------- FixtureRow ---------- */
+.k-fx{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 14px;color:var(--tx);text-align:left}
+.k-fx-c{display:flex;align-items:center;justify-content:flex-end;gap:7px;font-size:14px;font-weight:800}
+.k-fx-c.r{justify-content:flex-start}
+.k-fx-m{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:68px}
+.k-fx-sc{font-size:19px;font-weight:700;line-height:1}
+.k-fx-sc i{font-style:normal;color:var(--tx4);padding:0 3px}
+.k-fx-ko{font-size:14px;font-weight:600;line-height:1.1;color:var(--num2);white-space:nowrap}
+.k-fx-st{font-size:11px;font-weight:800;letter-spacing:.06em;line-height:1;color:var(--tx3)}
+.k-fx-st.lv{font-size:12px;letter-spacing:0;color:var(--live)}
+.k-fx > svg{position:absolute;right:12px;top:50%;margin-top:-7px;color:var(--tx3);transition:transform .2s}
+
+/* ---------- CompareRow ---------- */
+.k-cr{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;align-items:center;gap:10px;min-height:40px;padding:6px 16px}
+.k-cr > b{font-size:16px;font-weight:600;line-height:1;color:var(--num2)}
+.k-cr > b.lead{font-weight:700;color:var(--tx)}
+.k-cr > b:last-child{text-align:right}
+.k-cr-m{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.k-cr-m > span:first-child{font-size:12px;font-weight:600;line-height:1.2;color:var(--tx2);text-align:center}
+.k-cr-m .k-wb{flex:none;width:100%}
+
+/* ---------- Seg, Pager ---------- */
+.k-seg{display:inline-flex;flex:none;padding:3px;border-radius:999px;background:var(--raised)}
+.k-seg button{position:relative;display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:700;color:var(--tx2);white-space:nowrap}
+.k-seg button::after{content:'';position:absolute;inset:-5px 0}
+.k-seg .on{background:var(--acc);color:var(--acc-tx)}
+.k-pg{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;padding:2px 12px 10px}
+.k-pg-a{display:inline-flex;align-items:center;gap:2px;justify-self:start;min-height:40px;padding:0 10px 0 6px;border-radius:999px;background:var(--raised);font:600 15px/1 var(--f-num);color:var(--tx)}
+.k-pg-a.r{justify-self:end;padding:0 6px 0 10px}
+.k-pg-a.off{visibility:hidden}
+.k-pg-a svg{color:var(--tx3)}
+.k-pg-c{font-size:17px;font-weight:800;line-height:1.2;text-align:center}
+
+/* ---------- narrow phones ---------- */
+@media (max-width:374px){
+  .k-mr{padding:12px 10px}
+  .k-mr-s b{font-size:25px}
+  .k-mr-s b.dec{font-size:20px}
+  .k-mh{padding-left:12px;padding-right:12px}
+  .k-mh-s b{font-size:40px}
+  .k-mh-s b.dec{font-size:28px}
+  .k-pp{padding-left:10px;padding-right:10px;gap:6px}
+  .k-pp-m{grid-template-columns:34px 34px;gap:2px}
+  .k-fc.sm i{width:18px}
+  .k-seg button{padding:0 11px}
+}

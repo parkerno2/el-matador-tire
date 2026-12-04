@@ -15,6 +15,14 @@
   --live-bg:#10301F; --win-bg:#14382A; --loss-bg:#3A1A1F; --doubt-bg:#2E2410; --gold-bg:#2A2310;
   /* roles in a matchup */
   --you:#9AB0FF; --opp:#D3CADF;
+  /* the contract tokens (4 Dec 2026), mapped here to today's look; each trial palette (03-palettes.css) sets its own.
+     --acc is the interaction accent (the active pill, the primary button, the active nav icon) and --acc-tx the text
+     on it; --draw a drawn or neutral result; --bar-you and --bar-them the two sides of a win bar when you are in the
+     matchup; --bar-hi and --bar-lo a matchup without you (the favourite bright, the other dim) */
+  --acc:#7B52D3; --acc-tx:#FFFFFF; --draw:#A398B2;
+  /* a result as a filled circle (the form strip): deep fills that a white letter reads 5:1 on */
+  --res-w:#15803D; --res-l:#C8333C; --res-d:#55628A; --res-tx:#FFFFFF;
+  --bar-you:#9AB0FF; --bar-them:#D3CADF; --bar-hi:#D3CADF; --bar-lo:#A398B2;
   /* type */
   --f-ui:'Archivo',system-ui,-apple-system,sans-serif;
   --f-num:'Barlow Condensed','Archivo',sans-serif;

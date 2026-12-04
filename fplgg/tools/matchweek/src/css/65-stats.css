@@ -1,6 +1,6 @@
 /* ===== stats surfaces: neutral, high contrast (Parker, 10 Oct 2026) =====
    "The purple background and the purple text and white is too hard to read at a glance. Stats need to be clear to
-   read. High contrast." The surfaces that carry numbers (the player sheet below its hero, the Matchup Stats tab,
+   read. High contrast." The surfaces that carry numbers (the player sheet below its hero, the Matchup page's folded stats,
    League > Stats) sit on a near-black neutral: cards on --st-card, numbers in white, labels in a light neutral grey,
    purple only on tabs and active states, never as a background behind a number or as the colour of a number. Values
    that carry meaning use green, amber and red (the points chips, the difficulty bar, the rating badge). Everything
@@ -18,7 +18,7 @@
    already written against --card, --top, --tx3 and the rest change colour without a change of markup */
 .sheet.sk-player,
 main.lgx-stats,main.lgx-players,
-.md-stats,.md-rks,.md-tiles2,.card:has(> .md-tiles2),.card:has(> .md-cl){
+.md-stats{
   --base:var(--st-base);--bar:var(--st-base);--card:var(--st-card);--raised:var(--st-raised);--top:var(--st-top);
   --hair:var(--st-hair);--line:var(--st-line);
   --tx:var(--st-num);--tx2:var(--st-num2);--tx3:var(--st-lab);--tx4:var(--st-lab2);--you:var(--st-you);--num2:var(--st-num2)
@@ -27,7 +27,6 @@ main.lgx-stats,main.lgx-players,
 .sheet.sk-player .ps-bd b.xv,.sheet.sk-player .ps-bd.hd b.xv,.sheet.sk-player .ps-ml .xp{color:var(--st-num2)}
 .sheet.sk-player .ps-cell b small,.sheet.sk-player .ps-lp em{color:var(--st-lab)}
 .sheet.sk-player .ps-rating span em.up{color:var(--st-win)} .sheet.sk-player .ps-rating span em.dn{color:var(--st-red)}
-.md-tiles2 .md-t2 b,.md-bgr > b{color:var(--st-num)}
 main.lgx-stats .lg-rank .r b,main.lgx-stats .lg-mt .st b,main.lgx-stats .lg-chart .ro span b{color:var(--st-num)}
 main.lgx-stats .lg-mt .star i{color:var(--st-lab)}
 main.lgx-stats .lg-pick.on span{color:var(--st-num)}

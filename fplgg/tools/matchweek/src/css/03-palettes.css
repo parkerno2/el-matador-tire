@@ -1,0 +1,167 @@
+/* ===== The trial palettes (4 Dec 2026): html[data-pal="royal"|"graphite"|"matchnight"] =====
+   Parker picks one from screenshots. With no attribute nothing in this file applies and the app looks as it always
+   has. The attribute is set before first paint by the inline script in index.template.html (?pal=<name> sets and
+   remembers it, ?pal= or ?pal=off clears it). Each palette redefines every token of 01-tokens.css; the eight team
+   colours of each palette live in src/palette.js. The contrast rules of DESIGN.md hold in every palette
+   (tests/app-palettes.js checks every text token on every surface; the audit runs with --pal <name>).
+   The rules after the tokens are the colour rules a palette brings, and they apply under the attribute only:
+   the accent is for what you tap or select, a number is white or the quiet number, green, red, amber and gold keep
+   their meaning, a team colour is a crest rim, a dot or a 3 px edge and never a glow, a gradient or the pitch.
+   Not in here: Matchday (20-matchday.css), which has its own redesign. Every selector starts at html[data-pal], so a
+   rule here outranks the rule it replaces wherever this file sits in the bundle (65-stats.css stays last). */
+
+/* ---------- A. Royal Night: ink indigo, one iris violet for controls ---------- */
+html[data-pal="royal"]{
+  --base:#0C091A; --card:#151327; --raised:#1E1B33; --top:#282540; --line:#363355; --hair:#1E1B33; --bar:#100D20;
+  --tx:#FFFFFF; --tx2:#CBC9E3; --tx3:#A7A4C6; --tx4:#9390B4; --num2:#CBC9E3;
+  --p900:#151327; --p700:#5A45D6; --p500:#6E56F0; --p300:#B5AAFF; --p100:#CBC9E3;
+  --b700:#6E56F0; --b500:#6E56F0; --b300:#FFFFFF; --cyan:#04F5FF;
+  --logo:linear-gradient(90deg,#6E56F0,#6E56F0);
+  --live:#3FDC8C; --win:#3FDC8C; --loss:#FF9E9C; --doubt:#FFC24A; --gold:#FFD23F;
+  --live-bg:#152F2F; --win-bg:#152F2F; --loss-bg:#2E1E2C; --doubt-bg:#382A23; --gold-bg:#382D21;
+  --you:#FFFFFF; --opp:#CBC9E3;
+  --acc:#6E56F0; --acc-tx:#FFFFFF; --draw:#B5B3CF;
+  --bar-you:#8F7DFF; --bar-them:#6A678C; --bar-hi:#CBC9E3; --bar-lo:#66638A;
+  --pal-hi:#CBC9E3; --pal-lo:#66638A; --lc-rim:#6E56F0; --pal-scrim:12,9,26;
+  --acc-ct:#FFFFFF; --acc-ct-tx:#0C091A;
+  --res-w:#15803D; --res-l:#C8333C; --res-d:#55628A; --res-tx:#FFFFFF;
+}
+/* ---------- B. Graphite: neutral near-black, chalk-white controls ---------- */
+html[data-pal="graphite"]{
+  --base:#0B0C0E; --card:#151619; --raised:#1E2024; --top:#282B30; --line:#2E3137; --hair:#1E2024; --bar:#101113;
+  --tx:#F5F6F7; --tx2:#CDD1D7; --tx3:#A3A8B0; --tx4:#8F949D; --num2:#CDD1D7;
+  --p900:#151619; --p700:#C9CCD1; --p500:#F2F3F5; --p300:#F2F3F5; --p100:#CDD1D7;
+  --b700:#F2F3F5; --b500:#F2F3F5; --b300:#F5F6F7; --cyan:#04F5FF;
+  --logo:linear-gradient(90deg,#F2F3F5,#F2F3F5);
+  --live:#3DDB86; --win:#3DDB86; --loss:#FF9D97; --doubt:#FFC04D; --gold:#FFD23F;
+  --live-bg:#143124; --win-bg:#143124; --loss-bg:#2D2021; --doubt-bg:#372C19; --gold-bg:#373017;
+  --you:#F5F6F7; --opp:#CDD1D7;
+  --acc:#F2F3F5; --acc-tx:#0B0C0E; --draw:#B3B8C0;
+  --bar-you:#F2F3F5; --bar-them:#7A7F88; --bar-hi:#CDD1D7; --bar-lo:#62666E;
+  --pal-hi:#CDD1D7; --pal-lo:#62666E; --lc-rim:#F2F3F5; --pal-scrim:11,12,14;
+  --acc-ct:#0B0C0E; --acc-ct-tx:#F5F6F7;
+  --res-w:#15803D; --res-l:#C8333C; --res-d:#55628A; --res-tx:#FFFFFF;
+}
+/* ---------- C. Matchnight: broadcast navy, white as the one signal. The app's palette (Parker, 4 Dec 2026: "I like 3
+   a lot but I don't like the light blue"; of electric blue, white and violet he picked white) ---------- */
+html[data-pal="matchnight"]{
+  --base:#06102A; --card:#0B1A3F; --raised:#12244F; --top:#1A2E5E; --line:#22386E; --hair:#12244F; --bar:#081435;
+  --tx:#FFFFFF; --tx2:#C9D4F0; --tx3:#A9B7DD; --tx4:#91A0CA; --num2:#C9D4F0;
+  --p900:#0B1A3F; --p700:#C9D4F0; --p500:#F2F5FA; --p300:#FFFFFF; --p100:#C9D4F0;
+  --b700:#F2F5FA; --b500:#F2F5FA; --b300:#FFFFFF; --cyan:#04F5FF;
+  --logo:linear-gradient(90deg,#FFFFFF,#FFFFFF);
+  --live:#4BE394; --win:#4BE394; --loss:#FFA8A7; --doubt:#FFC85A; --gold:#FFD23F;
+  --live-bg:#12363D; --win-bg:#12363D; --loss-bg:#29253C; --doubt-bg:#333133; --gold-bg:#33332E;
+  --you:#FFFFFF; --opp:#C9D4F0;
+  --acc:#F2F5FA; --acc-tx:#06102A; --draw:#B2BFE1;
+  --bar-you:#F2F5FA; --bar-them:#6F82B5; --bar-hi:#C9D4F0; --bar-lo:#56679A;
+  --pal-hi:#C9D4F0; --pal-lo:#56679A; --lc-rim:#FFFFFF; --pal-scrim:6,16,42;
+  --acc-ct:#06102A; --acc-ct-tx:#FFFFFF;
+  --res-w:#15803D; --res-l:#C8333C; --res-d:#55628A; --res-tx:#FFFFFF;
+}
+
+/* ---------- the rules a palette brings (every palette; tokens only) ---------- */
+/* the Plate cards do not change: the tiers' own tokens stay what they are whatever the palette says */
+:where(html[data-pal]) .fc{--tx:#FFFFFF}
+
+/* chrome: flat page colour in the bars, no purple wash behind a page title */
+html[data-pal] .phead{background:var(--base)!important}
+html[data-pal] .phead .lg-wm,html[data-pal] .tm-wm,html[data-pal] .tm-pwm,html[data-pal] .tm-sheen,html[data-pal] .ms-sheen,html[data-pal] .ms-wm,html[data-pal] .glow{display:none!important}
+html[data-pal] .pills{background:rgba(var(--pal-scrim),.86)}
+html[data-pal] .pb.pj{background:rgba(var(--pal-scrim),.85)}
+html[data-pal] .nav{background:rgba(var(--pal-scrim),.94)}
+html[data-pal] .sheet .sheet-x{background:rgba(var(--pal-scrim),.72)}
+html[data-pal] body::before{background:rgba(var(--pal-scrim),.92)}
+html[data-pal] .id-save{background:linear-gradient(180deg,rgba(var(--pal-scrim),0) 0%,rgba(var(--pal-scrim),.94) 22%)}
+html[data-pal] .intro{background:rgba(var(--pal-scrim),.74)}
+html[data-pal] .ps-own{background:rgba(var(--pal-scrim),.68)}
+html[data-pal] .abar .pt .cr,html[data-pal] .phead .ttl .cr,html[data-pal] .tm-crest,html[data-pal] .tm-pkc{filter:none}   /* no drop shadow under a crest */
+
+/* the accent: what you tap or select, with the palette's own text on it */
+html[data-pal] .btn:not(.ghost):not(.line):not(.danger),html[data-pal] .pills .on,html[data-pal] .lg-mets button.on,html[data-pal] .ar-jump,html[data-pal] .fcta-go,html[data-pal] .vn-play{color:var(--acc-tx)}
+html[data-pal] .ftag-malcolm{background:var(--top);color:var(--tx)}   /* a label, not a control */
+html[data-pal] .pills .on .ct{background:var(--acc-ct);color:var(--acc-ct-tx)}
+html[data-pal] .nav .on svg,html[data-pal] .btn:not(.ghost):not(.line):not(.danger) svg{stroke:var(--acc-tx)}
+html[data-pal] .vn-play{box-shadow:none}
+html[data-pal] .vn-play.on{background:var(--acc-tx);color:var(--acc)}
+html[data-pal] .mini-play svg{fill:var(--acc-tx)}
+html[data-pal] :focus-visible{outline-color:var(--tx)}
+
+/* "you" is a tag and a team-colour edge, never a colour of its own: the highlighted rows sit on the raised surface */
+html[data-pal] .lg-tr.you,html[data-pal] .at-tr.you{background:var(--raised)}
+html[data-pal] .lg-tr.you::before{width:3px;background:var(--tc,var(--tx))}
+html[data-pal] .lg-mr.you,html[data-pal] .lg-lk.you{background:var(--raised)}
+html[data-pal] .lg-mt.you{border-color:var(--tx3)}
+html[data-pal] .ps-ml.cur,html[data-pal] .ps-fl.cur{background:color-mix(in srgb,var(--tx) 5%,transparent)}
+html[data-pal] .ps-own.fa{background:var(--raised);border-color:var(--line)}
+
+/* bars: neutral, never a team colour; yours takes the bar accent */
+html[data-pal] .lg-tr .tb i,html[data-pal] .lg-odds .bar i,html[data-pal] .lg-odds .r.baha .bar i{background:var(--bar-hi)}
+html[data-pal] .lg-tr.you .tb i,html[data-pal] .lg-odds .r.you .bar i{background:var(--bar-you)}
+html[data-pal] .lg-mr .lane{--c:var(--bar-hi)}
+html[data-pal] .lg-mr.you .lane{--c:var(--bar-you)}
+html[data-pal] .lg-prog .bar i{background:var(--bar-hi)}
+html[data-pal] .lg-prog .bar i.cur{background:var(--bar-you);opacity:1}
+html[data-pal] .fsb-wl b.n,html[data-pal] .gs-win b.n,html[data-pal] .ms-wbl b.n,html[data-pal] .ms-sc b.n{color:var(--tx)!important}   /* the figure beside a bar is a number: white */
+
+/* a number is white or the quiet number, a kicker is the quiet label: never the accent */
+html[data-pal] .ps-bd b.xv,html[data-pal] .ps-bd.hd b.xv,html[data-pal] .ps-ml .xp,html[data-pal] .ms-rx{color:var(--num2)}
+html[data-pal] .ms-ch .dl.xpe{fill:var(--num2)}
+html[data-pal] .ms-ch .ln.xpe{stroke:var(--tx3)} html[data-pal] .ms-ch circle.xpe{fill:var(--tx3)} html[data-pal] .ms-lg i.xpe{border-top-color:var(--tx3)}
+html[data-pal] .tm-dgw,html[data-pal] .lg-dn,html[data-pal] .ar-kd,html[data-pal] .arm-st em,html[data-pal] .ar-rip.top,html[data-pal] .far-t .ar-st.run,html[data-pal] .arm-num em,html[data-pal] .far-t .ar-st,html[data-pal] .ar-st{color:var(--tx3)}
+html[data-pal] .at-th button.on{color:var(--tx);border-bottom-color:var(--acc)}
+html[data-pal] .tm-xb,html[data-pal] .tm-xleg i.b{background:var(--bar-them)}
+html[data-pal] .tm-xc.on .tm-xb{background:var(--bar-you)}
+html[data-pal] .tm-xc.live .tm-xb{background:repeating-linear-gradient(135deg,var(--bar-them) 0 4px,color-mix(in srgb,var(--bar-them) 55%,var(--card)) 4px 8px)}
+
+/* surfaces: flat, no purple or blue tints and no decoration gradients */
+html[data-pal] .lg-tbl-hd{background:var(--raised)}
+html[data-pal] .lg-tbl-hd::before{display:none}
+html[data-pal] .lg-motm-top{background:var(--card)}
+html[data-pal] .lg-key .k-rg{background:color-mix(in srgb,var(--tx2) 25%,transparent)}
+html[data-pal] .lg-grid .tm::after{background:linear-gradient(90deg,var(--card) 30%,transparent)}
+html[data-pal] .lg-mrow.cur{background:var(--raised)}
+html[data-pal] .lg-pips .pip.prov i{background:repeating-linear-gradient(90deg,var(--bar-hi) 0 6px,var(--bar-lo) 6px 9px)}
+html[data-pal] .lg-pips .pip.done i{background:var(--bar-hi)}
+html[data-pal] .lg-pot .p4{background:var(--bar-hi)} html[data-pal] .lg-pot .p5{background:var(--bar-lo)}
+html[data-pal] .lg-mkt .dial{background:conic-gradient(var(--bar-hi) calc(var(--v) * 1%),var(--top) 0)}
+html[data-pal] .mn-ic{background:var(--raised)}
+html[data-pal] .ps-hero{background:var(--base)}
+html[data-pal] .ps-beam{display:none}
+
+/* a team's colour: the crest, a dot, a 3 px edge and the header of its own page; one green pitch everywhere */
+html[data-pal] .tm-head .phead{background:color-mix(in srgb,var(--tc-acc) 9%,var(--base))!important;box-shadow:inset 0 3px 0 var(--tc-acc)}
+html[data-pal] .tm-pitch{--s1:#1A4029!important;--s2:#1D472D!important;--mk:rgba(255,255,255,.17)!important;--edge:rgba(255,255,255,.12)!important}
+html[data-pal] .ms-hd{background:color-mix(in srgb,var(--card) 100%,transparent)!important}
+html[data-pal] .ms-hd .k{color:var(--tx3)!important}
+html[data-pal] .ms-band,html[data-pal] .mn-band{height:3px}
+html[data-pal] .ms-pitch{background:repeating-linear-gradient(180deg,#1A4029 0 44px,#1D472D 44px 88px);border-color:rgba(255,255,255,.12)}
+html[data-pal] .tm-pk::before{display:none}
+html[data-pal] .tm-pk{box-shadow:inset 0 3px 0 var(--pkg)}
+
+/* the Feed and the articles: the match bubbles, the booth's cards and the drafts sit on the palette's surfaces (the
+   tabloid cards keep their own print colours and each voice keeps the ring around its face) */
+html[data-pal] .fmb,html[data-pal] .fpc.v-malcolm,html[data-pal] .fvh-malcolm,html[data-pal] .show-player{background:var(--raised)}
+html[data-pal] .fmb.ft .fmb-hd,html[data-pal] .fmb-hd.ftg,html[data-pal] .far-k,html[data-pal] .far-k.dr{background:var(--top)}
+html[data-pal] .far-k.dr em,html[data-pal] .fcp-who{color:var(--tx2)}
+html[data-pal] .fsb-sc i{background:var(--line)}
+html[data-pal] .frx-b.on{background:var(--top)}
+html[data-pal] .ar-gw{background:var(--top);box-shadow:inset 0 0 0 1px var(--line)}
+html[data-pal] .arm-sb,html[data-pal] .arm-star,html[data-pal] .arm-num,html[data-pal] .ar-draft,html[data-pal] .ar-draft.wip,html[data-pal] .ar-rev,html[data-pal] .ar-com,html[data-pal] .far.ar-dr,html[data-pal] .id-ok,html[data-pal] .id-tm.on,html[data-pal] .id-ch.on,html[data-pal] .mn-teams button.on{background:var(--raised)}
+html[data-pal] .arm-star:active{background:var(--top)}
+html[data-pal] .arm-star .fc-i{box-shadow:0 0 0 2px var(--line)}
+html[data-pal] .arm-num,html[data-pal] .ar-draft,html[data-pal] .ar-draft.wip{box-shadow:inset 0 0 0 1px var(--line)}
+html[data-pal] .arm-tag.pred{box-shadow:inset 0 0 0 1.5px var(--tx3)}
+html[data-pal] .ar-dot{box-shadow:none}
+html[data-pal] .ar-rev,html[data-pal] .far.ar-dr,html[data-pal] .id-ok{border-color:var(--line)}
+
+/* the Gameweek Show: its cards and its stage on the palette's surfaces, the play buttons dark on white as before */
+html[data-pal] .fgs,html[data-pal] .md-show,html[data-pal] .md-showc{background:var(--raised);box-shadow:none}
+html[data-pal] .fgs::before,html[data-pal] .md-show::before,html[data-pal] .md-showc::before,html[data-pal] .gs-bg::before{display:none}
+html[data-pal] .gs{background:var(--base);--ga:var(--bar-you);--gb:var(--bar-them);box-shadow:0 0 0 100vmax rgba(var(--pal-scrim),.92)}
+html[data-pal] .gs-bg{background:var(--base)}
+html[data-pal] .gs-av,html[data-pal] .fgs-av,html[data-pal] .md-show-av,html[data-pal] .md-showc-av{background:var(--top);border-color:var(--line)}
+html[data-pal] .fgs-play,html[data-pal] .md-show-p,html[data-pal] .md-showc-play,html[data-pal] .fst-play{color:var(--base)}
+html[data-pal] .gs-hdt em,html[data-pal] .gs-foot,html[data-pal] .gs-k,html[data-pal] .gs-by,html[data-pal] .gs-fxn em,html[data-pal] .gs-mg,html[data-pal] .gs-xih em,html[data-pal] .gs-dn,html[data-pal] .gs-ser,html[data-pal] .fgs-k,html[data-pal] .fgs-by,html[data-pal] .md-show-t .sub,html[data-pal] .md-showc-k,html[data-pal] .md-showc-sub{color:var(--tx2)}
+html[data-pal] .gs-foot #gs-src,html[data-pal] .gs-fxn b i,html[data-pal] .gs-fxw i,html[data-pal] .gs-wl,html[data-pal] .gs-stats em,html[data-pal] .gs-pk,html[data-pal] .gs-pred b i,html[data-pal] .fgs-c i,html[data-pal] .md-showc-c i{color:var(--tx3)}
+html[data-pal] .gs-form .d{background:var(--line)}
