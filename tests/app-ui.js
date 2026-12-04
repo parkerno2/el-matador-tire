@@ -154,7 +154,7 @@ check('the header: name, club, nation, position and the next fixture; the rating
   const live = mk({ D: { gw: 6, cf: past.concat([Object.assign({}, fx, { Started: 'TRUE', Mins: '63', 'Home goals': '2', 'Away goals': '1' })]), gwsByGw: {} } }).factChips(x);
   check('the fixture chip while his match is on: the minute, marked live', /<span class="ps-fc ps-nx live"[^>]*><em>63’<\/em>/.test(live.replace(/\[LEE\]LEE<i>H<\/i>/, '')), live);
   const ft = mk({ D: { gw: 6, cf: past.concat([Object.assign({}, fx, { Started: 'TRUE', Finished: 'TRUE', Mins: '90', 'Home goals': '2', 'Away goals': '1' })]), gwsByGw: {} } }).factChips(x);
-  check('at full time: the score from his side', /<em>FT 2–1<\/em>/.test(ft), ft);
+  check('at full time: the score from his side', /<em>FT 2-1<\/em>/.test(ft), ft);
   const blank = mk({ D: { gw: 6, cf: past.concat([Object.assign({}, fx, { GW: 7 })]), gwsByGw: {} } }).factChips(x);
   check('a blank gameweek: the next one, named', /<span class="ps-fc ps-nx" title="LEE \(home\), gameweek 7">GW7 \[LEE\]LEE/.test(blank), blank);
   const sc = Pm.seasonCard(x);
