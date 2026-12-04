@@ -1,5 +1,7 @@
 /* ===== shared components ===== */
-#app{min-height:100vh;padding-bottom:calc(var(--nav-h) + var(--safe-b) + 24px)}
+/* the page is as tall as the screen that is showing (dvh), never the tallest it could be (vh): with 100vh a short page
+   in Safari scrolled by exactly the toolbar's height, and that scroll collapsed the toolbar and shifted the bottom bar */
+#app{min-height:100vh;min-height:100dvh;padding-bottom:calc(var(--nav-h) + var(--safe-b) + 24px)}
 
 /* app bar: the page's one top row, the title then the state pill, search and your crest (11 Oct 2026) */
 .abar{position:relative;z-index:3;display:flex;align-items:center;gap:8px;padding:calc(10px + var(--safe-t)) 16px 8px;min-height:calc(58px + var(--safe-t))}
@@ -7,6 +9,11 @@
 .abar .pt .cr{flex:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.3))}
 .abar .pt-t{margin:0;font-size:26px;font-weight:800;letter-spacing:-.01em;line-height:1.1;color:var(--tx);white-space:nowrap}
 @media (max-width:374px){.abar .pt-t{font-size:23px}}
+/* the title is never run under the state pill (4 Dec 2026: at 360 and 375 px "My team" and "League" sat under it on the
+   sub-pages, whose row also leads with a crest): the row closes up on a phone, and under 390 px the leading crest
+   gives way; your own crest stays at the end of the row */
+@media (max-width:429px){.abar,.abar .pt{gap:6px}.abar .pt .cr svg{width:26px;height:28px}}
+@media (max-width:389px){.abar .pt .cr{display:none}}
 .abar .sp{margin-left:auto}
 .abar .ib{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;flex:none}
 .abar .ib svg{stroke:var(--tx2)}
@@ -198,7 +205,7 @@
 @keyframes lands{from{opacity:0;transform:translateY(3px)}}
 @keyframes sk{0%{background-position:200% 0}100%{background-position:-200% 0}}
 .boot .mwm{margin-top:6px}
-.boot{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:var(--tx3);font-size:13px}
+.boot{min-height:100vh;min-height:100dvh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;color:var(--tx3);font-size:13px}
 .boot .bar{width:120px;height:3px;border-radius:2px;background:var(--top);overflow:hidden}
 .boot .bar i{display:block;width:40%;height:100%;background:var(--logo);animation:bt 1s ease-in-out infinite alternate}
 @keyframes bt{from{transform:translateX(-20%)}to{transform:translateX(170%)}}
@@ -209,7 +216,9 @@
 .demo-tag{margin:10px var(--gutter) 0;padding:7px 11px;border-radius:var(--r-l);background:var(--raised);border:1px solid var(--line);color:var(--tx3);font-size:12px;line-height:1.35;display:flex;gap:8px;align-items:baseline}
 .demo-tag b{color:var(--p100);font-weight:700;letter-spacing:.02em;text-transform:uppercase;font-size:11px;white-space:nowrap}
 
-/* bottom bar */
+/* bottom bar: fixed to the bottom of the screen, its height the bar plus the home indicator's inset (--safe-b), so it
+   never depends on the viewport's height. It stays put because the page cannot rubber-band (html, 01-tokens.css), a
+   short page no longer scrolls (#app above) and a redraw that moved nothing scrolls nothing (src/sheets/lock.js). */
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:40;height:calc(var(--nav-h) + var(--safe-b));padding:8px 6px var(--safe-b);display:flex;justify-content:space-around;align-items:flex-start;
   background:rgba(18,13,24,.92);-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);border-top:1px solid var(--hair)}
 .nav a{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--tx3);width:80px;min-height:52px}
@@ -247,7 +256,7 @@
 .toast.in{transform:translate(-50%,0);opacity:1}
 
 /* desktop: keep the phone column centred */
-@media (min-width:700px){#app{max-width:560px;margin:0 auto;border-left:1px solid var(--hair);border-right:1px solid var(--hair);min-height:100vh}
+@media (min-width:700px){#app{max-width:560px;margin:0 auto;border-left:1px solid var(--hair);border-right:1px solid var(--hair);min-height:100vh;min-height:100dvh}
   .nav{left:50%;right:auto;width:560px;margin-left:-280px}}
 
 /* team names that may take two lines split evenly ("In It to / McGinn It", never a lone "It") */

@@ -136,6 +136,7 @@
 .tm-lsc b{color:var(--tx)}
 .tm-lmeta img.crest{margin:-2px 0}
 .tm-lsc img.crest{vertical-align:-3px;margin-right:3px}
+.tm-lsc img.crest{display:inline-block;width:14px;object-fit:contain}   /* on the score's own line, before the club (as a block, the img default here, it sat alone above it); its width is kept before it loads, so the row does not shift */
 .tm-lr.off img{opacity:.55} .tm-lr.off .fc-i .ini{color:var(--tx3)}   /* a subbed-off row dims its picture; its words and the initials fallback keep their contrast in a quieter colour */
 .tm-lr.off .tm-lm b,.tm-lr.off .tm-lsc b{color:var(--tx3)} .tm-lr.off .sub,.tm-lr.off .tm-lsc{color:var(--tx4)} .tm-lr.off .tm-lslot,.tm-lr.off .tm-lpts,.tm-lr.off .tm-lsc .n{color:var(--num2)} .tm-lr.off .tm-lpts.live{color:var(--live)}
 /* the number alone, no pill (Parker, 8 Oct 2026): his projection muted, live points green, banked points bold */
@@ -158,7 +159,7 @@
 .tm-sq+.tm-sgh,.tm-txl+.tm-sgh{margin-top:14px}
 .tm-sr,.tm-far{align-items:flex-start;padding:12px}
 .tm-sm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.tm-sn{display:flex;align-items:center;gap:6px;min-width:0}
+.tm-sn{display:flex;align-items:center;flex-wrap:wrap;gap:3px 6px;min-width:0}   /* a long chip goes under the name, which is never cut (360 px: "Delap" lost 4 px beside SUSPENDED) */
 .tm-sn b{font-size:14px}
 .tm-sn .chip{flex:none}
 .tm-sm>.sub{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
@@ -300,6 +301,7 @@
 .tm-axv{font:700 13px var(--f-num);fill:var(--tx)}
 .tm-star{display:flex;gap:14px;padding:14px;align-items:center}
 .tm-starc{flex:none;width:112px}
+.tm-starc .plate{width:100%!important}   /* the Plate follows its column: at 360 px it was 112 px in a 96 px column and ran into the list beside it */
 .tm-stari{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
 .tm-starn{font-size:18px;line-height:1.2}
 .tm-starv{font-size:13px;color:var(--tx2)}

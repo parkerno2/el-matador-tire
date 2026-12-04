@@ -169,6 +169,48 @@
 .ps-tot div{display:flex;flex-direction:column;gap:2px;min-width:0}
 .ps-tot b{font-size:22px;line-height:1}
 .ps-tot span{font-size:11px;color:var(--tx3)}
+/* FPL-app parity (4 Dec 2026, player-parity.js): the match log's stat line and FPL's breakdown under a row, ICT in the
+   totals, All fixtures under the next five (a row per gameweek to GW38), the History tab (previous seasons) */
+.ps-ml .l3{grid-column:3/-1;display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 10px;margin-top:-5px}
+.ps-st{font-size:11px;font-weight:600;color:var(--tx3);white-space:nowrap}
+.ps-st b{font-size:13px;color:var(--num2)}
+.ps-ml.tap{cursor:pointer}
+.ps-ml .gw svg{display:block;margin-top:4px;transition:transform .18s ease}
+.ps-ml.open .gw svg{transform:rotate(90deg)}
+.ps-mlx{padding:0 0 2px;background:var(--bar);border-top:1px solid var(--hair)}
+.ps-mlx .ps-bd:first-child{border-top:0}
+.ps-mlx .ps-bd b.v{color:var(--num2)}
+.ps-mlx .ps-bd.tot{background:var(--raised)}
+.ps-bd.fxh{grid-template-columns:minmax(0,1fr)}
+.ps-bd.fxh span{font:800 11px/1 var(--f-ui);letter-spacing:.1em;text-transform:uppercase;color:var(--tx3)}
+.ps-tot .ict0{grid-column:1}
+.ps-allfx{margin-top:8px}
+.ps-allfx .ps-fbody{border-top:1px solid var(--hair)}
+.ps-fl{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;padding:10px 14px;border-top:1px solid var(--hair)}
+.ps-fl:first-child,.ps-fl.hd + .ps-fl{border-top:0}
+.ps-fl.cur{background:rgba(122,149,255,.05)}
+.ps-fl .gw{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:36px}
+.ps-fl .fs{display:flex;flex-direction:column;gap:8px;min-width:0}
+.ps-fl.hd{padding:12px 14px 2px}
+.ps-fl.hd span{font:800 11px/1 var(--f-ui);letter-spacing:.1em;text-transform:uppercase;color:var(--tx3)}
+.ps-fl.hd .fs{flex-direction:row;justify-content:space-between}
+.ps-flf{display:grid;grid-template-columns:28px minmax(0,1fr) 32px;align-items:center;gap:10px;min-height:36px}
+.ps-flf .t{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ps-flf .nm{font-size:14px;line-height:1.3}
+.ps-flf.none .t{grid-column:2}
+.ps-flf.none b{font-size:14px;font-weight:600;color:var(--tx3)}
+.ps-fdr{display:inline-flex;align-items:center;justify-content:center;width:32px;height:28px;border-radius:7px;background:var(--fdb);color:var(--fdt)}
+.ps-fdr b{font-size:17px;line-height:1}
+.ps-fdr.fd-n{--fdb:color-mix(in srgb,var(--doubt) 26%,var(--card));--fdt:color-mix(in srgb,var(--doubt) 35%,#fff)}   /* 3 is amber here, as in the next five (kit.js fdrColor) */
+.ps-pr{display:grid;grid-template-columns:minmax(0,1fr) 40px 46px 26px 26px 26px;align-items:baseline;gap:4px 8px;padding:11px 14px;border-top:1px solid var(--hair)}
+.ps-pr:first-child,.ps-pr.hd + .ps-pr{border-top:0}
+.ps-pr > b{text-align:right;font-size:17px;line-height:1.1}
+.ps-pr > b.se{text-align:left;font-size:16px}
+.ps-pr.hd{padding:12px 14px 2px}
+.ps-pr.hd > *{font:800 11px/1 var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--tx3)}
+.ps-pr .l2{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:3px 10px;margin-top:2px}
+.ps-wait{margin:0 var(--gutter);padding:28px 18px;text-align:center;font-size:14px;color:var(--tx3);background:var(--card);border-radius:var(--r-l)}
+.empty .ps-retry{margin-top:12px}
 
 /* ratings */
 .ps-at{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}
@@ -301,6 +343,7 @@
 .ms-ro .sub{font-size:11px}
 .ms-rp{text-align:right;font-size:14px;color:var(--tx2)}
 .ms-rx{text-align:right;font-size:14px;color:var(--p300)}
+.ms-r.hd .ms-rp,.ms-r.hd .ms-rx{font-size:11px}   /* the header's three labels are one size (Pos and xP took the 14 px of their columns' figures) */
 .ms-r .gw{font-size:12px}
 .ms-wc{display:flex;flex-direction:column;align-items:flex-end}
 .ms-wc b{font-size:18px;line-height:1}
@@ -431,7 +474,7 @@
 .id-sl input::-webkit-slider-thumb{-webkit-appearance:none;width:26px;height:26px;border-radius:50%;background:#fff;border:3px solid var(--card);box-shadow:0 1px 4px rgba(0,0,0,.4)}
 .id-sl input::-moz-range-thumb{width:20px;height:20px;border-radius:50%;background:#fff;border:3px solid var(--card)}
 .id-hex{display:flex;align-items:center;gap:10px;font-size:12px;color:var(--tx2)}
-.id-hex input{flex:1;min-width:0;height:40px;padding:0 12px;border-radius:10px;background:var(--base);border:1px solid var(--line);color:#fff;font:500 14px/1 'JetBrains Mono',monospace;text-transform:uppercase}
+.id-hex input{flex:1;min-width:0;height:40px;padding:0 12px;border-radius:10px;background:var(--base);border:1px solid var(--line);color:#fff;font:500 16px/1 'JetBrains Mono',monospace;text-transform:uppercase}
 .id-hex input:focus{outline:none;border-color:var(--b300)}
 .id-hex i{width:40px;height:40px;border-radius:10px;flex:none;border:1px solid rgba(255,255,255,.14)}
 .id-sh{padding:14px;border-top:1px solid var(--top)}
@@ -463,7 +506,7 @@
 /* manager */
 .id-mg{padding:14px;display:flex;flex-direction:column;gap:14px}
 .id-nm{display:flex;flex-direction:column;gap:6px;font-size:12px;color:var(--tx2)}
-.id-nm input{height:44px;padding:0 12px;border-radius:10px;background:var(--base);border:1px solid var(--line);color:#fff;font:600 15px/1 var(--f-ui)}
+.id-nm input{height:44px;padding:0 12px;border-radius:10px;background:var(--base);border:1px solid var(--line);color:#fff;font:600 16px/1 var(--f-ui)}
 .id-nm input:focus{outline:none;border-color:var(--b300)}
 .id-ph{display:flex;align-items:center;gap:14px}
 .id-phi{flex:none;display:flex;width:56px;justify-content:center}
@@ -560,7 +603,7 @@
 .mn-foot{margin:16px 16px 0;text-align:center;font-size:11.5px;color:var(--tx4)}
 .mn-ht{padding:10px 60px 0 16px}
 .mn-ht h2{margin:2px 0 0;font-size:24px;font-weight:800}
-.mn-gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px;margin:0 var(--gutter)}
+.mn-gal{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px;margin:0 var(--gutter) 16px}   /* room under the last captions: the next card sat 4 px below them */
 .mn-gal figure{margin:0;display:flex;flex-direction:column;align-items:center;gap:8px;min-width:0}
 .mn-gal .plate{width:min(104px,100%)!important}
 .mn-gal figcaption{font-size:11px;line-height:1.35;color:var(--tx3);text-align:center}

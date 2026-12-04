@@ -17,7 +17,7 @@
 /* the scope: inside it every surface, text and hairline token is the neutral one, so the cards, tiles, rows and bars
    already written against --card, --top, --tx3 and the rest change colour without a change of markup */
 .sheet.sk-player,
-main.lgx-stats,
+main.lgx-stats,main.lgx-players,
 .md-stats,.md-rks,.md-tiles2,.card:has(> .md-tiles2),.card:has(> .md-cl){
   --base:var(--st-base);--bar:var(--st-base);--card:var(--st-card);--raised:var(--st-raised);--top:var(--st-top);
   --hair:var(--st-hair);--line:var(--st-line);

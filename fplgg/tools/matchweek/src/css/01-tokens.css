@@ -29,7 +29,10 @@
   color-scheme:dark;
 }
 *{box-sizing:border-box}
-html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--base)}
+/* The page never rubber-bands (4 Dec 2026, Parker on his iPhone: "the bottom bar on the screen pops up"). Safari reads
+   overscroll-behavior for the page from the root element only (the body's own value below does nothing there), so a
+   flick past either end bounced the whole page and carried the fixed bottom bar up with it. */
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--base);overscroll-behavior-y:none}
 body{margin:0;background:var(--base);color:var(--tx);font-family:var(--f-ui);font-size:14px;line-height:1.4;
   -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;overscroll-behavior-y:none;
   font-variant-numeric:tabular-nums}
@@ -43,6 +46,9 @@ img{display:block}
 body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
 img,svg,a{-webkit-user-drag:none;-webkit-touch-callout:none}
 input,textarea,select,[contenteditable]{-webkit-user-select:text;user-select:text;-webkit-touch-callout:default}
+/* iOS zooms the page into any field whose text is under 16 px and leaves it zoomed (4 Dec 2026: "sometimes when you
+   scroll, it zooms mistakenly"), so every typing field is 16 px or larger; a field's own rule may only go up from here */
+input,textarea,select{font-size:16px}
 .n{font-family:var(--f-num);font-variant-numeric:tabular-nums;letter-spacing:.005em}
 .wide{font-family:var(--f-ui);font-stretch:82%;font-weight:800;text-transform:uppercase;letter-spacing:.01em}
 .k{font-size:11px;letter-spacing:.1em;text-transform:uppercase;color:var(--tx3);font-weight:700}
