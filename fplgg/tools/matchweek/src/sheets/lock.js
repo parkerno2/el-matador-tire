@@ -13,7 +13,10 @@ export const locked = () => !!LOCK;
 export function pageY() { return LOCK ? LOCK.y : (window.scrollY || 0); }
 export function setPageY(y) {
   y = Math.max(0, Math.round(y || 0));
-  if (LOCK) { LOCK.y = y; document.body.scrollTop = y; } else scrollTo(0, y);
+  if (LOCK) { LOCK.y = y; document.body.scrollTop = y; }
+  /* a redraw that left the page where it was scrolls nothing: on an iPhone a scrollTo, even to the same place, stops a
+     flick in mid-air and wakes Safari's toolbar (4 Dec 2026) */
+  else if (Math.round(window.scrollY || 0) !== y) scrollTo(0, y);
 }
 export function lockPage() {
   if (LOCK) return LOCK.y;

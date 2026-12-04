@@ -152,7 +152,8 @@ function squadPanel(team) {
 }
 function clubGrid(team) {
   const clubs = [...new Set(squadOf(team).slice().sort((a, b) => (num(a.Slot) || 99) - (num(b.Slot) || 99)).map(p => p.Club))];
-  const gws = [0, 1, 2, 3, 4].map(i => D.gw + i).filter(g => g <= 38);
+  /* the next five start after the gameweek whose deadline has passed, as My team's own grid does (it showed the week just played) */
+  const g0 = D.dlPassed ? D.gw + 1 : D.gw, gws = [0, 1, 2, 3, 4].map(i => g0 + i).filter(g => g <= 38);
   if (!clubs.length || !gws.length) return '';
   const cell = (c, g) => {
     const fs = (D.cf || []).filter(x => num(x.GW) === g && (x.Home === c || x.Away === c));

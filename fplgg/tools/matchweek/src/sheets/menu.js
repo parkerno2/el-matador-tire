@@ -3,6 +3,7 @@ import * as UI from '../ui.js';
 import * as K from './kit.js';
 import { DEMO } from '../data/tabs.js';   /* the demo league (Q2): no classic app, the legal pages one folder up */
 import { PAY, POT, money } from '../pages/league/data.js';   /* the pot from league.json (ROADMAP C1) */
+import { usageHTML, usageWanted } from '../usage.js';   /* the commissioner's app opens per gameweek (4 Dec 2026) */
 
 const esc = UI.esc;
 
@@ -43,8 +44,9 @@ function mainView() {
     + '</div>'
     + UI.sh('Data') + '<div class="card mn-data"><div class="mn-fr"><div><b data-ago>Updated ' + ago() + '</b></div>'
     + '<button type="button" class="btn ghost mn-rf" data-refresh>' + UI.icon('refresh', 16, 'var(--tx)') + 'Refresh now</button></div></div>'
+    + '<div data-usage>' + usageHTML() + '</div>'
     + (DEMO ? '' : '<div class="card mn-classic"><a class="row tap mn-row" href="classic.html" target="_blank" rel="noopener"><span class="mn-ic">' + UI.icon('share', 18, 'var(--p300)') + '</span><span class="mn-rt"><b>Open the classic app</b></span>' + UI.icon('chev', 16, 'var(--tx3)') + '</a></div>')
-    + '<p class="mn-foot">' + (DEMO ? 'The Matchweek demo league. No ads, no analytics.' : 'Matchweek for El Matador Tire. No ads, no analytics.') + '</p>'
+    + '<p class="mn-foot">' + (DEMO ? 'The Matchweek demo league. No ads, no analytics.' : 'Matchweek for El Matador Tire. No ads. App opens are counted per gameweek, nothing personal.') + '</p>'
     + '<nav class="mn-legal" aria-label="Legal"><a href="' + (DEMO ? '../' : '') + 'privacy.html" target="_blank" rel="noopener">Privacy</a><i aria-hidden="true"></i><a href="' + (DEMO ? '../' : '') + 'terms.html" target="_blank" rel="noopener">Terms</a></nav></div>';
 }
 
@@ -84,7 +86,7 @@ function howView() {
     + UI.sh('League rules') + '<div class="card mn-ps">'
     + para('Format', '<p>Head to head over 38 gameweeks: 3 points for a win, 1 for a draw. Points for breaks ties. Waivers are open all season, with no transfer or injury restrictions. Claims go in on FPL Draft and run before each deadline, lowest in the table first; after the run, free agents are instant pickups until the deadline.</p>')
     + para('The data', '<p>Scores and lineups come from the FPL Draft API on a rolling refresh. The app re-reads them whenever you open it, every 5 minutes, and every 90 seconds during games.</p>')
-    + para('Privacy', '<p>No ads, no analytics. This phone remembers the team you follow and, if you signed in, your sign-in. A claimed team’s colours, crest, photo and display name are saved to the league’s Google Sheet, which anyone with the link can view. PINs are kept only as hashes on the league’s server.</p>')
+    + para('Privacy', '<p>No ads, no tracking. The app counts how many times it is opened each gameweek, one number with nothing personal attached. This phone remembers the team you follow and, if you signed in, your sign-in. A claimed team’s colours, crest, photo and display name are saved to the league’s Google Sheet, which anyone with the link can view. PINs are kept only as hashes on the league’s server.</p>')
     + '</div></div>';
 }
 
@@ -93,6 +95,7 @@ export default {
   render(arg) { return arg === 'how' ? howView() : mainView(); },
   mount(el, arg) {
     const root = el.querySelector('.mn-wrap'); if (!root || arg === 'how') return;
+    usageWanted(() => { const u = el.querySelector('[data-usage]'); if (u) u.innerHTML = usageHTML(); });
     root.addEventListener('click', e => {
       const t = e.target.closest('[data-team]');
       if (t && !t.disabled) {

@@ -1,7 +1,9 @@
 /* Player sheet: data-open="player:CODE" — owned players and free agents.
-   Hero = the locked Plate card under a spotlight; then Overview / Matches / Ratings. */
+   Hero = the locked Plate card under a spotlight; then Overview / Matches / History / Ratings (the FPL-app parts,
+   4 Dec 2026: player-parity.js). */
 import * as UI from '../ui.js';
 import * as K from './kit.js';
+import * as PP from './player-parity.js';
 import { DEMO, HOUSE } from '../data/tabs.js';   /* house ratings (ROADMAP C3, 9 Oct 2026): the demo and any league on them show no EA figure */
 
 const esc = UI.esc;
@@ -261,7 +263,7 @@ function nextFiveBlock(x) {
     cells.push('<div class="ps-n5" title="Difficulty ' + n + ' of 5, ' + K.FDRWORD[n] + '"><span class="sub">GW' + g + '</span><span class="ps-n5b">' + fs.map(f => K.cb(f.Home === club ? f.Away : f.Home, fs.length > 1 ? 22 : 30)).join('') + '</span><b>'
       + fs.map(f => (f.Home === club ? (fs.length > 1 ? 'H' : 'Home') : (fs.length > 1 ? 'A' : 'Away'))).join(' · ') + '</b><i style="background:' + K.fdrColor(n) + '"></i></div>');
   }
-  return UI.sh('Next five') + '<div class="ps-n5s">' + cells.join('') + '</div>';
+  return UI.sh('Next five') + '<div class="ps-n5s">' + cells.join('') + '</div>' + PP.allFixtures(x);
 }
 
 /* ---------- matches ---------- */
@@ -288,7 +290,6 @@ function events(r, pos) {
   for (let i = 0; i < Math.min(r.A, 4); i++) s += ASSIST;
   if (r.CS && r.Mins >= 60 && pos !== 'FWD') s += '<span class="ps-ev cs">CS</span>';
   if ((pos === 'GKP' || pos === 'DEF') && r.GC && r.Mins) s += '<span class="ps-ev gc">' + r.GC + ' conceded</span>';
-  if (pos === 'GKP' && r.Saves >= 3) s += '<span class="ps-ev gc">' + r.Saves + ' saves</span>';
   if (r.PS) s += '<span class="ps-ev cs">pen saved</span>';
   if (r.PM) s += '<span class="ps-ev rc">pen missed</span>';
   if (r.OG) s += '<span class="ps-ev rc">own goal</span>';
@@ -306,13 +307,20 @@ function matchesPanel(x) {
     const live = opp.some(o => o.live) || (g === D.gw && !fxFinished(r.Club));
     const name = opp.length ? opp.map(o => '<b>' + esc(K.clubName(o.o)) + '</b> <span class="sub">(' + (o.home ? 'H' : 'A') + ')</span>').join('<br>') : '<b>No match</b>';
     const resx = opp.filter(o => o.has).map(o => K.res(o.r, o.sc, o.live)).join(' ');
-    return '<div class="ps-ml' + (g === D.gw ? ' cur' : '') + '"><span class="gw sub">GW' + g + '</span><span class="bd">' + (opp.length ? opp.map(o => K.cb(o.o, opp.length > 1 ? 22 : 28)).join('') : '') + '</span>'
+    /* a row with FPL's breakdown (the Explain column) opens it under itself on a tap; the open ones stay open on a refresh */
+    const bd = PP.explainHTML(r), open = !!bd && PP.mlOpen(x.code, g);
+    return '<div class="ps-ml' + (g === D.gw ? ' cur' : '') + (bd ? ' tap' + (open ? ' open' : '') + '" data-ps-ml="' + g + '" role="button" tabindex="0" aria-expanded="' + open : '') + '"><span class="gw sub">GW' + g + (bd ? UI.icon('chev', 12, 'var(--tx3)') : '') + '</span><span class="bd">' + (opp.length ? opp.map(o => K.cb(o.o, opp.length > 1 ? 22 : 28)).join('') : '') + '</span>'
       + '<div class="mn"><div class="nm">' + name + '</div><div class="l2">' + resx + events(r, x.pos) + '<span class="xp">xP ' + K.f1(xp) + '</span></div></div>'
-      + '<span class="mi n">' + r.Mins + '’</span>' + K.pc(r.Pts, { dnp: !r.Mins && !live, live: live && r.Mins > 0, w: 36, h: 28 }) + '</div>';
+      + '<span class="mi n">' + r.Mins + '’</span>' + K.pc(r.Pts, { dnp: !r.Mins && !live, live: live && r.Mins > 0, w: 36, h: 28 }) + PP.statLine(r, x.pos) + '</div>'
+      + (bd ? '<div class="ps-mlx"' + (open ? '' : ' hidden') + '>' + bd + '</div>' : '');
   }).join('');
-  const tt = (l, v) => '<div><b class="n">' + v + '</b><span>' + l + '</span></div>';
+  const tt = (l, v, c) => '<div' + (c ? ' class="' + c + '"' : '') + '><b class="n">' + v + '</b><span>' + l + '</span></div>';
+  const X = PP.totalsExtra(rows, x.pos, x.prow);
   return UI.sh('Match log', { aside: K.plural(rows.length, 'gameweek') }) + '<div class="card ps-mls">' + list + '</div>'
-    + UI.sh('Season totals') + '<div class="card ps-tot">' + tt('points', T.pts) + tt('xP', K.f1(T.xp)) + tt('minutes', T.min) + tt('goals', T.g) + tt('assists', T.a) + tt('clean sheets', T.cs) + tt('conceded', T.gc) + '</div>';
+    + UI.sh('Season totals') + '<div class="card ps-tot">' + tt('points', T.pts) + tt('xP', K.f1(T.xp)) + tt('bonus', X.bonus) + tt('BPS', X.bps)
+    + tt('goals', T.g) + tt('assists', T.a) + tt('xG', X.xg) + tt('xA', X.xa)
+    + tt('minutes', T.min) + tt('clean sheets', T.cs) + tt('conceded', T.gc) + (X.sv !== null ? tt('saves', X.sv) : '')
+    + X.ict.map((c, i) => tt(esc(c[0]), c[1], i ? '' : 'ict0')).join('') + '</div>';
 }
 
 /* ---------- ratings ---------- */
@@ -371,14 +379,39 @@ export default {
     return hero(x)
       + '<div class="ps-id"><h2 class="wide ps-name" style="font-size:' + size + 'px">' + esc(nm) + '</h2>' + (webName(x.full, x.p.Player) ? '<div class="sub ps-web">' + esc(x.p.Player) + '</div>' : '') + factChips(x) + '</div>'
       + banner(x)
-      + K.tabs([['overview', 'Overview'], ['matches', 'Matches'], ['ratings', 'Ratings']], 'overview')
+      + K.tabs([['overview', 'Overview'], ['matches', 'Matches'], ['history', 'History'], ['ratings', 'Ratings']], 'overview')
       + K.panel('overview', seasonCard(x) + formBlock(x) + nextFiveBlock(x) + thisMatch(x) + gwBlock(x) + moreBlock(x), true)
-      + K.panel('matches', null) + K.panel('ratings', null)
+      + K.panel('matches', null) + K.panel('history', null) + K.panel('ratings', null)
       + '<div class="sk-end"></div>';
   },
   mount(el, arg) {
     const x = () => resolve(arg);
-    K.wireTabs(el, { matches: () => matchesPanel(x()), ratings: () => ratingsPanel(x()) });
+    /* the History tab asks the web app once per player; the answer is drawn into the panel when it lands */
+    const past = retry => { const p = el.querySelector('[data-panel="history"]'), y = x(); if (p && p.dataset.done && y) p.innerHTML = PP.historyPanel(y, () => past(), retry); };
+    K.wireTabs(el, { matches: () => matchesPanel(x()), history: () => PP.historyPanel(x(), () => past()), ratings: () => ratingsPanel(x()) });
+    /* a match-log row with FPL's breakdown opens it (a tap, Enter or Space); the All fixtures fold remembers being open
+       (the fold handler below toggles it); the History tab's Try again asks once more. Wired once per sheet element by
+       a property, as the folds are (#36) */
+    if (!el.__psPar) {
+      el.__psPar = 1;
+      const tog = row => {
+        const on = row.getAttribute('aria-expanded') !== 'true', body = row.nextElementSibling;
+        row.setAttribute('aria-expanded', String(on)); row.classList.toggle('open', on);
+        if (body && body.classList.contains('ps-mlx')) body.hidden = !on;
+        PP.mlOpen(arg, row.getAttribute('data-ps-ml'), on);
+      };
+      el.addEventListener('click', e => {
+        const fx = e.target.closest('.ps-allfx [data-ps-fold]');
+        if (fx) { setTimeout(() => PP.fxOpen(arg, fx.getAttribute('aria-expanded') === 'true'), 0); return; }
+        if (e.target.closest('[data-ps-past]')) { past(true); return; }
+        const row = e.target.closest('[data-ps-ml]'); if (row) tog(row);
+      });
+      el.addEventListener('keydown', e => {
+        if (e.key !== 'Enter' && e.key !== ' ') return;
+        const row = e.target && e.target.matches && e.target.matches('[data-ps-ml]') ? e.target : null;
+        if (row) { e.preventDefault(); tog(row); }
+      });
+    }
     /* the folded cards (the projection row, More): a tap opens or closes the body. The once-only guard is a property,
        never a data-ps-fold attribute on the sheet: that made closest('[data-ps-fold]') match the sheet itself for every
        other tap (a tab, a match row) and throw on .ps-fold (BUGS.md #36) */
