@@ -229,6 +229,8 @@ export function plateMini(p, w = 70, opt = {}) {
 export const club = c => clubName ? clubName(c) : c;
 export const badge = (c, px = 18) => badgeImg ? badgeImg(c, px) : '';
 export const flag = (nat, px = 12) => flagImg ? flagImg(nat, px) : '';
+/* the address of a nation's flag: the app's own file (core's flagUrls: icons/flags/<code>.svg first) */
+export const flagSrc = nat => (typeof flagUrls === 'function' ? flagUrls(nat)[0] : '') || '';
 /* list views carry a text chip in the same three colours as the badge: green SUB ON, amber LIKELY SUB or the chance,
    red OUT (subChip for a sub state, statusChip for availability) */
 export const statusChip = p => {

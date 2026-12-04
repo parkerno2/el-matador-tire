@@ -12,6 +12,7 @@ import { installReadTab, readMeta, staleInfo, matchOn, dataSource, dataReport, D
 import { lockPage, unlockPage, pageY, setPageY, locked } from './sheets/lock.js';
 import { swapHTML } from './swap.js';   /* a redraw keeps the pictures that had loaded (Parker, 11 Oct 2026: photos disappearing on live refreshes) */
 import { showIntro } from './intro.js';   /* the one-time intro on a device that has never used the app (P1, 11 Oct 2026) */   /* the page behind a sheet: locked in place, back exactly where it was */
+import { countOpen } from './usage.js';   /* one anonymous hit per app open, per gameweek (4 Dec 2026) */
 if (!DEMO && !PREVIEW) installErrorReporting();   /* the demo has no backend to report to; the preview keeps its errors out of the league's count */
 installReadTab();
 /* the demo league (Q2): nobody is signed in, whatever an older page on this origin left in localStorage; the engine's
@@ -175,7 +176,7 @@ export function reload(quiet) {
   BUSY = true;
   const meta = readMeta();   /* the Meta tab's refresh time, read alongside the data; never holds up the first paint */
   meta.then(t => { D.updated = t || 0; if (D.ro && D.ro.length && !RENDERING && !!document.querySelector('#app > .stale') !== !!staleBanner()) render({ keepScroll: true }); });
-  return loadData(quiet).then(() => { BUSY = false; flushErrors(); render({ keepScroll: true }); showIntro(FRESH); if (STACK.length) refreshSheet(); scheduleEdge(); setTimeout(() => idle(warmImages), 2500); if (!DEMO && !PREVIEW) setTimeout(() => idle(() => { maybeSendRecapFacts(); maybeSendFacts(); articlesWanted(); }), 9000); return true; })
+  return loadData(quiet).then(() => { BUSY = false; flushErrors(); render({ keepScroll: true }); showIntro(FRESH); countOpen(); if (STACK.length) refreshSheet(); scheduleEdge(); setTimeout(() => idle(warmImages), 2500); if (!DEMO && !PREVIEW) setTimeout(() => idle(() => { maybeSendRecapFacts(); maybeSendFacts(); articlesWanted(); }), 9000); return true; })
     .catch(e => {
       BUSY = false;
       if (D.ro && D.ro.length) return false;   /* keep what's on screen; the caller says so */
@@ -223,7 +224,7 @@ function warmImages() {
   const me = UI.you(), ro = D.ro.slice().sort((a, b) => (b.Team === me) - (a.Team === me));
   const urls = [];
   Object.values(D.clubs || {}).forEach(c => { if (c) urls.push('https://resources.premierleague.com/premierleague/badges/50/t' + c + '.png'); });
-  [...new Set(ro.map(p => String(p.Nation || '').toLowerCase()).filter(Boolean))].forEach(n => urls.push('https://flagcdn.com/w80/' + n + '.png'));
+  [...new Set(ro.map(p => UI.flagSrc(p.Nation)).filter(Boolean))].forEach(u => urls.push(u));   /* the app's own flags (icons/flags/) */
   ro.forEach(p => { const u = UI.faceSrcs(p.Code)[0]; if (u) urls.push(u); });
   let i = 0, live = 0;
   const next = () => {
@@ -236,6 +237,20 @@ function warmImages() {
   };
   next();
 }
+/* A picture that failed is never pinned (Parker, 4 Dec 2026: "Ezri Konsa still doesn't have a player image"). A photo
+   from another site reaches the service worker as an opaque answer, so a 403 or 404 (FPL publishes some photos late) used
+   to be kept in its image cache for good, and the engine's FACEBAD kept the address out of every card until the app was
+   closed. Now the page tells the worker which picture failed (it forgets its copy and asks the network next time), and
+   FACEBAD is emptied every ten minutes and whenever the phone comes back online, so the photo is tried again. */
+function imgFailed(e) {
+  const t = e && e.target; if (!t || t.tagName !== 'IMG') return;
+  const u = t.currentSrc || t.src; if (!u || u.indexOf('data:') === 0) return;
+  try { const c = navigator.serviceWorker && navigator.serviceWorker.controller; c && c.postMessage({ type: 'img-bad', url: u }); } catch (er) { }
+}
+document.addEventListener('error', imgFailed, true);
+const retryFaces = () => { try { if (typeof FACEBAD !== 'undefined' && FACEBAD.size) FACEBAD.clear(); } catch (e) { } };
+setInterval(retryFaces, 600e3);
+addEventListener('online', retryFaces);
 const idle = f => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 4000 }) : setTimeout(f, 300));
 if (history.state && history.state.sheet) history.replaceState(null, '');   /* a reload with a sheet open leaves no dead Back */
 boot();
