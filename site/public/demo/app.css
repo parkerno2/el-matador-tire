@@ -70,6 +70,14 @@
   --live-bg:#10301F; --win-bg:#14382A; --loss-bg:#3A1A1F; --doubt-bg:#2E2410; --gold-bg:#2A2310;
   /* roles in a matchup */
   --you:#9AB0FF; --opp:#D3CADF;
+  /* the contract tokens (4 Dec 2026), mapped here to today's look; each trial palette (03-palettes.css) sets its own.
+     --acc is the interaction accent (the active pill, the primary button, the active nav icon) and --acc-tx the text
+     on it; --draw a drawn or neutral result; --bar-you and --bar-them the two sides of a win bar when you are in the
+     matchup; --bar-hi and --bar-lo a matchup without you (the favourite bright, the other dim) */
+  --acc:#7B52D3; --acc-tx:#FFFFFF; --draw:#A398B2;
+  /* a result as a filled circle (the form strip): deep fills that a white letter reads 5:1 on */
+  --res-w:#15803D; --res-l:#C8333C; --res-d:#55628A; --res-tx:#FFFFFF;
+  --bar-you:#9AB0FF; --bar-them:#D3CADF; --bar-hi:#D3CADF; --bar-lo:#A398B2;
   /* type */
   --f-ui:'Archivo',system-ui,-apple-system,sans-serif;
   --f-num:'Barlow Condensed','Archivo',sans-serif;
@@ -391,505 +399,570 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--safe-t)
 /* things that open a sheet without looking like a button still answer the finger */
 [role=button][data-open]{cursor:pointer}
 .tm-tdf:active,.tm-tds [data-open]:active,.lg-step[data-open]:active,.md-gt[data-open]:active,.md-nx .md-mt:active,.tm-tx[data-open]:active{opacity:.7}
-/* ===== Matchday (overview, matchup, all matchups, Premier League, week) ===== */
-.md{--md-pills:54px}
+/* ===== The trial palettes (4 Dec 2026): html[data-pal="royal"|"graphite"|"matchnight"] =====
+   Dec picks one from screenshots. With no attribute nothing in this file applies and the app looks as it always
+   has. The attribute is set before first paint by the inline script in index.template.html (?pal=<name> sets and
+   remembers it, ?pal= or ?pal=off clears it). Each palette redefines every token of 01-tokens.css; the eight team
+   colours of each palette live in src/palette.js. The contrast rules of DESIGN.md hold in every palette
+   (tests/app-palettes.js checks every text token on every surface; the audit runs with --pal <name>).
+   The rules after the tokens are the colour rules a palette brings, and they apply under the attribute only:
+   the accent is for what you tap or select, a number is white or the quiet number, green, red, amber and gold keep
+   their meaning, a team colour is a crest rim, a dot or a 3 px edge and never a glow, a gradient or the pitch.
+   Not in here: Matchday (20-matchday.css), which has its own redesign. Every selector starts at html[data-pal], so a
+   rule here outranks the rule it replaces wherever this file sits in the bundle (65-stats.css stays last). */
+
+/* ---------- A. Royal Night: ink indigo, one iris violet for controls ---------- */
+html[data-pal="royal"]{
+  --base:#0C091A; --card:#151327; --raised:#1E1B33; --top:#282540; --line:#363355; --hair:#1E1B33; --bar:#100D20;
+  --tx:#FFFFFF; --tx2:#CBC9E3; --tx3:#A7A4C6; --tx4:#9390B4; --num2:#CBC9E3;
+  --p900:#151327; --p700:#5A45D6; --p500:#6E56F0; --p300:#B5AAFF; --p100:#CBC9E3;
+  --b700:#6E56F0; --b500:#6E56F0; --b300:#FFFFFF; --cyan:#04F5FF;
+  --logo:linear-gradient(90deg,#6E56F0,#6E56F0);
+  --live:#3FDC8C; --win:#3FDC8C; --loss:#FF9E9C; --doubt:#FFC24A; --gold:#FFD23F;
+  --live-bg:#152F2F; --win-bg:#152F2F; --loss-bg:#2E1E2C; --doubt-bg:#382A23; --gold-bg:#382D21;
+  --you:#FFFFFF; --opp:#CBC9E3;
+  --acc:#6E56F0; --acc-tx:#FFFFFF; --draw:#B5B3CF;
+  --bar-you:#8F7DFF; --bar-them:#6A678C; --bar-hi:#CBC9E3; --bar-lo:#66638A;
+  --pal-hi:#CBC9E3; --pal-lo:#66638A; --lc-rim:#6E56F0; --pal-scrim:12,9,26;
+  --acc-ct:#FFFFFF; --acc-ct-tx:#0C091A;
+  --res-w:#15803D; --res-l:#C8333C; --res-d:#55628A; --res-tx:#FFFFFF;
+}
+/* ---------- B. Graphite: neutral near-black, chalk-white controls ---------- */
+html[data-pal="graphite"]{
+  --base:#0B0C0E; --card:#151619; --raised:#1E2024; --top:#282B30; --line:#2E3137; --hair:#1E2024; --bar:#101113;
+  --tx:#F5F6F7; --tx2:#CDD1D7; --tx3:#A3A8B0; --tx4:#8F949D; --num2:#CDD1D7;
+  --p900:#151619; --p700:#C9CCD1; --p500:#F2F3F5; --p300:#F2F3F5; --p100:#CDD1D7;
+  --b700:#F2F3F5; --b500:#F2F3F5; --b300:#F5F6F7; --cyan:#04F5FF;
+  --logo:linear-gradient(90deg,#F2F3F5,#F2F3F5);
+  --live:#3DDB86; --win:#3DDB86; --loss:#FF9D97; --doubt:#FFC04D; --gold:#FFD23F;
+  --live-bg:#143124; --win-bg:#143124; --loss-bg:#2D2021; --doubt-bg:#372C19; --gold-bg:#373017;
+  --you:#F5F6F7; --opp:#CDD1D7;
+  --acc:#F2F3F5; --acc-tx:#0B0C0E; --draw:#B3B8C0;
+  --bar-you:#F2F3F5; --bar-them:#7A7F88; --bar-hi:#CDD1D7; --bar-lo:#62666E;
+  --pal-hi:#CDD1D7; --pal-lo:#62666E; --lc-rim:#F2F3F5; --pal-scrim:11,12,14;
+  --acc-ct:#0B0C0E; --acc-ct-tx:#F5F6F7;
+  --res-w:#15803D; --res-l:#C8333C; --res-d:#55628A; --res-tx:#FFFFFF;
+}
+/* ---------- C. Matchnight: broadcast navy, white as the one signal. The app's palette (Dec, 4 Dec 2026: "I like 3
+   a lot but I don't like the light blue"; of electric blue, white and violet he picked white) ---------- */
+html[data-pal="matchnight"]{
+  --base:#06102A; --card:#0B1A3F; --raised:#12244F; --top:#1A2E5E; --line:#22386E; --hair:#12244F; --bar:#081435;
+  --tx:#FFFFFF; --tx2:#C9D4F0; --tx3:#A9B7DD; --tx4:#91A0CA; --num2:#C9D4F0;
+  --p900:#0B1A3F; --p700:#C9D4F0; --p500:#F2F5FA; --p300:#FFFFFF; --p100:#C9D4F0;
+  --b700:#F2F5FA; --b500:#F2F5FA; --b300:#FFFFFF; --cyan:#04F5FF;
+  --logo:linear-gradient(90deg,#FFFFFF,#FFFFFF);
+  --live:#4BE394; --win:#4BE394; --loss:#FFA8A7; --doubt:#FFC85A; --gold:#FFD23F;
+  --live-bg:#12363D; --win-bg:#12363D; --loss-bg:#29253C; --doubt-bg:#333133; --gold-bg:#33332E;
+  --you:#FFFFFF; --opp:#C9D4F0;
+  --acc:#F2F5FA; --acc-tx:#06102A; --draw:#B2BFE1;
+  --bar-you:#F2F5FA; --bar-them:#6F82B5; --bar-hi:#C9D4F0; --bar-lo:#56679A;
+  --pal-hi:#C9D4F0; --pal-lo:#56679A; --lc-rim:#FFFFFF; --pal-scrim:6,16,42;
+  --acc-ct:#06102A; --acc-ct-tx:#FFFFFF;
+  --res-w:#15803D; --res-l:#C8333C; --res-d:#55628A; --res-tx:#FFFFFF;
+}
+
+/* ---------- the rules a palette brings (every palette; tokens only) ---------- */
+/* the Plate cards do not change: the tiers' own tokens stay what they are whatever the palette says */
+:where(html[data-pal]) .fc{--tx:#FFFFFF}
+
+/* chrome: flat page colour in the bars, no purple wash behind a page title */
+html[data-pal] .phead{background:var(--base)!important}
+html[data-pal] .phead .lg-wm,html[data-pal] .tm-wm,html[data-pal] .tm-pwm,html[data-pal] .tm-sheen,html[data-pal] .ms-sheen,html[data-pal] .ms-wm,html[data-pal] .glow{display:none!important}
+html[data-pal] .pills{background:rgba(var(--pal-scrim),.86)}
+html[data-pal] .pb.Tom{background:rgba(var(--pal-scrim),.85)}
+html[data-pal] .nav{background:rgba(var(--pal-scrim),.94)}
+html[data-pal] .sheet .sheet-x{background:rgba(var(--pal-scrim),.72)}
+html[data-pal] body::before{background:rgba(var(--pal-scrim),.92)}
+html[data-pal] .id-save{background:linear-gradient(180deg,rgba(var(--pal-scrim),0) 0%,rgba(var(--pal-scrim),.94) 22%)}
+html[data-pal] .intro{background:rgba(var(--pal-scrim),.74)}
+html[data-pal] .ps-own{background:rgba(var(--pal-scrim),.68)}
+html[data-pal] .abar .pt .cr,html[data-pal] .phead .ttl .cr,html[data-pal] .tm-crest,html[data-pal] .tm-pkc{filter:none}   /* no drop shadow under a crest */
+
+/* the accent: what you tap or select, with the palette's own text on it */
+html[data-pal] .btn:not(.ghost):not(.line):not(.danger),html[data-pal] .pills .on,html[data-pal] .lg-mets button.on,html[data-pal] .ar-jump,html[data-pal] .fcta-go,html[data-pal] .vn-play{color:var(--acc-tx)}
+html[data-pal] .ftag-malcolm{background:var(--top);color:var(--tx)}   /* a label, not a control */
+html[data-pal] .pills .on .ct{background:var(--acc-ct);color:var(--acc-ct-tx)}
+html[data-pal] .nav .on svg,html[data-pal] .btn:not(.ghost):not(.line):not(.danger) svg{stroke:var(--acc-tx)}
+html[data-pal] .vn-play{box-shadow:none}
+html[data-pal] .vn-play.on{background:var(--acc-tx);color:var(--acc)}
+html[data-pal] .mini-play svg{fill:var(--acc-tx)}
+html[data-pal] :focus-visible{outline-color:var(--tx)}
+
+/* "you" is a tag and a team-colour edge, never a colour of its own: the highlighted rows sit on the raised surface */
+html[data-pal] .lg-tr.you,html[data-pal] .at-tr.you{background:var(--raised)}
+html[data-pal] .lg-tr.you::before{width:3px;background:var(--tc,var(--tx))}
+html[data-pal] .lg-mr.you,html[data-pal] .lg-lk.you{background:var(--raised)}
+html[data-pal] .lg-mt.you{border-color:var(--tx3)}
+html[data-pal] .ps-ml.cur,html[data-pal] .ps-fl.cur{background:color-mix(in srgb,var(--tx) 5%,transparent)}
+html[data-pal] .ps-own.fa{background:var(--raised);border-color:var(--line)}
+
+/* bars: neutral, never a team colour; yours takes the bar accent */
+html[data-pal] .lg-tr .tb i,html[data-pal] .lg-odds .bar i,html[data-pal] .lg-odds .r.Callum .bar i{background:var(--bar-hi)}
+html[data-pal] .lg-tr.you .tb i,html[data-pal] .lg-odds .r.you .bar i{background:var(--bar-you)}
+html[data-pal] .lg-mr .lane{--c:var(--bar-hi)}
+html[data-pal] .lg-mr.you .lane{--c:var(--bar-you)}
+html[data-pal] .lg-prog .bar i{background:var(--bar-hi)}
+html[data-pal] .lg-prog .bar i.cur{background:var(--bar-you);opacity:1}
+html[data-pal] .fsb-wl b.n,html[data-pal] .gs-win b.n,html[data-pal] .ms-wbl b.n,html[data-pal] .ms-sc b.n{color:var(--tx)!important}   /* the figure beside a bar is a number: white */
+
+/* a number is white or the quiet number, a kicker is the quiet label: never the accent */
+html[data-pal] .ps-bd b.xv,html[data-pal] .ps-bd.hd b.xv,html[data-pal] .ps-ml .xp,html[data-pal] .ms-rx{color:var(--num2)}
+html[data-pal] .ms-ch .dl.xpe{fill:var(--num2)}
+html[data-pal] .ms-ch .ln.xpe{stroke:var(--tx3)} html[data-pal] .ms-ch circle.xpe{fill:var(--tx3)} html[data-pal] .ms-lg i.xpe{border-top-color:var(--tx3)}
+html[data-pal] .tm-dgw,html[data-pal] .lg-dn,html[data-pal] .ar-kd,html[data-pal] .arm-st em,html[data-pal] .ar-rip.top,html[data-pal] .far-t .ar-st.run,html[data-pal] .arm-num em,html[data-pal] .far-t .ar-st,html[data-pal] .ar-st{color:var(--tx3)}
+html[data-pal] .at-th button.on{color:var(--tx);border-bottom-color:var(--acc)}
+html[data-pal] .tm-xb,html[data-pal] .tm-xleg i.b{background:var(--bar-them)}
+html[data-pal] .tm-xc.on .tm-xb{background:var(--bar-you)}
+html[data-pal] .tm-xc.live .tm-xb{background:repeating-linear-gradient(135deg,var(--bar-them) 0 4px,color-mix(in srgb,var(--bar-them) 55%,var(--card)) 4px 8px)}
+
+/* surfaces: flat, no purple or blue tints and no decoration gradients */
+html[data-pal] .lg-tbl-hd{background:var(--raised)}
+html[data-pal] .lg-tbl-hd::before{display:none}
+html[data-pal] .lg-motm-top{background:var(--card)}
+html[data-pal] .lg-key .k-rg{background:color-mix(in srgb,var(--tx2) 25%,transparent)}
+html[data-pal] .lg-grid .tm::after{background:linear-gradient(90deg,var(--card) 30%,transparent)}
+html[data-pal] .lg-mrow.cur{background:var(--raised)}
+html[data-pal] .lg-pips .pip.prov i{background:repeating-linear-gradient(90deg,var(--bar-hi) 0 6px,var(--bar-lo) 6px 9px)}
+html[data-pal] .lg-pips .pip.done i{background:var(--bar-hi)}
+html[data-pal] .lg-pot .p4{background:var(--bar-hi)} html[data-pal] .lg-pot .p5{background:var(--bar-lo)}
+html[data-pal] .lg-mkt .dial{background:conic-gradient(var(--bar-hi) calc(var(--v) * 1%),var(--top) 0)}
+html[data-pal] .mn-ic{background:var(--raised)}
+html[data-pal] .ps-hero{background:var(--base)}
+html[data-pal] .ps-beam{display:none}
+
+/* a team's colour: the crest, a dot, a 3 px edge and the header of its own page; one green pitch everywhere */
+html[data-pal] .tm-head .phead{background:color-mix(in srgb,var(--tc-acc) 9%,var(--base))!important;box-shadow:inset 0 3px 0 var(--tc-acc)}
+html[data-pal] .tm-pitch{--s1:#1A4029!important;--s2:#1D472D!important;--mk:rgba(255,255,255,.17)!important;--edge:rgba(255,255,255,.12)!important}
+html[data-pal] .ms-hd{background:color-mix(in srgb,var(--card) 100%,transparent)!important}
+html[data-pal] .ms-hd .k{color:var(--tx3)!important}
+html[data-pal] .ms-band,html[data-pal] .mn-band{height:3px}
+html[data-pal] .ms-pitch{background:repeating-linear-gradient(180deg,#1A4029 0 44px,#1D472D 44px 88px);border-color:rgba(255,255,255,.12)}
+html[data-pal] .tm-pk::before{display:none}
+html[data-pal] .tm-pk{box-shadow:inset 0 3px 0 var(--pkg)}
+
+/* the Feed and the articles: the match bubbles, the booth's cards and the drafts sit on the palette's surfaces (the
+   tabloid cards keep their own print colours and each voice keeps the ring around its face) */
+html[data-pal] .fmb,html[data-pal] .fpc.v-malcolm,html[data-pal] .fvh-malcolm,html[data-pal] .show-player{background:var(--raised)}
+html[data-pal] .fmb.ft .fmb-hd,html[data-pal] .fmb-hd.ftg,html[data-pal] .far-k,html[data-pal] .far-k.dr{background:var(--top)}
+html[data-pal] .far-k.dr em,html[data-pal] .fcp-who{color:var(--tx2)}
+html[data-pal] .fsb-sc i{background:var(--line)}
+html[data-pal] .frx-b.on{background:var(--top)}
+html[data-pal] .ar-gw{background:var(--top);box-shadow:inset 0 0 0 1px var(--line)}
+html[data-pal] .arm-sb,html[data-pal] .arm-star,html[data-pal] .arm-num,html[data-pal] .ar-draft,html[data-pal] .ar-draft.wip,html[data-pal] .ar-rev,html[data-pal] .ar-com,html[data-pal] .far.ar-dr,html[data-pal] .id-ok,html[data-pal] .id-tm.on,html[data-pal] .id-ch.on,html[data-pal] .mn-teams button.on{background:var(--raised)}
+html[data-pal] .arm-star:active{background:var(--top)}
+html[data-pal] .arm-star .fc-i{box-shadow:0 0 0 2px var(--line)}
+html[data-pal] .arm-num,html[data-pal] .ar-draft,html[data-pal] .ar-draft.wip{box-shadow:inset 0 0 0 1px var(--line)}
+html[data-pal] .arm-tag.pred{box-shadow:inset 0 0 0 1.5px var(--tx3)}
+html[data-pal] .ar-dot{box-shadow:none}
+html[data-pal] .ar-rev,html[data-pal] .far.ar-dr,html[data-pal] .id-ok{border-color:var(--line)}
+
+/* the Gameweek Show: its cards and its stage on the palette's surfaces, the play buttons dark on white as before */
+html[data-pal] .fgs,html[data-pal] .md-show,html[data-pal] .md-showc{background:var(--raised);box-shadow:none}
+html[data-pal] .fgs::before,html[data-pal] .md-show::before,html[data-pal] .md-showc::before,html[data-pal] .gs-bg::before{display:none}
+html[data-pal] .gs{background:var(--base);--ga:var(--bar-you);--gb:var(--bar-them);box-shadow:0 0 0 100vmax rgba(var(--pal-scrim),.92)}
+html[data-pal] .gs-bg{background:var(--base)}
+html[data-pal] .gs-av,html[data-pal] .fgs-av,html[data-pal] .md-show-av,html[data-pal] .md-showc-av{background:var(--top);border-color:var(--line)}
+html[data-pal] .fgs-play,html[data-pal] .md-show-p,html[data-pal] .md-showc-play,html[data-pal] .fst-play{color:var(--base)}
+html[data-pal] .gs-hdt em,html[data-pal] .gs-foot,html[data-pal] .gs-k,html[data-pal] .gs-by,html[data-pal] .gs-fxn em,html[data-pal] .gs-mg,html[data-pal] .gs-xih em,html[data-pal] .gs-dn,html[data-pal] .gs-ser,html[data-pal] .fgs-k,html[data-pal] .fgs-by,html[data-pal] .md-show-t .sub,html[data-pal] .md-showc-k,html[data-pal] .md-showc-sub{color:var(--tx2)}
+html[data-pal] .gs-foot #gs-src,html[data-pal] .gs-fxn b i,html[data-pal] .gs-fxw i,html[data-pal] .gs-wl,html[data-pal] .gs-stats em,html[data-pal] .gs-pk,html[data-pal] .gs-pred b i,html[data-pal] .fgs-c i,html[data-pal] .md-showc-c i{color:var(--tx3)}
+html[data-pal] .gs-form .d{background:var(--line)}
+/* ===== the component kit (src/kit.js; the redesign of 4 Dec 2026) =====
+   One set of components for every list of matchups, players and fixtures. Colour: team colours live on crests only.
+   A win bar is --bar-you v --bar-them when you are in the matchup, else --bar-hi (the favourite) v --bar-lo. Results
+   are --win, --loss, --draw. Interaction is --acc with --acc-tx. No hex colour in this file: tokens only. */
+
+/* ---------- Section: a caps label, no container ---------- */
+.k-sec{display:flex;align-items:center;gap:8px;padding:18px 16px 4px;min-height:40px}
+.k-sec h2{margin:0;font-size:13px;letter-spacing:.09em;text-transform:uppercase;font-weight:800;color:var(--tx2)}
+.k-sec h2 .n{margin-left:4px;font-size:15px;letter-spacing:0;color:var(--num2)}
+.k-sec-a{margin-left:auto;display:inline-flex;align-items:center;justify-content:flex-end;gap:2px;min-height:40px;min-width:40px;padding-left:8px;font-size:13px;font-weight:700;color:var(--tx)}
+.k-sec-a svg{color:var(--tx3);width:14px;height:14px}
+.k-sec-s{margin-left:auto;font-size:12px;color:var(--tx3);text-align:right}
+
+/* ---------- AppBar and StatePill ---------- */
+.k-bar .abar{min-height:calc(48px + var(--safe-t));padding:calc(6px + var(--safe-t)) 12px 6px 16px;gap:8px}
+.k-bar .abar .pt{gap:2px}
+.k-bar .abar .pt-t{font-size:22px}
+.k-back{display:flex;align-items:center;justify-content:center;width:32px;height:36px;margin-left:-10px;color:var(--tx);position:relative}
+.k-back::after{content:'';position:absolute;inset:-4px}
+.k-back svg{width:20px;height:20px}
+.k-sp{margin-left:auto;display:flex;min-width:0}
+.k-pill{gap:5px}
+.k-pill em{font-style:normal;color:var(--tx3)}
+.k-pill u{text-decoration:none;color:var(--tx3)}
+.k-pill .k-lock{display:none;color:var(--tx3);margin-top:-1px}
+.k-pill.dl .k-lock{display:none}
+.k-pill:not(.dl) .k-lock{display:block}
+/* a pushed page, or a narrow phone, has no room for the word: the lock stands for it (the label keeps it) */
+.k-pushed .k-pill.dl em{display:none}
+.k-pushed .k-pill.dl .k-lock{display:block}
+@media (max-width:384px){.k-pill.dl em{display:none}.k-pill.dl .k-lock{display:block}}
+
+/* ---------- FormStrip: position and the last five results ---------- */
+.k-fs{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;--k-on:var(--card)}
+.k-fs > b{font:700 13px/1 var(--f-num);color:var(--num2);min-width:22px}
+.k-fs.r > b{text-align:right}
+.k-fs-c{display:inline-flex;align-items:center}
+/* Dec, 4 Dec 2026: the W and L should look clean, not bold. Solid circles in a deep green, red and slate with a
+   white letter at a medium weight (white reads 5:1 or more on each fill); the latest result is simply the last one */
+.k-fs-c{gap:3px}
+.k-fs i{display:flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:50%;font:600 11px/1 var(--f-ui);font-style:normal;color:var(--res-tx)}
+.k-fs i.w{background:var(--res-w)} .k-fs i.l{background:var(--res-l)} .k-fs i.d{background:var(--res-d)}
+.k-fs i.e{box-shadow:inset 0 0 0 1px var(--top)}
+
+/* ---------- WinBar ---------- */
+.k-wb{display:flex;flex:1;min-width:0;height:6px;border-radius:3px;overflow:hidden;gap:2px}
+.k-wb i{display:block;height:100%;min-width:3px}
+.k-wb i.d{background:var(--line);min-width:0}
+.k-wb i.you{background:var(--bar-you)} .k-wb i.them{background:var(--bar-them)}
+.k-wb i.hi{background:var(--bar-hi)} .k-wb i.lo{background:var(--bar-lo)}
+.k-wb.thin{height:3px;border-radius:2px}
+
+/* ---------- MatchupRow ---------- */
+.k-mr{display:block;position:relative;padding:12px 14px;background:var(--card);border:1px solid var(--top);border-radius:14px;color:var(--tx)}
+.k-mr + .k-mr{margin-top:8px}
+.k-mr.mine{box-shadow:inset 3px 0 0 var(--acc)}
+a.k-mr:active{background:var(--raised)}
+.k-mr-k{display:block;margin-bottom:8px;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--tx3)}
+.k-mr-g{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px}
+.k-mr-t{display:flex;align-items:center;gap:8px;min-width:0}
+.k-mr-t > b{font-size:15px;font-weight:800;line-height:1.15;overflow-wrap:normal;word-break:keep-all}
+.k-mr-t.r{flex-direction:row-reverse;text-align:right}
+.k-mr-f{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px}
+.k-mr-f em{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;line-height:1;color:var(--tx3)}
+.k-mr-s,.k-mh-s{display:flex;flex-direction:column;align-items:center;gap:3px}
+.k-mh-s em{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;line-height:1;color:var(--tx3)}
+.k-mr-s b{font-size:28px;font-weight:700;line-height:1;white-space:nowrap}
+.k-mr-s b.dec{font-size:22px}
+.k-mr-s b i,.k-mh-s b i,.k-pin-s i{font-style:normal;color:var(--tx4);padding:0 3px}
+.k-mr .lo,.k-mh .lo,.k-pin .lo{color:var(--num2)}
+.k-vs{font:600 13px/1 var(--f-ui);color:var(--tx3)}
+.k-mr-w{display:flex;align-items:center;gap:8px;margin-top:10px}
+.k-mr-w b{font:600 13px/1 var(--f-num);color:var(--num2);min-width:28px}
+.k-mr-w b:last-child{text-align:right}
+.k-mr.mine .k-mr-w b:first-child,.k-mh.mine .k-mh-w b:first-child{color:var(--tx)}
+.k-mr-l,.k-mh-l{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:12px;line-height:1.2;color:var(--tx3)}
+.k-lv{white-space:nowrap}
+.k-lv b{font-size:14px;font-weight:700;color:var(--tx)}
+.k-lv u{text-decoration:none;color:var(--tx4);margin:0 4px}
+
+/* ---------- MatchupHeader ---------- */
+.k-mh{display:block;position:relative;margin:0 var(--gutter);padding:10px 14px 12px;background:var(--card);border:1px solid var(--top);border-radius:var(--r-l);color:var(--tx)}
+.k-mh.mine{box-shadow:inset 3px 0 0 var(--acc)}
+a.k-mh:active{background:var(--raised)}
+.k-mh-k{display:flex;align-items:center;gap:8px;min-height:16px;margin-bottom:8px}
+.k-mh-k.pg{min-height:28px;margin-bottom:6px}
+.k-mh-kt{min-width:0;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--tx3)}
+.k-mh-nav{margin-left:auto;display:inline-flex;align-items:center;gap:8px;font:600 13px/1 var(--f-num);color:var(--num2);white-space:nowrap}
+.k-mh-a{display:flex;align-items:center;justify-content:center;width:30px;height:28px;border-radius:8px;background:var(--raised);color:var(--tx);position:relative}
+.k-mh-a::after{content:'';position:absolute;inset:-8px -4px}
+.k-mh-a.off{color:var(--tx4);pointer-events:none}
+.k-mh-as{margin-left:auto;font-size:12px;color:var(--tx3);white-space:nowrap}
+.k-mh-g{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px}
+.k-mh-t{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
+div.k-mh-t{cursor:pointer}
+.k-mh-t.r{align-items:flex-end;text-align:right}
+.k-mh-c{display:flex;align-items:center;gap:8px;min-width:0}
+.k-mh-t.r .k-mh-c{flex-direction:row-reverse}
+.k-mh-t > b{margin-top:6px;font-size:17px;font-weight:800;line-height:1.15;overflow-wrap:normal;word-break:keep-all}
+.k-mh-t .k-fs{margin-top:8px}
+.k-mh-s b{font-size:46px;font-weight:700;line-height:.95;white-space:nowrap}
+.k-mh-s b.dec{font-size:32px;line-height:1}
+.k-mh-w{display:flex;align-items:center;gap:10px;margin-top:12px}
+.k-mh-w b{font:700 16px/1 var(--f-num);color:var(--num2);min-width:34px}
+.k-mh-w b:last-child{text-align:right}
+.k-mh-d{display:block;margin-top:5px;text-align:center;font-size:11px;line-height:1;color:var(--tx3)}
+.k-mh-d .n{font-size:12px;color:var(--num2)}
+/* the header's stand-in once it has scrolled away: 56 px, pinned to the top */
+.k-pin{position:sticky;top:0;z-index:18;height:0}
+.k-pin-in{position:absolute;left:0;right:0;top:0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;height:calc(56px + var(--safe-t));padding:var(--safe-t) 14px 3px;
+  background:var(--bar);border-bottom:1px solid var(--top);opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .18s,transform .18s}
+.k-pin.on .k-pin-in{opacity:1;transform:none}
+.k-pin-t{display:flex;align-items:center;gap:8px;min-width:0}
+.k-pin-t.r{flex-direction:row-reverse;text-align:right}
+.k-pin-t b{display:block;font-size:13px;font-weight:800;line-height:1.2}
+.k-pin-t em{display:block;font-style:normal;font-size:11px;line-height:1.2;color:var(--tx3)}
+.k-pin-t em .n{color:var(--num2)}
+.k-pin-s{font-size:26px;font-weight:700;line-height:1;white-space:nowrap}
+.k-pin-s.dec{font-size:21px}
+.k-pin .k-wb{position:absolute;left:0;right:0;bottom:0;border-radius:0;gap:0}
+
+/* ---------- RoleTag ---------- */
+.k-rt{display:inline-flex;align-items:center;flex:none;padding:3px 5px;border-radius:4px;font:700 11px/1 var(--f-ui);letter-spacing:.05em;white-space:nowrap}
+.k-rt.st{padding:3px 0;font-weight:700;color:var(--tx3)}
+.k-rt.ro{color:var(--doubt);box-shadow:inset 0 0 0 1px var(--doubt)}
+.k-rt.fr{color:var(--tx2);box-shadow:inset 0 0 0 1px var(--tx4)}
+.k-rt.db{background:var(--doubt);color:var(--base)}
+.k-rt.out{background:var(--loss);color:var(--base)}
+
+/* ---------- FormChips: points in each of the last five gameweeks ---------- */
+.k-fc{display:inline-flex;gap:3px;flex:none}
+.k-fc i{display:flex;align-items:center;justify-content:center;width:22px;height:20px;border-radius:5px;background:var(--raised);font:600 13px/1 var(--f-num);font-style:normal}
+.k-fc i.c3{color:var(--win)} .k-fc i.c2{color:var(--doubt)} .k-fc i.c1{color:var(--loss)}
+.k-fc i.z{box-shadow:inset 0 0 0 1px var(--top);color:var(--tx3);font-family:var(--f-ui);font-size:11px}
+.k-fc i.e{box-shadow:inset 0 0 0 1px var(--hair)}
+.k-fc.sm{gap:2px}
+.k-fc.sm i{width:19px;height:17px;border-radius:4px;font-size:12px}
+
+/* ---------- event marks ---------- */
+.k-ev{display:inline-flex;align-items:center;gap:2px;flex:none}
+.k-e{display:block;flex:none}
+.k-e.g circle{fill:var(--tx)} .k-e.g path{fill:var(--base)}
+.k-e.a path{fill:var(--tx)}
+.k-e.cs path{fill:var(--win)}
+.k-e.hold path{fill:none;stroke:var(--win);stroke-width:1.5}
+.k-e.b path{fill:var(--tx)}
+.k-e.yc rect{fill:var(--doubt)} .k-e.rc rect{fill:var(--loss)}
+.k-ev em{margin:0 1px 0 -1px;font:700 11px/1 var(--f-num);font-style:normal;color:var(--tx)}
+
+/* ---------- PlayerRow ---------- */
+.k-pr{display:flex;align-items:center;gap:10px;min-height:54px;padding:8px 16px;border-top:1px solid var(--hair);cursor:pointer}
+.k-pr:first-child{border-top:0}
+.k-pr:active{background:var(--card)}
+.k-pr > .cr{margin-right:-4px}
+.k-pr-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.k-pr-n{display:flex;align-items:center;flex-wrap:wrap;gap:3px 6px}
+.k-pr-n b{font-size:14px;font-weight:700;line-height:1.2;overflow-wrap:normal;word-break:keep-all}
+.k-pr .sub{display:flex;align-items:center;flex-wrap:wrap;gap:2px 5px}
+.k-pr > .pb{flex:none;min-width:36px}
+.k-pr.bn .k-pr-n b{color:var(--tx2);font-weight:600}
+
+/* ---------- the two-sided row: a cell, the two figures, a cell ---------- */
+.k-pp{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;padding:9px 14px;border-top:1px solid var(--hair)}
+.k-pp-m{display:grid;grid-template-columns:36px 36px;gap:4px;justify-items:center;align-items:center}
+.k-pc{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;cursor:pointer}
+.k-pc.r{align-items:flex-end;text-align:right}
+.k-pc.none{cursor:default}
+.k-pc-n{display:flex;align-items:center;flex-wrap:wrap;gap:3px 6px}
+.k-pc.r .k-pc-n{justify-content:flex-end}
+.k-pc-n b{font-size:14px;font-weight:700;line-height:1.15;overflow-wrap:normal;word-break:keep-all}
+.k-pc-s{display:flex;align-items:center;flex-wrap:wrap;gap:3px 5px;min-height:15px}
+.k-pc.r .k-pc-s{justify-content:flex-end}
+.k-pc-s .sub{font-size:11px;white-space:nowrap}
+.k-pc-s .chip{font-size:11px}
+
+/* ---------- FixtureRow ---------- */
+.k-fx{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 14px;color:var(--tx);text-align:left}
+.k-fx-c{display:flex;align-items:center;justify-content:flex-end;gap:7px;font-size:14px;font-weight:800}
+.k-fx-c.r{justify-content:flex-start}
+.k-fx-m{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:68px}
+.k-fx-sc{font-size:19px;font-weight:700;line-height:1}
+.k-fx-sc i{font-style:normal;color:var(--tx4);padding:0 3px}
+.k-fx-ko{font-size:14px;font-weight:600;line-height:1.1;color:var(--num2);white-space:nowrap}
+.k-fx-st{font-size:11px;font-weight:800;letter-spacing:.06em;line-height:1;color:var(--tx3)}
+.k-fx-st.lv{font-size:12px;letter-spacing:0;color:var(--live)}
+.k-fx > svg{position:absolute;right:12px;top:50%;margin-top:-7px;color:var(--tx3);transition:transform .2s}
+
+/* ---------- CompareRow ---------- */
+.k-cr{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;align-items:center;gap:10px;min-height:40px;padding:6px 16px}
+.k-cr > b{font-size:16px;font-weight:600;line-height:1;color:var(--num2)}
+.k-cr > b.lead{font-weight:700;color:var(--tx)}
+.k-cr > b:last-child{text-align:right}
+.k-cr-m{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
+.k-cr-m > span:first-child{font-size:12px;font-weight:600;line-height:1.2;color:var(--tx2);text-align:center}
+.k-cr-m .k-wb{flex:none;width:100%}
+
+/* ---------- Seg, Pager ---------- */
+.k-seg{display:inline-flex;flex:none;padding:3px;border-radius:999px;background:var(--raised)}
+.k-seg button{position:relative;display:inline-flex;align-items:center;gap:5px;min-height:34px;padding:0 14px;border-radius:999px;font-size:13px;font-weight:700;color:var(--tx2);white-space:nowrap}
+.k-seg button::after{content:'';position:absolute;inset:-5px 0}
+.k-seg .on{background:var(--acc);color:var(--acc-tx)}
+.k-pg{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;padding:2px 12px 10px}
+.k-pg-a{display:inline-flex;align-items:center;gap:2px;justify-self:start;min-height:40px;padding:0 10px 0 6px;border-radius:999px;background:var(--raised);font:600 15px/1 var(--f-num);color:var(--tx)}
+.k-pg-a.r{justify-self:end;padding:0 6px 0 10px}
+.k-pg-a.off{visibility:hidden}
+.k-pg-a svg{color:var(--tx3)}
+.k-pg-c{font-size:17px;font-weight:800;line-height:1.2;text-align:center}
+
+/* ---------- narrow phones ---------- */
+@media (max-width:374px){
+  .k-mr{padding:12px 10px}
+  .k-mr-s b{font-size:25px}
+  .k-mr-s b.dec{font-size:20px}
+  .k-mh{padding-left:12px;padding-right:12px}
+  .k-mh-s b{font-size:40px}
+  .k-mh-s b.dec{font-size:28px}
+  .k-pp{padding-left:10px;padding-right:10px;gap:6px}
+  .k-pp-m{grid-template-columns:34px 34px;gap:2px}
+  .k-fc.sm i{width:18px}
+  .k-seg button{padding:0 11px}
+}
+/* ===== Matchday: Home, the Matchup page, the Gameweek screen (the redesign of 4 Dec 2026) =====
+   Built on the kit (15-kit.css). No hex colour below the two token blocks: everything reads a token. */
+
+/* Matchday's own tokens: the one green pitch and the chip that sits on it */
+.md{
+  --md-pitch-a:#1A4029; --md-pitch-b:#1D472D; --md-line:rgba(255,255,255,.2);
+  --md-chip:rgba(7,20,12,.84); --md-chip-tx:#E4EAE6; --md-chip-live:#7CF7B8; --md-shade:rgba(0,0,0,.4);
+}
 .md-end{height:8px}
-.md-nw{white-space:nowrap;color:var(--num2)}   /* a score in a quiet line */
-.md-tag{display:inline-flex;align-items:center;gap:4px;margin-left:auto;font-size:11px;font-weight:800;letter-spacing:.07em;color:var(--tx2);white-space:nowrap}
-.md-tag svg{margin-top:-1px}
-.md-you{display:inline-flex;align-items:center;font-size:11px;font-weight:800;letter-spacing:.07em;padding:2px 6px;border-radius:4px;background:var(--you);color:var(--base);line-height:1.3;flex:none}
-.md-kick{display:block;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--tx3);margin-bottom:4px}
-.md-cap{margin:0;padding:8px 16px 0;font-size:12px;line-height:1.4;color:var(--tx3)}
-.md-cap.top{padding:4px 16px 10px}
-.md-p{margin:10px 0 0;line-height:1.45}
-.lo{color:var(--num2)}   /* the losing score is a number: --num2 holds 7:1 on every surface (--tx3 fell to 5.6:1, contrast audit 3 Dec 2026) */
-.md .sh .aside{text-align:right}
+/* the demo's label is one short line on Matchday, so the first screen is the app's */
+body[data-page="matchday"] .demo-tag{margin-top:6px;padding:4px 11px}
+body[data-page="matchday"] .demo-tag span{display:none}
 
-/* ---------- overview: your matchup ---------- */
-.md-hero{position:relative;cursor:pointer}
-.md-hero:focus-visible{outline:2px solid var(--p300);outline-offset:2px}
-.md-hin{position:relative;padding:14px 16px 16px}
-.md-hk{display:flex;align-items:center;gap:10px}
-.md-hk > :last-child{margin-left:auto}
-.md-hk .wide{font-size:12px;letter-spacing:.1em;color:var(--tx2);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.md-vs{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:6px;margin-top:14px}
-.md-tm{display:flex;flex-direction:column;align-items:center;gap:6px;text-align:center;min-width:0}
-.md-tm b{font-size:15px;line-height:1.15;font-weight:800;min-height:2.3em;display:flex;align-items:flex-end;justify-content:center;text-wrap-style:balance}
-.md-tm .sub{white-space:nowrap}
-.md-sc{text-align:center;padding-top:4px;min-width:0}
-.md-big{font-size:64px;font-weight:700;line-height:.92;letter-spacing:-.01em;white-space:nowrap}
-.md-big.dec{font-size:44px;line-height:1}
-.md-big i{font-style:normal;color:var(--tx4);padding:0 6px}
-.md-big.dec i{padding:0 4px}
-.md-ser{margin-top:6px;max-width:150px;margin-left:auto;margin-right:auto;text-wrap-style:balance}
-.md-win{margin-top:18px}
-.md-wl{display:flex;align-items:baseline;font-size:12px;color:var(--tx3);gap:6px}
-.md-wl b{font-size:24px;line-height:1}
-.md-wl b.you{color:var(--tx2)}
-.md-mine .md-wl b.you{color:var(--you)}
-.md-wl b.opp{color:var(--tx2);margin-left:auto}
-.md-wl .md-dr{margin:0 auto}
-.md-wl .md-dr + b.opp{margin-left:0}
-.md-win .wbar{margin-top:7px}
-.md-Tom{display:flex;justify-content:space-between;margin-top:8px;font-size:12px;color:var(--tx3)}
-.md-Tom b{font-size:15px;color:#fff}
-.md-tps{display:flex;justify-content:space-between;align-items:flex-end;gap:12px;margin-top:14px;padding-top:14px;border-top:1px solid var(--top)}
-.md-tp{display:flex;flex-direction:column;gap:6px;min-width:0}
-.md-tp.r{align-items:flex-end}
-.md-tp .sub b{color:#fff}
-.md-tp .stack .fc-i,.md-tp .stack .more{box-shadow:0 0 0 2px var(--card)}
-.md-none{display:flex;align-items:center;height:26px}
-.md-stars{display:flex;gap:8px;margin-top:14px}
-.md-star{display:flex;align-items:center;gap:8px;padding:8px 10px;border-radius:12px;background:var(--raised);flex:1 1 0;min-width:0;min-height:46px}
-.md-star b{font-size:12px;font-weight:700;display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.md-star .sub{font-size:11px;white-space:nowrap}
-.md-star .pb{margin-left:auto;flex:none}
-.md-star.none{justify-content:center;text-align:center}
-.md-note{display:flex;align-items:flex-start;gap:7px;margin-top:12px;font-size:12px;line-height:1.4;color:var(--tx2)}
-.md-note svg{flex:none;margin-top:1px}
-.md-pvs{margin-top:16px;border-top:1px solid var(--top);padding-top:4px}
-.md-pv{display:flex;align-items:center;gap:10px;padding:9px 0;min-height:48px}
-.md-pv + .md-pv{border-top:1px solid var(--hair)}
-.md-pv > div{min-width:0}
-.md-pv b{display:block;font-size:13px;font-weight:700;line-height:1.3}
-.md-pv .sub{display:block;margin-top:1px}
-.md-pi{width:30px;height:30px;border-radius:50%;background:var(--raised);display:flex;align-items:center;justify-content:center;flex:none}
-.md-pv .stack{flex:none}
-.md-last{display:flex;align-items:center;gap:8px;margin-top:10px;padding-top:12px;border-top:1px solid var(--hair);font-size:12px;color:var(--tx3)}
-.md-last .fm{width:18px;height:18px;font-size:11px;border-radius:5px}
-.md-last b{color:#fff;font-size:14px}
-.md-res{display:flex;flex-direction:column;align-items:center;gap:5px;margin-top:16px;text-align:center}
-.md-res > b{font-size:16px;font-weight:800}
-.md-res .sub b{color:#fff;font-size:14px}
-.md-pick{display:flex;align-items:center;gap:10px;width:100%;padding:12px 16px;background:rgba(122,149,255,.08);border-top:1px solid var(--line);font-size:13px;color:var(--tx2);text-align:left;position:relative;min-height:44px}
-.md-pick b{color:#fff}
-.md-pick .ch{margin-left:auto;color:var(--b300);font-size:16px}
-.md-hero .cta{position:relative}
+/* ---------- shared: lists of matchup rows, quiet lines ---------- */
+.md-rows{padding:0 var(--gutter)}
+.md-none{padding:14px 16px}
 
-/* ---------- overview: other matchups ---------- */
-.md-mlist .md-mr{display:block;padding:12px 14px;border-top:1px solid var(--hair);color:var(--tx)}
-.md-mlist .md-mr:first-child{border-top:0}
-.md-mlist a.md-mr:active{background:rgba(255,255,255,.03)}
-.md-dt{display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--p300)}
-.md-dt i{flex:1;height:1px;background:var(--top)}
-.md-mg{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px}
-.md-mt{display:flex;align-items:center;gap:8px;min-width:0;font-size:13px;font-weight:700;line-height:1.2}
-.md-mt span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
-.md-mt .md-sn,.md-tn .md-sn{display:none}
-.md-mt.r{justify-content:flex-end;text-align:right}
-.md-ms{min-width:62px;text-align:center;font-size:24px;font-weight:700;line-height:1;white-space:nowrap}
-.md-ms.dec{font-size:20px}
-.md-ms i{font-style:normal;color:var(--tx4);padding:0 4px}
-.md-wb{display:flex;align-items:center;gap:8px;margin-top:9px;font:600 12px/1 var(--f-num);color:var(--num2)}
-.md-wb .wbar{flex:1}
-.md-wb .l{color:var(--tx2)}
-.md-wb.md-fin{justify-content:center;font:600 12px/1.2 var(--f-ui)}
-.md-nxs{margin-top:6px;text-align:center;font-size:11px}
+/* ---------- Home ---------- */
+.md-pick{display:flex;align-items:center;gap:10px;width:calc(100% - 2 * var(--gutter));margin:0 var(--gutter) 8px;padding:10px 14px;min-height:44px;border-radius:12px;background:var(--raised);font-size:13px;color:var(--tx2);text-align:left}
+.md-pick b{color:var(--tx)}
+.md-pick svg:last-child{margin-left:auto;color:var(--tx3)}
+.md-you{padding-top:2px}
+.md-todo .k-pr .sub{display:block}
+/* live: who is on the pitch, a strip that scrolls sideways */
+.md-pn{display:flex;gap:8px;padding:0 var(--gutter) 2px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
+.md-pn::-webkit-scrollbar{display:none}
+.md-pnc{flex:none;display:flex;align-items:center;gap:8px;min-height:52px;padding:8px 10px;border-radius:12px;background:var(--card);border:1px solid var(--top);cursor:pointer}
+.md-pnc.you{box-shadow:inset 3px 0 0 var(--bar-you)} .md-pnc.them{box-shadow:inset 3px 0 0 var(--bar-them)}
+.md-pnc.hi{box-shadow:inset 3px 0 0 var(--bar-hi)} .md-pnc.lo{box-shadow:inset 3px 0 0 var(--bar-lo)}
+.md-pnt{display:flex;flex-direction:column;gap:2px}
+.md-pnt b{font-size:13px;font-weight:700;line-height:1.2;white-space:nowrap}
+.md-pnt .sub{display:flex;align-items:center;gap:4px;font-size:11px;white-space:nowrap}
+.md-ien{display:flex;align-items:center;gap:8px;margin:10px var(--gutter) 0;padding:0 12px 0 14px;min-height:44px;border-radius:12px;background:var(--card);border:1px solid var(--top);font-size:13px;color:var(--tx2)}
+.md-ien b{margin-left:auto;font-size:14px;color:var(--tx)}
+.md-ien b .n{font-size:17px}
+.md-ien svg{color:var(--tx3)}
+/* latest from the feed: one line each */
+.md-hl{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 16px;border-top:1px solid var(--hair);color:var(--tx);cursor:pointer}
+.md-hl:first-child{border-top:0}
+.md-hl > b{flex:none;font-size:13px;font-weight:800;white-space:nowrap}
+.md-hl > .sub{flex:1;min-width:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.md-hl-i{flex:none;display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--raised);color:var(--tx2)}
 
-/* ---------- overview: feed rail ---------- */
-.md-rail{display:flex;gap:10px;padding:0 12px 4px;overflow-x:auto;scroll-snap-type:x mandatory;scroll-padding:0 12px;scrollbar-width:none;-webkit-overflow-scrolling:touch}
-.md-rail::-webkit-scrollbar{display:none}
-.md-rc{flex:0 0 min(300px,82vw);min-width:0;scroll-snap-align:start;display:flex;flex-direction:column}
-.md-rc > *{flex:1}
-.md-art{position:relative;display:flex;flex-direction:column;gap:6px;padding:17px 14px 14px;border-radius:16px;overflow:hidden;color:#fff;
-  background:linear-gradient(160deg,#37003C 0%,#1A0F24 60%,var(--card) 100%);border:1px solid var(--line)}
-.md-art::before{content:"";position:absolute;left:0;right:0;top:0;height:3px;background:var(--logo)}
-.md-ak{font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--p100)}
-.md-art b{font-size:16px;font-weight:800;line-height:1.25}
-.md-go{margin-top:auto;padding-top:6px;font-size:13px;font-weight:700;color:var(--b300)}
-.md-empty{padding:18px}
+/* ---------- Matchup: controls ---------- */
+.md-ctl{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px var(--gutter) 10px}
+.md-sides button{padding:0 10px}
 
-/* ---------- matchup: switcher, header, pinned bar ---------- */
-.md-fxs{display:flex;gap:6px;padding:2px 16px 10px;overflow-x:auto;scrollbar-width:none}
-.md-fxs::-webkit-scrollbar{display:none}
-.md-fxs a{flex:none;display:inline-flex;align-items:center;gap:6px;padding:6px 10px;min-height:40px;border-radius:999px;background:var(--card);border:1px solid var(--top);color:var(--tx2);font-size:14px;font-weight:700}
-.md-fxs a .n{font-size:15px;white-space:nowrap}
-.md-fxs a i{font-style:normal;color:var(--tx4);padding:0 2px}
-.md-fxs a.on{background:var(--raised);border-color:var(--p300);color:#fff}
-.md-mh{position:relative;overflow:hidden;margin:0 var(--gutter);border-radius:var(--r-l);background:var(--bar);border:1px solid var(--top)}
-.md-mhin{position:relative;padding:12px 14px 14px}
-.md-mhk{display:flex;align-items:center;gap:10px}
-.md-mhk > :last-child{margin-left:auto}
-.md-mhk .wide{font-size:11px;letter-spacing:.1em;color:var(--tx2);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.md-mhv{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:8px;margin-top:12px}
-.md-hs{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;text-align:center;cursor:pointer}
-.md-hs b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:13px;line-height:1.15;font-weight:800;margin-top:2px}
-.md-hs .sub{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:11px}
-.md-mhc{text-align:center;align-self:center;padding-bottom:10px}
-.md-mbig{font-size:42px;font-weight:700;line-height:1;white-space:nowrap}
-.md-mbig.dec{font-size:30px}
-.md-mbig i{font-style:normal;color:var(--tx4);padding:0 5px}
-.md-mw{display:flex;align-items:center;gap:8px;margin-top:12px;font:700 15px/1 var(--f-num)}
-.md-mw .wbar{flex:1;height:6px;border-radius:3px}
-.md-mw b{color:var(--tx2)}
-.md-mine .md-mw b.you-c{color:var(--you)}
-.md-hf{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:12px;color:var(--tx3)}
-.md-hfs{display:flex;flex-direction:column;gap:1px;white-space:nowrap}
-.md-hfs.r{text-align:right;align-items:flex-end}
-.md-hfs em{font-style:normal;font-size:11px}
-.md-hfc{align-self:center;text-align:center}
-.md-hf b{font-size:14px;color:#fff}
-.md-hf.c{justify-content:center;text-align:center}
-.md-pin{position:sticky;top:calc(var(--md-pills) + var(--safe-t));z-index:18;height:0}
-.md-pinin{position:absolute;left:0;right:0;top:0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr) 14px;align-items:center;gap:10px;padding:8px 16px 10px;min-height:46px;
-  background:rgba(18,13,24,.95);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);border-bottom:1px solid var(--top);
-  opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .18s,transform .18s}
-.md-pin.on .md-pinin{opacity:1;transform:none}
-.md-pinl{display:flex;align-items:center;gap:8px;min-width:0}
-.md-pinl.r{justify-content:flex-end}
-.md-pinl b{font-size:13px;font-weight:700}
-.md-pins{font-size:20px;font-weight:700;white-space:nowrap}
-.md-pins i{font-style:normal;color:var(--tx4);padding:0 4px}
-.md-pinb{position:absolute;left:0;right:0;bottom:0}
-.md-pinb .wbar{height:3px;border-radius:0;gap:0}
-.md-seg{display:flex;margin:14px var(--gutter) 0}
-.md-seg button{flex:1;min-height:40px;font-size:13px}
-
-/* ---------- formation: the pitch ---------- */
-/* the xP switch in the top team bar (Dec, 10 Oct 2026: no legend row, the pitch starts under the tabs) */
-.md-xpt{flex:none;min-height:30px;padding:4px 10px;border-radius:999px;background:var(--raised);border:1px solid var(--line);font:700 12px/1 var(--f-ui);color:var(--tx3)}
-.md-xpt.on{background:var(--p500);border-color:var(--p500);color:#fff}
-.md-pw{margin-top:12px;margin:0 var(--gutter);border-radius:var(--r-l);overflow:hidden;border:1px solid var(--top);--md-rt:var(--tx3);--md-rb:var(--opp);--md-bt:var(--top);--md-bb:var(--top)}
-.md-pw.md-mine{--md-rt:var(--opp);--md-rb:var(--you);--md-bb:#1E2A55}
-.md-tb{display:flex;align-items:center;gap:10px;padding:10px 14px;background:var(--card);cursor:pointer;min-height:56px}
-.md-tb > .ell{flex:0 1 auto}
-.md-tb b{display:block;font-size:14px;line-height:1.2}
-.md-tbp{margin-left:auto;white-space:nowrap}
-.md-tbp b{display:inline;font-size:14px;color:#fff}
-.md-tbs{font-size:28px;line-height:1;color:var(--tx2);min-width:28px;text-align:right}
-.md-tbs.you-c{color:var(--you)}
-.md-pitch{position:relative;padding:10px 0;background:repeating-linear-gradient(180deg,#1A4029 0 44px,#1D472D 44px 88px);--rowh:88px}
-.md-pitch::before{content:"";position:absolute;inset:0;background:radial-gradient(ellipse 70% 50% at 50% 50%,rgba(255,255,255,.05),rgba(0,0,0,.18));pointer-events:none}
-.md-lines{position:absolute;inset:8px;border:1.6px solid rgba(255,255,255,.2);border-radius:3px;pointer-events:none}
-.md-lines i{position:absolute;display:block;border:0 solid rgba(255,255,255,.2)}
-.md-lines .hl{left:0;right:0;top:50%;border-top-width:1.6px}
-.md-lines .cc{left:50%;top:50%;width:92px;height:92px;margin:-46px 0 0 -46px;border-width:1.6px;border-radius:50%}
-.md-lines .cs{left:50%;top:50%;width:5px;height:5px;margin:-2.5px 0 0 -2.5px;border-radius:50%;background:rgba(255,255,255,.25)}
+/* ---------- Matchup: the pitch, one XI ---------- */
+.md-pw{margin:0 var(--gutter);border-radius:var(--r-l);overflow:hidden;border:1px solid var(--top)}
+.md-pitch{position:relative;padding:8px 0 10px;background:repeating-linear-gradient(180deg,var(--md-pitch-a) 0 44px,var(--md-pitch-b) 44px 88px);--rowh:88px}
+.md-lines{position:absolute;inset:8px;border:1.6px solid var(--md-line);border-radius:3px;pointer-events:none}
+.md-lines i{position:absolute;display:block;border:0 solid var(--md-line)}
+.md-lines .hl{left:0;right:0;top:-1.6px;border-top-width:0}
+.md-lines .cc{left:50%;top:-46px;width:92px;height:92px;margin-left:-46px;border-width:1.6px;border-radius:50%}
 .md-lines .bx{left:20%;right:20%;height:74px;border-width:1.6px}
 .md-lines .sx{left:36%;right:36%;height:28px;border-width:1.6px}
-.md-lines .bx.t,.md-lines .sx.t{top:-1.6px;border-top-width:0}
 .md-lines .bx.b,.md-lines .sx.b{bottom:-1.6px;border-bottom-width:0}
 .md-lines .ar{left:50%;width:64px;height:18px;margin-left:-32px;border-width:1.6px}
-.md-lines .ar.t{top:72px;border-top-width:0;border-radius:0 0 32px 32px/0 0 18px 18px}
 .md-lines .ar.b{bottom:72px;border-bottom-width:0;border-radius:32px 32px 0 0/18px 18px 0 0}
+.md-lines{overflow:hidden}
+/* the formation, and "Likely XI" until the lineups lock, in the pitch's top corners */
+.md-pk{position:relative;z-index:1;display:flex;justify-content:space-between;padding:6px 18px 0;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--md-chip-tx)}
+.md-pk .n{font-size:13px;letter-spacing:.02em}
 .md-half{position:relative;z-index:1}
-/* both XIs on small Plates (UI.plateMini), 72 px where a row has room and shrinking evenly to fit five across
-   (Dec, 12 Oct 2026: no FT under the cards, the cards a little bigger); a row grows with its cards */
+/* the XI on small Plates (UI.plateMini), 72 px where a row has room and shrinking evenly to fit five across; a row
+   grows with its cards. The cards themselves are untouched. */
 .md-row{display:flex;justify-content:space-evenly;align-items:flex-start;gap:4px;min-height:var(--rowh);padding:8px 4px 2px}
-.md-tk{flex:0 1 72px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;color:#fff;text-align:center;cursor:pointer}
+.md-tk{flex:0 1 72px;min-width:0;display:flex;flex-direction:column;align-items:center;gap:3px;color:var(--tx);text-align:center;cursor:pointer}
 .md-ph{position:relative;width:100%;flex:none}
 .md-ph .plate{width:100%!important}
-.md-tk .fc{filter:drop-shadow(0 2px 6px rgba(0,0,0,.4))}
-.pb.xp{background:var(--b700);color:#fff;border:1.5px solid var(--b300)}   /* an xP figure on the brand blue, never on purple */
+.md-tk .fc{filter:drop-shadow(0 2px 6px var(--md-shade))}
+/* the chip under a card: a solid pill on the pitch. The opponent and the kick-off before his match (two short lines
+   when the row is tight), the minute or FT with the event marks after, or the exception that matters more */
+.md-sl{display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 4px;max-width:calc(100% + 2px);margin:2px -1px 0;padding:2px 5px;border-radius:9px;background:var(--md-chip);color:var(--md-chip-tx);font-size:11px;font-weight:600;line-height:1.2;text-align:center}
+.md-sl b{font-weight:800;white-space:nowrap}
+.md-sl{flex-direction:column}
+.md-sl-o{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+.md-sl-o .sk-cb{flex:none}
+.md-sl-t{display:inline-flex;align-items:center;gap:0 4px;white-space:nowrap}
+.md-sl.lv .md-sl-t b{color:var(--md-chip-live)}
+.md-sl > span{white-space:nowrap}
+.md-sl.lv .md-sl-o b{color:var(--md-chip-tx)}
+.md-sl .k-ev{margin-left:1px}
+.md-sl.ex{font-weight:800;font-stretch:84%;letter-spacing:.03em}
+.md-sl.ex.out{background:var(--loss);color:var(--base)}
+.md-sl.ex.db{background:var(--doubt);color:var(--base)}
+.md-sl.ex.ro{box-shadow:inset 0 0 0 1.5px var(--doubt);color:var(--doubt)}
+.md-sl.ex.fr{box-shadow:inset 0 0 0 1.5px var(--md-chip-tx)}
 .pb.haul{background:var(--gold);color:var(--base)}
-.pb.lv.haul{box-shadow:0 0 0 2px var(--live),0 1px 4px rgba(0,0,0,.4)}
-.pb.bk.blank{background:#C9C2D6;color:#3A2F47}
-/* the name sits on the bottom rim of the face, like a card's nameplate */
-.md-nm{position:relative;z-index:2;max-width:100%;padding:2px 7px;border-radius:5px;background:rgba(10,8,16,.86);box-shadow:0 1px 4px rgba(0,0,0,.4);font-size:11px;font-weight:700;letter-spacing:.01em;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;line-height:1.3;margin-top:-9px}
-.md-sl{max-width:100%;margin-top:2px;font-size:11px;font-weight:600;color:#E4EAE6;white-space:normal;overflow-wrap:normal;word-break:keep-all;text-align:center;line-height:1.15;padding:1px 4px;max-width:calc(100% + 8px);margin-left:-4px;margin-right:-4px;border-radius:999px;background:rgba(7,20,12,.84)}   /* a solid pill: the line reads on any pitch colour and beside any card; it may run 4px past the card on each side so a kick-off stays whole */
-.md-sl.lv{color:#7CF7B8}
+.pb.lv.haul{box-shadow:0 0 0 2px var(--live),0 1px 4px var(--md-shade)}
 
-/* ---------- by line, head to head rows ---------- */
-.md-bl{padding-bottom:0}
-.md-blh{display:flex;justify-content:space-between;gap:8px;padding:12px 14px 2px;font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--tx3)}
-.md-blh span:nth-child(2){text-align:center}
-.md-lr{display:grid;grid-template-columns:58px minmax(0,1fr) 58px 14px;align-items:center;gap:10px;width:100%;padding:12px 14px;border-top:1px solid var(--hair);text-align:left}
-.md-blh + .md-lr{border-top:0}
-.md-lr .v{display:flex;flex-direction:column;gap:3px}
-.md-lr .v b{font-size:24px;line-height:1;font-weight:700}
-.md-lr .v span{font-size:11px;line-height:1;font-weight:600;color:var(--num2);white-space:nowrap}
-.md-lr .v.r{align-items:flex-end}
-.md-lr .c{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0}
-.md-lr .c > span{font-size:13px;font-weight:700}
-.md-lr .c .wbar{width:100%}
-.md-lr svg{transition:transform .2s}
-.md-lr.open svg{transform:rotate(90deg)}
-.md-lx{background:var(--bar);border-top:1px solid var(--hair)}
-.md-lx .md-h2h:first-child{border-top:0}
-.md-h2h{display:grid;grid-template-columns:minmax(0,1fr) 80px minmax(0,1fr);align-items:center;gap:6px;padding:9px 12px;border-top:1px solid var(--hair)}
-.md-hc{display:flex;align-items:center;gap:6px;min-width:0;cursor:pointer}
-.md-hc.r{flex-direction:row-reverse;text-align:right}
-.md-hc.none{cursor:default;justify-content:center}
-.md-hc b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:13px;font-weight:700;line-height:1.2;white-space:normal;overflow:hidden;overflow-wrap:normal;word-break:keep-all;hyphens:none}   /* a name may take two lines, a word is never broken (the Q4 review, 11 Oct 2026) */
-.md-hc b.lng{font-size:11.5px;letter-spacing:-.01em}   /* a surname of 10 letters or more (Donnarumma, Branthwaite) a size down, so it fits the column at 360 px on any font */
-.md-hc .chip{margin:2px 0 1px;font-size:11px}
-.md-hc .sub{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;font-size:11px;line-height:1.3;overflow:hidden}
-.md-hm{display:flex;justify-content:space-between;gap:4px}
-.md-hv{display:flex;flex-direction:column;align-items:center;gap:3px;width:40px}
-.md-hv small{font-size:11px;color:var(--tx3);line-height:1}
-.md-hv > b{font-size:20px;line-height:1}
-.md-list .md-lg{padding:14px 14px 4px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--tx3)}
-.md-list .md-lg + .md-h2h{border-top:0}
-.md-tot{background:var(--bar)}
-.md-tot b{font-size:14px}
-
-/* ---------- what decides it ---------- */
-.md-dec{display:flex;flex-direction:column;gap:12px}
-.md-sbg{display:grid;grid-template-columns:minmax(0,74px) minmax(0,1fr) 44px;align-items:center;gap:10px;font-size:12px;color:var(--tx3)}
-.md-sbg > span{white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.md-sbg b{font-size:18px;color:#fff;text-align:right}
-.md-sb{display:flex;height:14px;border-radius:4px;overflow:hidden;background:var(--base)}
-.md-sb i{display:block;height:100%}
-.md-sb i.h,.md-key i.h{background:repeating-linear-gradient(135deg,var(--c) 0 3px,transparent 3px 7px);opacity:.6}
-.md-key{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:11px;color:var(--tx3)}
-.md-key span{display:inline-flex;align-items:center;gap:6px}
-.md-key i{display:block;width:14px;height:8px;border-radius:2px}
-.md-tiles2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
-.md-t2{border-radius:12px;padding:12px;background:var(--raised);min-width:0}
-.md-t2 b{display:block;font-size:26px;line-height:1.05;color:var(--tx2)}
-.md-t2 .k{display:block;margin-bottom:4px}
-.md-dec > .k{margin-top:2px}
-.md-bg{display:flex;flex-direction:column;margin-top:-4px}
-.md-bgr{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--hair);cursor:pointer}
-.md-bgr .ell{flex:1}
-.md-bgr .ell b{display:block;font-size:13px}
-.md-bgr .ell .sub{display:block;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.md-bgr > b{font-size:20px;color:var(--tx2)}
-
-/* ---------- benches, auto-subs ---------- */
-.md-bcs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-.md-bc{padding:12px;display:flex;flex-direction:column;gap:10px;min-width:0}
-.md-bc:first-child{border-right:1px solid var(--hair)}
-.md-bp{display:flex;align-items:center;gap:8px;min-width:0;cursor:pointer;min-height:40px}
-.md-bc.r .md-bp{flex-direction:row-reverse;text-align:right}
-.md-bp .ell{display:flex;flex-direction:column;align-items:flex-start;gap:2px}
-.md-bc.r .md-bp .ell{align-items:flex-end}
-.md-bp b{font-size:12px;font-weight:700;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.md-bp .chip{font-size:11px}
-.md-pbs{height:19px;min-width:22px;font-size:13px;padding:0 5px;margin-left:auto;flex:none}
-.md-bc.r .md-pbs{margin-left:0;margin-right:auto}
-.md-asl{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-top:1px solid var(--hair)}
-.md-asl p{margin:2px 0 0;line-height:1.45}
+/* ---------- Matchup: the List, the fixtures, in form, the bench (two-sided rows) ---------- */
+.md-list .md-lg{padding:14px 14px 6px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--tx3)}
+.md-list .md-lg + .k-pp,.md-if .k-pp:first-child,.md-bench .k-pp:first-child{border-top:0}
+.md-fxb{border-top:1px solid var(--hair)}
+.md-fxb:first-child{border-top:0}
+.md-fxb .k-fx{padding-top:10px;padding-bottom:2px;min-height:36px}
+.md-fxb .k-pp{border-top:0;padding-top:6px;padding-bottom:8px}
+.md-ift{display:flex;flex-direction:column;align-items:center}
+.md-ift b{font-size:22px;font-weight:700;line-height:1}
+.md-ift em{font-style:normal;font-size:11px;line-height:1.2;color:var(--tx3)}
+/* auto-subs */
+.md-asl{display:flex;flex-direction:column;gap:8px;padding:10px 16px 2px;border-top:1px solid var(--hair)}
 .md-asr{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.4}
 .md-asr .sub{display:inline;font-size:12px}
 .md-asi{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;background:var(--win);display:flex;align-items:center;justify-content:center}
+.md-asi svg path{fill:var(--base)}
 .md-asr.lk .md-asi{background:var(--doubt)}
 .md-asr.no .md-asi{background:var(--loss)} .md-asr.no .md-asi b{font:900 12px/1 var(--f-ui);color:var(--base)}   /* did not play, no cover: the red "!" with a dark glyph, as on the card */
-.md-asr .cr{margin-top:1px}
 
-/* ---------- stats: paired bars ---------- */
-.md-stats{--md-lc:var(--opp);--md-rc:var(--tx4);--md-rt:#fff}
-.md-stats.md-mine{--md-lc:var(--you);--md-rc:var(--opp);--md-rt:var(--base)}
-.md-shd{display:flex;justify-content:space-between;padding:12px 14px 4px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2)}
-.md-sr{display:grid;grid-template-columns:62px minmax(0,1fr) 62px;align-items:center;gap:8px;padding:8px 14px}
-.md-sv{justify-self:start;font-size:16px;font-weight:700;line-height:1;padding:4px 9px;border-radius:999px;min-width:36px;text-align:center;white-space:nowrap}
-.md-sr > .md-sv:last-child{justify-self:end}
-.md-sv.lead.l{background:var(--md-lc);color:var(--base)}
-.md-sv.lead.r{background:var(--md-rc);color:var(--md-rt)}
-.md-sc2{display:flex;flex-direction:column;align-items:center;gap:6px;min-width:0}
-.md-sc2 > span{font-size:12px;font-weight:600;color:var(--tx2);text-align:center;line-height:1.25}
-.md-sbars{display:grid;grid-template-columns:1fr 1fr;gap:4px;width:100%}
-.md-sbars i{display:flex;height:5px;border-radius:3px;background:var(--top);overflow:hidden}
-.md-sbars i.l{justify-content:flex-end}
-.md-sbars u{display:block;height:100%;background:var(--tx4);border-radius:3px}
-.md-sbars i.l.on u{background:var(--md-lc)}
-.md-sbars i.r.on u{background:var(--md-rc)}
-.md-rec .md-sv{padding:4px 0;font-size:15px}
-.md-rec .fdots i{width:8px;height:8px}
-.md-stats .md-sr:last-of-type{padding-bottom:12px}
-.md-rkc{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-.md-rk{display:flex;flex-direction:column;gap:8px;padding:6px 14px 12px;min-width:0}
-.md-rk + .md-rk{border-left:1px solid var(--hair)}
-.md-rkr{display:flex;align-items:center;gap:8px;font-size:13px;font-weight:600;cursor:pointer;min-height:40px}
-.md-rkr .ell{flex:1}
-.md-rkr b{font-size:16px;color:var(--doubt)}
-.md-cl{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;padding:10px 14px;border-top:1px solid var(--hair)}
-.md-cl:first-child{border-top:0}
-.md-cl .l,.md-cl .r{display:flex;flex-direction:column;gap:4px;min-width:0}
-.md-cl .r{align-items:flex-end;text-align:right}
-.md-cl .sub{font-size:11px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.md-clm{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:13px;font-weight:800;white-space:nowrap}
-.md-clm i{font-style:normal;font-weight:500;color:var(--tx3)}
-.md-clm .sub{font-weight:600;font-size:11px}
+/* ---------- Matchup: still to come (live) ---------- */
+.md-sbg{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 10px;padding:2px 16px 10px;font-size:13px;font-weight:700;color:var(--tx2)}
+.md-sbg b{font-size:17px;color:var(--tx);text-align:right}
+.md-sb{display:flex;height:10px;border-radius:3px;overflow:hidden;background:var(--card)}
+.md-sb i{display:block;height:100%;background:var(--c)}
+.md-sb i.h{background:repeating-linear-gradient(135deg,var(--c) 0 3px,transparent 3px 6px)}
+.md-sb.you{--c:var(--bar-you)} .md-sb.them{--c:var(--bar-them)} .md-sb.hi{--c:var(--bar-hi)} .md-sb.lo{--c:var(--bar-lo)}
+.md-tc .k-pr:first-of-type{border-top:1px solid var(--hair)}
 
-/* ---------- history ---------- */
-.md-dn{padding:14px 14px 0;font-size:13px;letter-spacing:.08em;color:var(--p300)}
-.md-sh2{padding:6px 14px 0;font-size:18px;font-weight:800}
-.md-s3{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));padding:12px 14px 12px;text-align:center}
-.md-s3 b{display:block;font-size:34px;line-height:1;color:var(--tx2)}
-.md-ser2 > .wbar{margin:0 14px 14px}
-.md-gw{width:40px;font-size:13px;font-weight:700;color:var(--tx3);flex:none}
-.md-scr{font-size:17px;margin:0 4px}
-.md-mtx{flex:1;font-size:13px}.md-mtx.ell{white-space:normal;overflow:visible;line-height:1.3}   /* a meeting line wraps at 360 px, never cut ("Violets 44-37 Wirtz") */
-.md-now .md-nw{white-space:nowrap}
-.md-tag{margin-left:8px}
-.md-t2 .sub{display:block}
-.md-ser2 .foot{line-height:1.45}
+/* ---------- Matchup: head to head ---------- */
+.md-ser{display:flex;align-items:baseline;gap:10px;padding:0 16px}
+.md-ser b{font-size:15px;font-weight:800}
+.md-ser-n{font-size:22px;font-weight:700;line-height:1;margin-left:auto}
+.md-ser-b{display:flex;padding:8px 16px 8px}
+.md-mt{display:flex;align-items:center;gap:10px;min-height:36px;padding:6px 16px;border-top:1px solid var(--hair);font-size:13px}
+.md-gw{flex:none;width:40px;font-size:13px;font-weight:600;color:var(--num2)}
+.md-mtx{flex:1;min-width:0}
+.md-mtx b{margin:0 4px;font-size:17px}
 
-/* ---------- all matchups ---------- */
-.md-ac{display:block;position:relative;padding:12px 14px 12px;color:var(--tx)}
-.md-ac:active{background:var(--raised)}
-.md-ack{position:relative;display:flex;align-items:center;gap:8px}
-.md-ack > :last-child{margin-left:auto}
-.md-ack .wide{font-size:11px;letter-spacing:.1em;color:var(--tx2);min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.md-acv{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:8px;margin-top:12px}
-.md-as{display:flex;flex-direction:column;align-items:flex-start;gap:2px;min-width:0}
-.md-as.r{align-items:flex-end;text-align:right}
-.md-as .cr{margin-bottom:6px}
-.md-as b{font-size:14px;font-weight:800;line-height:1.15;min-height:2.3em;display:flex;align-items:flex-end;text-wrap-style:balance}
-.md-as.r b{justify-content:flex-end}
-.md-as .sub{white-space:nowrap}
-.md-acs{text-align:center;padding-top:10px;min-width:0}
-.md-acs .sub{display:block;margin-top:6px;font-size:11px;max-width:120px;margin-left:auto;margin-right:auto;text-wrap-style:balance}
-.md-acb{font-size:36px;font-weight:700;line-height:1;white-space:nowrap}
-.md-acb.dec{font-size:27px}
-.md-acb i{font-style:normal;color:var(--tx4);padding:0 4px}
-.md-acw{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:10px;margin-top:12px}
-.md-acw > b{font-size:17px;color:var(--tx2)}
-.md-mine .md-acw > b.you-c{color:var(--you)}
-.md-acw > div{display:flex;flex-direction:column;gap:5px;align-items:center}
-.md-acw .wbar{width:100%}
-.md-acw .sub{font-size:11px}
-.md-acf{position:relative;display:flex;justify-content:space-between;gap:8px;margin-top:10px;padding-top:10px;border-top:1px solid var(--top);font-size:12px;color:var(--tx3)}
-.md-acf:empty{display:none}
-.md-acf b{color:#fff;font-size:14px}
-.md-acf > span:only-child{margin:0 auto;text-align:center}
+/* ---------- Matchup: the numbers behind it, folded ---------- */
+.md-fold{display:flex;align-items:center;gap:8px;width:100%;margin-top:12px;padding:0 16px;min-height:48px;border-top:1px solid var(--hair);text-align:left}
+.md-fold h2{margin:0;font-size:13px;letter-spacing:.09em;text-transform:uppercase;font-weight:800;color:var(--tx2)}
+.md-fold svg{margin-left:auto;color:var(--tx3);transition:transform .2s}
+.md-fold.open svg{transform:rotate(90deg)}
+.md-shd{display:flex;justify-content:space-between;padding:2px 16px 6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2)}
+.md-wh{padding:14px 16px 4px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--tx3);text-align:center}
 
-/* ---------- Premier League ---------- */
-.md-day{padding:18px 16px 8px;font-size:12px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--tx2)}
-.md-day + .card{margin-top:0}
-.md-pr{border-top:1px solid var(--hair)}
-.md-pr:first-child{border-top:0}
-.md-prb{display:grid;grid-template-columns:minmax(0,1fr) 72px minmax(0,1fr) 48px 14px;align-items:center;gap:6px;width:100%;padding:12px 10px 12px 12px;min-height:52px;text-align:left}
-.md-pc{display:flex;align-items:center;gap:8px;min-width:0}
-.md-pc.r{justify-content:flex-end}
-.md-pc b{font-size:14px;font-weight:700}
-.md-pc img{flex:none}
-.md-ps{text-align:center;font-size:20px;line-height:1;white-space:nowrap}
-.md-ps i{font-style:normal;color:var(--tx4);padding:0 3px}
-.md-pk{text-align:center;font-size:14px;font-weight:600;color:var(--tx2);white-space:nowrap}
-.md-pn{justify-self:center;font:600 13px/1 var(--f-num);padding:4px 7px;border-radius:999px;background:var(--raised);white-space:nowrap}
-.md-pn i{font-style:normal;color:var(--tx3)}
-.md-pm{display:flex;flex-direction:column;align-items:center;gap:3px}
-.md-pst{font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--tx3);white-space:nowrap;line-height:1}
-.md-pst.lv{color:var(--live)}
-.md-prb svg{transition:transform .2s;justify-self:end}
-.md-pr.open .md-prb svg{transform:rotate(90deg)}
-.md-pmine{display:flex;align-items:center;flex-wrap:wrap;gap:4px 6px;padding:0 14px 11px;margin-top:-4px;font-size:12px;color:var(--tx2)}
-.md-pmine b{color:#fff;font-size:13px}
-.md-pxs{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));background:var(--bar);border-top:1px solid var(--hair)}
-.md-px{display:flex;flex-direction:column;gap:2px;padding:8px 10px 10px;min-width:0}
-.md-px + .md-px{border-left:1px solid var(--hair)}
-.md-pxh{display:flex;align-items:center;gap:6px;padding:2px 2px 6px;font-size:11px;font-weight:800;letter-spacing:.04em;text-transform:uppercase;color:var(--tx3);white-space:nowrap;overflow:hidden}
-.md-pxn{padding:4px 2px}
-.md-pp{display:flex;align-items:center;gap:6px;min-width:0;padding:4px 0;cursor:pointer;min-height:40px}
-.md-pp.bn{opacity:.6}
-.md-pp .ell{flex:1}
-.md-pp .ell b{display:block;font-size:12px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.md-pp .ell .sub{display:block;font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.md-pp.me .ell b{color:var(--you)}
-.md-pv2{flex:none;display:flex;flex-direction:column;align-items:center;min-width:30px;gap:1px}
-.md-pv2 b{font-size:16px;line-height:1}
-.md-pv2 i{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--tx3)}
-.md-pv2.lv b{color:var(--live)} .md-pv2.Tom b{color:var(--tx2)}
-.md-all{font-size:13px;font-weight:600;color:var(--b300);min-height:40px;padding:0 2px}
-.md-snh{display:flex;align-items:center;gap:10px;font-size:13px;color:var(--tx2)}
-.md-snh b{color:#fff;font-size:15px}
-.md-sncs{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
-.md-snc{display:inline-flex;align-items:center;gap:6px;padding:4px 9px 4px 6px;border-radius:999px;background:var(--raised);cursor:pointer;min-height:40px}
-.md-snc b{font-size:15px}
-.md-snc.me{box-shadow:inset 0 0 0 1.5px var(--you)}
-
-/* ---------- week ---------- */
-.md-tl{padding:6px 14px}
-.md-ti{position:relative;display:grid;grid-template-columns:14px minmax(0,1fr);gap:12px;padding:10px 0}
-.md-ti::before{content:"";position:absolute;left:6px;top:0;bottom:0;width:2px;background:var(--top)}
-.md-ti:first-child::before{top:16px}
-.md-ti:last-child::before{bottom:calc(100% - 16px)}
-.md-ti > i{position:relative;width:14px;height:14px;margin-top:3px;border-radius:50%;border:2px solid var(--line);background:var(--card)}
-.md-ti.dn > i{background:var(--p300);border-color:var(--p300)}
-.md-ti.nw > i{background:var(--live);border-color:var(--live);animation:pulse 1.6s infinite}
-.md-ti .k{display:block}
-.md-ti b{display:block;font-size:14px;margin-top:2px}
-.md-ti .sub{display:block;margin-top:2px}
-.md-ti.dn b{color:var(--tx2)}
-.md-grid{padding-bottom:0}
-.md-gh,.md-gr{display:grid;gap:4px;align-items:center;padding:7px 12px 7px 14px}
-.md-gh{font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--tx3);text-align:center;padding-top:10px}
-.md-gr{border-top:1px solid var(--hair)}
-.md-gr.me{background:rgba(122,149,255,.07)}
-.md-gt{display:flex;align-items:center;gap:8px;min-width:0;font-size:13px;font-weight:700}
-.md-gt .live-dot{font-size:11px;flex:none}
-.md-gc{text-align:center;font:700 15px/1 var(--f-num);padding:7px 0;border-radius:8px;background:rgba(30,61,214,var(--a));color:#fff}   /* the heat in the brand blue: white reads 7:1 at every step, and no number sits on purple */
-.md-gc.z{background:none;color:var(--tx4)}
-.md-gtot{text-align:center;font-size:17px}
-.md-ast{display:flex;flex-direction:column;gap:8px;padding:12px 14px;border-top:1px solid var(--hair)}
-.md-ast:first-child{border-top:0}
-.md-asth{display:flex;align-items:center;gap:8px;font-size:14px;cursor:pointer;min-height:40px}
-.md-asn{display:flex;align-items:center;flex-wrap:wrap;gap:6px;padding:12px 14px;border-top:1px solid var(--hair)}
-.md-asn .sub{flex-basis:100%;margin-top:2px}
-.md-pbx{padding:10px 14px;border-top:1px solid var(--hair)}
-.md-pbx:first-child{border-top:0}
-.md-pbh{display:flex;align-items:center;gap:8px;font-size:13px;padding-bottom:4px}
-.md-pbr .pb{min-width:30px}
-.md-pbr{display:flex;align-items:center;gap:8px;padding:5px 0;cursor:pointer;min-height:40px}
-.md-pbr .ell{flex:1}
-.md-pbr .ell b{display:block;font-size:13px}
-.md-pbr .ell .sub{display:block;font-size:11px}
-.md-pbr > .sub{white-space:nowrap}
-.md-prov{display:flex;flex-direction:column;gap:4px;border-left:3px solid var(--p300)}
-.md-prov b{font-size:14px}
-
-/* ---------- narrow phones ---------- */
-@media (max-width:360px){
-  .md-big{font-size:54px}
-  .md-big.dec{font-size:31px}
-  .md-tm .cr svg{width:52px;height:56px}
-  .md-tm b{font-size:14px}
-  .md-mbig{font-size:36px}
-  .md-mbig.dec{font-size:26px}
-  .md-pitch{--rowh:84px}
-  .md-tk{flex-basis:66px}
-  .md-h2h{grid-template-columns:minmax(0,1fr) 80px minmax(0,1fr);padding:9px 10px}
-  .md-hc .fc-i{width:26px!important;height:26px!important}
-  .md-prb{grid-template-columns:minmax(0,1fr) 62px minmax(0,1fr) 42px;padding:12px 8px 12px 10px;gap:4px}
-  .md-pxs{grid-template-columns:minmax(0,1fr)}
-  .md-px + .md-px{border-left:0;border-top:1px solid var(--hair)}
-  .md-mt .md-fn,.md-tn .md-fn{display:none}
-  .md-mt .md-sn{display:-webkit-box}
-  .md-tn .md-sn{display:inline}
-  .md-tm b{font-size:13px}
-  .md-prb > svg{display:none}
-  .md-pc{gap:5px}
-  .md-pc b{font-size:13px}
-  .md-pc img{width:16px;height:16px}
-  .md-sr{grid-template-columns:54px minmax(0,1fr) 54px;padding:8px 12px}
-  .md-acb{font-size:30px}
-  .md-acb.dec{font-size:23px}
-  .md-ms{min-width:54px;font-size:22px}
-  .md-ms.dec{font-size:18px}
-  .md-lr{grid-template-columns:50px minmax(0,1fr) 50px 12px;gap:8px}
-  .md-stars{flex-direction:column}
-  .md-hfc{display:none}
-}
-.md-v{color:var(--tx3);font-weight:600;font-size:11px}
-/* week: if it ended now */
-.md-tlead{padding:12px 14px 4px;font-size:14px;color:var(--tx2)}
-.md-tlead b{color:#fff}
-.md-th,.md-tr{display:grid;grid-template-columns:18px 30px 20px minmax(0,1fr) 54px 34px 28px;gap:8px;align-items:center;padding:8px 14px}
-.md-th{font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--tx3);padding-top:10px}
+/* ---------- Gameweek ---------- */
+.md-gwl{padding:12px 16px 0;font-size:13px;line-height:1.3;color:var(--tx3);text-align:center}
+.md-gwl b{font-weight:700;color:var(--tx2)}
+.md-gwl b.n{font-size:15px;color:var(--tx)}
+.md-gwl u{text-decoration:none;color:var(--tx4);margin:0 7px}
+.md-gwl .live-c b{color:var(--live)}
+/* live: the table if every live score held */
+.md-th,.md-tr{display:grid;grid-template-columns:16px 26px 20px minmax(0,1fr) 52px 36px 26px;gap:8px;align-items:center;padding:0 16px}
+.md-th{min-height:24px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--tx3)}
 .md-th span:nth-child(n+5){text-align:right}
-.md-tr{border-top:1px solid var(--hair);cursor:pointer;min-height:42px}
-.md-tr.me{background:rgba(122,149,255,.07)}
-.md-tr.me .md-tn{color:var(--you)}
-.md-tp2{font-size:15px;color:var(--tx2);text-align:center}
-.md-tn{font-size:13px;font-weight:700}
-.md-tr .sub{text-align:right;font-size:13px}
-.md-tpf{text-align:right;font-size:15px;color:var(--tx2)}
+.md-tr{min-height:40px;border-top:1px solid var(--hair);cursor:pointer}
+.md-tr.me{background:var(--card);box-shadow:inset 3px 0 0 var(--acc)}
+.md-tp2{font-size:15px;color:var(--num2);text-align:center}
+.md-tn{font-size:14px;font-weight:700}
+.md-tw{text-align:right;font-size:14px;color:var(--num2)}
+.md-tpf{text-align:right;font-size:15px;color:var(--num2)}
 .md-tlp{text-align:right;font-size:17px}
 .md-mv{display:inline-flex;align-items:center;gap:1px;font:700 12px/1 var(--f-num);color:var(--tx4)}
 .md-mv.up{color:var(--win)} .md-mv.dn{color:var(--loss)} .md-mv.dn svg{transform:rotate(180deg)}
-@media (max-width:360px){
-  .md-gh,.md-gr{grid-template-columns:minmax(0,1fr) repeat(var(--md-dn,3),32px) 34px!important;padding-left:12px;padding-right:10px}
-  .md-th,.md-tr{grid-template-columns:16px 26px 18px minmax(0,1fr) 46px 30px 24px;gap:6px;padding:8px 10px}
-}
-.md-msc{display:flex;flex-direction:column;align-items:center;gap:4px}
-.md-msl{font-size:11px;font-weight:800;letter-spacing:.08em;color:var(--tx3);line-height:1}
-.md-msl.live-dot{color:var(--live);font-size:11px;gap:4px}
-.md-msl.live-dot i{width:5px;height:5px}
+/* Premier League fixtures */
+.md-all{min-height:40px;padding:0 0 0 12px;font-size:13px;font-weight:700;color:var(--tx)}
+.md-day{padding:10px 16px 4px;font-size:12px;font-weight:700;color:var(--tx3)}
+.md-pr{border-top:1px solid var(--hair)}
+.md-pl .md-pr:first-child{border-top:0}
+.md-pr.open > .k-fx > svg{transform:rotate(90deg)}
+.md-plms{display:flex;justify-content:space-between;gap:12px;padding:0 16px 10px;margin-top:-2px}
+.md-plm{display:flex;align-items:flex-start;gap:5px;min-width:0;font-size:12px;line-height:1.35;color:var(--tx2)}
+.md-plm .cr{margin-top:1px}
+.md-plm b{color:var(--tx)}
+.md-plm.op{flex-direction:row-reverse;margin-left:auto;text-align:right}
+.md-plx{padding-bottom:6px;background:var(--bar)}
+.md-plx .k-pr{padding-top:6px;padding-bottom:6px;min-height:48px}
 
-/* quiet numbers (DESIGN.md: 7:1): the gameweek of a past meeting, the small figure beside a head-to-head */
-.md-gw.n,.md-hv small.n{color:var(--num2)}
+/* ---------- narrow phones ---------- */
+@media (max-width:374px){
+  .md-pitch{--rowh:84px}
+  .md-tk{flex-basis:66px}
+  .md-th,.md-tr{grid-template-columns:16px 24px 18px minmax(0,1fr) 46px 32px 24px;gap:6px;padding:0 12px}
+}
 /* ===== My team (pages/team.js) — every class is tm- prefixed; team colours arrive as --tc-* on .tm ===== */
 .tm-body{padding-bottom:4px}
 .tm-ch{color:var(--b300);margin-left:2px}
@@ -3622,7 +3695,7 @@ html.gs-on{overflow:hidden}
 .intro-b{display:flex;gap:8px}
 /* ===== stats surfaces: neutral, high contrast (Dec, 10 Oct 2026) =====
    "The purple background and the purple text and white is too hard to read at a glance. Stats need to be clear to
-   read. High contrast." The surfaces that carry numbers (the player sheet below its hero, the Matchup Stats tab,
+   read. High contrast." The surfaces that carry numbers (the player sheet below its hero, the Matchup page's folded stats,
    League > Stats) sit on a near-black neutral: cards on --st-card, numbers in white, labels in a light neutral grey,
    purple only on tabs and active states, never as a background behind a number or as the colour of a number. Values
    that carry meaning use green, amber and red (the points chips, the difficulty bar, the rating badge). Everything
@@ -3640,7 +3713,7 @@ html.gs-on{overflow:hidden}
    already written against --card, --top, --tx3 and the rest change colour without a change of markup */
 .sheet.sk-player,
 main.lgx-stats,main.lgx-players,
-.md-stats,.md-rks,.md-tiles2,.card:has(> .md-tiles2),.card:has(> .md-cl){
+.md-stats{
   --base:var(--st-base);--bar:var(--st-base);--card:var(--st-card);--raised:var(--st-raised);--top:var(--st-top);
   --hair:var(--st-hair);--line:var(--st-line);
   --tx:var(--st-num);--tx2:var(--st-num2);--tx3:var(--st-lab);--tx4:var(--st-lab2);--you:var(--st-you);--num2:var(--st-num2)
@@ -3649,7 +3722,6 @@ main.lgx-stats,main.lgx-players,
 .sheet.sk-player .ps-bd b.xv,.sheet.sk-player .ps-bd.hd b.xv,.sheet.sk-player .ps-ml .xp{color:var(--st-num2)}
 .sheet.sk-player .ps-cell b small,.sheet.sk-player .ps-lp em{color:var(--st-lab)}
 .sheet.sk-player .ps-rating span em.up{color:var(--st-win)} .sheet.sk-player .ps-rating span em.dn{color:var(--st-red)}
-.md-tiles2 .md-t2 b,.md-bgr > b{color:var(--st-num)}
 main.lgx-stats .lg-rank .r b,main.lgx-stats .lg-mt .st b,main.lgx-stats .lg-chart .ro span b{color:var(--st-num)}
 main.lgx-stats .lg-mt .star i{color:var(--st-lab)}
 main.lgx-stats .lg-pick.on span{color:var(--st-num)}
