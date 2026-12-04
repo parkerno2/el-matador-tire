@@ -208,6 +208,7 @@ function collectSrc(rootSel) {
           await tap('[data-lview="list"]'); await scan('team lineup list'); await tap('[data-lview="pitch"]');
           for (const s of ['squad', 'transfers', 'season']) { await go('#/team/' + s); await scan('team ' + s); }
           for (const s of ['overview', 'results', 'money', 'derbies', 'stats', 'alltime']) { await go('#/league/' + s); await scan('league ' + s); }
+          for (const s of ['players', 'moves', 'moves/draft']) { await go('#/league/' + s); await scan('league ' + s); }   /* the FPL-parity pages (4 Dec 2026) */
           for (const s of ['league', 'foryou', 'articles', 'messages']) { await go('#/feed/' + s); await scan('feed ' + s); }
         }
         /* the sheets */
@@ -217,10 +218,10 @@ function collectSrc(rootSel) {
           screenState.name = name;
           try { await open(); await sheetOpen(); } catch (e) { find('sheet', name, bname, st, 'the sheet did not open: ' + String(e.message || e).split('\n')[0].slice(0, 100)); await closeSheets(); return; }
           await scan(name, { sheet: true });
-          for (const t of tabs || []) { if (await tap('.sheet.in [data-tab="' + t.key + '"]')) await scan(name + ', ' + t.label, { sheet: true }); else find('sheet', name, bname, st, 'no ' + t.label + ' tab'); }
+          for (const t of tabs || []) { if (await tap(t.sel || '.sheet.in [data-tab="' + t.key + '"]')) await scan(name + ', ' + t.label, { sheet: true }); else find('sheet', name, bname, st, 'no ' + t.label + ' tab'); }
           await closeSheets();
         };
-        if (codes.owned) await sheet('player sheet, owned', () => page.evaluate(c => window.MW.openSheet('player', c), codes.owned), [{ key: 'matches', label: 'matches' }, { key: 'ratings', label: 'ratings' }]);
+        if (codes.owned) await sheet('player sheet, owned', () => page.evaluate(c => window.MW.openSheet('player', c), codes.owned), [{ key: 'allfx', label: 'all fixtures', sel: '.sheet.in .ps-allfx [data-ps-fold]' }, { key: 'matches', label: 'matches' }, { key: 'history', label: 'history' }, { key: 'ratings', label: 'ratings' }]);
         if (codes.fa) await sheet('player sheet, free agent', () => page.evaluate(c => window.MW.openSheet('player', c), codes.fa));
         if (codes.doubt) await sheet('player sheet, a doubt', () => page.evaluate(c => window.MW.openSheet('player', c), codes.doubt));
         await sheet('manager sheet', () => page.evaluate(t => window.MW.openSheet('manager', t), team), [{ key: 'season', label: 'season' }, { key: 'squad', label: 'squad' }, { key: 'alltime', label: 'all-time' }]);
