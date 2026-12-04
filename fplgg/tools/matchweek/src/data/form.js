@@ -1,0 +1,210 @@
+/* data/form.js: player form, player roles, the in-form list and a manager's results, as pure functions of the engine's
+   data (Parker, 4 Dec 2026: the W-W-L-D form on most screens, Starter / Rotation / Fringe / Injured beside the player
+   cards, who has been performing lately under the matchup's fixtures). No DOM, no CSS, no import: everything is read
+   from the engine's globals (D, num, fin, clubName, liveScoreOf, LAST_TAIL in core.js), so a screen calls these on
+   every render and a live refresh changes the answer with nothing to clear. Every number returned is a count or a sum
+   of rows in D: GW Stats (D.gwsByGw), Club Fixtures (D.cf), Players (D.plr), Rosters (D.ro), H2H Fixtures (D.fx).
+
+   The contract (the screens build on these names and shapes):
+
+   playerForm(code, n = 5) -> { gws: [{ gw, pts, mins, starts, played, matches, club }], total, avg, apps }
+     gws: oldest to newest, the player's last n gameweeks in which the club he was at had a fixture and every one of
+       its fixtures that gameweek is finished (a blank gameweek is skipped; the live gameweek counts only once his
+       club's match, both matches in a double, is finished). pts, mins, starts: his GW Stats row (a double's row holds
+       both matches); no row means he did not play (0, 0, 0). played: mins > 0. matches: his club's fixtures that
+       gameweek (2 in a double). club: the club he played for that gameweek (a move shows in his rows).
+     total: the sum of pts. avg: total / gws.length (null for an empty window). apps: the gameweeks with minutes.
+
+   playerRole(code) -> { key, label, why, chance, counts } or null
+     key: starter | rotation | fringe | injured | doubt | suspended | unavailable.
+     label: Starter | Rotation | Fringe | Injured | Doubt 75% (FPL's chance from News, else Doubt) | Suspended |
+       Unavailable.
+     why: one short line from real counts or FPL's own news: "Started 5 of Arsenal’s last 6", "Started Chelsea’s last
+       3", "Started 4 of Man City’s last 6, 1 of the last 3", "Started 2 of Arsenal’s last 6, 3 sub appearances", "No
+       starts in Aston Villa’s last 6, 6 sub appearances", "No minutes in Brentford’s last 3", "Started 3 of 4 since
+       joining Everton", "Came off the bench in Leeds’ last match", or the News text ("Thigh injury - Expected back 20
+       Dec"). No em or en dash ever (FPL's are made hyphens; the possessive is ’ as in the app's copy).
+     chance: the percent a doubt's News gives (a number), else null.
+     counts: for a minutes role, { club, matches, starts, subs, mins, recent: { matches, starts, apps }, gws, since }
+       (recent: the last ROLE.recent matches of the window; gws: the gameweeks read; since: the first gameweek at his
+       club when a move shows in his rows, else 0); null for an availability role.
+     Availability wins: FPL's Status (Players tab, else Rosters) i is injured, d doubt, s suspended, u (left or loaned)
+     and n (not eligible) unavailable. Only an available player (a, or no status) gets a minutes role, read from his
+     current club's last ROLE.matches finished matches (whole gameweeks, so a double at the edge can make it 7), never
+     before he joined the club (a GW Stats row at another club marks a move), with the last ROLE.recent of them as the
+     recent part (proposal, 4 Dec 2026):
+       Starter:  started every one of the last 3, or at least two thirds of the 6 (4 of 6) and of the last 3 (2 of 3).
+       Fringe:   no minutes in the last 3, or under a third of the 6 started and under half off the bench (at most 1
+                 start and 2 sub appearances in 6).
+       Rotation: the rest (2 or 3 starts in 6; 3 or more sub appearances; a starter who started 1 of the last 3).
+     ROLE.recent = 0 turns the recent part off (starter 4 of 6, rotation 2 of 6 or 3 sub appearances, fringe the rest).
+     A sub appearance is a match with minutes and no start; in a double it counts only what the row proves (no start
+     and more than 90 minutes is two; a start and more than 90 minutes is one more), as FPL credits at most 90 a match.
+     null when nobody has the code, or when an available player's club has no finished match to read (the season not
+     yet started, or a signing yet to play a match for his new club).
+
+   inForm(codes, { n = 4, limit = 6 } = {}) -> [{ code, name, club, pos, owner, pts, gws, mins }]
+     The given players (codes: an array or any iterable of player codes, or one code; null or undefined means every
+     rostered player; each code once) by points over their last n gameweeks (playerForm(code, n)), most first; ties
+     by minutes in the window, then season points (the Players tab), then code. gws: his points per gameweek, oldest
+     to newest. owner: the rostered team, '' for a free agent. A player without minutes in the window is left out.
+     limit: the most returned (null or 0 for all).
+
+   teamForm(team, n = 5) -> [{ gw, res, me, op, opp, prov, prior }]
+     A manager's last n results, oldest to newest, exactly the ones formOf(team) turns into letters: every finished H2H
+     fixture, plus the current one once the gameweek is provisionally over (D.provOver), scored as formOf and the table
+     score it (the higher of the sheet's points and the live score). res W, D or L; me and op the two scores; opp the
+     other team; prov true for the provisional one. prior true marks a result carried in from last season's tail
+     (LAST_TAIL in core.js, which formOf puts in front of this season's results while a team has fewer than five):
+     gw, me, op and opp are null on those, since the tail has letters only. So teamForm(team).map(r => r.res).join('')
+     is always formOf(team) without its leading dashes (n = 5, formOf's length).
+
+   Also exported: ROLE (the thresholds below) and ROLE_KEYS (the seven keys).
+   On window.MW.form for the console. Tests: tests/app-form-roles.js. */
+
+/* the role thresholds (proposal, 4 Dec 2026): the window and its recent part in matches, then ratios [a, b] (a/b of the
+   matches), compared in whole numbers */
+export const ROLE = { matches: 6, recent: 3, starter: [2, 3], rotation: [1, 3], bench: [1, 2] };
+export const ROLE_KEYS = ['starter', 'rotation', 'fringe', 'injured', 'doubt', 'suspended', 'unavailable'];
+const LABEL = { starter: 'Starter', rotation: 'Rotation', fringe: 'Fringe', injured: 'Injured', doubt: 'Doubt', suspended: 'Suspended', unavailable: 'Unavailable' };
+
+const codeOf = c => String(c == null ? '' : c).replace(/\.0$/, '');
+const noDash = s => String(s == null ? '' : s).replace(/\s*[\u2013\u2014]\s*/g, ' - ').replace(/\s+/g, ' ').trim();
+const nameOfClub = c => (typeof clubName === 'function' ? clubName(c) : c) || c;
+const poss = s => s + (/s$/i.test(s) ? '\u2019' : '\u2019s');
+
+/* the clubs' fixtures by gameweek: club|gw -> { n: fixtures, done: finished }. Built per call: D.cf is a few hundred rows */
+function fixtureIndex() {
+  const m = {};
+  (D.cf || []).forEach(f => {
+    const g = num(f.GW); if (!g) return;
+    [f.Home, f.Away].forEach(c => { if (!c) return; const o = m[c + '|' + g] || (m[c + '|' + g] = { n: 0, done: 0 }); o.n++; if (fin(f.Finished)) o.done++; });
+  });
+  return m;
+}
+/* a gameweek counts for a club when it had a fixture and all of them are finished (never past the current gameweek) */
+const doneFor = (ix, c, g) => { const o = ix[c + '|' + g]; return g <= D.gw && !!o && o.done === o.n ? o.n : 0; };
+
+function playerRow(code) {
+  return (D.plr || []).find(p => codeOf(p.Code) === code) || (D.ro || []).find(p => codeOf(p.Code) === code) || null;
+}
+/* a player's GW Stats rows by gameweek, his current club, and the first gameweek at it when his rows show a move */
+function trail(code) {
+  const rows = {}, gws = [];
+  Object.keys(D.gwsByGw || {}).forEach(g => { const r = (D.gwsByGw[g] || {})[code]; if (r) { rows[num(g)] = r; gws.push(num(g)); } });
+  gws.sort((a, b) => a - b);
+  const p = playerRow(code);
+  const club = (p && p.Club) || (gws.length ? rows[gws[gws.length - 1]].Club : '') || '';
+  if (!p && !gws.length) return null;
+  let lastOther = 0; gws.forEach(g => { const c = rows[g].Club; if (c && c !== club) lastOther = g; });
+  const since = lastOther ? lastOther + 1 : 0;
+  /* the club he was at in a gameweek: his row's, else (before the move) the nearest earlier row's, else his current club */
+  const clubAt = g => {
+    if (rows[g] && rows[g].Club) return rows[g].Club;
+    if (since && g < since) { let c = ''; gws.forEach(x => { if (x <= g && rows[x].Club) c = rows[x].Club; }); return c || rows[gws[0]].Club || club; }
+    return club;
+  };
+  return { p, rows, club, since, clubAt };
+}
+
+export function playerForm(code, n = 5) {
+  code = codeOf(code);
+  const out = { gws: [], total: 0, avg: null, apps: 0 };
+  const t = trail(code); if (!t || !(n > 0)) return out;
+  const ix = fixtureIndex();
+  for (let g = D.gw; g >= 1 && out.gws.length < n; g--) {
+    const c = t.clubAt(g), k = doneFor(ix, c, g); if (!k) continue;
+    const r = t.rows[g], mins = r ? num(r.Mins) : 0;
+    out.gws.unshift({ gw: g, pts: r ? num(r.Pts) : 0, mins, starts: r ? num(r.Starts) : 0, played: mins > 0, matches: k, club: c });
+  }
+  out.gws.forEach(x => { out.total += x.pts; if (x.played) out.apps++; });
+  out.avg = out.gws.length ? out.total / out.gws.length : null;
+  return out;
+}
+
+/* starts and the sub appearances a row proves, for k matches in its gameweek (FPL credits at most 90 minutes a match) */
+function appsOf(r, k) {
+  const mins = r ? num(r.Mins) : 0, st = Math.min(r ? num(r.Starts) : 0, k);
+  let sub = 0;
+  if (mins > 0 && st < k) sub = st === 0 ? (mins > 90 ? 2 : 1) : (mins > 90 * st ? 1 : 0);
+  return { st, sub: Math.min(sub, k - st), mins };
+}
+const atLeast = (x, m, r) => x * r[1] >= m * r[0];
+/* the role from the counts: x = { m, s, subs, m3, s3, a3 } (the window, then its recent part) */
+function roleKey(x) {
+  const R = ROLE.recent > 0;
+  if ((R && x.s3 === x.m3) || (atLeast(x.s, x.m, ROLE.starter) && (!R || atLeast(x.s3, x.m3, ROLE.starter)))) return 'starter';
+  if ((R && x.a3 === 0) || (!atLeast(x.s, x.m, ROLE.rotation) && !atLeast(x.subs, x.m, ROLE.bench))) return 'fringe';
+  return 'rotation';
+}
+/* the line under the role: the counts that decided it, nothing else */
+function roleLine(key, c, x, joined) {
+  const cn = nameOfClub(c), m = x.m, s = x.s, subs = x.subs;
+  if (m === 1) { const w = poss(cn) + ' last match'; return s ? 'Started ' + w : subs ? 'Came off the bench in ' + w : 'No minutes in ' + w; }
+  const tail = subs ? ', ' + subs + ' sub appearance' + (subs === 1 ? '' : 's') : '';
+  const of = joined ? m + ' since joining ' + cn : poss(cn) + ' last ' + m;
+  const span = joined ? m + ' matches since joining ' + cn : poss(cn) + ' last ' + m;
+  const R = ROLE.recent > 0 && x.m3 < m;
+  if (key === 'starter' && R && x.s3 === x.m3 && !atLeast(s, m, ROLE.starter)) return 'Started ' + poss(cn) + ' last ' + x.m3;   /* back in the side */
+  if (key === 'rotation' && R && atLeast(s, m, ROLE.starter)) return 'Started ' + s + ' of ' + of + ', ' + x.s3 + ' of the last ' + x.m3;   /* a starter, lately less */
+  if (key === 'fringe' && R && x.a3 === 0 && (s || subs)) return 'No minutes in ' + poss(cn) + ' last ' + x.m3;   /* played earlier, not lately */
+  if (s) return 'Started ' + s + ' of ' + of + tail;
+  return subs ? 'No starts in ' + span + tail : 'No minutes in ' + span;
+}
+
+export function playerRole(code) {
+  code = codeOf(code);
+  const p = playerRow(code), t = trail(code); if (!t) return null;
+  const st = String((p && p.Status) || 'a').trim().toLowerCase(), news = noDash(p && p.News);
+  const out = (key, why, chance) => ({ key, label: key === 'doubt' && chance != null ? 'Doubt ' + chance + '%' : LABEL[key], why, chance: chance == null ? null : chance, counts: null });
+  if (st === 'i') return out('injured', news || 'Flagged injured by FPL');
+  if (st === 'd') { const m = /(\d{1,3})\s*% chance/i.exec(news) || /(\d{1,3})\s*%/.exec(news); return out('doubt', news || 'Flagged doubtful by FPL', m ? +m[1] : null); }
+  if (st === 's') return out('suspended', news || 'Suspended, per FPL');
+  if (st === 'u') return out('unavailable', news || 'Flagged unavailable by FPL');
+  if (st === 'n') return out('unavailable', news || 'Not eligible to play, per FPL');
+  /* available: his current club's last finished matches, never before he joined it, newest first; the first
+     gameweeks read, up to ROLE.recent matches, are the recent part */
+  const ix = fixtureIndex(), club = t.club, gws = [], x = { m: 0, s: 0, subs: 0, mins: 0, m3: 0, s3: 0, a3: 0 };
+  let joined = false;
+  for (let g = D.gw; g >= 1 && x.m < ROLE.matches; g--) {
+    if (t.since && g < t.since) { joined = true; break; }
+    const k = doneFor(ix, club, g); if (!k) continue;
+    const a = appsOf(t.rows[g], k);
+    if (x.m3 < ROLE.recent) { x.m3 += k; x.s3 += a.st; x.a3 += a.st + a.sub; }
+    gws.unshift(g); x.m += k; x.s += a.st; x.subs += a.sub; x.mins += a.mins;
+  }
+  if (!x.m) return null;
+  const key = roleKey(x);
+  joined = joined && x.m < ROLE.matches;
+  return { key, label: LABEL[key], why: roleLine(key, club, x, joined), chance: null,
+    counts: { club, matches: x.m, starts: x.s, subs: x.subs, mins: x.mins, recent: { matches: x.m3, starts: x.s3, apps: x.a3 }, gws, since: t.since } };
+}
+
+export function inForm(codes, { n = 4, limit = 6 } = {}) {
+  const list = codes == null ? (D.ro || []).map(r => r.Code) : typeof codes === 'object' ? Array.from(codes) : [codes];
+  const seen = new Set(), out = [];
+  list.forEach(c => {
+    c = codeOf(c); if (!c || seen.has(c)) return; seen.add(c);
+    const f = playerForm(c, n), mins = f.gws.reduce((s, x) => s + x.mins, 0); if (!mins) return;
+    const p = playerRow(c) || {}, ro = (D.ro || []).find(r => codeOf(r.Code) === c);
+    out.push({ code: c, name: p.Player || '', club: p.Club || '', pos: p.Pos || '', owner: ro ? ro.Team : '', pts: f.total, gws: f.gws.map(x => x.pts), mins, _season: num(p['Season pts']) });
+  });
+  out.sort((a, b) => b.pts - a.pts || b.mins - a.mins || b._season - a._season || (a.code < b.code ? -1 : a.code > b.code ? 1 : 0));
+  out.forEach(x => { delete x._season; });
+  return limit == null || !(limit > 0) ? out : out.slice(0, limit);
+}
+
+export function teamForm(team, n = 5) {
+  /* formOf's own filter, order and scoring (core.js, src-prod/v10.js) */
+  const provFx = f => D.provOver && num(f.GW) === D.gw && !fin(f.Finished);
+  const all = (D.fx || []).filter(f => (fin(f.Finished) || provFx(f)) && (f.Home === team || f.Away === team)).sort((a, b) => num(a.GW) - num(b.GW)).map(f => {
+    const p = provFx(f), hs = p ? Math.max(num(f['Home pts']), liveScoreOf(f.Home)) : num(f['Home pts']), as2 = p ? Math.max(num(f['Away pts']), liveScoreOf(f.Away)) : num(f['Away pts']);
+    const home = f.Home === team, me = home ? hs : as2, op = home ? as2 : hs;
+    return { gw: num(f.GW), res: me > op ? 'W' : me < op ? 'L' : 'D', me, op, opp: home ? f.Away : f.Home, prov: !!p, prior: false };
+  });
+  if (!(n > 0)) return [];
+  const last = all.slice(-n), need = n - last.length;
+  if (need <= 0) return last;
+  const tail = String((typeof LAST_TAIL !== 'undefined' && LAST_TAIL && LAST_TAIL[team]) || '').slice(-need);
+  return [...tail].map(res => ({ gw: null, res, me: null, op: null, opp: null, prov: false, prior: true })).concat(last);
+}

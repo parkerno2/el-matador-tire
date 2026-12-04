@@ -70,6 +70,11 @@ export function queryProblem(name, cols) {
 let N = 0;
 const gv = name => (typeof SHEET === 'string' ? SHEET : '');
 const canon = v => { try { return typeof canonTeam === 'function' ? canonTeam(v) : v; } catch (e) { return v; } };
+/* gviz's own request id (tqx reqId, a number the response echoes): a new one on every read, so no cache keyed by the
+   address (the browser's, a proxy's, Google's) can hand back an earlier answer; the callback name alone repeats on
+   every page load (Code.gs v3.34, the live scores every minute) */
+let REQ = 0;
+export const reqId = () => (Math.floor(Date.now() / 1000) % 1e6) * 1000 + (++REQ % 1000);   /* under 2^31: a whole number gviz can hold */
 /* the JSONP read: { cols, rows } (rows keyed by column label, every value through canonTeam, as the engine's readTab did) */
 export function readRaw(name, tq) {
   return new Promise((resolve, reject) => {
@@ -85,7 +90,7 @@ export function readRaw(name, tq) {
         resolve({ cols, rows });
       } catch (e) { reject(e); }
     };
-    s.src = 'https://docs.google.com/spreadsheets/d/' + gv(name) + '/gviz/tq?tqx=' + encodeURIComponent('out:json;responseHandler:' + cb) + '&headers=1&sheet=' + encodeURIComponent(name) + (tq ? '&tq=' + encodeURIComponent(tq) : '');
+    s.src = 'https://docs.google.com/spreadsheets/d/' + gv(name) + '/gviz/tq?tqx=' + encodeURIComponent('reqId:' + reqId() + ';out:json;responseHandler:' + cb) + '&headers=1&sheet=' + encodeURIComponent(name) + (tq ? '&tq=' + encodeURIComponent(tq) : '');
     s.onerror = () => { cleanup(); reject(new Error(name + ' failed to load')); };
     document.head.appendChild(s);
   });
