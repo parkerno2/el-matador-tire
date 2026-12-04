@@ -1,5 +1,6 @@
 /* main.js — boot, routing, sheets, refresh. Pages and sheets register here. */
 import * as UI from './ui.js';
+import * as Pal from './palette.js';
 import matchday from './pages/matchday.js';
 import team from './pages/team.js';
 import league from './pages/league.js';
@@ -13,8 +14,13 @@ import { lockPage, unlockPage, pageY, setPageY, locked } from './sheets/lock.js'
 import { swapHTML } from './swap.js';   /* a redraw keeps the pictures that had loaded (Parker, 11 Oct 2026: photos disappearing on live refreshes) */
 import { showIntro } from './intro.js';   /* the one-time intro on a device that has never used the app (P1, 11 Oct 2026) */   /* the page behind a sheet: locked in place, back exactly where it was */
 import { countOpen } from './usage.js';   /* one anonymous hit per app open, per gameweek (4 Dec 2026) */
+import * as form from './data/form.js';   /* player form, roles, the in-form list, a manager's results (4 Dec 2026); window.MW.form */
 if (!DEMO && !PREVIEW) installErrorReporting();   /* the demo has no backend to report to; the preview keeps its errors out of the league's count */
 installReadTab();
+/* the trial palettes (4 Dec 2026): with one on, the engine's own team colours follow it, once, before the first render;
+   the browser's bar takes the palette's page colour */
+UI.setPalette(Pal);
+try { if (Pal.applyEngine(TEAMS, CREST, Object.keys(TEAMS), UI.ownColors)) { const m = document.querySelector('meta[name="theme-color"]'), c = getComputedStyle(document.documentElement).getPropertyValue('--base').trim(); if (m && c) m.setAttribute('content', c); } } catch (e) { }
 /* the demo league (Q2): nobody is signed in, whatever an older page on this origin left in localStorage; the engine's
    authRead is a classic-script global, so the window property is what its own calls resolve to */
 if (DEMO) try { window.authRead = () => null; } catch (e) { }
@@ -206,8 +212,10 @@ function staleBanner() {
 }
 /* the demo league's label (Q2): a small line at the top of every page, so nobody takes the frozen data for a live league */
 function demoTag() { return DEMO ? '<div class="demo-tag" role="note"><b>Demo league</b><span>Frozen data, fictional managers. The players and clubs are real.</span></div>' : PREVIEW ? '<div class="demo-tag" role="note"><b>Preview</b><span>A preview build on the live league data. The league\u2019s own app is unchanged.</span></div>' : ''; }
-function cadence() { return D && D.liveNow ? 90e3 : 300e3; }
-setInterval(() => { if (document.visibilityState === 'visible' && Date.now() - (LOADED_AT || 0) > cadence()) reload(true); }, 30e3);
+/* the Sheet re-read: every minute while a match is on (Code.gs v3.34 refreshes the live cells every minute in play), every
+   5 minutes otherwise; checked every 10 seconds so a read is never more than 10 seconds late */
+function cadence() { return D && D.liveNow ? 60e3 : 300e3; }
+setInterval(() => { if (document.visibilityState === 'visible' && Date.now() - (LOADED_AT || 0) > cadence()) reload(true); }, 10e3);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - (LOADED_AT || 0) > 60e3) reload(true); });
 setInterval(() => { const p = document.querySelector('.abar .sp'); if (p && D && D.ro && D.ro.length) p.innerHTML = UI.statePill(); const b = document.querySelector('#app > .stale'), want = staleBanner(); if (!!b !== !!want && D && D.ro && D.ro.length && !RENDERING) render({ keepScroll: true }); }, 30e3);
 
@@ -215,7 +223,7 @@ function boot() {
   app.innerHTML = '<div class="boot">' + UI.leagueCrest(44) + UI.mwMark(30) + '<div class="bar"><i></i></div><span>' + (DEMO ? 'Loading the demo league' : 'Loading El Matador Tire') + '</span></div>';
   reload(false);
 }
-window.MW = { render, openSheet, closeSheet, reload, refreshSheet, UI, facts: { preview: computeFacts, recap: computeRecapFacts }, data: { source: dataSource, report: dataReport } };
+window.MW = { render, openSheet, closeSheet, reload, refreshSheet, UI, facts: { preview: computeFacts, recap: computeRecapFacts }, data: { source: dataSource, report: dataReport }, form };
 /* pinch-to-zoom is on (P1, 11 Oct 2026): no viewport cap, no gesture handler; touch-action:manipulation keeps double-tap quiet */
 /* warm the image cache once the first page is up: every club badge, every rostered player's flag and face (FC cutout or FPL photo, yours first).
    The service worker keeps them across deploys, so sheets and pitches draw at once */

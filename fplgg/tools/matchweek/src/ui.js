@@ -1,4 +1,9 @@
 /* ui.js — shared helpers for every page. Engine globals (D, TEAMS, num, card, …) come from core.js. */
+/* the trial palettes (4 Dec 2026): src/palette.js is the only script that knows them. main.js hands it over with
+   setPalette before the first render (this file imports nothing, so it loads by itself in the tests); until then, and
+   whenever no palette is on, nothing below changes */
+let Pal = { on: () => false, remap: () => null };
+export function setPalette(p) { if (p) Pal = p; }
 export const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -59,6 +64,11 @@ export function stepsFromHex(hex) {
 }
 const PROF = t => (PROFILE && PROFILE[t]) || {};
 export function teamColors(team) {
+  const c = ownColors(team), s = Pal.remap(team, Object.keys(TEAMS), ownColors);
+  return s ? { ...c, deep: s.deep, accent: s.accent, light: s.light, slot: s.slot } : c;
+}
+/* the team's own colour (its preset or custom colour); teamColors is what the screen shows */
+export function ownColors(team) {
   const pr = PROF(team), c = (pr.color || '').trim();
   if (/^#[0-9a-f]{6}$/i.test(c)) return { key: 'custom', ...stepsFromHex(c) };
   const LEGACY = { royal: 'steel', navy: 'steel', aurora: 'steel', sky: 'sky', amethyst: 'orchid', magenta: 'magenta', gold: 'gold', crimson: 'red', tangerine: 'orange', umber: 'brown', forest: 'olive', teal: 'teal' };
@@ -75,12 +85,35 @@ function emblemOf(team) {
   if (PROF(team).emblem === 'initials') return '<text x="50" y="66" text-anchor="middle" font-family="Archivo,sans-serif" font-stretch="82%" font-weight="800" font-size="' + (t.ini.length > 2 ? 32 : 40) + '" fill="#FFFFFF">' + esc(t.ini) + '</text>';
   return String(c.emblem || '').replace(/<!--[\s\S]*?-->/g, '').replace(/#[0-9A-Fa-f]{3,6}\b/g, '#FFFFFF');
 }
+/* with a palette on: the emblem through the palette's one-weight filter, fitted to the same box at the same centre
+   (measured once per emblem in the page; without a DOM the engine's own offset stands) */
+const PAL_EMBLEM_MIN = 20, PAL_FIT = {};
+function palEmblem(team) {
+  const t = TEAMS[team], c = t && CREST && CREST[t.ini]; if (!c) return '';
+  if (PROF(team).emblem === 'initials') return '<text x="50" y="62" text-anchor="middle" font-family="Archivo,sans-serif" font-stretch="82%" font-weight="800" font-size="' + (t.ini.length > 2 ? 30 : 36) + '" fill="#FFFFFF">' + esc(t.ini) + '</text>';
+  return Pal.emblem(c.emblem);
+}
+function palFit(team) {
+  const t = TEAMS[team], k = t ? t.ini + '|' + (PROF(team).emblem || '') : '';
+  if (!k || PAL_FIT[k] !== undefined) return PAL_FIT[k] || '';
+  if (PROF(team).emblem === 'initials' || typeof document === 'undefined' || !document.body || !document.createElementNS) return '';
+  try {
+    const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), g = document.createElementNS(NS, 'g');
+    svg.setAttribute('viewBox', '0 0 100 108'); svg.setAttribute('width', '100'); svg.setAttribute('height', '108'); svg.style.cssText = 'position:absolute;left:-999px;top:0;visibility:hidden';
+    g.innerHTML = palEmblem(team); svg.appendChild(g); document.body.appendChild(svg);
+    const b = g.getBBox(); svg.remove();
+    if (!(b.width > 0 && b.height > 0)) return PAL_FIT[k] = '';
+    const sc = Math.min(1.25, 44 / Math.max(b.width, b.height)), cx = b.x + b.width / 2, cy = b.y + b.height / 2;
+    return PAL_FIT[k] = 'translate(' + (50 - cx * sc).toFixed(2) + ' ' + (50 - cy * sc).toFixed(2) + ') scale(' + sc.toFixed(3) + ')';
+  } catch (e) { return PAL_FIT[k] = ''; }
+}
 let CID = 0;
 /* the badge rule: under 32 px the shape in the accent with a light keyline; 32 px and up deep fill, light keyline, white emblem */
 export function crest(team, px = 32, opt = {}) {
   if (!TEAMS[team]) return '';
   const col = teamColors(team), d = SHAPES[teamShape(team)], h = Math.round(px * 1.08);
   const lab = 'aria-label="' + esc(team) + ' crest" role="img"';
+  if (Pal.on()) return Pal.crestSVG({ px, label: lab, deep: col.deep, accent: col.accent, emblem: px >= PAL_EMBLEM_MIN ? palEmblem(team) : '', fit: palFit(team) });
   if (px < 32 && !opt.full) {
     return '<span class="cr"><svg width="' + px + '" height="' + h + '" viewBox="0 0 100 108" ' + lab + '><path d="' + d + '" fill="' + col.accent + '"/><path d="' + d + '" fill="none" stroke="' + col.light + '" stroke-width="6" transform="translate(50 54) scale(.86) translate(-50 -54)"/></svg></span>';
   }
@@ -91,9 +124,12 @@ export function crest(team, px = 32, opt = {}) {
     + '<g transform="translate(0,6)">' + emblemOf(team) + '</g></svg></span>';
 }
 export function leagueCrest(px = 24) {
+  /* with a palette on: the same shield as the teams, the raised surface as the fill, the rim in --lc-rim (03-palettes.css) */
+  if (Pal.on()) return '<span class="cr"><svg width="' + px + '" height="' + Math.round(px * 1.08) + '" viewBox="0 0 100 108" aria-label="' + esc((typeof LEAGUE !== 'undefined' && LEAGUE && LEAGUE.name) || 'League') + '"><path d="' + Pal.CREST_SHAPE + '" style="fill:var(--raised)"/><path d="' + Pal.CREST_SHAPE + '" fill="none" style="stroke:var(--lc-rim)" stroke-width="6" stroke-linejoin="round" transform="translate(50 54) scale(.94) translate(-50 -54)"/><path d="M34 40 L50 30 L66 40 L66 60 L50 72 L34 60 Z" fill="none" style="stroke:var(--lc-rim)" stroke-width="4.5" stroke-linejoin="round"/></svg></span>';
   return '<span class="cr"><svg width="' + px + '" height="' + Math.round(px * 32 / 28) + '" viewBox="0 0 28 32" aria-label="El Matador Tire"><path d="M14 1 L26 5 V15 C26 23 20 28 14 31 C8 28 2 23 2 15 V5 Z" fill="#5B2D8E" stroke="#CDBDF0" stroke-width="1.4"/><path d="M9 12 L14 9 L19 12 L19 18 L14 22 L9 18 Z" fill="none" stroke="#CDBDF0" stroke-width="1.3" opacity=".7"/></svg></span>';
 }
 export const glow = (team, side, alpha = .45, size = 230) => {
+  if (Pal.on()) return '';   /* no team-colour glow in a palette */
   const c = teamColors(team).accent, v = parseInt(c.slice(1), 16);
   return '<i class="glow" aria-hidden="true" style="position:absolute;top:-60px;' + side + ':-70px;width:' + size + 'px;height:' + size + 'px;border-radius:50%;pointer-events:none;background:radial-gradient(circle,rgba(' + (v >> 16) + ',' + ((v >> 8) & 255) + ',' + (v & 255) + ',' + alpha + ') 0%,rgba(0,0,0,0) 65%)"></i>';
 };
@@ -392,16 +428,19 @@ export function navBar(active, unread) {
 /* each club's own colour (its accent step), and a pair for side-by-side bars: when two clubs' colours are too alike
    to tell apart, the second one steps to its lighter or darker shade */
 export const tc = t => teamColors(t).accent;
+export const palOn = () => Pal.on();   /* a trial palette is on (src/palette.js) */
 const rgbOf = h => { const v = parseInt(String(h).replace('#', ''), 16); return [v >> 16 & 255, v >> 8 & 255, v & 255]; };
 const cdist = (x, y) => { const p = rgbOf(x), q = rgbOf(y); return Math.hypot(p[0] - q[0], p[1] - q[1], p[2] - q[2]); };
 export function pairCols(a, b) {
   if (!TEAMS[a] || !TEAMS[b]) return ['var(--you)', 'var(--opp)'];
+  if (Pal.on()) { const me = you(); return Pal.bars(a === me, b === me); }   /* a win bar never wears a team colour in a palette */
   const A = teamColors(a), B = teamColors(b), ca = A.accent;
   let cb = B.accent;
   if (cdist(ca, cb) < 90) cb = cdist(ca, B.light) >= cdist(ca, B.deep) ? B.light : B.deep;
   return [ca, cb];
 }
 export function wbar(a, d, b, ca = 'var(--you)', cb = 'var(--opp)', thin) {
+  if (Pal.on()) [ca, cb] = Pal.favour(a, b, ca, cb);
   return '<div class="wbar' + (thin ? ' thin' : '') + '"><i style="width:' + (a * 100).toFixed(1) + '%;background:' + ca + '"></i><i style="width:' + (d * 100).toFixed(1) + '%;background:var(--line)"></i><i style="width:' + (b * 100).toFixed(1) + '%;background:' + cb + '"></i></div>';
 }
 /* keep the selected pill of a horizontal switcher in view (sideways only, the page never moves) */
