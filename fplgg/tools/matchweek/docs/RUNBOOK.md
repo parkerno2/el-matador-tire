@@ -64,6 +64,9 @@ A show appears in the app only when every line has a current voiced take (`show.
 ### Errors reported by phones
 `?health=1` `errors.h24` counts what phones posted to `clienterror` in 24 hours (`net24` of them network failures); the Monitor opens an issue at 20 in 24 hours. The hidden Errors tab holds the build stamp, the route, the message and a truncated stack, no personal data. A spike after a build means the build; Build Matchweek app, Run workflow on a fixed `main` ships the fix.
 
+### GW Stats has blank I, C, T, ICT or Explain for a finished gameweek
+Code.gs v3.33 added these columns after `Final`. A finished gameweek written before it is filled in place by the refreshes, newest first, two gameweeks a run, so a whole season is filled within a few hours. A gameweek whose FPL feed carries no ICT stats is tried 3 times and then left; the tries are in the Script Property `EMT_GWSTATS_FILL` (delete it to try again). Explain is blank by design for a player with no points and no minutes.
+
 ### The Monitor or the Facts bot has not run for hours
 GitHub runs this repo's cron hours late (BUGS.md #26). Actions, Monitor (or Facts bot), Run workflow starts one now. The lasting fix is the Worker secret `GITHUB_TOKEN` (the click path is in #26); `https://matchweek.gg/__worker` answers `"token": true` once it is set, and the runs then come every 15 minutes and every 3 hours.
 
@@ -71,7 +74,7 @@ GitHub runs this repo's cron hours late (BUGS.md #26). Actions, Monitor (or Fact
 The demo is rebuilt by every Build Matchweek app run and once a day at 06:41 UTC from a fresh snapshot; Run workflow refreshes it now. The build fails before committing when a real team, manager or first name appears under `site/public`, so a name on the live demo means the leak check's list (the live Standings tab) did not carry it: add the rule to `fplgg/tools/demo/names.js` and rebuild. Never edit `site/public/demo/` by hand.
 
 ### Supabase differs from the Sheet
-The parity report (Actions, Supabase parity, the run's summary) is the reference; a difference is a report, not a failure. The ingest is `supabase/functions/ingest/` since 10 Oct 2026: fix the transform there, run `node tests/supabase.js`, push to `main`, and the Supabase functions workflow deploys it (BUGS.md #29, `docs/SUPABASE.md`). A frozen block (a finished gameweek) is repaired from the Sheet's rows through the Management API, with the SQL kept under `supabase/repairs/`. The app keeps the Sheet until a report says every tab agrees.
+The parity report (Actions, Supabase parity, the run's summary) is the reference; a difference is a report, not a failure. The ingest is `supabase/functions/ingest/` since 10 Oct 2026: fix the transform there, run `node tests/supabase.js`, push to `main`, and the Supabase functions workflow deploys it (BUGS.md #29, `docs/SUPABASE.md`). A frozen block (a finished gameweek) is repaired from the Sheet's rows through the Management API, with the SQL kept under `supabase/repairs/`. The app keeps the Sheet until a report says every tab agrees. The Sheet's trade rows in Transactions (Code.gs v3.33) and the Sheet-only columns of GW Stats and Players are listed in the report but not counted, since the ingest does not write them yet.
 
 ## Changing things
 
