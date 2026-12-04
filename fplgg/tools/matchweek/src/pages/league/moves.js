@@ -1,0 +1,158 @@
+/* League › Moves (the FPL-parity push, 4 Dec 2026): every waiver, free-agent signing and trade in the league by
+   gameweek, newest first, from the Transactions tab (D.tx); and the Draft board, every round and pick, from the
+   Draft Board tab (#/league/moves/draft). A trade (Type Trade: Team proposed it, In the players he received, Out the
+   ones he gave, several joined with ", ") shows both sides: the other club is the one whose squad held the players he
+   received in the gameweek before (GW Log), else the one that holds them now. The Draft Board tab is optional and read
+   once, when the board is first opened, the way the engine reads its optional tabs (a missing tab is an empty board);
+   gviz answers an unknown tab with the first sheet, so rows without the board's own columns are refused. The demo's
+   snapshot has no board, so the demo shows the empty board and asks for nothing. */
+import * as UI from '../../ui.js';
+import { DEMO } from '../../data/tabs.js';
+
+const esc = UI.esc;
+const PAGE = 40;
+const MV = { all: false };
+
+/* ---------- the moves ---------- */
+export const names = s => String(s || '').split(/\s*,\s*/).map(x => x.trim()).filter(Boolean);
+export const isTrade = t => /^trade/i.test(String(t && t.Type || '').trim());
+/* the result in plain words: ok (accepted or processed), pending (offered), else refused; no raw code or dash reaches the screen */
+export function result(r) {
+  r = String(r || '').trim();
+  if (/^[a-z]{1,3}$/.test(r)) r = 'Denied';
+  r = r.replace(/\s*[\u2014\u2013]\s*/g, ', ');
+  const m = /^([^(]+)\(([^)]+)\)/.exec(r);
+  return { ok: /accept|process/i.test(r), pend: /pend|offer/i.test(r), main: (m ? m[1] : r).trim() || 'Unknown', why: m ? m[2].trim() : '' };
+}
+/* newest first: the gameweek, then the time */
+export function moveRows() {
+  return (D.tx || []).filter(t => t && (t.In || t.Out)).slice().sort((a, b) => num(b.GW) - num(a.GW) || String(b['When (UTC)'] || '').localeCompare(String(a['When (UTC)'] || '')));
+}
+/* a player's code from his name: the only one with it, else the one the team had (GW Log) or has */
+export function codeFor(name, team) {
+  const hits = (D.plr || []).filter(p => p.Player === name);
+  if (hits.length === 1) return String(hits[0].Code);
+  if (team) {
+    const g = (D.gl || []).find(r => r.Team === team && r.Player === name); if (g) return String(g.Code);
+    const o = hits.find(p => p.Owner === team); if (o) return String(o.Code);
+  }
+  return '';
+}
+/* the other club in a trade: whose squad held every player the proposer received in the latest logged gameweek before
+   the trade; failing that, who holds them now (a trade that did not go through) or holds what he gave (one that did) */
+export function tradeOther(t) {
+  const a = t.Team, g = num(t.GW), ins = names(t.In), outs = names(t.Out);
+  const one = sets => { if (!sets.length || sets.some(s => !s.size)) return null; const c = [...sets[0]].filter(x => sets.every(s => s.has(x))); return c.length === 1 ? c[0] : null; };
+  const gl = D.gl || [], prev = Math.max(0, ...gl.map(r => num(r.GW)).filter(x => x < g));
+  if (prev && ins.length) {
+    const hit = one(ins.map(n => new Set(gl.filter(r => num(r.GW) === prev && r.Player === n && r.Team !== a && TEAMS[r.Team]).map(r => r.Team))));
+    if (hit) return hit;
+  }
+  const now = result(t.Result).ok ? outs : ins;
+  if (now.length) {
+    const hit = one(now.map(n => new Set((D.ro || []).filter(r => r.Player === n && r.Team !== a && TEAMS[r.Team]).map(r => r.Team))));
+    if (hit) return hit;
+  }
+  return null;
+}
+const pl = (name, team) => { const c = codeFor(name, team); return '<span class="pn"' + (c ? ' data-open="player:' + esc(c) + '"' : '') + '>' + esc(name) + '</span>'; };
+const list = (ns, team) => ns.length ? ns.map(n => pl(n, team)).join(', ') : '<span class="pn">-</span>';
+const when = t => { const d = dt(String(t['When (UTC)'] || '').replace(/^'/, '')); return d && !isNaN(d) ? UI.day(d) : ''; };
+const head = (team, me) => TEAMS[team]
+  ? '<span class="who" data-open="manager:' + esc(team) + '" role="button" tabindex="0" aria-label="' + esc(team + ', open the team') + '">' + UI.crest(team, 22) + '<b' + (team === me ? ' class="me"' : '') + '>' + esc(UI.short(team)) + '</b></span>'
+  : '<span class="who"><b>' + esc(team || '') + '</b></span>';
+function state(t, bare) {
+  const R = result(t.Result), d = when(t);
+  return '<span class="sub">' + (bare ? '' : esc(isTrade(t) ? 'Trade' : t.Type || 'Move') + ' · ') + '<span class="' + (R.ok ? 'win-c' : R.pend ? 'doubt-c' : 'loss-c') + '">' + esc(R.main) + '</span>' + (R.why ? ' (' + esc(R.why) + ')' : '') + (d ? ' · ' + esc(d) : '') + '</span>';
+}
+export function moveRow(t, me) {
+  const R = result(t.Result), a = t.Team, cls = 'lg-mv' + (R.ok || R.pend ? '' : ' no') + (a === me ? ' you' : '');
+  if (!isTrade(t)) {
+    return '<div class="' + cls + '"><div class="hd">' + head(a, me) + state(t) + '</div>'
+      + '<div class="io"><span class="in"><i>IN</i>' + list(names(t.In), R.ok ? a : '') + '</span><span class="out"><i>OUT</i>' + list(names(t.Out), a) + '</span></div></div>';
+  }
+  const b = tradeOther(t), ins = names(t.In), outs = names(t.Out);
+  const mine = a === me || b === me;
+  /* each side, what it received: the proposer the In players, the other club the Out players */
+  if (b) return '<div class="' + cls + ' tr' + (mine && a !== me ? ' you' : '') + '"><div class="hd"><span class="who"><b>Trade</b></span>' + state(t, 1) + '</div>'
+    + '<div class="side">' + head(a, me) + '<span class="in"><i>IN</i>' + list(ins, R.ok ? a : b) + '</span></div>'
+    + '<div class="side">' + head(b, me) + '<span class="in"><i>IN</i>' + list(outs, R.ok ? b : a) + '</span></div></div>';
+  return '<div class="' + cls + ' tr"><div class="hd">' + head(a, me) + state(t) + '</div>'
+    + '<div class="io"><span class="in"><i>IN</i>' + list(ins, R.ok ? a : '') + '</span><span class="out"><i>OUT</i>' + list(outs, a) + '</span></div></div>';
+}
+function movesLog() {
+  const tx = moveRows(), me = UI.you();
+  if (!tx.length) return UI.sh('Moves') + UI.empty('No moves yet', 'Every waiver, free-agent signing and trade lands here.');
+  const trades = tx.filter(isTrade).length;
+  const show = MV.all ? tx : tx.slice(0, PAGE);
+  let html = '', g = null;
+  show.forEach(t => {
+    if (t.GW !== g) { if (g !== null) html += '</div>'; g = t.GW; html += '<div class="lg-mvg k">Gameweek <span class="n">' + esc(t.GW) + '</span></div><div class="card lg-mvl">'; }
+    html += moveRow(t, me);
+  });
+  if (g !== null) html += '</div>';
+  return UI.sh('Moves', { aside: tx.length + ' move' + (tx.length === 1 ? '' : 's') + (trades ? ', ' + trades + ' trade' + (trades === 1 ? '' : 's') : '') }) + html
+    + (show.length < tx.length ? '<button type="button" class="btn ghost lg-plmore" data-mvall>Show all ' + tx.length + '</button>' : '');
+}
+
+/* ---------- the draft board ---------- */
+export const DB = { rows: null, q: false, at: 0 };
+export const BOARD_COLS = ['Round', 'Pick', 'Team', 'Player'];
+/* the board's picks from the tab's rows, in pick order; rows without the board's columns (another sheet) are refused */
+export function boardOf(rows) {
+  rows = Array.isArray(rows) ? rows.filter(r => r && typeof r === 'object') : [];
+  if (!rows.length || !BOARD_COLS.every(k => k in rows[0])) return [];
+  return rows.filter(r => r.Player && num(r.Round) > 0).map((r, i) => ({ overall: num(r.Overall) || i + 1, round: num(r.Round), pick: num(r.Pick), team: String(r.Team || ''), player: String(r.Player), pos: String(r.Pos || ''), club: String(r.Club || '') }))
+    .sort((a, b) => a.overall - b.overall);
+}
+/* read the tab once (again after a minute when it came back empty or failed) and redraw the board when it lands */
+export function draftWanted() {
+  /* the demo's frozen snapshot carries no Draft Board (fplgg/tools/demo): the empty board, without a request that would 404 */
+  if (DEMO) { if (!DB.rows) { DB.rows = []; DB.at = Date.now(); } return false; }
+  if (DB.q || (DB.rows && (DB.rows.length || Date.now() - DB.at < 60e3))) return false;
+  DB.q = true;
+  let read; try { read = readTab('Draft Board'); } catch (e) { read = Promise.reject(e); }
+  Promise.resolve(read).catch(() => []).then(rows => {
+    DB.q = false; DB.at = Date.now(); DB.rows = boardOf(rows);
+    const b = document.body.dataset;
+    if (b.page === 'league' && b.sub === 'moves' && window.MW) window.MW.render({ keepScroll: true });
+  });
+  return true;
+}
+/* the player behind a pick: his name and position, then his club at the draft, then his name alone */
+function draftCode(r) {
+  const all = (D.plr || []).filter(p => p.Player === r.player);
+  const pick = all.filter(p => p.Pos === r.pos), one = l => (l.length === 1 ? String(l[0].Code) : '');
+  return one(pick) || one(pick.filter(p => p.Club === r.club)) || one(all) || '';
+}
+export function draftBoard() {
+  draftWanted();
+  if (DB.rows === null) return UI.sh('Draft') + '<p class="lg-cap">Loading the draft board…</p>';
+  const rows = DB.rows, me = UI.you();
+  if (!rows.length) return UI.sh('Draft') + UI.empty('No draft board yet', 'Every round and pick shows here once the league sheet has the board.');
+  const rounds = [...new Set(rows.map(r => r.round))].sort((a, b) => a - b);
+  const POS = { GKP: 'GK', DEF: 'DEF', MID: 'MID', FWD: 'FWD' };
+  return UI.sh('Draft', { aside: rounds.length + ' round' + (rounds.length === 1 ? '' : 's') + ', ' + rows.length + ' pick' + (rows.length === 1 ? '' : 's') }) + rounds.map(rd => '<div class="lg-mvg k">Round <span class="n">' + rd + '</span></div><div class="card lg-dr">' + rows.filter(r => r.round === rd).map(r => {
+    const c = draftCode(r), tm = TEAMS[r.team] ? r.team : null, p = c ? UI.player(c) : null;
+    const meta = esc(r.club) + (r.pos ? ' · ' + esc(POS[r.pos] || r.pos) : '');
+    return '<div class="r' + (tm && tm === me ? ' you' : '') + '"' + (c ? ' data-open="player:' + esc(c) + '" role="button" tabindex="0" aria-label="' + esc('Pick ' + r.overall + ', ' + r.player + ', ' + (tm || r.team)) + '"' : '') + '>'
+      + '<span class="o n">' + r.overall + '</span>' + UI.face(p || { Code: c, Player: r.player }, 30)
+      + '<span class="nm"><b>' + esc(r.player) + '</b><span class="sub">' + meta + '</span></span>'
+      + '<span class="by">' + (tm ? UI.crest(tm, 18) : '') + '<span>' + esc(tm ? UI.short(tm) : r.team) + '</span></span></div>';
+  }).join('') + '</div>').join('');
+}
+
+/* ---------- the page ---------- */
+export function movesPage(args) {
+  const draft = (args || [])[0] === 'draft';
+  const sw = '<div class="lg-mvsw"><nav class="seg" aria-label="Moves or the draft"><a href="#/league/moves"' + (draft ? '' : ' class="on" aria-current="page"') + '>Moves</a><a href="#/league/moves/draft"' + (draft ? ' class="on" aria-current="page"' : '') + '>Draft</a></nav></div>';
+  return sw + (draft ? draftBoard() : movesLog());
+}
+export function mountMoves(root) {
+  if (root.__lgMv) return;
+  root.__lgMv = 1;
+  root.addEventListener('click', e => {
+    const b = document.body.dataset; if (b.page !== 'league' || b.sub !== 'moves') return;
+    if (e.target.closest('[data-mvall]')) { MV.all = true; window.MW.render({ keepScroll: true }); }
+  });
+}
