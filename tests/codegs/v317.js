@@ -14,7 +14,7 @@ console.log('--- D data in health');
    moved two days away here, before any check; the L checks below set the kick-offs they need themselves. */
 { const cf0 = sheets['Club Fixtures'], k0 = cf0.rows[0].indexOf('Kickoff (UTC)'), g0 = cf0.rows[0].indexOf('GW'); cf0.rows.slice(1).forEach(x => { if (Number(x[g0]) === 6) x[k0] = iso(Date.now() + 2 * 24 * H); }); }
 let h = get({ health: '1' });
-check('D1 before any refresh: updated null, source empty, ageMin null, attempted null, not live', JSON.stringify(h.data) === JSON.stringify({ updated: null, source: '', ageMin: null, attempted: null, live: false, liveWhy: '', liveSince: null }), JSON.stringify(h.data));
+check('D1 before any refresh: updated null, source empty, ageMin null, attempted null, not live', JSON.stringify(h.data, ['updated', 'source', 'ageMin', 'attempted', 'live', 'liveWhy', 'liveSince']) === JSON.stringify({ updated: null, source: '', ageMin: null, attempted: null, live: false, liveWhy: '', liveSince: null }), JSON.stringify(h.data));   /* v3.34 adds fast and runtime beside them */
 let ran = 0; ctx.refreshCore = () => { ran++; };
 let r = ctx.emtGuardedRefresh('refreshAll', 5000);
 h = get({ health: '1' });

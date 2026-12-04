@@ -95,8 +95,8 @@ const unq = v => String(v == null ? '' : v).replace(/^'/, '');
 const newRun = () => { ctx.EMT_FPL_RUN = { ids: Object.assign({}, ids), live: {} }; calls.length = 0; WRITES.length = 0; T.reset(); };
 
 console.log('--- V the release');
-check('V1 EMT_VERSION is v3.33 and the CHANGELOG has the entry first', ctx.emtSelfVersion(src) === 'v3.33' && ctx.EMT_VERSION === 'v3.33' && /\* CHANGELOG\n \* v3\.33 · 4 Dec 2026\n \*   The data for the FPL-parity push/.test(src));
-check('V2 the header line names v3.33 first', /Google Sheet \+ Apps Script · v3\.33 \(/.test(src));
+check('V1 EMT_VERSION is v3.33 or later and the CHANGELOG has the entry', ctx.emtSelfVersion(src) === ctx.EMT_VERSION && ctx.emtSelfCmp(ctx.EMT_VERSION, 'v3.33') >= 0 && /\* v3\.33 · 4 Dec 2026\n \*   The data for the FPL-parity push/.test(src));
+check('V2 the header line names v3.33', /Google Sheet \+ Apps Script · (v3\.\d+ \([^)]*\) · )*v3\.33 \(/.test(src));
 check('V3 the CHANGELOG entry carries no em or en dash', !/[–—]/.test(src.slice(src.indexOf(' * v3.33 · 4 Dec 2026'), src.indexOf(' * v3.32 · 11 Oct 2026'))));
 
 console.log('--- H the GW Stats header and its Final sentinel');
