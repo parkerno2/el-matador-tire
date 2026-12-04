@@ -45,6 +45,13 @@ const ASSET_DIRS = ['icons', 'voices'];   /* never faces/ (EA renders, 9 Oct 202
 const IMAGE_ALLOW = ['icons/icon-180.png', 'icons/icon-192.png', 'icons/icon-32.png', 'icons/icon-512.png',
   'voices/archizio.jpg', 'voices/clark.jpg', 'voices/jive.jpg', 'voices/malcolm.jpg'];
 const IMAGE_RE = /\.(png|jpe?g|webp|gif|svg|avif|ico|bmp|tiff?)$/i;
+/* the app's own flags (4 Dec 2026): icons/flags/<code>.svg, copied with icons/. One passes the image check only when
+   it is named as a flag and is byte for byte the repo's own file, so nothing else can ride in under a flag's name */
+const FLAG_RE = /^icons\/flags\/[a-z]{2}(-[a-z]{2,3})?\.svg$/;
+function isFlag(dir, rel) {
+  if (!FLAG_RE.test(rel)) return false;
+  try { return fs.readFileSync(path.join(dir, rel)).equals(fs.readFileSync(path.join(ROOT, rel))); } catch (e) { return false; }
+}
 const EA_TABS = ['EA Map', 'FC27'];                /* the EA tabs: not read, not written (9 Oct 2026) */
 const EA_FILE_RE = /(^|[\\/])(fc27|ea[-_ ]?map)[^\\/]*$/i;   /* a data file named after them, anywhere, any extension */
 
@@ -116,7 +123,7 @@ function imageScan(dir, allow) {
       const r = rel ? rel + '/' + e.name : e.name;
       if (e.isDirectory()) { walkAll(r); continue; }
       if (/(^|\/)press\//.test(r)) found[r] = 'in a press folder';
-      else if (IMAGE_RE.test(e.name) && !allow.has(r)) found[r] = 'an image not on the allowlist';
+      else if (IMAGE_RE.test(e.name) && !allow.has(r) && !isFlag(dir, r)) found[r] = 'an image not on the allowlist';
     }
   };
   walkAll('');
@@ -251,8 +258,8 @@ async function main(argv) {
     console.error('[demo] an image the demo may not carry is in it: ' + imgFiles.slice(0, 20).map(f => f + ' (' + img[f] + ')').join(', ') + (imgFiles.length > 20 ? ' and ' + (imgFiles.length - 20) + ' more' : ''));
     return 1;
   }
-  log('image check: clean (' + IMAGE_ALLOW.length + ' allowed)');
+  log('image check: clean (' + IMAGE_ALLOW.length + ' allowed, and the app\'s own flags)');
   return 0;
 }
-module.exports = { ROOT, APP, SITE, OUT, TEXT_EXT, ASSET_DIRS, IMAGE_ALLOW, IMAGE_RE, EA_TABS, EA_FILE_RE, leagueInitials, leagueShorts, demoCore, demoArticles, dropRatings, faceHashes, faceCodes, eaScan, imageScan, demoIndex, walk, playerFile, leakScan, fromData, main };
+module.exports = { ROOT, APP, SITE, OUT, TEXT_EXT, ASSET_DIRS, IMAGE_ALLOW, IMAGE_RE, FLAG_RE, isFlag, EA_TABS, EA_FILE_RE, leagueInitials, leagueShorts, demoCore, demoArticles, dropRatings, faceHashes, faceCodes, eaScan, imageScan, demoIndex, walk, playerFile, leakScan, fromData, main };
 if (require.main === module) main(process.argv.slice(2)).then(code => process.exit(code), e => { console.error('[demo] ' + (e && e.stack || e)); process.exit(1); });
