@@ -222,7 +222,7 @@ export function plateMini(p, w = 70, opt = {}) {
     + statusBadge(st)
     + plateBubble(opt.bubble || plateNum(p))
     + '<span class="face">' + faceImgHTML(p) + '</span>'
-    + '<span class="nm">' + esc(p.Player) + '</span>'
+    + '<span class="nm' + (String(p.Player || '').length >= 15 ? ' xl' : String(p.Player || '').length >= 12 ? ' l' : '') + '">' + esc(p.Player) + '</span>'
     + '<span class="meta">' + badgeImg(p.Club, 0) + '<span class="sep"></span>' + flagImg(p.Nation, 0) + '</span>'
     + '</button></span>';
 }
