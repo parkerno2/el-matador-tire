@@ -37,7 +37,7 @@ A demo build is needed (from the committed snapshot, no Sheet read):
 
 - `--browsers chromium,webkit` (the default is both; the builder's environment has Chromium only, so WebKit is proven by
   the workflow run), `--states pre,snap`, `--width 390` (the workflows run 390 and then 360 into `shots/360/`; `--alt
-  <path>` puts a link to the other width on the index page), `--quality 70` (the JPEG quality), `--only sheets`, `MWG_DEBUG=1` logs every step.
+  <path>` puts a link to the other width on the index page), `--quality 70` (the JPEG quality), `--only sheets`, `--pal NAME` (the screens in one of the trial palettes, `royal`, `graphite` or `matchnight`: the choice is written to `emt-pal` before the page's first script runs), `MWG_DEBUG=1` logs every step.
 - About 90 seconds per browser for the 42 screens in two states; 84 screenshots of about 1.7 MB per browser and state.
 
 ## In CI

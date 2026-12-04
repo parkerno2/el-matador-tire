@@ -15,7 +15,7 @@
      - no em dash, and no en dash in prose, in UI text (an en dash tight inside a figure is noted: BUGS.md #43).
    Writes OUT/<state>/<browser>/NN-screen.jpg, OUT/index.html (every screen in walk order, the browsers side by side, the
    findings on top) and OUT/report.json, prints the readable list of findings and exits 1 when there is one.
-       NODE_PATH=... node fplgg/tools/gallery/gallery.js [--dir DIR] [--out DIR] [--width 390] [--browsers chromium,webkit] [--states pre,snap] [--quality 70] [--only sheets]
+       NODE_PATH=... node fplgg/tools/gallery/gallery.js [--dir DIR] [--out DIR] [--width 390] [--browsers chromium,webkit] [--states pre,snap] [--quality 70] [--only sheets] [--pal NAME]
    DIR holds the demo as demo/ (default: site/public). The Preview workflow runs it on the branch's app over the committed
    snapshot and commits OUT as preview/shots/ beside the preview; the Build workflow runs it on the fresh demo and keeps OUT
    as the run's artifact; a finding makes either run red and nothing is published. The contrast rules are the contrast
@@ -106,7 +106,7 @@ function collectSrc(rootSel) {
 
 (async () => {
   const dir = path.resolve(arg('--dir', path.join(ROOT, 'site', 'public'))), out = path.resolve(arg('--out', path.join(ROOT, 'preview', 'shots'))), width = +arg('--width', 390), quality = +arg('--quality', 70);
-  const browsers = arg('--browsers', 'chromium,webkit').split(',').map(s => s.trim()).filter(Boolean), only = arg('--only', ''), alt = arg('--alt', '');   /* --alt 360/index.html: a link on the index to the same screens at another width */
+  const browsers = arg('--browsers', 'chromium,webkit').split(',').map(s => s.trim()).filter(Boolean), only = arg('--only', ''), alt = arg('--alt', ''), pal = arg('--pal', '');   /* --alt 360/index.html: a link on the index to the same screens at another width */
   const demo = path.join(dir, 'demo');
   if (!fs.existsSync(path.join(demo, 'index.html'))) { console.error('no demo at ' + demo + ' (build it: node fplgg/tools/demo/build-demo.js --data site/public/demo/data --out ' + demo + ')'); process.exit(2); }
   let index = {}; try { index = JSON.parse(fs.readFileSync(path.join(demo, 'data', 'index.json'), 'utf8')); } catch (e) { }
@@ -142,6 +142,8 @@ function collectSrc(rootSel) {
          (pageerrors on managers.json, posts.json, show/gw6.json: the Preview run 22). The team is the Standings' first row. */
       const context = await browser.newContext({ viewport: { width, height: 844 }, deviceScaleFactor: 1 });
       await context.addInitScript(t => { try { if (t && !localStorage.getItem('emt-myteam')) localStorage.setItem('emt-myteam', t); localStorage.setItem('emt-tm-lview', 'pitch'); } catch (e) { } }, teamOnDisk);
+      /* --pal <name>: the screens in one of the trial palettes (src/palette.js): the remembered choice is there before the page's own inline switch reads it */
+      if (pal) await context.addInitScript(p => { try { localStorage.setItem('emt-pal', p); } catch (e) { } }, pal);
       const page = await context.newPage();
       const errors = [], ea = [], offsite = [];
       const screenState = { name: 'boot' };
@@ -184,23 +186,29 @@ function collectSrc(rootSel) {
 
       /* boot: follow the first team in the table, so My team and the Matchup open on a team */
       try {
-        await page.goto(base + '#/matchday/overview', { waitUntil: 'domcontentloaded' }); await settled();
+        await page.goto(base + '#/matchday/home', { waitUntil: 'domcontentloaded' }); await settled();
         const team = await page.evaluate(() => { try { return localStorage.getItem('emt-myteam') || ''; } catch (e) { return ''; } }) || teamOnDisk;
-        const followed = await page.evaluate(() => !!document.querySelector('.md-you, .tm-pk.on') || !/Pick your team to make this page yours/.test(document.body.textContent));
-        if (!followed) find('screen', 'matchday overview', bname, st, 'the page opened in the state nobody follows (the init script did not take)');
+        const followed = await page.evaluate(() => !!document.querySelector('.k-mh.mine, .tm-pk.on') || !/Pick your team to make this page yours/.test(document.body.textContent));
+        if (!followed) find('screen', 'matchday home', bname, st, 'the page opened in the state nobody follows (the init script did not take)');
         const state = await page.evaluate(() => ({ gw: D.gw, phase: (window.MW && window.MW.UI && window.MW.UI.statePill && window.MW.UI.statePill().replace(/<[^>]+>/g, '')) || '', now: new Date().toISOString() }));
         console.log(' state ' + st + ' (' + S.label + '): page clock ' + state.now + ', GW' + state.gw + ' ' + state.phase + ', following ' + team);
         STATES[st].phase = state.phase; STATES[st].gw = state.gw;
 
         if (only !== 'sheets') {
-          await scan('matchday overview');
+          await scan('matchday home');
           const fx = await page.evaluate(() => (D.fx || []).filter(f => +f.GW === D.gw).map(f => f.Home + ' v ' + f.Away));
           for (let i = 0; i < fx.length; i++) {
-            await go('#/matchday/matchup/' + i); await page.evaluate(() => { const b = document.querySelector('[data-md-tab="formation"]'); b && b.click(); }); await page.waitForTimeout(300);
-            await scan('matchup ' + (i + 1) + ' formation (' + fx[i] + ')');
-            if (i === 0) { for (const t of ['list', 'stats', 'history']) { await tap('[data-md-tab="' + t + '"]'); await scan('matchup 1 ' + t); } await tap('[data-md-tab="formation"]'); }
+            await go('#/matchday/matchup/' + i); await page.evaluate(() => { const b = document.querySelector('[data-md-view="pitch"]'); b && b.click(); }); await page.waitForTimeout(300);
+            await scan('matchup ' + (i + 1) + ' pitch (' + fx[i] + ')');
+            if (i === 0) {
+              await tap('[data-md-side="R"]'); await scan('matchup 1 pitch, the other side'); await tap('[data-md-side="L"]');
+              await tap('[data-md-view="list"]'); await scan('matchup 1 list');
+              await tap('[data-md-fold="why"]'); await scan('matchup 1 list, the numbers open'); await tap('[data-md-fold="why"]'); await tap('[data-md-view="pitch"]');
+            }
           }
-          for (const s of ['all', 'pl', 'week']) { await go('#/matchday/' + s); await scan('matchday ' + s); }
+          await go('#/matchday/gameweek'); await scan('matchday gameweek');
+          if (await tap('[data-md-plall]')) { await scan('matchday gameweek, players shown'); await tap('[data-md-plall]'); }
+          { const g = await page.evaluate(() => D.gw); if (g > 1) { await go('#/matchday/gameweek/' + (g - 1)); await scan('matchday gameweek, the one before'); } await go('#/matchday/gameweek/' + (g + 1)); await scan('matchday gameweek, the next'); }
           await go('#/team/overview');
           if (await page.$('[data-pick]')) { await tap('[data-pick="' + team + '"]') || await tap('[data-pick]'); }
           await scan('team overview');
