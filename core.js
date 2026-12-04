@@ -92,7 +92,12 @@ const FC_FACES=new Set('17761 50175 60307 60689 78916 80201 85633 97032 98747 98
 const faceUrls=c=>{c=String(c==null?'':c).replace(/\.0$/,'');return c?(FC_FACES.has(c)?['faces/'+c+'.png']:[]).concat([face(c)]):[]};
 /* an FPL photo (220x280, half body, the head in the top part) is framed by the head (class fpl); an FC cutout is head and shoulders already */
 const isFplPhoto=u=>String(u==null?'':u).indexOf(FPL_PHOTO)===0;
-const flagImg=(n,px)=>n?'<img decoding="async" class="flag" style="'+(px?'height:'+px+'px;':'')+'border-radius:2px" src="https://flagcdn.com/w80/'+String(n).toLowerCase()+'.png" alt="'+esc(NAT[n]||n)+'" onerror="this.style.display=\'none\'">':'';
+/* Flags (Parker, 4 Dec 2026: "the flags and nations still take too long to load"): the app's own SVGs in icons/flags/
+   (country-flag-icons, MIT; served with the app and kept by the service worker), flagcdn.com only when a file is missing */
+const FLAG_DIR='icons/flags/',FLAG_CDN='https://flagcdn.com/w80/';
+const flagCode=n=>{n=String(n==null?'':n).trim().toLowerCase();return /^[a-z]{2}(-[a-z]{2,3})?$/.test(n)?n:''};
+const flagUrls=n=>{const c=flagCode(n);return c?[FLAG_DIR+c+'.svg',FLAG_CDN+c+'.png']:[]};
+const flagImg=(n,px)=>{const u=flagUrls(n);return u.length?'<img decoding="async" class="flag" style="'+(px?'height:'+px+'px;':'')+'border-radius:2px" src="'+u[0]+'" data-alt="'+u[1]+'" alt="'+esc(NAT[n]||n)+'" onerror="var a=this.dataset.alt;if(a){this.dataset.alt=\'\';this.src=a}else{this.style.display=\'none\'}">':''};
 let mg=(name,sm)=>{const t=TEAMS[name];return t?'<span class="mg'+(sm?' sm':'')+'" style="background:'+t.col+'">'+t.ini+'</span>':''};
 const initials=n=>String(n).split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
 const dt=s=>{const d=s?new Date(String(s).replace(/^'/,'')):null;return(d&&!isNaN(d))?d:null};
@@ -1512,14 +1517,15 @@ function __loadBase(quiet){
       const g=num(r.GW);(D.predByGw[g]=D.predByGw[g]||{})[String(r.Code)]=r.EP===''?null:num(r.EP);});
     /* --- GW Stats: normalized rows keyed by code, per GW --- */
     D.gwsByGw={};(gws||[]).forEach(r=>{
-      const g=num(r.GW);
+      const g=num(r.GW),nn=v=>v===undefined||v===null||v===''?null:num(v);
       (D.gwsByGw[g]=D.gwsByGw[g]||{})[String(r.Code)]={
         Code:String(r.Code),GW:g,
         Player:r.Player,Pos:r.Pos,Club:r.Club,Owner:r.Owner||'',
         Mins:num(r.Mins),Pts:num(r.Pts),G:num(r.G),A:num(r.A),CS:num(r.CS),GC:num(r.GC),
         OG:num(r.OG),PS:num(r.PS),PM:num(r.PM),YC:num(r.YC),RC:num(r.RC),
         Saves:num(r.Saves),Bonus:num(r.Bonus),BPS:num(r.BPS),DefCon:num(r.DefCon),
-        xG:num(r.xG),xA:num(r.xA),xGC:num(r.xGC),Starts:num(r.Starts),Final:fin(r.Final)};});
+        xG:num(r.xG),xA:num(r.xA),xGC:num(r.xGC),Starts:num(r.Starts),Final:fin(r.Final),
+        I:nn(r.I),C:nn(r.C),T:nn(r.T),ICT:nn(r.ICT),Explain:String(r.Explain==null?'':r.Explain).trim()};});
     D.plr=plr||[];
     D.ro=ro;D.st=st;D.fx=fx;D.mw=mw;D.cf=cf;D.clubs={};
     clubs.forEach(c=>{if(c.Short&&c['Badge code'])D.clubs[c.Short]=c['Badge code']});
