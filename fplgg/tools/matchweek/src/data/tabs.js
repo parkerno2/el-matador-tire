@@ -194,10 +194,14 @@ function readFrom(name) {
   if (SHEET_ONLY.includes(name)) return fromSheet(name, 'the web app writes it');
   return Promise.resolve().then(() => readSupabase(name)).then(r => { if (!r) return fromSheet(name, 'not on Supabase', true); REPORT[name] = 'supabase'; return r; }, e => fromSheet(name, String(e && e.message || e).slice(0, 80), true));
 }
+/* what each tab arrived with: its columns, and the GW Stats rows as read (the engine's copy keeps only the columns it
+   uses; League > Players reads I, C, T and ICT from these by name and hides them when the tab has none) */
+export const SEEN = {};
 export function guardedReadTab(name) {
   return readFrom(name).then(({ cols, rows }) => {
     const why = tabProblem(name, cols);
     if (why) { console.warn('tab "' + name + '" refused: ' + why); throw new Error(name + ' tab is missing or has the wrong columns: ' + why); }
+    SEEN[name] = { cols: (cols || []).map(String), rows: name === 'GW Stats' ? rows : null };
     return rows;
   });
 }
