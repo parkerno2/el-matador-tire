@@ -92,7 +92,12 @@ const FC_FACES=new Set('17761 50175 60307 60689 78916 80201 85633 97032 98747 98
 const faceUrls=c=>{c=String(c==null?'':c).replace(/\.0$/,'');return c?(FC_FACES.has(c)?['faces/'+c+'.png']:[]).concat([face(c)]):[]};
 /* an FPL photo (220x280, half body, the head in the top part) is framed by the head (class fpl); an FC cutout is head and shoulders already */
 const isFplPhoto=u=>String(u==null?'':u).indexOf(FPL_PHOTO)===0;
-const flagImg=(n,px)=>n?'<img decoding="async" class="flag" style="'+(px?'height:'+px+'px;':'')+'border-radius:2px" src="https://flagcdn.com/w80/'+String(n).toLowerCase()+'.png" alt="'+esc(NAT[n]||n)+'" onerror="this.style.display=\'none\'">':'';
+/* Flags (Parker, 4 Dec 2026: "the flags and nations still take too long to load"): the app's own SVGs in icons/flags/
+   (country-flag-icons, MIT; served with the app and kept by the service worker), flagcdn.com only when a file is missing */
+const FLAG_DIR='icons/flags/',FLAG_CDN='https://flagcdn.com/w80/';
+const flagCode=n=>{n=String(n==null?'':n).trim().toLowerCase();return /^[a-z]{2}(-[a-z]{2,3})?$/.test(n)?n:''};
+const flagUrls=n=>{const c=flagCode(n);return c?[FLAG_DIR+c+'.svg',FLAG_CDN+c+'.png']:[]};
+const flagImg=(n,px)=>{const u=flagUrls(n);return u.length?'<img decoding="async" class="flag" style="'+(px?'height:'+px+'px;':'')+'border-radius:2px" src="'+u[0]+'" data-alt="'+u[1]+'" alt="'+esc(NAT[n]||n)+'" onerror="var a=this.dataset.alt;if(a){this.dataset.alt=\'\';this.src=a}else{this.style.display=\'none\'}">':''};
 let mg=(name,sm)=>{const t=TEAMS[name];return t?'<span class="mg'+(sm?' sm':'')+'" style="background:'+t.col+'">'+t.ini+'</span>':''};
 const initials=n=>String(n).split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
 const dt=s=>{const d=s?new Date(String(s).replace(/^'/,'')):null;return(d&&!isNaN(d))?d:null};
@@ -327,7 +332,7 @@ function faceImgHTML(p){
  return '<img decoding="async"'+(isFplPhoto(ok[0])?' class="fpl"':'')+' src="'+ok[0]+'" data-alt="'+ok.slice(1).join('|')+'" alt="" onerror="FACEBAD.add(this.getAttribute(\'src\'));var a=(this.dataset.alt||\'\').split(\'|\').filter(Boolean);if(a.length){this.src=a.shift();this.dataset.alt=a.join(\'|\');this.classList.toggle(\'fpl\',this.src.indexOf(\'premierleague25/photos\')>-1)}else{this.outerHTML=\'<span class=noface>'+initials(p.Player)+'</span>\'}">';
 }
 function projBubble(p){ // pre-match bubble text: the prediction if one exists, otherwise a dash (never a fake 0.0)
-  const e=D.hasEP?epOf(p.Code):null;return e===null?'–':fmt1(e);
+  const e=D.hasEP?epOf(p.Code):null;return e===null?'-':fmt1(e);
 }
 function __card_base(p,i){
   const t=tierOf(p),o=dynOvr(p),fd=formDelta(p);
@@ -350,7 +355,7 @@ function __card_base(p,i){
        /* pre-match: the player's own prediction, labeled PROJ — hollow dashed bubble so it can't be mistaken for banked points (v5.5) */
        :'<span class="pts proj"><b>'+projBubble(p)+'</b><i>PROJ</i></span>'))
    +'<span class="face">'+faceImgHTML(p)+'</span>'
-   +'<span class="nm">'+esc(p.Player)+'</span>'
+   +'<span class="nm'+(String(p.Player||'').length>=15?' xl':String(p.Player||'').length>=12?' l':'')+'">'+esc(p.Player)+'</span>'
    +'<span class="meta">'+badgeImg(p.Club,0)+'<span class="sep"></span>'+flagImg(p.Nation,0)+'</span>'
    +'</button>';
 }
@@ -371,7 +376,7 @@ function series(h,a){const x=TEAMS[h]?.ini,y=TEAMS[a]?.ini;if(!x||!y)return null
   const sd=SEED[k]||[0,0,0],lv=LIVEH2H[k]||[0,0,0];
   const w1=sd[0]+lv[0],w2=sd[1]+lv[1],dr=sd[2]+lv[2];
   if(w1+w2+dr===0)return'First ever meeting';
-  const rec=(a1,b1)=>a1+'–'+b1+(dr?' ('+dr+' drawn)':'');
+  const rec=(a1,b1)=>a1+'-'+b1+(dr?' ('+dr+' drawn)':'');
   const[wa,wb]=(x===f1)?[w1,w2]:[w2,w1];
   if(wa>wb)return FIRST[x]+' leads '+rec(wa,wb);
   if(wb>wa)return FIRST[y]+' leads '+rec(wb,wa);
@@ -391,7 +396,7 @@ function benchOf(team){
 }
 function formation(xi){
   const c=p=>xi.filter(x=>x.Pos===p).length;
-  return c('DEF')+'–'+c('MID')+'–'+c('FWD');
+  return c('DEF')+'-'+c('MID')+'-'+c('FWD');
 }
 function rowsFor(xi,mirror){
   const order=mirror?['FWD','MID','DEF','GKP']:['GKP','DEF','MID','FWD'];
@@ -454,13 +459,13 @@ function gwsPlayed(p){ // finished GWs + the live one once this player's club ha
   return D.gwsDone+(fxStarted(p.Club)?1:0);
 }
 function avgOf(p){
-  if(!D.started)return'–';
+  if(!D.started)return'-';
   return(seasonTot(p)/Math.max(1,gwsPlayed(p))).toFixed(1);
 }
 function nextFixture(club){
   const f=D.cf.filter(x=>!fin(x.Finished)&&!fin(x.Started)&&(x.Home===club||x.Away===club))
     .sort((a,b)=>num(a.GW)-num(b.GW)||String(a['Kickoff (UTC)']).localeCompare(String(b['Kickoff (UTC)'])))[0];
-  if(!f)return'–';
+  if(!f)return'-';
   return f.Home===club?(f.Away+' (H)'):(f.Home+' (A)');
 }
 let BENCHOPEN=false,XPMODE=false,SUBMARK={};
@@ -475,7 +480,7 @@ const RECAPS=[
 const PREVIEWS=[
   {gw:2,href:'preview-gw2.html',title:'The Mr. Marks Bowl, seven City players in the Hasbulla Derby, and Isak at Anfield',
    sub:'Who owns whom in every real game, predicted scores, and the transfer clock'},
-  {gw:3,href:'preview-gw3.html',title:'El Jl\u00e1sico\u2019s 26-point gap, 22 starters in Arsenal\u2013Chelsea, and the Fortnite Derby\u2019s first meeting',
+  {gw:3,href:'preview-gw3.html',title:'El Jl\u00e1sico\u2019s 26-point gap, 22 starters in Arsenal-Chelsea, and the Fortnite Derby\u2019s first meeting',
    sub:'Who owns whom in every real game, predicted scores, and the last transfer clock of the window'},
   {gw:4,href:'preview-gw4.html',title:'A 17-shirt Manchester derby, Gakpo\u2019s 9.3 as the whole margin, and Hull\u2019s zero',
    sub:'Who owns whom in every real game, predicted scores, and the injury clock, now with Malcolm Tyre in the booth'}
@@ -485,7 +490,7 @@ function mscore(f){
   const hp=num(f['Home pts']),ap=num(f['Away pts']);
   const done=fin(f.Finished),liveNow=!done&&(hp+ap>0||D.dlPassed);
   const hs=done?hp:Math.max(hp,liveScoreOf(f.Home)),as2=done?ap:Math.max(ap,liveScoreOf(f.Away));
-  return{done,liveNow,hs,as2,score:(done||liveNow)?(hs+' – '+as2):'vs'};
+  return{done,liveNow,hs,as2,score:(done||liveNow)?(hs+'-'+as2):'vs'};
 }
 function luckAgg(){ /* per owner: per-GW actual (excl. bonus) vs xP, from GW Stats history */
   const out={};
@@ -796,9 +801,12 @@ const shadeHex=(hex,f)=>{const n=parseInt(hex.slice(1),16);const d=x=>Math.round
 const rgba=(hex,a)=>{const n=parseInt(hex.slice(1),16);return 'rgba('+(n>>16)+','+((n>>8)&255)+','+(n&255)+','+a+')'};
 const LAST_TAIL={'Cold Palmers':'LWL','The Soaring Gulls':'LWL','Devils U21s':'LWW','I Am a Baleba':'WLL','Trophy Hunters':'WLW','Kobbie Mainoo Fan':'WLW'};
 function formOf(team){
-  const res=[];
-  D.fx.filter(f=>fin(f.Finished)&&(f.Home===team||f.Away===team)).sort((a,b)=>num(a.GW)-num(b.GW)).forEach(f=>{
-    const me=f.Home===team?num(f['Home pts']):num(f['Away pts']),op=f.Home===team?num(f['Away pts']):num(f['Home pts']);
+  /* the provisional result counts too (Parker, 3 Dec 2026): at full time, before FPL confirms the gameweek, the table
+     already carries it (D.st, provOver), so the form dots carry it the same way, scored as the table scores it */
+  const res=[],provFx=f=>D.provOver&&num(f.GW)===D.gw&&!fin(f.Finished);
+  D.fx.filter(f=>(fin(f.Finished)||provFx(f))&&(f.Home===team||f.Away===team)).sort((a,b)=>num(a.GW)-num(b.GW)).forEach(f=>{
+    const p=provFx(f),hs=p?Math.max(num(f['Home pts']),liveScoreOf(f.Home)):num(f['Home pts']),as2=p?Math.max(num(f['Away pts']),liveScoreOf(f.Away)):num(f['Away pts']);
+    const me=f.Home===team?hs:as2,op=f.Home===team?as2:hs;
     res.push(me>op?'W':me<op?'L':'D')});
   let s=(LAST_TAIL[team]||'')+res.join('');s=s.slice(-5);while(s.length<5)s='-'+s;return s;
 }
@@ -827,14 +835,14 @@ function squadHealth(team){
   const up=rows.filter(r=>r.d>0).sort((a,b)=>b.d-a.d).slice(0,3),dn=rows.filter(r=>r.d<0).sort((a,b)=>a.d-b.d).slice(0,3);
   const li=(r,c)=>'<div class="hr"><b>'+esc(r.p.Player)+'</b><span>'+fmt1(r.l3)+' / GW</span><span class="d '+c+'">'+(r.d>0?'+':'−')+fmt1(Math.abs(r.d))+'</span></div>';
   return '<h2 class="v10">Squad health<span class="lnk" style="cursor:default">last '+last.length+' GW'+(last.length>1?'s':'')+'</span></h2><div class="health">'
-   +'<div class="card"><span class="hk up">▲ Trending up</span>'+(up.length?up.map(r=>li(r,'up')).join(''):'<span class="hr"><span>–</span></span>')+'</div>'
-   +'<div class="card"><span class="hk dn">▼ Trending down</span>'+(dn.length?dn.map(r=>li(r,'dn')).join(''):'<span class="hr"><span>–</span></span>')+'</div></div>';
+   +'<div class="card"><span class="hk up">▲ Trending up</span>'+(up.length?up.map(r=>li(r,'up')).join(''):'<span class="hr"><span>-</span></span>')+'</div>'
+   +'<div class="card"><span class="hk dn">▼ Trending down</span>'+(dn.length?dn.map(r=>li(r,'dn')).join(''):'<span class="hr"><span>-</span></span>')+'</div></div>';
 }
 function nextFive(team){
   /* every club in the 15-man squad, XI slots first (the label promises your players' clubs, not your XI's) */
   const sq=squadOf(team).slice().sort((a,b)=>(num(a.Slot)||99)-(num(b.Slot)||99));const clubs=[...new Set(sq.map(p=>p.Club))];
   const gws=[0,1,2,3,4].map(i=>D.gw+i);
-  const cell=(c,g)=>{const fs=(D.cf||[]).filter(x=>num(x.GW)===g&&(x.Home===c||x.Away===c));if(!fs.length)return '<span class="x">–</span>';
+  const cell=(c,g)=>{const fs=(D.cf||[]).filter(x=>num(x.GW)===g&&(x.Home===c||x.Away===c));if(!fs.length)return '<span class="x">-</span>';
     return '<span class="fxc'+(fs.length>1?' dbl':'')+'">'+fs.map(f=>{const h=f.Home===c,opp=h?f.Away:f.Home,n=fdrOf(c,f);
       return '<span class="fd" style="background:'+FDRCOL[n]+';color:'+FDRTXT[n]+'" title="'+esc(clubName(opp))+' ('+(h?'H':'A')+') · difficulty '+n+'">'+badgeImg(opp,16)+'<i>'+(h?'H':'A')+'</i></span>';}).join('')+'</span>';};
   return '<div class="card fixt" style="padding:0;margin:0 0 10px"><div class="fh" id="fixh">Next five · your clubs</div>'
@@ -917,8 +925,8 @@ function fixNations(){[D.ro,D.plr].forEach(a=>(a||[]).forEach(p=>{if(!p.Nation&&
 function mxScore(f){
   const s=mscore(f);let st,nums,lab;
   if(s.done||D.provOver){st=s.done?'ft':'prov';nums=[s.hs,s.as2];lab=s.done?'Full time':'Provisional';}
-  else if(s.liveNow){st='live';nums=[s.hs,s.as2];lab=D.hasEP?'Proj final '+fmt1(teamProj(f.Home))+' – '+fmt1(teamProj(f.Away)):'Live';}
-  else{st='pred';nums=D.hasEP?[teamProj(f.Home).toFixed(1),teamProj(f.Away).toFixed(1)]:['–','–'];lab='Projected';}
+  else if(s.liveNow){st='live';nums=[s.hs,s.as2];lab=D.hasEP?'Proj final '+fmt1(teamProj(f.Home))+'-'+fmt1(teamProj(f.Away)):'Live';}
+  else{st='pred';nums=D.hasEP?[teamProj(f.Home).toFixed(1),teamProj(f.Away).toFixed(1)]:['-','-'];lab='Projected';}
   return {st,nums,lab,s};
 }
 function mxKeyMan(team,xi){
@@ -970,12 +978,12 @@ function derbyMeta(r){
   /* scores read in the card's column order (r.a left, r.b right), whichever side was at home that week */
   const bits=[];
   if(r.thisGw){const {st,nums,lab}=mxScore(r.thisGw);const flip=r.thisGw.Home!==r.a;const l=flip?nums[1]:nums[0],rt=flip?nums[0]:nums[1];
-    bits.push('<b class="now">This week</b> · '+esc(FIRSTOF(r.a))+' <span class="num">'+l+'</span> – <span class="num">'+rt+'</span> '+esc(FIRSTOF(r.b))+' <i>'+esc(lab)+'</i>');}
+    bits.push('<b class="now">This week</b> · '+esc(FIRSTOF(r.a))+' <span class="num">'+l+'</span>-<span class="num">'+rt+'</span> '+esc(FIRSTOF(r.b))+' <i>'+esc(lab)+'</i>');}
   else if(r.next){const d=gwDeadline(num(r.next.GW));bits.push('<b>Next</b> · GW'+num(r.next.GW)+(d?' · '+esc(d.toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'})):''));}
   else bits.push('<b>Next</b> · not scheduled this season');
   if(r.last&&!(r.thisGw&&r.last===r.thisGw)){const hp=num(r.last['Home pts']),ap=num(r.last['Away pts']);const w=hp===ap?'draw':(hp>ap?FIRSTOF(r.last.Home):FIRSTOF(r.last.Away))+' won';
     const flip=r.last.Home!==r.a;
-    bits.push('<b>Last</b> · GW'+num(r.last.GW)+' · <span class="num">'+(flip?ap+'–'+hp:hp+'–'+ap)+'</span> '+esc(w));}
+    bits.push('<b>Last</b> · GW'+num(r.last.GW)+' · <span class="num">'+(flip?ap+'-'+hp:hp+'-'+ap)+'</span> '+esc(w));}
   return bits.join('<span class="dot">·</span>');
 }
 function resFixtures(team){
@@ -1146,12 +1154,12 @@ function hpLive(p){
     let g=R.xg*aF*w*GOALPTS[pos]+R.xa*aF*w*3+R.bon*w-R.yc*w;
     if(pos==='GKP')g+=R.sv*w/3;
     if(pos!=='GKP'&&num(row.DefCon)<DCTH[pos])g+=2*R.dc*Math.min(1,w*1.4)*Math.min(1,num(row.DefCon)/DCTH[pos]+.3);
-    if(mins<60)g+=(mins+rm>=60?.9:.25);             /* the second appearance point */
+    if(mins<60)g+=(mins+rm>=60?.9:mins+90-m>=60?.25:0);  /* the second appearance point, if 60 minutes can still be reached */
     const lamR=cLam*w;
     if(CSPTS[pos]){
       if(conc===0){
         if(mins>=60)g-=CSPTS[pos]*(1-hpP0(lamR));   /* CS already in his total: expected loss */
-        else g+=CSPTS[pos]*(mins+rm>=60?.9:.25)*hpP0(lamR);}
+        else g+=CSPTS[pos]*(mins+rm>=60?.9:mins+90-m>=60?.25:0)*hpP0(lamR);}
     }
     if(pos==='GKP'||pos==='DEF'){                    /* extra -1 per two more conceded */
       let e=0;for(let k=1;k<8;k++){const pk=Math.exp(-lamR)*Math.pow(lamR,k)/hpFact(k);e+=pk*(Math.floor((conc+k)/2)-Math.floor(conc/2));}
@@ -1184,14 +1192,142 @@ function hpTeamSd(team,gw){gw=gw||D.gw;const xi=gw===D.gw?effXiOf(team,true):xiO
     const s=hpSd(mu)*left;v+=s*s;});
   return Math.sqrt(v)*1.2;}
 function hpNorm(z){const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2);let p=d*t*(.3193815+t*(-.3565638+t*(1.781478+t*(-1.821256+t*1.330274))));return z>0?1-p:p}
-function hpWin(f){
+const HPL={n:3000,nFut:2000,k:3,sub:20,wlt:35,bg:1.8,ba:.8,bc:.6};
+let HPL_M={k:null,m:new Map()};
+function hpLnkMemo(k,f){hpMemo('lnk',()=>1);
+  const key=[D.ro,D.gwsByGw,D.cf,D.fx,D.gw,D.dlPassed,D.provOver,D.pbonus,D.predCur,D.gwsCur,D.gl,D.plr,HPC];
+  if(!HPL_M.k||key.some((v,i)=>v!==HPL_M.k[i]))HPL_M={k:key,m:new Map()};
+  if(!HPL_M.m.has(k))HPL_M.m.set(k,f());return Object.assign({},HPL_M.m.get(k));}
+function hpLnkSeed(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
+function hpLnkPlan(f,opt){opt=opt||{};
+  /* the matchup as linked Premier League matches (4 Dec 2026). F: every PL match with an XI player of either manager in
+     it (a double gameweek gives a club two), with each side's expected goals still to come from hpCtx (the attack and
+     defence ratings and home factor hpPlayer and hpLive use) and the score so far. L: one leg per player per match, with
+     what the engine already estimates for him: start, 60 minutes and cameo chances (hpPlayer) or, once his match is on,
+     his minutes, the score and his count so far (hpLive's states); his share of his club's goals and assists is his xG
+     and xA rate over his club's. mu: each side's shown projection (hpTeam: projOf over the effective XI this week, the
+     XI's hpPlayer later), bank: the points already in. */
+  const gw=num(f.GW),cur=gw===D.gw,pre=!!opt.pre||!cur,C=hpCtx(Math.min(gw,D.gw)),ha=HPP.home;
+  const F=[],L=[],fi={},mu=[0,0],bank=[0,0];
+  const fxOf=(x,tag)=>{const key=x.Home+'|'+x.Away+'|'+x['Kickoff (UTC)']+tag;if(key in fi)return fi[key];
+    const lv=!pre&&fin(x.Started),m=lv?Math.min(90,Math.max(0,num(x.Mins))):0,left=(90-m)/90;
+    const aH=C.lg*(C.att[x.Home]||1),aA=C.lg*(C.att[x.Away]||1);
+    F.push({t0:m,lam:[aH*(C.dfn[x.Away]||1)*ha*left,aA*(C.dfn[x.Home]||1)/ha*left],g0:lv?[num(x['Home goals']),num(x['Away goals'])]:[0,0],att:[aH,aA],legs:[[],[]]});
+    return fi[key]=F.length-1;};
+  [f.Home,f.Away].forEach((t,s)=>{
+    (cur?effXiOf(t,true):xiOf(t)).forEach(p=>{
+      const code=String(p.Code),pos=p.Pos,st=!pre&&fxStarted(p.Club);
+      mu[s]+=pre?hpPlayer(p,gw).pts:projOf(p);
+      if(st)bank[s]+=num(p['GW pts'])+((D.pbonus||{})[code]||0);
+      const h=hpPlayer(p,gw),R=h.r;if(!R||!GOALPTS[pos])return;
+      const row=(D.gwsCur||{})[code]||{},mins=num(row.Mins!==undefined?row.Mins:p['GW mins']),starts=num(row.Starts);
+      hpFixtures(gw,p.Club).forEach(x=>{
+        if(!pre&&fin(x.Finished))return;                                  /* his points from it are banked */
+        const j=fxOf(x,opt.indep?'#'+L.length:''),c=x.Home===p.Club?0:1,X=F[j],m=X.t0;
+        const aF=(C.dfn[c?x.Home:x.Away]||1)*(c?1/ha:ha);
+        const l={s,c,pos,code,j,k:0,f:h.sel?HPP.xiFactor:1,sg:Math.min(.95,R.xg/X.att[c]),sa:Math.min(.95,R.xa/X.att[c]/Math.max(.05,1-Math.min(.95,R.xg/X.att[c]))),yc:R.yc,sv:pos==='GKP'?R.sv/3:0,c0:0,m0:0,dc:0,cs:0};
+        let em;
+        if(!pre&&fin(x.Started)&&!(mins<=0&&m<3)){l.f=1;
+          if(mins<=0){                                                    /* did not start: a cameo is still possible */
+            l.k=2;l.p=(h.pSub||.3)*h.avail*(90-m)/90*.8;l.a=90-Math.min(25,(90-m)*.5);l.e=90;em=l.p*(90-l.a);}
+          else{if(starts>0&&mins<m-2)return;                              /* subbed off: what he has is banked */
+            const rm=starts>0?(90-m)*Math.max(.5,Math.min(1,(h.eSt||80)/90)):90-m;
+            l.k=1;l.a=m;l.e=m+rm;l.m0=mins;l.r60=mins>=60?1:mins+rm>=60?.9:mins+90-m>=60?.25:0;l.c0=num(c?x['Home goals']:x['Away goals']);em=rm;
+            if(pos!=='GKP'&&num(row.DefCon)<DCTH[pos])l.dc=R.dc*Math.min(1,rm/90*1.4)*Math.min(1,num(row.DefCon)/DCTH[pos]+.3);}
+        }else{                                                            /* to come: starts, 60 minutes, a cameo */
+          const q=h.q60,ps=h.pS*h.avail;
+          l.ps=ps;l.pq=ps+(1-h.pS)*h.avail*h.pSub;l.q=q;l.dc=pos==='GKP'?0:R.dc;
+          /* minutes as a starter average his eSt: 60 or more (the full match, or off between 60 and 90) or under 60 */
+          let pf=((h.eSt-(1-q)*HPL.wlt)/Math.max(q,1e-6)-75)/15,wl=HPL.wlt;
+          if(pf>1||pf<0){pf=pf>1?1:0;wl=q<.999?Math.max(5,Math.min(59,(h.eSt-q*(75+15*pf))/(1-q))):HPL.wlt;}
+          l.pf=pf;l.wl=wl;l.hw=Math.min(wl-1,60-wl,25);
+          if(pos==='GKP'||pos==='DEF')l.cs=HPL.bc;
+          em=ps*(q*(75+15*pf)+(1-q)*wl)+(l.pq-ps)*HPL.sub;}
+        /* bonus follows his goals, assists and (a defender's) clean sheet in the draw, scaled to the engine's rate */
+        const tb=R.bon*em/90,ev=HPL.bg*R.xg*aF*em/90+HPL.ba*R.xa*aF*em/90+(l.cs?l.cs*l.ps*l.q*hpP0(X.lam[1-c]*Math.min(1,h.eSt/90)):0);
+        l.bm=ev>0?Math.min(1,tb/ev):0;l.br=em>0?Math.max(0,tb-ev)/em:0;
+        L.push(l);X.legs[c].push(L.length-1);
+      });
+    });});
+  return {F,L,mu,bank,gw,key:gw+'|'+f.Home+'|'+f.Away+'|'+(opt.pre?'pre':'')};
+}
+function hpLnkRun(P,opt){opt=opt||{};
+  /* N draws of every match in the plan: each side's goals still to come are negative binomial (a Poisson whose rate is
+     gamma distributed, shape HPL.k, so P(0) is hpP0 as in the projection), at uniform minutes after the current one;
+     each goal goes to one of his club's players on the pitch by xG share (the assist to another, so that his assists
+     average his xA share) and is conceded by every opponent on the pitch. Each player's points follow FPL's rules from his own minutes and those events: the
+     appearance, goals, assists, the 60-minute clean sheet, -1 per two conceded, defensive contributions; bonus follows
+     his goals, assists and clean sheet; saves and cards at the engine's rates for his minutes. Each side's mean is then
+     moved onto its shown projection (cal: the gap, model against display), so the screen and the chance agree. */
+  const F=P.F,L=P.L,nL=L.length,nF=F.length,N=opt.n||(P.gw===D.gw?HPL.n:HPL.nFut),rnd=hpRng(hpLnkSeed(P.key));
+  const H=HPL,sub=90-H.sub,bg=H.bg,ba=H.ba;
+  const RB=new Float64Array(8192),most=2*nL+92*nF+8;let ri=8192;            /* hpRng's numbers, refilled where read; a draw takes at most `most` */
+  const col=(k,d)=>{const a=new Float64Array(nL);for(let i=0;i<nL;i++){const v=L[i][k];a[i]=v===undefined?d:v;}return a;};
+  const K=col('k',0),PS=col('ps',0),PQ=col('pq',0),Q=col('q',0),PF=col('pf',0),A=col('a',0),E=col('e',0),CP=col('p',0),R6=col('r60',0),
+    SG=col('sg',0),SA=col('sa',0),YC=col('yc',0),SV=col('sv',0),M0=col('m0',0),DC=col('dc',0),
+    BM=col('bm',0),BR=col('br',0),WL=col('wl',35),HW=col('hw',25),CW=col('cs',0),FC=col('f',1),SD=col('s',0),
+    GP=new Float64Array(nL),CS=new Float64Array(nL),GD=new Uint8Array(nL),C0=Int32Array.from(L,l=>l.c0);
+  for(let i=0;i<nL;i++){GP[i]=GOALPTS[L[i].pos];CS[i]=CSPTS[L[i].pos];GD[i]=L[i].pos==='GKP'||L[i].pos==='DEF'?1:0;}
+  const cdf=[],t0s=new Float64Array(nF),lg=[];
+  for(let j=0;j<nF;j++){t0s[j]=F[j].t0;for(let c=0;c<2;c++){const m=F[j].lam[c],k=H.k,q=m/(m+k),a=new Float64Array(16);let p=Math.pow(1+m/k,-k),s=0;
+    for(let n=0;n<16;n++){s+=p;a[n]=s;p*=(n+k)/(n+1)*q;}cdf.push(a);lg.push(Int32Array.from(F[j].legs[c]));}}
+  const on=new Float64Array(nL),off=new Float64Array(nL),g=new Int32Array(nL),as=new Int32Array(nL),gc=new Int32Array(nL),r60=new Uint8Array(nL);
+  const T0=new Float64Array(N),T1=new Float64Array(N),tr=opt.trace?{pts:new Float64Array(N*nL),cs:new Uint8Array(N*nL),mins:new Float64Array(N*nL),score:new Int32Array(N*nF*2)}:null;
+  for(let s=0;s<N;s++){
+    if(ri+most>8192){if(most>8192)throw new Error('hpLnkRun: plan too large');for(let z=0;z<ri;z++)RB[z]=rnd();ri=0;}
+    for(let i=0;i<nL;i++){g[i]=0;as[i]=0;gc[i]=0;r60[i]=0;on[i]=-1;off[i]=-1;const k=K[i];
+      if(k===0){const u=RB[ri++];                                           /* one draw: start, 60 minutes, full match, the minute off */
+        if(u<PS[i]){on[i]=0;const v=u/PS[i];if(v<Q[i]){r60[i]=1;const w=v/Q[i];off[i]=w<PF[i]?90:60+30*(w-PF[i])/(1-PF[i]);}else off[i]=WL[i]+HW[i]*(2*(v-Q[i])/(1-Q[i])-1);}
+        else if(u<PQ[i]){on[i]=sub;off[i]=90;}}
+      else if(k===1){on[i]=A[i];off[i]=E[i];r60[i]=R6[i]>=1||RB[ri++]<R6[i]?1:0;}
+      else if(RB[ri++]<CP[i]){on[i]=A[i];off[i]=E[i];}}
+    for(let j=0;j<nF;j++){const st=t0s[j];let whole=1;                  /* everyone here on from now to the end: the minute of a goal does not matter */
+      for(let c=0;c<2&&whole;c++){const l2=lg[2*j+c];for(let y=0;y<l2.length;y++){const i=l2[y];if(on[i]>st||(on[i]>=0&&off[i]<90)){whole=0;break;}}}
+      for(let c=0;c<2;c++){const cd=cdf[2*j+c],u=RB[ri++];let n=0;while(n<15&&u>cd[n])n++;
+        if(tr)tr.score[(s*nF+j)*2+c]=F[j].g0[c]+n;
+        if(!n)continue;
+        const mine=lg[2*j+c],them=lg[2*j+1-c],nm=mine.length,nt=them.length;
+        for(let z=0;z<n;z++){const t=whole?st:st+(90-st)*RB[ri++];
+          if(nm){let tg=0,ta=0;for(let y=0;y<nm;y++){const i=mine[y];if(on[i]<=t&&t<off[i]){tg+=SG[i];ta+=SA[i];}}
+            if(tg>0||ta>0){let v=RB[ri++]*(tg>1?tg:1),sc=-1;                  /* one draw: the scorer, then what is left of it the assist */
+              for(let y=0;y<nm;y++){const i=mine[y];if(on[i]<=t&&t<off[i]){if(v<SG[i]){sc=i;g[i]++;v/=SG[i];break;}v-=SG[i];}}
+              if(sc<0)v=tg<1?v/(1-tg):RB[ri++];
+              if(sc>=0)ta-=SA[sc];if(ta>0){v*=ta>1?ta:1;for(let y=0;y<nm;y++){const i=mine[y];if(i!==sc&&on[i]<=t&&t<off[i]){if(v<SA[i]){as[i]++;break;}v-=SA[i];}}}}}
+          for(let y=0;y<nt;y++){const i=them[y];if(on[i]<=t&&t<off[i])gc[i]++;}}}}
+    let t0=P.bank[0],t1=P.bank[1];
+    for(let i=0;i<nL;i++){if(on[i]<0)continue;
+      const k=K[i],mn=off[i]-on[i];let x=0,cs=0;
+      x+=k===0?(r60[i]?2:1):k===2?1:(M0[i]<60&&r60[i]?1:0);
+      x+=g[i]*GP[i]+as[i]*3;
+      if(CS[i]&&k!==2&&!C0[i]){if(!gc[i]&&r60[i]){cs=1;if(!(k===1&&M0[i]>=60))x+=CS[i];}else if(k===1&&M0[i]>=60)x-=CS[i];}  /* a clean sheet he had is gone */
+      if(GD[i])x-=((C0[i]+gc[i])>>1)-(C0[i]>>1);
+      if(DC[i]&&(k===1||r60[i])&&RB[ri++]<DC[i])x+=2;
+      const b=BM[i]*(bg*g[i]+ba*as[i]+CW[i]*cs)+BR[i]*mn;              /* bonus with his goals, assists and clean sheet */
+      x+=(b>3?3:b)+(SV[i]-YC[i])*mn/90;                                  /* saves and cards at the engine's rates for his minutes */
+      x*=FC[i];
+      if(SD[i])t1+=x;else t0+=x;
+      if(tr){tr.pts[s*nL+i]=x;tr.cs[s*nL+i]=cs;tr.mins[s*nL+i]=mn;}}
+    T0[s]=t0;T1[s]=t1;}
+  let m0=0,m1=0;for(let s=0;s<N;s++){m0+=T0[s];m1+=T1[s];}m0/=N;m1/=N;
+  const cal=[P.mu[0]-m0,P.mu[1]-m1],sh=cal[0]-cal[1];
+  let h=0,d=0,a=0,y1=0,y2=0,v0=0,v1=0;
+  for(let s=0;s<N;s++){const y=T0[s]-T1[s]+sh;
+    if(y>=1)h++;else if(y<=-1)a++;else if(y>0){h+=y;d+=1-y;}else{a-=y;d+=1+y;}   /* within a point of level: the nearer whole score, in proportion */
+    y1+=y;y2+=y*y;v0+=(T0[s]-m0)*(T0[s]-m0);v1+=(T1[s]-m1)*(T1[s]-m1);}
+  return {h:h/N,d:d/N,a:a/N,sd:Math.sqrt(Math.max(0,y2/N-(y1/N)*(y1/N))),sdT:[Math.sqrt(v0/N),Math.sqrt(v1/N)],mean:[m0,m1],cal,n:N,T:[T0,T1],tr};
+}
+function hpWin(f,opt){opt=opt||{};
+  /* win / draw / loss for a matchup from the linked model (hpLnkPlan, hpLnkRun): the Premier League matches its players
+     are in, simulated once per draw for both managers, so the goal that costs one a clean sheet is the goal that pays the
+     other's striker, and two defenders on opposite sides keep clean sheets together only at 0-0. muH and muA are the
+     shown projections (hpTeam), and the simulation's means are set on them. opt.pre: the chance before a ball was kicked
+     (every match to come, the pre-match projections). */
   const gw=num(f.GW),s=mscore(f);
-  if(s.done)return {h:s.hs>s.as2?1:0,d:s.hs===s.as2?1:0,a:s.as2>s.hs?1:0,muH:s.hs,muA:s.as2,sd:0,done:1};
-  const muH=hpTeam(f.Home,gw),muA=hpTeam(f.Away,gw);
-  const sd=Math.sqrt(Math.pow(hpTeamSd(f.Home,gw),2)+Math.pow(hpTeamSd(f.Away,gw),2))||1;
-  const diff=muH-muA,pd=Math.max(0,hpNorm((.5-diff)/sd)-hpNorm((-.5-diff)/sd));
-  const ph=1-hpNorm((.5-diff)/sd),pa=hpNorm((-.5-diff)/sd);
-  return {h:ph,d:pd,a:pa,muH,muA,sd};
+  if(s.done&&!opt.pre)return {h:s.hs>s.as2?1:0,d:s.hs===s.as2?1:0,a:s.as2>s.hs?1:0,muH:s.hs,muA:s.as2,sd:0,done:1};
+  const go=()=>{const P=hpLnkPlan(f,opt),R=hpLnkRun(P,opt);
+    const w={h:R.h,d:R.d,a:R.a,muH:P.mu[0],muA:P.mu[1],sd:R.sd,sdH:R.sdT[0],sdA:R.sdT[1],cal:R.cal,n:R.n};
+    if(opt.trace){w.plan=P;w.run=R;}return w;};
+  return opt.trace||opt.indep||opt.n?go():hpLnkMemo('w|'+gw+'|'+f.Home+'|'+f.Away+'|'+(opt.pre?1:0),go);
 }
 function hpLiveSplit(team){let banked=0,rem=0,pre=0,started=0;
   effXiOf(team,true).forEach(p=>{const e=epOf(p.Code)||0;pre+=e;
@@ -1226,7 +1362,7 @@ function hpSimModel(){
 }
 function hpSeed(){const s=D.gw+'#'+(D.fx||[]).map(f=>[num(f.GW),f.Home,f.Away,num(f['Home pts']),num(f['Away pts']),fin(f.Finished)?1:0].join('|')).join(';');
   let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
-function hpRng(seed){let a=seed>>>0;return ()=>{a=(a+0x6D2B79F5)|0;let t=Math.imul(a^(a>>>15),1|a);t=(t+Math.imul(t^(t>>>7),61|t))^t;return ((t^(t>>>14))>>>0)/4294967296;};}
+function hpRng(seed){let a=seed>>>0;const im=Math.imul;return ()=>{a=(a+0x6D2B79F5)|0;let t=im(a^(a>>>15),1|a);t=(t+im(t^(t>>>7),61|t))^t;return ((t^(t>>>14))>>>0)/4294967296;};}
 function hpGauss(r){let u=0,v=0;while(!u)u=r();while(!v)v=r();return Math.sqrt(-2*Math.log(u))*Math.cos(2*Math.PI*v);}
 simulate=function(){
   const {names,pts,pf,remain,M}=hpSimModel(),rnd=hpRng(hpSeed());
@@ -1301,7 +1437,7 @@ function tsxMemo(k,f){
   return k in TSXC?TSXC[k]:(TSXC[k]=f());
 }
 const tsxSgn=(v,d)=>{const r=Math.round(v*Math.pow(10,d||0))/Math.pow(10,d||0);return r>0?'+'+r.toFixed(d||0):r<0?'−'+Math.abs(r).toFixed(d||0):(0).toFixed(d||0)};
-const tsxRec=o=>o.w+'–'+o.d+'–'+o.l;
+const tsxRec=o=>o.w+'-'+o.d+'-'+o.l;
 const TSX_POS=[['GKP','GKP','goalkeeper'],['DEF','DEF','defence'],['MID','MID','midfield'],['FWD','FWD','attack']];
 function tsxFinGws(){return tsxMemo('fin',()=>{const by={};(D.fx||[]).forEach(f=>{const g=num(f.GW);(by[g]=by[g]||[]).push(f)});
   return Object.keys(by).map(Number).filter(g=>by[g].length>=4&&by[g].every(f=>fin(f.Finished))).sort((a,b)=>a-b);})}
@@ -1485,7 +1621,7 @@ function fbxOrder(rows){const mine=myTeam();const me=f=>mine&&(f.Home===mine||f.
   return rows.map((f,i)=>({f,i})).sort((a,b)=>me(a.f)-me(b.f)||a.i-b.i)}
 function fbxShort(t){return (typeof SHORTOF!=='undefined'&&SHORTOF[t])||t}
 function fbxRes(a,b){return a>b?'W':a<b?'L':'D'}
-function fbxRec(t){const s=(D.st||[]).find(x=>x.Team===t);return s&&s.W!==undefined&&s.W!==''?num(s.W)+'–'+num(s.D)+'–'+num(s.L):''}
+function fbxRec(t){const s=(D.st||[]).find(x=>x.Team===t);return s&&s.W!==undefined&&s.W!==''?num(s.W)+'-'+num(s.D)+'-'+num(s.L):''}
 function fbxKicks(g){return (D.cf||[]).filter(x=>num(x.GW)===g).map(x=>dt(x['Kickoff (UTC)'])).filter(Boolean).sort((a,b)=>a-b)}
 function fbxDay(d){try{return d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}catch(e){return ''}}
 function fbxWhen(d){try{return d.toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}catch(e){return ''}}
@@ -1509,14 +1645,15 @@ function __loadBase(quiet){
       const g=num(r.GW);(D.predByGw[g]=D.predByGw[g]||{})[String(r.Code)]=r.EP===''?null:num(r.EP);});
     /* --- GW Stats: normalized rows keyed by code, per GW --- */
     D.gwsByGw={};(gws||[]).forEach(r=>{
-      const g=num(r.GW);
+      const g=num(r.GW),nn=v=>v===undefined||v===null||v===''?null:num(v);
       (D.gwsByGw[g]=D.gwsByGw[g]||{})[String(r.Code)]={
         Code:String(r.Code),GW:g,
         Player:r.Player,Pos:r.Pos,Club:r.Club,Owner:r.Owner||'',
         Mins:num(r.Mins),Pts:num(r.Pts),G:num(r.G),A:num(r.A),CS:num(r.CS),GC:num(r.GC),
         OG:num(r.OG),PS:num(r.PS),PM:num(r.PM),YC:num(r.YC),RC:num(r.RC),
         Saves:num(r.Saves),Bonus:num(r.Bonus),BPS:num(r.BPS),DefCon:num(r.DefCon),
-        xG:num(r.xG),xA:num(r.xA),xGC:num(r.xGC),Starts:num(r.Starts),Final:fin(r.Final)};});
+        xG:num(r.xG),xA:num(r.xA),xGC:num(r.xGC),Starts:num(r.Starts),Final:fin(r.Final),
+        I:nn(r.I),C:nn(r.C),T:nn(r.T),ICT:nn(r.ICT),Explain:String(r.Explain==null?'':r.Explain).trim()};});
     D.plr=plr||[];
     D.ro=ro;D.st=st;D.fx=fx;D.mw=mw;D.cf=cf;D.clubs={};
     clubs.forEach(c=>{if(c.Short&&c['Badge code'])D.clubs[c.Short]=c['Badge code']});
