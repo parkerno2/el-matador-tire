@@ -244,7 +244,7 @@ function voicenote(m, post) {
     + '<button class="vn-play" data-fx="speak:' + esc(post.id) + '" aria-label="Play the preview">' + PLAY + '</button>'
     + '<span class="vn-mid"><b>' + esc(m.nm || (short(m.h) + ' v ' + short(m.a))) + '</b>' + wave(post.id) + '<span class="vn-cap">GW' + m.gw + ' PREVIEW · READ ALOUD BY YOUR PHONE</span></span></div>'
     + '<div class="vn-bug"><span class="vb-t">' + crest(m.h, 24) + '<b class="n">' + esc(short(m.h).toUpperCase()) + '</b></span><span class="n vb-v">v</span><span class="vb-t">' + crest(m.a, 24) + '<b class="n">' + esc(short(m.a).toUpperCase()) + '</b></span>'
-    + '<span class="vb-w n">WIN CHANCE <b style="color:' + sideCols(m.h, m.a)[0] + '">' + m.w.h + '</b>-<b style="color:' + sideCols(m.h, m.a)[1] + '">' + m.w.a + '</b></span></div></div>';
+    + '<span class="vb-w n">WIN CHANCE <b>' + m.w.h + '</b>-<b>' + m.w.a + '</b></span></div></div>';
 }
 function board(m) {
   return '<div class="fmb"><i class="fmb-edge"></i><div class="fmb-hd"><b class="n">' + (m.live ? '<span class="live-dot"><i></i>LIVE</span>' : 'PREDICTED') + '</b><span class="n">GAMEWEEK ' + m.gw + '</span></div>'
