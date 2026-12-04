@@ -1,4 +1,4 @@
-/* matchday/model.js — the numbers behind every Matchday screen, read from the engine (core.js) and memoised per data load.
+/* matchday/model.js: the numbers behind every Matchday screen, read from the engine (core.js) and memoised per data load.
    Nothing here invents a figure: scores are mscore(), win chance is hpWin() rounded once by mpxWinPct(), projections are
    teamProj()/projOf()/hpLive(), xP is teamXP()/teamXPBlend() for teams and xpOf() per player (0 for a player with 0 minutes),
    auto-subs are autoSubs(), the series is series() after buildH2H(). */
@@ -38,7 +38,6 @@ export function memo(key, fn) { fresh(); if (!MEMO.has(key)) MEMO.set(key, fn())
 /* ---------- small formatting ---------- */
 export const f1 = v => (Math.round(v * 10) / 10).toFixed(1);
 export const int = v => String(Math.round(v));
-export const signed = (v, d = 1) => { const r = Math.round(v * Math.pow(10, d)) / Math.pow(10, d); return (r > 0 ? '+' : r < 0 ? '−' : '') + Math.abs(r).toFixed(d); };
 const sameDay = (a, b) => a && b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 export const tTime = d => UI.hm(d);
 export const tWd = d => UI.wd(d);
@@ -46,18 +45,7 @@ export const tWd = d => UI.wd(d);
 export function tKo(d) { if (!d) return ''; return sameDay(d, new Date()) ? tTime(d) : UI.dayHm(d); }
 export const tShort = tKo;
 export const tDayLong = d => d ? d.toLocaleDateString(undefined, { weekday: 'long', day: 'numeric', month: 'short' }) : '';
-export const tFull = d => UI.dayFull(d);
 export const dayKey = d => d ? d.getFullYear() + '-' + (d.getMonth() + 1) + '-' + d.getDate() : '';
-/* countdown in words for sentences ("in 11 hours"); the app bar pill keeps its own shorthand */
-export function until(d) {
-  if (!d) return '';
-  const ms = d.getTime() - Date.now(); if (ms <= 0) return 'now';
-  const m = Math.floor(ms / 60e3), h = Math.floor(m / 60), dd = Math.floor(h / 24);
-  if (h >= 48) return dd + ' days';
-  if (h >= 10) return h + ' hours';
-  if (h >= 1) return h + 'h ' + (m % 60) + 'm';
-  return Math.max(1, m) + ' min';
-}
 
 /* projections exist whenever the engine produces them: FPL's forecast, or the house model (v12 epOf), which works
    from history and, before any, from draft-rank priors. Hidden only if every team projects to nothing. */
@@ -85,9 +73,6 @@ export function phase() {
   });
 }
 export const deadline = () => gwDeadline(D.gw);
-export const nextDeadline = () => gwDeadline(D.gw + 1);
-export const firstKo = () => { const k = gwCf().map(koOf).filter(Boolean); return k.length ? k[0] : null; };
-export const lastKo = () => { const k = gwCf().map(koOf).filter(Boolean); return k.length ? k[k.length - 1] : null; };
 
 /* ---------- a player this gameweek ---------- */
 export function pl(p) {
@@ -145,8 +130,6 @@ export function statusLine(x, compact) {
   return { t: (x.minute !== null ? x.minute : x.mins) + '’', live: true };
 }
 export const fxLabel = x => x ? x.Home + ' v ' + x.Away : '';
-/* the fixture from the player's side: "v LEE" at home, "at BOU" away */
-export const fxOpp = (x, club) => !x ? '' : x.Home === club ? 'v ' + x.Away : 'at ' + x.Home;
 
 /* ---------- a team this gameweek ---------- */
 export function team(t) {
@@ -208,16 +191,6 @@ export function featuredIndex() {
     return pool.slice().sort((a, b) => close(a) - close(b))[0];
   });
 }
-/* the matchup sub-line: PREDICTED → PROJ FINAL → xP */
-export function projLine(m) {
-  if (m.final) return D.hasXP ? { k: 'xP', l: m.tl.xp, r: m.tr.xp } : null;
-  if (!hasProj()) return null;
-  return { k: m.ph === 'pre' ? 'Predicted' : 'Proj final', l: m.tl.proj, r: m.tr.proj };
-}
-/* the side labels: "You" for you, the manager's first name otherwise */
-export const who = (m, t) => (m.me === t ? 'You' : FIRSTOF(t));
-export const mgr = t => (PROFILE[t] || {}).manager || (TEAMS[t] || {}).mgr || '';
-
 /* ---------- auto-sub reasons ---------- */
 export function subReason(s) {
   const p = s.out, x = pl(p);
@@ -243,4 +216,55 @@ export function record(a, b) {
   const [wa, wb] = x === first ? [w1, w2] : [w2, w1];
   const [sa, sb] = x === first ? [sd[0], sd[1]] : [sd[1], sd[0]];
   return { a: wa, b: wb, d: dr, n: wa + wb + dr, seedA: sa, seedB: sb, seedD: sd[2], seeded: sd[0] + sd[1] + sd[2] };
+}
+
+/* ---------- the redesign's adapters (4 Dec 2026): plain data for the kit's components (src/kit.js) ---------- */
+export const shortOf = t => SHORTOF[t] || t;
+/* the opponent from the player's side, as FPL writes it: "HUL (H)" at home, "HUL (A)" away */
+export const oppOf = x => { const f = x && x.fx; return !f ? '' : x.club === f.Home ? f.Away + ' (H)' : f.Home + ' (A)'; };
+/* what a started player has done, for the kit's event marks: goals, assists, the clean sheet (kept, or holding while
+   his match is on), bonus (FPL's, else the provisional one the score already counts), cards. From his GW Stats row. */
+export function events(x) {
+  if (!x || !x.started || !x.row || !(x.mins > 0)) return null;
+  const r = x.row, cs = num(r.CS) > 0 && (CSPTS[x.pos] || 0) > 0;
+  return { g: num(r.G), a: num(r.A), cs, hold: !cs && x.live && (CSPTS[x.pos] || 0) >= 4 && num(r.GC) === 0,
+    b: num(r.Bonus) || x.pb || 0, yc: num(r.YC), rc: num(r.RC) };
+}
+/* a matchup as the kit's MatchupRow and MatchupHeader read it: you (or the home side) on the left, the projection
+   before a ball is kicked, the score after, the win chance while it is open, the projected final and the players to
+   play while it is live */
+export function rowData(m) {
+  const pre = m.ph === 'pre' || m.ph === 'locked';
+  /* Parker, 4 Dec 2026: rows and the Home card name the manager ("Parker v Nate"); the Matchup page's header shows the
+     full team name with the manager under it */
+  const side = t => ({ team: t, name: FIRSTOF(t), full: t, mgr: FIRSTOF(t), you: m.me === t });
+  const n = pre ? (hasProj() ? { l: f1(m.tl.proj), r: f1(m.tr.proj), kind: 'proj' } : { kind: 'vs' }) : { l: String(m.sl), r: String(m.sr), kind: m.final ? 'final' : 'live' };
+  return { i: m.i, href: '#/matchday/matchup/' + m.i, mine: m.mine, kicker: m.derby || '', L: side(m.L), R: side(m.R), num: n,
+    win: m.win ? { l: m.win.l, d: m.win.d, r: m.win.r } : null,
+    live: m.ph === 'live' && hasProj() ? { proj: [f1(m.tl.proj), f1(m.tr.proj)], toPlay: [m.tl.toPlay.length, m.tr.toPlay.length] } : null };
+}
+/* the series in a few words, from your side when you are in it: "You lead 5-4", "Dec leads 5-4", "Level 4-4" */
+export function seriesLine(m) {
+  const rec = record(m.L, m.R); if (!rec) return '';
+  if (!rec.n) return 'First meeting';
+  if (rec.a === rec.b) return 'Level ' + rec.a + '-' + rec.b;
+  const lead = rec.a > rec.b ? m.L : m.R, hi = Math.max(rec.a, rec.b), lo = Math.min(rec.a, rec.b);
+  return (lead === m.me ? 'You lead ' : FIRSTOF(lead) + ' leads ') + hi + '-' + lo;
+}
+/* the table if every live score held: the official table plus this week's results as they stand (tiebreak: points
+   for). rows in the new order, each with its place before (was) */
+export function liveTable() {
+  return memo('livetable', () => {
+    if (!(D.st || []).length) return null;
+    const row = s => ({ t: s.Team, lp: num(s['League Pts']), pf: num(s['Pts For']), w: num(s.W), d: num(s.D), l: num(s.L) });
+    const order = list => list.slice().sort((a, b) => b.lp - a.lp || b.pf - a.pf);
+    const before = order(D.st.map(row)), now = {};
+    D.st.forEach(s => { now[s.Team] = row(s); });
+    gwFx().forEach(f => {
+      const sc = mscore(f), H = now[f.Home], A = now[f.Away]; if (!H || !A) return;
+      H.pf += sc.hs; A.pf += sc.as2;
+      if (sc.hs > sc.as2) { H.lp += 3; H.w++; A.l++; } else if (sc.as2 > sc.hs) { A.lp += 3; A.w++; H.l++; } else { H.lp++; A.lp++; H.d++; A.d++; }
+    });
+    return order(Object.values(now)).map((r, i) => Object.assign(r, { pos: i + 1, was: before.findIndex(x => x.t === r.t) + 1 }));
+  });
 }

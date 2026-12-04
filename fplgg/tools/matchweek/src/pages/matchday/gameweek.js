@@ -1,0 +1,142 @@
+/* matchday/gameweek.js: one gameweek on one screen (the redesign of 4 Dec 2026; it replaces All matchups, PL and Week).
+   A pager (earlier results, this week, next week's fixtures), the matchups as compact rows, one line for the kick-off
+   window or the live state, the table as it would stand while the week is live, then the Premier League fixtures with
+   each one's league players, yours first. */
+import * as UI from '../../ui.js';
+import * as K from '../../kit.js';
+import * as M from './model.js';
+import { fxData } from './matchup.js';
+
+const esc = UI.esc;
+export const PLS = { open: new Set(), all: false };
+const key = x => x.Home + '|' + x.Away;
+const short = t => FIRSTOF(t);   /* a team named in a compact place is its manager (Parker, 4 Dec 2026) */
+
+/* ---------- which gameweek ---------- */
+const fxOf = g => (D.fx || []).filter(f => num(f.GW) === g);
+export function gwOf(args) {
+  const g = args && args.length ? parseInt(args[0], 10) : NaN;
+  const max = fxOf(D.gw + 1).length ? D.gw + 1 : D.gw;
+  return g >= 1 && g <= max ? g : D.gw;
+}
+
+/* ---------- the matchups ---------- */
+const youFirst = list => { const me = UI.you(); return list.map((f, i) => ({ f, i })).sort((a, b) => ((me && (b.f.Home === me || b.f.Away === me)) ? 1 : 0) - ((me && (a.f.Home === me || a.f.Away === me)) ? 1 : 0) || a.i - b.i); };
+/* a finished gameweek's matchup, or next week's, as the kit's row reads it: you (or the home side) on the left */
+function rowOf(f, g) {
+  const me = UI.you(), flip = me === f.Away, L = flip ? f.Away : f.Home, R = flip ? f.Home : f.Away, mine = me === L;
+  const side = t => ({ team: t, name: FIRSTOF(t), full: t, mgr: FIRSTOF(t), you: me === t });
+  const d = { href: '', mine, kicker: derbyName(f.Home, f.Away) || '', L: side(L), R: side(R), num: { kind: 'vs' }, win: null, live: null };
+  if (g < D.gw || fin(f.Finished)) {
+    d.num = { l: String(num(flip ? f['Away pts'] : f['Home pts'])), r: String(num(flip ? f['Home pts'] : f['Away pts'])), kind: 'final' };
+  } else {
+    let a = null, b = null;
+    try { a = hpTeam(L, g); b = hpTeam(R, g); } catch (e) { }
+    if (a !== null && b !== null && isFinite(a) && isFinite(b)) {
+      d.num = { l: M.f1(a), r: M.f1(b), kind: 'proj' };
+      try { const pc = mpxWinPct(hpWin(f)); d.win = flip ? { l: pc.a, d: pc.d, r: pc.h } : { l: pc.h, d: pc.d, r: pc.a }; } catch (e) { }
+    }
+  }
+  return d;
+}
+function matchups(g) {
+  if (g === D.gw) {
+    const fx = M.gwFx(), yi = M.youIndex();
+    return fx.map((f, i) => i).sort((a, b) => (b === yi) - (a === yi) || a - b).map(i => K.matchupRow(M.rowData(M.mx(i)))).join('');
+  }
+  return youFirst(fxOf(g)).map(({ f }) => K.matchupRow(rowOf(f, g), { tag: 'div' })).join('');
+}
+
+/* ---------- one line: the kick-off window, the live state, the top score ---------- */
+function topScore(g) {
+  let best = null;
+  fxOf(g).forEach(f => [[f.Home, num(f['Home pts'])], [f.Away, num(f['Away pts'])]].forEach(([t, p]) => { if (!best || p > best.p) best = { t, p }; }));
+  return best;
+}
+function stateLine(g) {
+  const cf = M.gwCf(g), kos = cf.map(M.koOf).filter(Boolean);
+  const window_ = kos.length ? 'Kick-offs <b>' + esc(UI.dayHm(kos[0])) + '</b> to <b>' + esc(UI.dayHm(kos[kos.length - 1])) + '</b>' : '';
+  if (g > D.gw) { const dl = gwDeadline(g); return [dl ? 'Deadline <b>' + esc(UI.dayFull(dl)) + '</b>' : '', window_].filter(Boolean).join('<u>·</u>'); }
+  const ph = g < D.gw ? 'ft' : M.phase();
+  if (ph === 'ft' || ph === 'prov') {
+    const b = topScore(g);
+    return (ph === 'prov' ? 'Provisional until FPL confirms' + (b ? '<u>·</u>' : '') : '') + (b ? 'Top score <b class="n">' + b.p + '</b>, ' + esc(short(b.t)) : '');
+  }
+  if (ph === 'live') {
+    const done = cf.filter(x => fin(x.Finished)).length, live = cf.filter(M.liveFx).length, left = cf.length - done - live;
+    return [live ? '<span class="live-c"><b class="n">' + live + '</b> live</span>' : '', done ? '<b class="n">' + done + '</b> finished' : '', left ? '<b class="n">' + left + '</b> to kick off' : ''].filter(Boolean).join('<u>·</u>');
+  }
+  return window_;
+}
+
+/* ---------- live: the table if every live score held ---------- */
+function ifEnded() {
+  if (M.phase() !== 'live') return '';
+  const t = M.liveTable(); if (!t) return '';
+  const me = UI.you();
+  const rows = t.map(r => {
+    const mv = r.was - r.pos;
+    const move = mv > 0 ? '<span class="md-mv up">' + UI.icon('up', 11, 'currentColor', 3) + '<span class="n">' + mv + '</span></span>' : mv < 0 ? '<span class="md-mv dn">' + UI.icon('up', 11, 'currentColor', 3) + '<span class="n">' + (-mv) + '</span></span>' : '<span class="md-mv"></span>';
+    return '<div class="md-tr' + (r.t === me ? ' me' : '') + '" data-open="manager:' + esc(r.t) + '" role="button" tabindex="0"><span class="n md-tp2">' + r.pos + '</span>' + move + UI.crest(r.t, 20, { full: true }) + '<b class="md-tn">' + esc(short(r.t)) + '</b><span class="n md-tw">' + r.w + '-' + r.d + '-' + r.l + '</span><span class="n md-tpf">' + r.pf + '</span><b class="n md-tlp">' + r.lp + '</b></div>';
+  }).join('');
+  return K.section('If it ended now', { id: 'md-live-table' }) + '<div class="md-tbl"><div class="md-th"><span>#</span><span></span><span></span><span>Team</span><span>W-D-L</span><span>PF</span><span>Pts</span></div>' + rows + '</div>';
+}
+
+/* ---------- Premier League fixtures with each one's league players ---------- */
+/* this gameweek: everyone rostered at a club, the effective XI first (the likely XI before the deadline), then the bench */
+function clubPlayers(club) {
+  return M.memo('clubpl|' + club, () => {
+    const xiSet = new Set(); Object.keys(TEAMS).forEach(t => M.team(t).xiL.forEach(p => xiSet.add(t + '|' + p.Code)));
+    const likely = new Set(); Object.keys(TEAMS).forEach(t => M.team(t).xi.forEach(p => likely.add(t + '|' + p.Code)));
+    return (D.ro || []).filter(p => p.Club === club && TEAMS[p.Team]).map(p => {
+      const k = p.Team + '|' + p.Code, xi = (D.dlPassed || D.provOver) ? xiSet.has(k) : likely.has(k), x = M.pl(p);
+      return { p, team: p.Team, xi, pts: x.pts, proj: x.proj || 0, bubble: M.bubble(x), marks: K.eventMarks(M.events(x)), started: x.started };
+    });
+  });
+}
+/* an earlier gameweek: the players each manager started that week, from the GW Log, with the points they scored */
+function loggedPlayers(club, g) {
+  return (D.gl || []).filter(r => num(r.GW) === g && r.Club === club && r.Started === 'XI' && TEAMS[r.Team]).map(r => {
+    const p = UI.player(r.Code) || { Code: r.Code, Player: r.Player, Club: r.Club, Pos: r.Pos };
+    return { p, team: r.Team, xi: true, pts: num(r['GW pts']), proj: 0, bubble: { cls: 'bk', txt: String(num(r['GW pts'])) }, marks: '', started: true };
+  });
+}
+/* yours first, then your opponent's, then the rest by team; the XI before the bench; the best first */
+function ordered(list, g) {
+  const me = UI.you(), f = me ? fxOf(g).find(x => x.Home === me || x.Away === me) : null, opp = f ? (f.Home === me ? f.Away : f.Home) : null;
+  const rank = t => (t === me ? 0 : t === opp ? 1 : 2);
+  return list.slice().sort((a, b) => rank(a.team) - rank(b.team) || (b.xi - a.xi) || String(a.team).localeCompare(String(b.team)) || b.pts - a.pts || b.proj - a.proj);
+}
+function fixture(x, g) {
+  const k = g + ':' + key(x), open = PLS.all || PLS.open.has(k);
+  const list = g > D.gw ? [] : ordered((g === D.gw ? clubPlayers(x.Home).concat(clubPlayers(x.Away)) : loggedPlayers(x.Home, g).concat(loggedPlayers(x.Away, g))), g);
+  const me = UI.you(), f = me ? fxOf(g).find(y => y.Home === me || y.Away === me) : null, opp = f ? (f.Home === me ? f.Away : f.Home) : null;
+  const names = (t, k) => { const l = list.filter(o => o.team === t && o.xi); return l.length ? '<span class="md-plm ' + k + '">' + UI.crest(t, 14) + '<span>' + l.map(o => esc(o.p.Player) + (o.started ? ' <b class="n">' + M.int(o.pts) + '</b>' : '')).join(', ') + '</span></span>' : ''; };
+  const mine = me && !open ? names(me, 'me') + (opp ? names(opp, 'op') : '') : '';
+  const head = K.fixtureRow(fxData(x, true), list.length ? { tag: 'button', attrs: 'type="button" data-md-pl="' + esc(k) + '" aria-expanded="' + open + '"', end: UI.icon('chev', 14, 'currentColor', 2.2) } : {});
+  return '<div class="md-pr' + (open ? ' open' : '') + '">' + head
+    + (mine ? '<div class="md-plms">' + mine + '</div>' : '')
+    + (open ? '<div class="md-plx">' + list.map(o => K.playerRow(o.p, { cls: o.xi ? '' : 'bn', lead: UI.crest(o.team, 16), sub: esc(short(o.team)) + (o.xi ? '' : ' · bench'), marks: o.marks, bubble: o.bubble })).join('') + '</div>' : '')
+    + '</div>';
+}
+function fixtures(g) {
+  const rows = M.gwCf(g);
+  if (!rows.length) return '';
+  const days = []; rows.forEach(x => { const d = M.koOf(x), k = M.dayKey(d); let o = days.find(y => y.k === k); if (!o) { o = { k, d, list: [] }; days.push(o); } o.list.push(x); });
+  return K.section('Premier League', g > D.gw ? {} : { id: 'md-pl', aside: '<button type="button" class="md-all" data-md-plall="1">' + (PLS.all ? 'Hide players' : 'Show players') + '</button>' })
+    + days.map(o => '<div class="md-day">' + esc(o.d ? M.tDayLong(o.d) : 'Date to be confirmed') + '</div><div class="md-pl">' + o.list.map(x => fixture(x, g)).join('') + '</div>').join('');
+}
+
+/* ---------- the page body ---------- */
+export function render(args) {
+  const g = gwOf(args), has = fxOf(g).length > 0;
+  const max = fxOf(D.gw + 1).length ? D.gw + 1 : D.gw;
+  const pg = K.pager({ prev: g > 1 ? { label: 'GW' + (g - 1), href: '#/matchday/gameweek/' + (g - 1) } : null, cur: 'Gameweek ' + g, next: g < max ? { label: 'GW' + (g + 1), href: '#/matchday/gameweek/' + (g + 1) } : null });
+  if (!has) return pg + UI.empty('No matchups this gameweek', 'The fixtures for Gameweek ' + g + ' aren’t in the sheet yet.') + fixtures(g);
+  const line = stateLine(g);
+  return pg
+    + '<div class="md-rows">' + matchups(g) + '</div>'
+    + (line ? '<div class="md-gwl">' + line + '</div>' : '')
+    + (g === D.gw ? ifEnded() : '')
+    + fixtures(g);
+}
