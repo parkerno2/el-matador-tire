@@ -24,6 +24,9 @@ Facts bot's `fplgg/tools/factsbot/package.json` installs it). About a minute for
 - `--at ISO` fixes the page's clock elsewhere than the snapshot's time (the state of the gameweek follows the data, so
   a time before the deadline shows the pre-kick-off screens, the snapshot's own time what it caught).
 - `--only sheets` skips the pages (for a quick look at the sheets); `MWA_DEBUG=1` logs every step.
+- `--pal NAME` walks the app in one of the trial palettes (`royal`, `graphite`, `matchnight`; `src/palette.js`,
+  `src/css/03-palettes.css`): the choice is written to `emt-pal` before the page's first script runs, so the page's own
+  switch sets `html[data-pal]` before first paint. The first line of the output names the palette that was on.
 - `--no-photos` refuses every image from another host (the FPL photos, the crests, the flags), so the screens show what
   a phone shows when a photo fails to load (the initials in the face circles, the club's letters in a crest circle) and
   those fallbacks are read too. Not in CI (one run there); run it by hand after a change to a face or crest fallback.

@@ -18,7 +18,7 @@ const MW = __dirname + '/../fplgg/tools/matchweek/';
 const rd = f => fs.readFileSync(MW + f, 'utf8');
 const UI = rd('src/ui.js'), MAIN = rd('src/main.js'), COMP = rd('src/css/02-components.css'), TEAMCSS = rd('src/css/30-team.css'), LGCSS = rd('src/css/40-league.css'), FEEDCSS = rd('src/css/50-feed.css');
 const MD = rd('src/pages/matchday.js'), LG = rd('src/pages/league.js'), TEAM = rd('src/pages/team.js'), FEED = rd('src/pages/feed.js');
-const ALL = rd('src/pages/matchday/all.js'), LOV = rd('src/pages/league/overview.js'), RES = rd('src/pages/league/results.js'), CHART = rd('src/pages/league/chart.js');
+const GWK = rd('src/pages/matchday/gameweek.js'), LOV = rd('src/pages/league/overview.js'), RES = rd('src/pages/league/results.js'), CHART = rd('src/pages/league/chart.js');
 const HEAD = rd('src/pages/team/head.js'), SQUAD = rd('src/pages/team/squad.js'), TX = rd('src/pages/team/transfers.js'), MENU = rd('src/sheets/menu.js');
 const fn = (src, name) => { const i = src.indexOf('export function ' + name + '('); return i < 0 ? '' : src.slice(i, src.indexOf('\n}\n', i) + 2); };
 
@@ -30,7 +30,7 @@ check('the row is one line: the title never wraps, a smaller title on a narrow p
 check('My team: the title in the row, the crest before it on the sub-pages; the hero has the team name with the manager and the Club button under it, no "My team" kicker',
   /UI\.pageHead\('My team', \{ bg: F\.head, under, body \}\)/.test(HEAD) && /UI\.pageHead\('My team', \{ bg: F\.headS, lead: UI\.crest\(team, 30\) \}\)/.test(HEAD) && /class="tm-mrow"><span class="tm-mgr">/.test(HEAD) && !/tm-kick/.test(HEAD));
 check('League: the crest before the title on the sub-pages, no aside; the hero without its "League" kicker', /pageHead\('League', \{ bg: [^}]*lead: UI\.leagueCrest\(28\) \}\)/.test(LG) && !/<span class="k">League<\/span>/.test(LG) && !/class="aside"/.test(LG));
-check('Matchday: the title alone, no gameweek aside under it', /UI\.pageHead\('Matchday'\)/.test(MD) && !/function aside\(/.test(MD));
+check('Matchday: the kit\'s app bar alone (Home is the gameweek, a pushed page its own name), no aside under it', /K\.appBar\(\{ title: 'GW' \+ D\.gw, pill: \{ gw: false \} \}\)/.test(MD) && /K\.appBar\(\{ title: 'Matchup', back: ROOT, search: false \}\)/.test(MD) && !/function aside\(/.test(MD));
 
 console.log('--- 2. one live signal');
 check('the League hero\'s progress says "GW6 of 38" without LIVE or FT, its current week does not blink', !/live-c">LIVE<\/em>' : prov \? ' <em>FT<\/em>'/.test(LG) && /'<i class="cur" style="left:'/.test(LG));
@@ -42,7 +42,7 @@ check('the switcher is one track: no gaps, segments share the width, the active 
 check('My team has five tabs; Season opens with the old Fixtures page; #/team/fixtures is an alias of Season',
   !/id: 'fixtures'/.test(TEAM) && /season: t => fixturesPage\(t\) \+ seasonPage\(t\)/.test(TEAM) && /alias: \{ fixtures: 'season' \}/.test(TEAM));
 check('the router follows a page\'s aliases before it checks the sub-page', /let sub = parts\[1\] \? \(mod\.alias && mod\.alias\[parts\[1\]\]\) \|\| parts\[1\] : '';/.test(MAIN));
-check('Matchday says PL, League says Table', /\{ id: 'pl', label: 'PL' \}/.test(MD) && /\{ id: 'overview', label: 'Table' \}/.test(LG));
+check('Matchday keeps the old PL address (the Gameweek screen since the redesign of 4 Dec 2026), League says Table', /alias: \{ overview: 'home', all: 'gameweek', pl: 'gameweek', week: 'gameweek' \}/.test(MD) && /\{ id: 'overview', label: 'Table' \}/.test(LG));
 
 console.log('--- 4. the Squad list labels its numbers');
 check('the rating sits small in its box with OVR always under it (and the form arrow); the points carry pts',
@@ -50,7 +50,7 @@ check('the rating sits small in its box with OVR always under it (and the form a
   && /\.tm-ovr\{[^}]*background:var\(--raised\)/.test(TEAMCSS) && /\.tm-ovr b\{font-size:15px/.test(TEAMCSS));
 
 console.log('--- 5. explainer copy gone, data states kept');
-check('All matchups: no "Predicted until the deadline" line (the cards say PREDICTED); the provisional line stays', !/Predicted until the deadline/.test(ALL) && /Provisional until FPL confirms/.test(ALL));
+check('The Gameweek screen: no "Predicted until the deadline" line; the provisional line stays', !/Predicted until the deadline/.test(GWK) && /Provisional until FPL confirms/.test(GWK));
 check('Transfers: the state and its times, no how-to; the how-to is on How it works', !/instant pickups/.test(TX) && !/helps you choose/.test(TX) && /'Until the deadline, '/.test(TX) && /free agents are instant pickups until the deadline/.test(MENU));
 check('Squad health has no aside; the Results grid has no footnote', /UI\.sh\('Squad health'\)/.test(SQUAD) && !/count once the gameweek is over/.test(RES) && !/is provisional until FPL confirms it\.<\/div>/.test(RES));
 
@@ -66,10 +66,10 @@ console.log('--- 8. the press prompt in the app\'s colours');
 check('a neutral card, white text, a purple Press button; lime only in Archizio\'s own thread heads',
   /<em class="fcta-go">Press<\/em>/.test(FEED) && /\.fcta\{[^}]*background:var\(--card\);border:1px solid var\(--line\)/.test(FEEDCSS) && /\.fcta b\{color:var\(--tx\)\}/.test(FEEDCSS) && /\.fcta-go\{[^}]*background:var\(--p500\)/.test(FEEDCSS));
 
-console.log('--- 9. no FT under the pitch cards, the cards bigger (Parker, 12 Oct 2026)');
+console.log('--- 9. the chip under the pitch cards (4 Dec 2026), the cards the size of 12 Oct 2026');
 const MU = rd('src/pages/matchday/matchup.js'), MDCSS = rd('src/css/20-matchday.css');
-check('a finished player has no line under his card (his badge says PTS); kick-off and the minute stay; screen readers still hear full time',
-  /const line = st\.t === 'FT' \? '' : st\.t;/.test(MU) && /\(line \? '<span class="md-sl' \+ \(st\.live \? ' lv' : ''\) \+ '">' \+ esc\(line\) \+ '<\/span>' : ''\)/.test(MU) && /: st\.t \? ', full time' : ''/.test(MU));
+check('the chip under a card (the redesign of 4 Dec 2026 brings FT back, with the event marks): the opponent with his badge on top; FT and the marks once his match is over, the minute and the marks while it is on; screen readers hear full time',
+  /if \(x\.finished\) return \{ html: '<span class="md-sl ft">' \+ top \+ '<span class="md-sl-t"><b>FT<\/b>' \+ marks/.test(MU) && /say: opp \+ ', full time'/.test(MU) && /<span class="md-sl' \+ \(st\.live \? ' lv' : ''\) \+ '">' \+ top \+ '<span class="md-sl-t"><b>' \+ nb\(st\.t\) \+ '<\/b>' \+ marks/.test(MU));
 check('the pitch cards are 72 px where a row has room and shrink evenly to fit five across (66 px on a 360 px phone)',
   /\.md-tk\{flex:0 1 72px;/.test(MDCSS) && /\.md-row\{[^}]*gap:4px/.test(MDCSS) && /\.md-tk\{flex-basis:66px\}/.test(MDCSS));
 

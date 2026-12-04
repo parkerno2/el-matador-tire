@@ -1,6 +1,6 @@
 /*******************************************************
  * EL MATADOR TIRE — FPL Draft League 45380 · 2026/27
- * Google Sheet + Apps Script · v3.33 (FPL parity data: ICT and the points breakdown, trades, past seasons, app opens) · v3.32 (the feed posts checked: complete, counted, true to the facts, no number jokes) · v3.31 (the Player of the Month month written as text) · v3.30 (the Player of the Month card fills itself) · v3.29 (the feed writer's daily floor) · v3.28 (the Gameweek Show in dry British commentary) · v3.27 (the voicing cap counts per script version) · v3.26 (the Gameweek Show on ElevenLabs v4 Turbo, with audio tags for emotion) · v3.25 (ElevenLabs credits guarded: balance, per-gameweek cap, no retries while out) · v3.24 (the Gameweek Show: only current takes, captions in sync) · v3.23 (the research gets its room and says when it ran out) · v3.22 (the Clubs tab mirrors FPL's difficulty ratings) · v3.21 (per-fixture BPS: provisional bonus in a double gameweek) · v3.20 (the writers and the Claude 5.5 models: no more cut-off replies) · v3.19 (waiver times and order in the sheet) · v3.18 (errors reported by phones) · v3.17 (?health=1 data: the last refresh, the live window) · v3.16 (self-update from the tested release branch) · v3.15 (facts without phones: the Facts bot) · v3.14 (articles publish themselves; live rewrites) · v3.13 (articles write themselves; model chains) · v3.12 (the show writes itself; Code.gs updates itself) · v3.11 (the Gameweek Show: voice clips from ElevenLabs) · v3.10 (the rumour mill; fewer, better AI posts) · v3.9 (the AI writer) · v3.8 (social: quotes, reactions, votes)
+ * Google Sheet + Apps Script · v3.34 (live scores every minute) · v3.33 (FPL parity data: ICT and the points breakdown, trades, past seasons, app opens) · v3.32 (the feed posts checked: complete, counted, true to the facts, no number jokes) · v3.31 (the Player of the Month month written as text) · v3.30 (the Player of the Month card fills itself) · v3.29 (the feed writer's daily floor) · v3.28 (the Gameweek Show in dry British commentary) · v3.27 (the voicing cap counts per script version) · v3.26 (the Gameweek Show on ElevenLabs v4 Turbo, with audio tags for emotion) · v3.25 (ElevenLabs credits guarded: balance, per-gameweek cap, no retries while out) · v3.24 (the Gameweek Show: only current takes, captions in sync) · v3.23 (the research gets its room and says when it ran out) · v3.22 (the Clubs tab mirrors FPL's difficulty ratings) · v3.21 (per-fixture BPS: provisional bonus in a double gameweek) · v3.20 (the writers and the Claude 5.5 models: no more cut-off replies) · v3.19 (waiver times and order in the sheet) · v3.18 (errors reported by phones) · v3.17 (?health=1 data: the last refresh, the live window) · v3.16 (self-update from the tested release branch) · v3.15 (facts without phones: the Facts bot) · v3.14 (articles publish themselves; live rewrites) · v3.13 (articles write themselves; model chains) · v3.12 (the show writes itself; Code.gs updates itself) · v3.11 (the Gameweek Show: voice clips from ElevenLabs) · v3.10 (the rumour mill; fewer, better AI posts) · v3.9 (the AI writer) · v3.8 (social: quotes, reactions, votes)
  *
  * SETUP (one time):
  *   1. Extensions → Apps Script → paste into Code.gs
@@ -9,6 +9,34 @@
  *   4. Deploy → New deployment → Web app · Execute as Me · Anyone → paste the URL into Specials as Setting `API URL`
  *
  * CHANGELOG
+ * v3.34 · 4 Dec 2026
+ *   Live scores every minute (Parker, 4 Dec 2026: the scores and the win chance refreshed too slowly in games; the
+ *   10-minute liveTick and the app's 90-second re-read let a goal take 10 minutes or more to show).
+ *   1. A second time trigger, liveFastTick, every minute, is turned on by liveTick (the existing 10-minute trigger)
+ *      while the live window is open or a kick-off is 15 minutes away, and turns itself off once no match is in play
+ *      or close (EMT_FAST_ON says it is on). No hand step and no new permission: the code the existing trigger already
+ *      runs makes it, with the script.scriptapp scope setup() was granted (appsscript.json's oauthScopes list it).
+ *   2. liveFastTick runs a light refresh (emtLiveRefresh): the draft event live feed with the classic overlay
+ *      (mergeClassicLive, as the full refresh does) and the classic fixtures of the gameweek, three reads; it writes
+ *      only the live cells: Rosters GW pts and GW mins, the gameweek's Club Fixtures rows from Finished to Mins (the
+ *      kick-off text untouched), the gameweek's GW Stats block (the tail, as the full refresh writes it, one row builder
+ *      for both: emtGwStatsRow), Fixture BPS in a double gameweek, and Meta's Updated. The draft ids, clubs and the
+ *      gameweek come from the full refresh (emtLiveIdsPut, the script cache), so no bootstrap is read. Every minute
+ *      while a match is in play (2 minutes before kick-off to the whistle), every 5 minutes otherwise in the window,
+ *      every 5 minutes after a failure until it works. It waits 3 s for the script lock and skips when a full refresh
+ *      holds it.
+ *   3. The full refresh stays hourly (refreshAll). liveTick runs it only when no light refresh has succeeded for 12
+ *      minutes, so the old 10-minute cadence comes back by itself when the light one fails. A full refresh from a
+ *      trigger now waits up to 20 s for the lock (EMT_TRIGGER_LOCK_MS, was 5), so a light refresh that happens to hold
+ *      it never costs the hour its full refresh.
+ *   4. The quota: every trigger run (refreshAll, liveTick, liveFastTick, aiTick) adds its time to EMT_RUN_DAY. Past 60
+ *      minutes in a day the in-play cadence drops to 3 minutes; past 75 the light refresh stops for the day and
+ *      liveTick's full refresh runs every 30 minutes. The budget for a heavy Saturday is next to liveFastTick.
+ *   5. EMT_FAST_OFF = yes turns the 1-minute refresh off (liveTick then refreshes fully every 10 minutes, as before).
+ *   6. ?health=1 data gains fast (on, the last light run's time, ms, gameweek, matches in play, player lines, error)
+ *      and runtime (the day's trigger minutes, runs and minutes by kind, against the quota of 90); data.updated moves
+ *      with the light refresh too (source liveFastTick), so the Monitor's 20-minute rule reads the live data.
+ *   The app re-reads the Sheet every minute while a match is on (was 90 seconds), with a reqId in every gviz request.
  * v3.33 · 4 Dec 2026
  *   The data for the FPL-parity push (Parker, 4 Dec 2026: the app should offer everything the official FPL Draft app
  *   offers except making trades and setting lineups). New columns go on the end of their tabs and every reader finds a
@@ -623,7 +651,9 @@ function getLineups(teams, curGw) {
  * emtGuardedRefresh (one script lock + the 90 s EMT_LAST_REFRESH throttle, shared with liveTick and the
  * app's refresh button), so two refreshes never overlap or repeat within 90 s. The work is refreshCore(). */
 function refreshAll() {
+  var t0 = Date.now();
   var r = emtGuardedRefresh('refreshAll', EMT_TRIGGER_LOCK_MS);
+  emtRunAdd('refreshAll', Date.now() - t0);                                            /* v3.34: the day's trigger time */
   if (r.ok === false) throw new Error(r.error); // failures stay visible in Executions, as before v3.6
   if (!r.ran) Logger.log('refreshAll skipped: ' + (r.busy ? 'another refresh is running' : 'sheet refreshed ' + r.ageSec + ' s ago'));
   return r;
@@ -666,6 +696,7 @@ function refreshCore() {
   // current gameweek + live per-player points
   var evs = boot.events.data || boot.events, curEv = null;
   for (var i = 0; i < evs.length; i++) { if (!evs[i].finished) { curEv = evs[i].id; break; } }
+  emtLiveIdsPut(boot, curEv);                         /* v3.34: the draft ids, clubs and gameweek for the 1-minute light refresh */
   var gwLive = null;
   try { if (curEv) gwLive = getJson('event/' + curEv + '/live'); } catch (e) { gwLive = null; }
   // The draft live feed can freeze mid-match (30 Aug 2026: every Sunday game stuck at
@@ -964,6 +995,19 @@ function emtGwxBackfill(sh, vals, blocks, done, finished, boot) {
   return out;
 }
 
+/* v3.34 · one GW Stats row (GWSTATS_HEAD's 31 columns): a player's gameweek from his live stats line; cells are the five
+   after Final (emtGwxMap's), else the line's own */
+function emtGwStatsRow(gw, p, st, owner, club, cells, isFinal) {
+  return [gw, p.code, p.web_name, POS[p.element_type] || '?', club,
+    owner,
+    st.minutes || 0, st.total_points || 0, st.goals_scored || 0, st.assists || 0,
+    st.clean_sheets || 0, st.goals_conceded || 0, st.own_goals || 0,
+    st.penalties_saved || 0, st.penalties_missed || 0, st.yellow_cards || 0, st.red_cards || 0,
+    st.saves || 0, st.bonus || 0, st.bps || 0, st.defensive_contribution || 0,
+    parseFloat(st.expected_goals || 0), parseFloat(st.expected_assists || 0),
+    parseFloat(st.expected_goals_conceded || 0), st.starts || 0, !!isFinal].concat(cells || emtGwxCells(st, null, null));
+}
+
 function writeGwStats(ss, boot, ownerByEl, gwLive, curEv) {
   var sh = ss.getSheetByName('GW Stats') || ss.insertSheet('GW Stats');
   emtGwStatsHead(sh);   /* v3.33 */
@@ -995,14 +1039,7 @@ function writeGwStats(ss, boot, ownerByEl, gwLive, curEv) {
     Object.keys(live.elements).forEach(function (id) {
       var p = els[id]; if (!p) return;
       var st = (live.elements[id] && live.elements[id].stats) || {};
-      rows.push([gw, p.code, p.web_name, POS[p.element_type] || '?', clubs[p.team] || '?',
-        ownerByEl[id] || '',
-        st.minutes || 0, st.total_points || 0, st.goals_scored || 0, st.assists || 0,
-        st.clean_sheets || 0, st.goals_conceded || 0, st.own_goals || 0,
-        st.penalties_saved || 0, st.penalties_missed || 0, st.yellow_cards || 0, st.red_cards || 0,
-        st.saves || 0, st.bonus || 0, st.bps || 0, st.defensive_contribution || 0,
-        parseFloat(st.expected_goals || 0), parseFloat(st.expected_assists || 0),
-        parseFloat(st.expected_goals_conceded || 0), st.starts || 0, !!isFinal].concat(X[String(p.code)] || emtGwxCells(st, null, null)));
+      rows.push(emtGwStatsRow(gw, p, st, ownerByEl[id] || '', clubs[p.team] || '?', X[String(p.code)], isFinal));   /* v3.34: one builder, the light refresh's too */
     });
     if (!rows.length) return;
     var start;
@@ -1582,7 +1619,7 @@ function writeSheets(boot, details, teams, picks, grades, leToEntry, estat, gwLi
  * tapping at once cost one run; the rest get {ran:false, ageSec} or {ran:false, busy:true} and re-read the sheet.
  * EMT_LAST_REFRESH is stamped when a run starts (and again by writeSheets near the end). */
 var EMT_REFRESH_MIN_MS = 90 * 1000;
-var EMT_TRIGGER_LOCK_MS = 5000; // triggers wait 5 s for the lock; if a refresh holds it, that run's data is fresh enough
+var EMT_TRIGGER_LOCK_MS = 20000; // triggers wait 20 s for the lock (v3.34: was 5; a 1-minute light refresh holds it a few seconds and must not cost the hour its full refresh); if a full refresh holds it, that run's data is fresh enough
 function emtGuardedRefresh(source, waitMs) {
   var p = emtProps();
   var last = Number(p.getProperty('EMT_LAST_REFRESH') || 0), now = Date.now();
@@ -1603,7 +1640,9 @@ function emtGuardedRefresh(source, waitMs) {
 }
 function emtRefresh() { return emtGuardedRefresh('app', 4000); }
 
-/* ---------- v3.6 · live cadence: liveTick() on a 10-minute trigger ----------
+/* ---------- v3.6 · live cadence: liveTick() on a 10-minute trigger (v3.34: it now keeps the 1-minute light refresh,
+ * liveFastTick, on in the live window and runs the full refresh only when that one fails; the budget below is v3.6's,
+ * today's is next to liveFastTick) ----------
  * Decides from the sheet's own Club Fixtures tab (no URL fetch, ~1 s) whether a PL match is live or just
  * finished, and only then refreshes. A fixture's window is kickoff - 5 min to kickoff + 2h15; the last
  * kickoff of each UTC matchday keeps refreshing to kickoff + 3h so provisional bonus and
@@ -1626,12 +1665,28 @@ var LIVE_MATCH_MS = (2 * 60 + 15) * 60 * 1000;
 var LIVE_TAIL_MS = 3 * 60 * 60 * 1000;
 
 function liveTick() {
-  var why = liveWindowReason(Date.now());
-  if (!why) return { ok: true, ran: false, idle: true };
-  var r = emtGuardedRefresh('liveTick', EMT_TRIGGER_LOCK_MS);
-  if (r.ok === false) console.error('liveTick refresh failed (' + why + '): ' + r.error);
-  else Logger.log('liveTick (' + why + '): ' + (r.ran ? 'refreshed in ' + r.ms + ' ms' : r.busy ? 'skipped, refresh already running' : 'skipped, refreshed ' + r.ageSec + ' s ago'));
-  return r;
+  var t0 = Date.now();
+  try {
+    /* v3.34: the 1-minute light refresh (liveFastTick) is on while the window is open or a kick-off is close; while it
+       works, the full refresh stays hourly; when it has not succeeded for EMT_FAST_STALE_MS, this runs it as before */
+    var w = liveWindow(t0), why = w.why, soon = !!w.next && w.next - t0 <= EMT_FAST_AHEAD_MS, off = emtFastOff();
+    var fast = emtFastTrigger(!off && (!!why || soon), off ? 'EMT_FAST_OFF is yes' : why || (soon ? 'a kick-off at ' + new Date(w.next).toISOString().slice(11, 16) + 'Z' : 'no match live or close'));
+    if (!why) return { ok: true, ran: false, idle: true, fast: fast };
+    var p = emtProps(), okAt = Number(p.getProperty('EMT_FAST_OK') || 0), now = Date.now();
+    if (fast === 'on' && now - okAt >= 0 && now - okAt < EMT_FAST_STALE_MS) {
+      Logger.log('liveTick (' + why + '): the 1-minute refresh carries the scores (last ' + Math.round((now - okAt) / 1000) + ' s ago); the full refresh stays hourly');
+      return { ok: true, ran: false, fast: fast };
+    }
+    var lastFull = Number(p.getProperty('EMT_LAST_REFRESH') || 0);
+    if (emtRunToday().ms >= EMT_RUN_HARD_MS && now - lastFull >= 0 && now - lastFull < EMT_RUN_LIVE_FULL_MS) {
+      Logger.log('liveTick (' + why + '): skipped, the day\'s trigger time is past ' + (EMT_RUN_HARD_MS / 60000) + ' minutes, so the full refresh runs every ' + (EMT_RUN_LIVE_FULL_MS / 60000));
+      return { ok: true, ran: false, thrift: true, fast: fast };
+    }
+    var r = emtGuardedRefresh('liveTick', EMT_TRIGGER_LOCK_MS);
+    if (r.ok === false) console.error('liveTick refresh failed (' + why + '): ' + r.error);
+    else Logger.log('liveTick (' + why + '): ' + (r.ran ? 'refreshed in ' + r.ms + ' ms' : r.busy ? 'skipped, refresh already running' : 'skipped, refreshed ' + r.ageSec + ' s ago'));
+    return r;
+  } finally { emtRunAdd('liveTick', Date.now() - t0); }
 }
 
 /* '' when no PL match is live or just finished at nowMs, else a short reason for the log */
@@ -1647,12 +1702,13 @@ function liveWindow(nowMs) {
   var gi = head.indexOf('GW'), ki = head.indexOf('Kickoff (UTC)'), hi = head.indexOf('Home'), ai = head.indexOf('Away');
   if (ki < 0) return none;
   var cur = liveCurrentGw(ss);
-  var byDay = {}; // UTC date → [{ko, label}]
+  var byDay = {}, next = 0; // UTC date → [{ko, label}]; v3.34: next, the first kick-off after nowMs
   for (var i = 1; i < vals.length; i++) {
     var gw = gi > -1 ? Number(vals[i][gi]) : NaN;
     if (cur && !isNaN(gw) && Math.abs(gw - cur) > 1) continue;
     var ko = liveKickoffMs(vals[i][ki]);
     if (ko == null) continue;
+    if (ko > nowMs && (!next || ko < next)) next = ko;
     var day = new Date(ko).toISOString().slice(0, 10);
     (byDay[day] = byDay[day] || []).push({ ko: ko, label: (hi > -1 ? vals[i][hi] : '') + '-' + (ai > -1 ? vals[i][ai] : '') });
   }
@@ -1663,11 +1719,11 @@ function liveWindow(nowMs) {
     for (var j = 0; j < fx.length; j++) {
       var end = fx[j].ko === lastKo ? fx[j].ko + LIVE_TAIL_MS : fx[j].ko + LIVE_MATCH_MS;
       if (nowMs >= fx[j].ko - LIVE_PRE_MS && nowMs <= end) {
-        return { why: fx[j].label + ' ' + new Date(fx[j].ko).toISOString().slice(11, 16) + 'Z' + (fx[j].ko === lastKo ? ' (last of day)' : ''), since: fx[j].ko - LIVE_PRE_MS };
+        return { why: fx[j].label + ' ' + new Date(fx[j].ko).toISOString().slice(11, 16) + 'Z' + (fx[j].ko === lastKo ? ' (last of day)' : ''), since: fx[j].ko - LIVE_PRE_MS, next: next };
       }
     }
   }
-  return none;
+  return { why: '', since: 0, next: next };
 }
 
 /* Kickoff (UTC) holds text like '2026-09-19T14:00:00Z (written with a leading apostrophe; tolerate it, a Date, or blank) */
@@ -1697,6 +1753,244 @@ function installLiveTrigger() {
   });
   ScriptApp.newTrigger('liveTick').timeBased().everyMinutes(10).create();
   Logger.log('installLiveTrigger: removed ' + removed + ' old liveTick trigger(s), created one every 10 min');
+}
+
+/* =====================================================================================================
+ * v3.34 · LIVE SCORES EVERY MINUTE (Parker, 4 Dec 2026: the scores and the win chance refreshed too slowly in games)
+ *   liveTick (the 10-minute trigger) keeps a second trigger, liveFastTick every minute, on while the live window is
+ *   open or a kick-off is EMT_FAST_AHEAD_MS away; liveFastTick turns itself off once no match is in play or close and
+ *   the window has passed. Both are made by code the existing trigger already runs, with the script.scriptapp scope
+ *   setup() was granted: no hand step. liveFastTick runs emtLiveRefresh, a light refresh of only what a match changes:
+ *   it reads the draft event live feed with the classic overlay (mergeClassicLive, as refreshCore does) and the classic
+ *   fixtures of the gameweek, and writes only the live cells: Rosters GW pts and GW mins, the gameweek's Club Fixtures
+ *   rows (Finished, the score, Started, Mins), the gameweek's GW Stats block, Fixture BPS in a double gameweek, and
+ *   Meta's Updated (so the app's stale banner and ?health=1 data.updated move with it). The draft ids, clubs and
+ *   gameweek come from the hourly refresh (emtLiveIdsPut, in the script cache), so no bootstrap is read.
+ *   Cadence: every minute while a match is in play (EMT_FAST_PRE_MS before kick-off to the whistle), every 5 minutes
+ *   otherwise inside the window (bonus and late lines). The full refresh runs hourly as before; liveTick runs it
+ *   only when no light refresh has succeeded for EMT_FAST_STALE_MS, so the old 10-minute cadence comes back by itself.
+ *   QUOTA (consumer account: 90 minutes of trigger runtime a day). Every trigger run now adds its time to EMT_RUN_DAY
+ *   (?health=1 data.runtime). Past EMT_RUN_SOFT_MS the in-play cadence drops to every 3 minutes; past EMT_RUN_HARD_MS
+ *   the light refresh stops for the day and liveTick's full refresh runs every 30 minutes. A heavy Saturday (kick-offs
+ *   12:30, 15:00, 17:30 and 20:00 UK) at 5 s a light refresh, 30 s a full one and 3 s an aiTick:
+ *     in play, 2 minutes before kick-off to the whistle (a match takes 112 minutes):
+ *       4 x 114 min = 456 light refreshes x 5 s              = 38.0 min
+ *     between matches and in the 3-hour tail, every 5 min: 37 x 5 s = 3.1 min
+ *     full refreshes: 24 hourly x 30 s                       = 12.0 min
+ *     liveTick, idle or skipping: 144 x 1.5 s                =  3.6 min
+ *     liveFastTick between light refreshes: 153 x 0.3 s      =  0.8 min
+ *     aiTick: 96 x 3 s                                       =  4.8 min
+ *     total                                                  ≈ 62.2 min (tests/codegs/v334.js recomputes it)
+ *   At 8 s a light refresh the day reaches 60 minutes at 18:49 and the evening runs every 3 minutes: 74.5 minutes all
+ *   in; at 12 s, 82.7 (the light refresh stops at 75 and liveTick refreshes fully every 30 minutes). URL fetches: 3 a
+ *   light refresh (4 in a double gameweek), about 1,500 on that day.
+ * ===================================================================================================== */
+var EMT_FAST_FN = 'liveFastTick';
+var EMT_FAST_PLAY_MS = 55 * 1000;              // a light refresh every minute while a match is in play
+var EMT_FAST_SLOW_MS = 295 * 1000;             // every 5 minutes otherwise inside the live window
+var EMT_FAST_THRIFT_MS = 175 * 1000;           // every 3 minutes in play once the day's trigger time passes EMT_RUN_SOFT_MS
+var EMT_FAST_PRE_MS = 2 * 60 * 1000;           // in play from 2 minutes before kick-off ...
+var EMT_FAST_END_MS = 125 * 60 * 1000;         // ... to the whistle (Finished in the fixtures feed), kick-off + 2 h 05 at most
+var EMT_FAST_AHEAD_MS = 15 * 60 * 1000;        // the trigger goes on this long before a kick-off
+var EMT_FAST_PLAN_MS = 15 * 60 * 1000;         // the kick-off plan a light refresh keeps is trusted this long
+var EMT_FAST_STALE_MS = 12 * 60 * 1000;        // liveTick runs the full refresh when no light refresh succeeded for this long
+var EMT_FAST_LOCK_MS = 3000;                   // a light refresh waits 3 s for the lock (a full refresh writes the same cells)
+var EMT_RUN_SOFT_MS = 60 * 60 * 1000;          // of the 90-minute daily quota: past this the in-play cadence is 3 minutes ...
+var EMT_RUN_HARD_MS = 75 * 60 * 1000;          // ... past this the light refresh stops for the day
+var EMT_RUN_LIVE_FULL_MS = 30 * 60 * 1000;     // and liveTick's full refresh runs every 30 minutes
+var EMT_LIVE_IDS_KEY = 'EMT_LIVE_IDS';
+
+/* the day's trigger time (UTC day): { d, ms, n, by }; emtRunAdd records one run of kind */
+function emtRunToday() {
+  var d = new Date().toISOString().slice(0, 10), j = null;
+  try { j = JSON.parse(emtProps().getProperty('EMT_RUN_DAY') || 'null'); } catch (e) { j = null; }
+  return j && j.d === d ? { d: d, ms: Number(j.ms) || 0, n: Number(j.n) || 0, by: j.by || {} } : { d: d, ms: 0, n: 0, by: {} };
+}
+function emtRunAdd(kind, ms) {
+  try { var t = emtRunToday(); t.ms += Math.max(0, ms || 0); t.n++; t.by[kind] = (t.by[kind] || 0) + Math.max(0, ms || 0); emtProps().setProperty('EMT_RUN_DAY', JSON.stringify(t)); } catch (e) { }
+}
+/* the in-play gap for the day's trigger time so far */
+function emtFastGap(usedMs) {
+  if (usedMs >= EMT_RUN_HARD_MS) return Infinity;
+  return usedMs >= EMT_RUN_SOFT_MS ? EMT_FAST_THRIFT_MS : EMT_FAST_PLAY_MS;
+}
+
+/* the draft ids (id -> [code, web_name, element_type, team]), clubs (id -> short name) and the current gameweek, kept
+   by every full refresh in the script cache; read from the draft bootstrap only when the cache is empty */
+function emtLiveIdsPut(boot, gw) {
+  try {
+    var els = {}, teams = {};
+    ((boot && boot.elements) || []).forEach(function (e) { els[e.id] = [e.code, e.web_name, e.element_type, e.team]; });
+    ((boot && boot.teams) || []).forEach(function (t) { teams[t.id] = t.short_name; });
+    if (Object.keys(els).length) CacheService.getScriptCache().put(EMT_LIVE_IDS_KEY, JSON.stringify({ gw: Number(gw) || 0, els: els, teams: teams }), EMT_PAST_CACHE_S);
+  } catch (e) { Logger.log('Live: the player map was not cached: ' + e); }
+}
+function emtLiveIds() {
+  var hit = CacheService.getScriptCache().get(EMT_LIVE_IDS_KEY);
+  if (hit) { try { var j = JSON.parse(hit); if (j && j.els && j.gw) return j; } catch (e) { } }
+  var boot = getJson('bootstrap-static'), evs = boot.events.data || boot.events, gw = 0;
+  for (var i = 0; i < evs.length; i++) { if (!evs[i].finished) { gw = evs[i].id; break; } }
+  emtLiveIdsPut(boot, gw);
+  var els = {}, teams = {};
+  boot.elements.forEach(function (e) { els[e.id] = [e.code, e.web_name, e.element_type, e.team]; });
+  boot.teams.forEach(function (t) { teams[t.id] = t.short_name; });
+  return { gw: gw, els: els, teams: teams };
+}
+
+/* the kick-off plan of the gameweek ([kick-off ms, finished], from the last light refresh's fixtures feed) and what it
+   says now: 'play' (a match in play or about to start), 'window' (a kick-off within the last 3 hours, or one close),
+   'over' (nothing: the trigger can go), 'stale' (no plan, or an old one: refresh to find out) */
+function emtFastPlan() { try { var j = JSON.parse(emtProps().getProperty('EMT_FAST_PLAN') || 'null'); return j && Array.isArray(j.fx) ? j : null; } catch (e) { return null; } }
+function emtFastState(plan, now) {
+  if (!plan || !(now - Number(plan.at) < EMT_FAST_PLAN_MS)) return 'stale';
+  var st = 'over';
+  plan.fx.forEach(function (f) {
+    var ko = Number(f[0]), fin = !!f[1];
+    if (!fin && now >= ko - EMT_FAST_PRE_MS && now <= ko + EMT_FAST_END_MS) st = 'play';
+    else if (st === 'over' && now >= ko - EMT_FAST_AHEAD_MS && now <= ko + LIVE_TAIL_MS) st = 'window';
+  });
+  return st;
+}
+
+/* the 1-minute trigger on (want) or off; 'on' | 'off' | 'error: ...'. Listed only when it may need a change. */
+function emtFastTrigger(want, why) {
+  var p = emtProps();
+  if (!want && p.getProperty('EMT_FAST_ON') !== '1') return 'off';
+  try {
+    var mine = ScriptApp.getProjectTriggers().filter(function (t) { return t.getHandlerFunction() === EMT_FAST_FN; });
+    if (want) {
+      if (!mine.length) { ScriptApp.newTrigger(EMT_FAST_FN).timeBased().everyMinutes(1).create(); Logger.log('Live: the 1-minute refresh is on (' + why + ')'); }
+      mine.slice(1).forEach(function (t) { ScriptApp.deleteTrigger(t); });
+      p.setProperty('EMT_FAST_ON', '1');
+      return 'on';
+    }
+    mine.forEach(function (t) { ScriptApp.deleteTrigger(t); });
+    p.deleteProperty('EMT_FAST_ON');
+    Logger.log('Live: the 1-minute refresh is off (' + why + ')');
+    return 'off';
+  } catch (e) {
+    var m = 'error: ' + String((e && e.message) || e).slice(0, 120);
+    Logger.log('Live: the 1-minute trigger could not be turned ' + (want ? 'on' : 'off') + ' (' + m + ')');
+    return m;
+  }
+}
+
+/* EMT_FAST_OFF = yes: no 1-minute refresh (liveTick turns the trigger off and refreshes fully every 10 minutes as before) */
+function emtFastOff() { return String(emtProps().getProperty('EMT_FAST_OFF') || '').trim().toLowerCase() === 'yes'; }
+
+/* the 1-minute trigger */
+function liveFastTick() {
+  var t0 = Date.now();
+  try {
+    var st = emtFastOff() ? 'over' : emtFastState(emtFastPlan(), t0);
+    if (st === 'over') { emtFastTrigger(false, emtFastOff() ? 'EMT_FAST_OFF is yes' : 'no match in play or close'); return { ok: true, ran: false, off: true }; }
+    var r = emtLiveRefresh('liveFastTick', st === 'window' ? EMT_FAST_SLOW_MS : emtFastGap(emtRunToday().ms));
+    if (r.ok === false) console.error('liveFastTick: the light refresh failed: ' + r.error);
+    else if (r.ran) Logger.log('liveFastTick: GW' + r.gw + ', ' + r.play + ' in play, ' + r.rows + ' player lines in ' + r.ms + ' ms');
+    return r;
+  } finally { emtRunAdd('liveFastTick', Date.now() - t0); }
+}
+
+/* one light refresh, at most every gap ms, never beside a full one */
+function emtLiveRefresh(source, gap) {
+  var p = emtProps(), now = Date.now(), last = Number(p.getProperty('EMT_FAST_LAST') || 0), prev = null;
+  if (!(gap < Infinity)) return { ok: true, ran: false, paused: true };
+  try { prev = JSON.parse(p.getProperty('EMT_FAST_STATE') || 'null'); } catch (e) { prev = null; }
+  if (prev && prev.err && now - Number(prev.at) < EMT_FAST_PLAN_MS) gap = Math.max(gap, EMT_FAST_SLOW_MS);   /* it failed: every 5 minutes until it works */
+  if (now - last >= 0 && now - last < gap) return { ok: true, ran: false, ageSec: Math.round((now - last) / 1000) };
+  var lock = LockService.getScriptLock();
+  if (!lock.tryLock(EMT_FAST_LOCK_MS)) return { ok: true, ran: false, busy: true };
+  try {
+    p.setProperty('EMT_FAST_LAST', String(now));
+    var out = emtLiveCore(), at = Date.now(), ms = at - now;
+    p.setProperty('EMT_FAST_OK', String(at));
+    p.setProperty('EMT_DATA_UPDATED', JSON.stringify({ at: out.at, source: String(source || ''), ms: ms }));   /* the time Meta's Updated says */
+    p.setProperty('EMT_FAST_STATE', JSON.stringify({ at: at, ms: ms, gw: out.gw, play: out.play, rows: out.rows, err: '' }));
+    return { ok: true, ran: true, ms: ms, gw: out.gw, play: out.play, rows: out.rows };
+  } catch (e) {
+    var m = String((e && e.message) || e).slice(0, 200);
+    try { p.setProperty('EMT_FAST_STATE', JSON.stringify({ at: Date.now(), ms: Date.now() - now, err: m })); } catch (e2) { }
+    return { ok: false, error: m };
+  } finally { lock.releaseLock(); }
+}
+
+/* the light refresh's work: the live feeds in, the live cells out */
+function emtLiveCore() {
+  var ss = SpreadsheetApp.getActive(), M = emtLiveIds(), gw = Number(M.gw) || 0;
+  if (!gw) throw new Error('no current gameweek in the player map');
+  var boot = { elements: Object.keys(M.els).map(function (id) { var e = M.els[id]; return { id: Number(id), code: e[0], web_name: e[1], element_type: e[2], team: e[3] }; }),
+    teams: Object.keys(M.teams).map(function (id) { return { id: Number(id), short_name: M.teams[id] }; }) };
+  var codeIds = emtClassicIds() || {}, classicIdToCode = {};
+  Object.keys(codeIds).forEach(function (c) { classicIdToCode[codeIds[c]] = Number(c); });
+  EMT_FPL_RUN = { ids: classicIdToCode, live: {} };
+  var live = getJson('event/' + gw + '/live');
+  try { live = mergeClassicLive(live, boot, gw, classicIdToCode); } catch (e) { Logger.log('Live: the classic overlay failed: ' + e); }
+  var fxs = getUrl(CLASSIC + 'fixtures/?event=' + gw) || [];
+  var byCode = {}, elById = {};
+  boot.elements.forEach(function (e) { elById[e.id] = e; });
+  Object.keys((live && live.elements) || {}).forEach(function (id) { var e = elById[id]; if (e) byCode[String(e.code)] = (live.elements[id] && live.elements[id].stats) || {}; });
+
+  /* Rosters: GW pts and GW mins, by Code; and who owns whom for GW Stats */
+  var owner = {}, ro = ss.getSheetByName('Rosters');
+  if (ro && ro.getLastRow() > 1) {
+    var rv = ro.getDataRange().getValues(), rh = rv[0].map(String), ci = rh.indexOf('Code'), pi = rh.indexOf('GW pts'), mi = rh.indexOf('GW mins'), ti = rh.indexOf('Team');
+    if (ci > -1 && pi > -1 && mi === pi + 1) {
+      var two = rv.slice(1).map(function (r) { if (ti > -1) owner[String(r[ci])] = r[ti]; var s = byCode[String(r[ci])]; return s ? [s.total_points || 0, s.minutes || 0] : [r[pi], r[mi]]; });
+      ro.getRange(2, pi + 1, two.length, 2).setValues(two);
+    } else Logger.log('Live: Rosters has no Code, GW pts and GW mins side by side; left to the full refresh');
+  }
+
+  /* Club Fixtures: the gameweek's rows, Finished to Mins (the five cells the feed changes; the kick-off text is untouched) */
+  var short = function (id) { return M.teams[id] || id; }, feed = {}, plan = [], play = 0, clubs = {}, now = Date.now();
+  fxs.forEach(function (f) {
+    if (Number(f.event) !== gw) return;
+    var fin = !!(f.finished || f.finished_provisional), ko = Date.parse(f.kickoff_time || '');
+    feed[short(f.team_h) + '|' + short(f.team_a)] = [fin, f.team_h_score == null ? '' : f.team_h_score, f.team_a_score == null ? '' : f.team_a_score, !!f.started, f.minutes || 0];
+    if (!isNaN(ko)) { plan.push([ko, fin ? 1 : 0]); if (!fin && now >= ko - EMT_FAST_PRE_MS && now <= ko + EMT_FAST_END_MS) play++; }
+    [f.team_h, f.team_a].forEach(function (t) { clubs[t] = (clubs[t] || 0) + 1; });
+  });
+  var cf = ss.getSheetByName('Club Fixtures');
+  if (cf && cf.getLastRow() > 1 && Object.keys(feed).length) {
+    var cv = cf.getDataRange().getValues(), ch = cv[0].map(String), cg = ch.indexOf('GW'), chi = ch.indexOf('Home'), cai = ch.indexOf('Away'), cfi = ch.indexOf('Finished');
+    if (cg > -1 && chi > -1 && cai > -1 && cfi > -1 && ['Home goals', 'Away goals', 'Started', 'Mins'].every(function (n, k) { return ch.indexOf(n) === cfi + 1 + k; })) {
+      var first = 0, lastRow = 0;
+      for (var i = 1; i < cv.length; i++) {
+        var nv = Number(cv[i][cg]) === gw ? feed[cv[i][chi] + '|' + cv[i][cai]] : null;
+        if (!nv) continue;
+        for (var k = 0; k < 5; k++) cv[i][cfi + k] = nv[k];
+        if (!first) first = i; lastRow = i;
+      }
+      if (first) cf.getRange(first + 1, cfi + 1, lastRow - first + 1, 5).setValues(cv.slice(first, lastRow + 1).map(function (r) { return r.slice(cfi, cfi + 5); }));
+    } else Logger.log('Live: Club Fixtures columns are not as written; left to the full refresh');
+  }
+
+  /* GW Stats: the gameweek's block, the tail of the tab, rewritten as the full refresh writes it */
+  var rows = [], gs = ss.getSheetByName('GW Stats');
+  if (gs && live && live.elements) {
+    emtGwStatsHead(gs);
+    var X = emtGwxMap(gw, live, boot), clubName = function (id) { return M.teams[id] || '?'; };
+    Object.keys(live.elements).forEach(function (id) {
+      var e = elById[id]; if (!e) return;
+      rows.push(emtGwStatsRow(gw, e, (live.elements[id] && live.elements[id].stats) || {}, owner[String(e.code)] || '', clubName(e.team), X[String(e.code)], false));
+    });
+    var lr = gs.getLastRow(), colA = lr > 1 ? gs.getRange(2, 1, lr - 1, 1).getValues() : [], start = 0, tail = true;
+    for (var a = 0; a < colA.length; a++) { if (String(colA[a][0]) === String(gw)) { if (!start) start = a + 2; } else if (start) { tail = false; break; } }
+    if (!tail) Logger.log('Live: GW Stats has rows after GW' + gw + '\'s block; left to the full refresh');
+    else if (rows.length) {
+      var at = start || lr + 1;
+      gs.getRange(at, 1, rows.length, GWSTATS_HEAD.length).setValues(rows);
+      if (start && lr > at + rows.length - 1) gs.getRange(at + rows.length, 1, lr - (at + rows.length - 1), GWSTATS_HEAD.length).clearContent();
+    }
+  }
+
+  /* Fixture BPS: only a double gameweek needs it between full refreshes */
+  if (Object.keys(clubs).some(function (t) { return clubs[t] > 1; })) { try { writeFixtureBps(ss, boot, live, gw, classicIdToCode); } catch (e) { Logger.log('Live: Fixture BPS failed: ' + e); } }
+
+  /* Meta: Updated, the time the app's stale banner and ?health=1 read */
+  var stamp = Date.now(), meta = ss.getSheetByName('Meta');
+  if (meta && meta.getLastRow() >= 2 && String(meta.getRange(2, 1).getValue()) === 'Updated') meta.getRange(2, 2).setValue("'" + new Date(stamp).toISOString());
+  emtProps().setProperty('EMT_FAST_PLAN', JSON.stringify({ at: stamp, gw: gw, fx: plan }));
+  return { at: stamp, gw: gw, play: play, rows: rows.length };
 }
 
 /* ---------- GW Log: append-only per-player history, one block per finished GW ----------
@@ -2604,6 +2898,7 @@ function aiTick() {
   try { showTick(t0); } catch (e) { Logger.log('Gameweek Show failed: ' + ((e && e.message) || e)); }
   try { articleTick(t0); } catch (e) { Logger.log('Articles failed: ' + ((e && e.message) || e)); }
   try { selfUpdateTick(t0); } catch (e) { Logger.log('Self-update failed: ' + ((e && e.message) || e)); }
+  emtRunAdd('aiTick', Date.now() - t0);                                             /* v3.34: the day's trigger time */
   if (err) throw err;
 }
 
@@ -4125,7 +4420,7 @@ function emtApiErr(body) {
  *   QUOTA: an idle run reads a few narrow columns. An article takes 2 to 6 batches over an hour or so (one or two
  *   URL fetches a run), about 10 web searches and some 40k tokens at batch prices; v3.13: plus the punch-up batch.
  * ===================================================================================================== */
-var EMT_VERSION = 'v3.33';                  // keep in step with the first CHANGELOG entry (?health reports it)
+var EMT_VERSION = 'v3.34';                  // keep in step with the first CHANGELOG entry (?health reports it)
 var EMT_ART_HEAD = ['Id', 'GW', 'Kind', 'Status', 'Written (UTC)', 'Model', 'Facts received (UTC)', 'Research', 'Article', 'Note', 'Approved (UTC)', 'Log'];
 var EMT_ART_COL = { id: 1, gw: 2, kind: 3, status: 4, written: 5, model: 6, factsAt: 7, research: 8, article: 9, note: 10, approved: 11, log: 12 };
 var EMT_WORK_HEAD = ['Id', 'Key', 'Part', 'Parts', 'Data', 'Saved (UTC)'];
@@ -5849,6 +6144,17 @@ function emtDataHealth() {
   try { var a = Number(p.getProperty('EMT_LAST_REFRESH') || 0); if (a > 0) out.attempted = emtIso(a); } catch (e) { }
   try { var w = liveWindow(Date.now()); out.live = !!w.why; out.liveWhy = w.why || ''; out.liveSince = w.since ? emtIso(w.since) : null; }
   catch (e) { out.liveError = String((e && e.message) || e).slice(0, 120); }
+  /* v3.34: the 1-minute light refresh (on: its trigger is installed; at, ms, gw, play, rows: its last run; err: why it
+     failed) and the day's trigger time against the 90-minute quota (min, runs, by kind in minutes) */
+  try {
+    var f = JSON.parse(p.getProperty('EMT_FAST_STATE') || 'null') || {};
+    out.fast = { on: p.getProperty('EMT_FAST_ON') === '1', at: f.at ? emtIso(Number(f.at)) : null, ms: Number(f.ms) || 0, gw: Number(f.gw) || 0, play: Number(f.play) || 0, rows: Number(f.rows) || 0, err: String(f.err || '') };
+  } catch (e) { }
+  try {
+    var t = emtRunToday(), by = {};
+    Object.keys(t.by).forEach(function (k) { by[k] = Math.round(t.by[k] / 600) / 100; });
+    out.runtime = { day: t.d, min: Math.round(t.ms / 600) / 100, runs: t.n, by: by, quota: 90 };
+  } catch (e) { }
   return out;
 }
 function emtArtSummary(S) {

@@ -57,9 +57,12 @@ darkest and the lightest part behind it, and the lower ratio counts.
   never used as tiers.
 - One status badge per card, top left (`UI.plateStatus`, `statusBadge`): a dark glyph (`--base`) on the status colour,
   no tag, frame or swap icon. List views carry one text chip in the same three colours.
-- The line under a Matchup card is only the kick-off, the minute or FT. A starter whose match finished without him and
-  nobody came on says FT with the red "!" badge; the words ("Did not play") live in the card's aria-label, the List
-  tab's red chip and the Bench card's note (10 Oct 2026, Tzolis and Brobbey).
+- The chip under a Matchup card (the redesign of 4 Dec 2026): before his match the opponent and the kick-off
+  ("HUL (H) Sat 3pm"), or the exception that matters more (OUT, DOUBT 75%, ROTATION, FRINGE, from `playerRole` in
+  `src/data/form.js`; a starter shows no tag); while it is on the minute, after it FT, both with the event marks
+  (goal, assist, clean sheet, bonus, yellow, red: small inline SVG, never emoji). A starter whose match finished
+  without him and nobody came on says FT with the red "!" badge; the words ("Did not play") live in the card's
+  aria-label, the List row's red chip and the bench's note (10 Oct 2026, Tzolis and Brobbey).
 
 ## 4. Copy
 
@@ -87,6 +90,28 @@ darkest and the lightest part behind it, and the lower ratio counts.
 - A surname is one word and is never broken across lines (`overflow-wrap: normal; word-break: keep-all`); a long one
   takes a smaller size where the column is tight (the Matchup list's `.lng`). A team name may take two lines and is
   never cut (Parker's rule for the League table). A secondary line (class `sub`) may give way.
+
+## 6. The component kit (the redesign of 4 Dec 2026; Matchday first)
+
+Parker, 4 Dec 2026: "be more drastic"; pages repeated one figure in several forms and gave the space to the wrong
+things. Matchday is rebuilt on one kit, `src/kit.js` with `src/css/15-kit.css` (the inputs of every component are in
+the module's header), and the other tabs follow.
+
+- One home per figure. The projected score, the live score, the win chance, the draw chance and the players to play
+  are in the MatchupHeader (the Matchup page, pinned as a 56 px bar on scroll; Home's own card) and in the compact
+  MatchupRow elsewhere, and nowhere else on a page. The deadline and the week's state are the StatePill in the app
+  bar, and nowhere else.
+- Team form is everywhere a manager's team appears: the FormStrip (league position and five letter chips, the latest
+  on the right and outlined, from `teamForm`).
+- Every player row carries the RoleTag (STARTER, ROTATION, FRINGE, DOUBT 75%, OUT, from `playerRole`) and the FormChips
+  (his points in each of his last five gameweeks, from `playerForm(code, 5)`; five everywhere, `FORM_N`).
+- The Plate cards do not change. What sits around them may.
+- Colour inside the kit: team colours on crests only, never on a bar, a glow, a gradient or the pitch. A win bar is
+  bar-you v bar-them when you are in the matchup, else bar-hi (the favourite) v bar-lo; results are win, loss and
+  draw; interaction is acc with acc-tx. The kit's stylesheet has no hex colour; Matchday's has its two token blocks
+  and nothing else (`tests/app-matchday-dedupe.js`, N5).
+- Sections are a caps label with no container; a card is for a block that is one tap target (a matchup row).
+- You are on the left whenever you are in the matchup; a compact component uses the short team name.
 
 ## Checking a change
 

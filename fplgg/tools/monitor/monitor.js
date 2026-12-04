@@ -20,6 +20,17 @@ const APP_URL = process.env.MW_APP_URL || 'https://parkerno2.github.io/el-matado
 const SHEET = '1rIj4A3-lkSfg1rTuAh3yJL-K7LP4EOYkwWZiItZaoHk';
 const SPECIALS_URL = 'https://docs.google.com/spreadsheets/d/' + SHEET + '/gviz/tq?tqx=out:csv&headers=1&sheet=Specials';   /* headers=1 as the app sends it: without it gviz guesses the header rows from the column types (Code.gs v3.31) */
 const FPL_URL = 'https://draft.premierleague.com/api/game';
+/* the Meta tab over gviz as the app reads it (a new reqId each time, Code.gs v3.34): its Updated is the time ?health=1
+   data.updated says, so the gap between the two is how far behind gviz serves the Sheet (information, never a failure) */
+const META_URL = () => 'https://docs.google.com/spreadsheets/d/' + SHEET + '/gviz/tq?tqx=out:csv%3BreqId:' + (Math.floor(Date.now() / 1000) % 1e6) + '&headers=1&sheet=Meta';
+const ISO = /\d{4}-\d\d-\d\dT\d\d:\d\d:\d\d(?:\.\d+)?Z/;
+/* ' (the Sheet over gviz shows ..., N s behind)' or '' when Meta was not read or has no time */
+function gvizLag(meta, updated) {
+  const m = meta && meta.status === 200 ? ISO.exec(String(meta.text || '')) : null;
+  if (!m || !updated) return '';
+  const lag = Math.round((Date.parse(updated) - Date.parse(m[0])) / 1000);
+  return '; the Sheet over gviz shows ' + m[0] + (lag > 0 ? ', ' + lag + ' s behind' : ', current');
+}
 const LIMITS = { dataMin: 120, liveMin: 20, liveSettleMin: 20, errors24h: 20, retryMs: 4 * 60e3, timeoutMs: 25e3 };
 const LABEL = 'outage';
 const MARK = '<!-- matchweek-monitor:';
@@ -78,7 +89,7 @@ function assess(raw, now) {
     if (d.updated) {
       const age = Math.round((now - Date.parse(d.updated)) / 60e3);
       if (!(age <= limit)) say('data', false, 'last successful refresh ' + d.updated + ', ' + fmtAge(age) + ' ago (limit ' + fmtAge(limit) + '; ' + why + '); last attempt ' + (d.attempted || 'none'));
-      else say('data', true, 'refreshed ' + fmtAge(age) + ' ago by ' + (d.source || '?') + ' (limit ' + fmtAge(limit) + '; ' + why + ')');
+      else say('data', true, 'refreshed ' + fmtAge(age) + ' ago by ' + (d.source || '?') + ' (limit ' + fmtAge(limit) + '; ' + why + ')' + gvizLag(raw.meta, d.updated));
     } else {
       const att = d.attempted ? Math.round((now - Date.parse(d.attempted)) / 60e3) : null;
       if (att === null || att > LIMITS.dataMin) say('data', false, 'no successful refresh recorded; last attempt ' + (d.attempted ? d.attempted + ', ' + fmtAge(att) + ' ago' : 'none') + ' (limit ' + fmtAge(LIMITS.dataMin) + ')');
@@ -136,11 +147,11 @@ async function fetchText(url, timeoutMs) {
 }
 async function probe(deps) {
   const ft = deps.fetchText, cb = '?cb=' + Date.now();
-  const [app, specials, fpl] = await Promise.all([ft(APP_URL + cb), ft(SPECIALS_URL), ft(FPL_URL)]);
+  const [app, specials, fpl, meta] = await Promise.all([ft(APP_URL + cb), ft(SPECIALS_URL), ft(FPL_URL), ft(META_URL())]);
   let apiUrl = process.env.MW_API_URL || '';
   if (specials && specials.status === 200) { const row = String(specials.text || '').split(/\r?\n/).find(l => /^"API URL",/.test(l)); if (row) apiUrl = row.replace(/^"API URL",/, '').replace(/^"|"$/g, '').replace(/""/g, '"').trim(); }
   const health = apiUrl ? await ft(apiUrl + (apiUrl.includes('?') ? '&' : '?') + 'health=1') : null;
-  return { app, specials, fpl, health };
+  return { app, specials, fpl, health, meta };
 }
 
 /* ---------- gh ---------- */
@@ -180,7 +191,7 @@ async function main(deps) {
   log(confirmed.length ? 'confirmed problems: ' + confirmed.map(c => c.key).join(', ') : 'all checks pass');
   return { code: 0, confirmed, lines, plan };
 }
-module.exports = { assess, diffIssues, issueBody, issueKey, probe, main, LIMITS, CHECKS, ORDER, APP_URL, SPECIALS_URL, FPL_URL, LABEL };
+module.exports = { assess, diffIssues, issueBody, issueKey, probe, main, gvizLag, LIMITS, CHECKS, ORDER, APP_URL, SPECIALS_URL, FPL_URL, META_URL, LABEL };
 if (require.main === module) {
   const a = process.argv.slice(2);
   main({ once: a.includes('--once'), dry: a.includes('--dry-run') }).then(r => {

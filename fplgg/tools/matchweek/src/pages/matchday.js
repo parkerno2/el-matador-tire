@@ -1,77 +1,93 @@
-/* Matchday — How's the week going? Overview (your matchup, the others, the feed), then Matchup, All matchups,
-   Premier League and Week. Numbers come from the engine through ./matchday/model.js. */
+/* Matchday: what is happening in my matchup and this gameweek, now (the redesign of 4 Dec 2026). Three screens: Home
+   (the tab's root), the Matchup page and the Gameweek screen, both pushed from Home with a back arrow. The old
+   addresses still land: #/matchday/overview is Home, #/matchday/all, /pl and /week are the Gameweek screen, and
+   #/matchday/matchup/N is unchanged. Numbers come from the engine through ./matchday/model.js; the components are the
+   kit's (../kit.js). */
 import * as UI from '../ui.js';
-import * as M from './matchday/model.js';
-import * as Overview from './matchday/overview.js';
+import * as K from '../kit.js';
+import * as Home from './matchday/home.js';
 import * as Matchup from './matchday/matchup.js';
-import * as All from './matchday/all.js';
-import * as PL from './matchday/pl.js';
-import * as Week from './matchday/week.js';
+import * as Gameweek from './matchday/gameweek.js';
 import { warm as warmFeed } from '../feed/index.js';
 
-const SUBS = [{ id: 'overview', label: 'Overview' }, { id: 'matchup', label: 'Matchup' }, { id: 'all', label: 'All matchups' }, { id: 'pl', label: 'PL' }, { id: 'week', label: 'Week' }];
+const SUBS = [{ id: 'home', label: 'Home' }, { id: 'matchup', label: 'Matchup' }, { id: 'gameweek', label: 'Gameweek' }];
+const ROOT = '#/matchday/home';
 
 let TIMER = 0, OBS = null;
+/* the state pill's countdown moves while the page is open */
 function tick() {
-  const els = document.querySelectorAll('[data-md-until]');
+  const els = document.querySelectorAll('.md [data-k-pill]');
   if (!els.length) { clearInterval(TIMER); TIMER = 0; return; }
-  els.forEach(el => { const t = +el.getAttribute('data-md-until'), d = new Date(t); el.textContent = t > Date.now() ? 'in ' + M.until(d) : 'now'; });
+  els.forEach(el => { el.outerHTML = K.statePill({ gw: el.getAttribute('data-k-pill') !== '0' }); });
 }
+/* another matchup without a new history entry (the arrows and a sideways swipe of the header) */
+function hop(href) { if (href) location.replace(href); }
 
 export default {
   title: 'Matchday',
   subs: SUBS,
+  alias: { overview: 'home', all: 'gameweek', pl: 'gameweek', week: 'gameweek' },
   render(sub, args) {
-    let body = '';
+    let body = '', bar = '';
     try {
-      if (sub === 'matchup') body = Matchup.render(args);
-      else if (sub === 'all') body = All.render();
-      else if (sub === 'pl') body = PL.render();
-      else if (sub === 'week') body = Week.render();
-      else body = Overview.render();
+      if (sub === 'matchup') { bar = K.appBar({ title: 'Matchup', back: ROOT, search: false }); body = Matchup.render(args); }
+      else if (sub === 'gameweek') { bar = K.appBar({ title: 'Gameweek', back: ROOT, search: false }); body = Gameweek.render(args); }
+      else { bar = K.appBar({ title: 'GW' + D.gw, pill: { gw: false } }); body = Home.render(); }
     } catch (e) {
       console.error(e);
+      bar = bar || K.appBar({ title: 'Matchday' });
       body = '<div class="err">Something went wrong drawing this part of Matchday. ' + UI.esc(e.message) + '</div>';
     }
-    return '<div class="md">' + UI.pageHead('Matchday')
-      + UI.pills(SUBS.map(s => ({ label: s.label, href: '#/matchday/' + s.id, on: s.id === sub })))
-      + body + '<div class="md-end"></div></div>';
+    return '<div class="md md-' + sub + '">' + bar + body + '<div class="md-end"></div></div>';
   },
   mount(root, sub) {
-    UI.showOn(root, '.pills, .md-fxs');
     try { warmFeed(); } catch (e) { }
-    /* clicks that only change local view state */
     root.onclick = null;
     const md = root.querySelector('.md'); if (!md) return;
+    /* the Matchday tab, tapped while Matchday is showing, goes to its root */
+    const tab = root.querySelector('.nav a[href="#/matchday"]');
+    if (tab) tab.addEventListener('click', e => { e.preventDefault(); if (location.hash !== ROOT) location.hash = ROOT; else scrollTo(0, 0); });
+    /* clicks that only change local view state */
     md.addEventListener('click', e => {
-      const t = e.target.closest('[data-md-tab]');
-      if (t) { Matchup.ST.tab = t.getAttribute('data-md-tab'); window.MW.render({ keepScroll: true }); return; }
-      const x = e.target.closest('[data-md-xp]');
-      if (x) { e.stopPropagation(); e.preventDefault(); Matchup.ST.xp = x.getAttribute('data-md-xp') === '1'; window.MW.render({ keepScroll: true }); return; }   /* the switch sits in the team bar, which opens the manager sheet on any other tap */
-      const l = e.target.closest('[data-md-line]');
-      if (l) { const k = l.getAttribute('data-md-line'); Matchup.ST.lines.has(k) ? Matchup.ST.lines.delete(k) : Matchup.ST.lines.add(k); window.MW.render({ keepScroll: true }); return; }
+      const nav = e.target.closest('[data-k-nav]');
+      if (nav) { e.preventDefault(); hop(nav.getAttribute('href')); return; }
+      const v = e.target.closest('[data-md-view]');
+      if (v) { Matchup.ST.view = v.getAttribute('data-md-view'); window.MW.render({ keepScroll: true }); return; }
+      const s = e.target.closest('[data-md-side]');
+      if (s) { Matchup.ST.side = s.getAttribute('data-md-side'); window.MW.render({ keepScroll: true }); return; }
+      const f = e.target.closest('[data-md-fold]');
+      if (f) { const k = f.getAttribute('data-md-fold'); Matchup.ST.open.has(k) ? Matchup.ST.open.delete(k) : Matchup.ST.open.add(k); window.MW.render({ keepScroll: true }); return; }
       const a = e.target.closest('[data-md-plall]');
-      if (a) { PL.PLS.all = !PL.PLS.all; if (!PL.PLS.all) PL.PLS.open.clear(); window.MW.render({ keepScroll: true }); return; }
+      if (a) { Gameweek.PLS.all = !Gameweek.PLS.all; if (!Gameweek.PLS.all) Gameweek.PLS.open.clear(); window.MW.render({ keepScroll: true }); return; }
       const p = e.target.closest('[data-md-pl]');
-      if (p) { const k = p.getAttribute('data-md-pl'); if (PL.PLS.all) { PL.PLS.all = false; PL.PLS.open.clear(); } PL.PLS.open.has(k) ? PL.PLS.open.delete(k) : PL.PLS.open.add(k); window.MW.render({ keepScroll: true }); return; }
+      if (p) { const k = p.getAttribute('data-md-pl'); if (Gameweek.PLS.all) { Gameweek.PLS.all = false; Gameweek.PLS.open.clear(); } Gameweek.PLS.open.has(k) ? Gameweek.PLS.open.delete(k) : Gameweek.PLS.open.add(k); window.MW.render({ keepScroll: true }); return; }
     });
     /* keyboard: role=button / role=link rows act on Enter and Space */
     md.addEventListener('keydown', e => {
       if (e.key !== 'Enter' && e.key !== ' ') return;
       const el = e.target.closest('[role="button"],[role="link"]');
-      if (!el || el.tagName === 'BUTTON' || el.tagName === 'A') return;
+      if (!el || el.tagName === 'BUTTON' || el.tagName === 'A' || el.hasAttribute('data-open') || el.hasAttribute('data-go')) return;
       e.preventDefault(); el.click();
     });
-    /* the pinned score bar appears once the matchup header scrolls under the switcher */
+    /* the matchup header: a sideways swipe goes to the next or the previous matchup, and its 56 px stand-in appears
+       once it has scrolled away */
     if (OBS) { OBS.disconnect(); OBS = null; }
-    const head = md.querySelector('#md-mh'), pin = md.querySelector('.md-pin'), pills = md.querySelector('.pills');
-    if (head && pin && 'IntersectionObserver' in window) {
-      const ph = pills ? pills.offsetHeight : 54;
-      md.style.setProperty('--md-pills', ph + 'px');
-      OBS = new IntersectionObserver(ents => ents.forEach(en => pin.classList.toggle('on', !en.isIntersecting && en.boundingClientRect.top < ph)), { rootMargin: '-' + (ph + 40) + 'px 0px 0px 0px', threshold: 0 });
-      OBS.observe(head);
+    const head = md.querySelector('#md-mh'), pin = md.querySelector('.k-pin');
+    if (head && sub === 'matchup') {
+      let x0 = null, y0 = 0;
+      head.addEventListener('touchstart', e => { x0 = e.touches[0].clientX; y0 = e.touches[0].clientY; }, { passive: true });
+      head.addEventListener('touchend', e => {
+        if (x0 === null) return;
+        const t = e.changedTouches[0], dx = t.clientX - x0, dy = t.clientY - y0; x0 = null;
+        if (Math.abs(dx) < 48 || Math.abs(dx) < Math.abs(dy) * 1.5) return;
+        const a = head.querySelector('[data-k-nav="' + (dx < 0 ? 'next' : 'prev') + '"]');
+        if (a) hop(a.getAttribute('href'));
+      }, { passive: true });
+      if (pin && 'IntersectionObserver' in window) {
+        OBS = new IntersectionObserver(ents => ents.forEach(en => pin.classList.toggle('on', !en.isIntersecting && en.boundingClientRect.top < 0)), { rootMargin: '-56px 0px 0px 0px', threshold: 0 });
+        OBS.observe(head);
+      }
     }
-    /* countdowns tick while the page is open */
-    if (!TIMER && md.querySelector('[data-md-until]')) TIMER = setInterval(tick, 30e3);
+    if (!TIMER && md.querySelector('[data-k-pill]')) TIMER = setInterval(tick, 30e3);
   },
 };

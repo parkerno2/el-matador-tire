@@ -42,7 +42,7 @@ check('an empty tab with its header passes', L.x.tabProblem('Social', LIVE.Socia
 L = load();
 let got = null, err = null;
 L.x.guardedReadTab('Standings').then(r => { got = r; }, e => { err = e; });
-check('the request goes to gviz with headers=1 and the tab name', /gviz\/tq\?tqx=out%3Ajson%3BresponseHandler%3A__mwgv\d+&headers=1&sheet=Standings$/.test(L.scripts[0].src), L.scripts[0].src);
+check('the request goes to gviz with headers=1 and the tab name (v3.34: a reqId first in tqx)', /gviz\/tq\?tqx=reqId%3A\d+%3Bout%3Ajson%3BresponseHandler%3A__mwgv\d+&headers=1&sheet=Standings$/.test(L.scripts[0].src), L.scripts[0].src);
 answer(L, LIVE.Standings.split(','), [['Cold Palmer', 'Parker', 4, 0, 2, 300, 250, 12]]);
 setImmediate(() => {
   check('rows come keyed by label, every value through canonTeam, the script tag removed', got && got.length === 1 && got[0].Team === 'Cold Palmers' && got[0]['League Pts'] === 12 && L.scripts[0].removed, JSON.stringify(got));

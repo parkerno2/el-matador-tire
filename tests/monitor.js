@@ -80,6 +80,19 @@ check('issueKey reads the marker, not the title', M.issueKey(open[1]) === 'fpl' 
 const allBodies = Object.keys(M.CHECKS).map(k => M.issueBody(k, 'detail', now, null)).join('\n');
 check('issue text: no em or en dashes, no emoji', !/[–—]/.test(allBodies) && !/[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(allBodies));
 
+/* ---------- the gviz lag (Code.gs v3.34): Meta's Updated over gviz against ?health=1 data.updated, information only ---------- */
+{
+  const up = iso(now - 2 * MIN), meta = t => ({ status: 200, text: '"League","El Matador Tire"\n"Updated","' + t + '"\n"Current GW","6"\n' });
+  const h2 = { status: 200, text: JSON.stringify(goodHealth({ updated: up, ageMin: 2, source: 'liveFastTick' })) };
+  let g = M.assess(Object.assign(raw({ health: h2 }), { meta: meta(up) }), now);
+  check('gviz lag: Meta over gviz says what ?health=1 says: current, and the data check passes', by(g, 'data').ok === true && /by liveFastTick .*; the Sheet over gviz shows [^,]+, current$/.test(by(g, 'data').detail), by(g, 'data').detail);
+  g = M.assess(Object.assign(raw({ health: h2 }), { meta: meta(iso(now - 7 * MIN)) }), now);
+  check('gviz lag: Meta five minutes older than ?health=1: 300 s behind, and still no failure', by(g, 'data').ok === true && /, 300 s behind$/.test(by(g, 'data').detail), by(g, 'data').detail);
+  g = M.assess(raw({ health: h2 }), now);
+  check('gviz lag: no Meta read, no gviz words', by(g, 'data').ok === true && !/gviz/.test(by(g, 'data').detail));
+  check('the Meta read: gviz with headers=1 and a reqId, as the app reads', /\/gviz\/tq\?tqx=out:csv%3BreqId:\d+&headers=1&sheet=Meta$/.test(M.META_URL()), M.META_URL());
+}
+
 /* ---------- main: the two-probe rule, through injected probes and gh ---------- */
 async function run(sequence, openIssues, opts) {
   let i = 0; const calls = [], sleeps = [];

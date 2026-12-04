@@ -1,0 +1,230 @@
+// Matchday after the redesign of 4 Dec 2026 (Parker: "be more drastic"; pages repeated one figure in several forms and
+// gave the space to the wrong things). Three screens built on the kit (src/kit.js): Home, the Matchup page, the
+// Gameweek screen. This suite holds the rules of that design:
+//   - one home per figure: the projected score, the live score, the win chance, the draw and the players to play are
+//     in the matchup header (and in the compact row elsewhere), nowhere else on the page;
+//   - the deadline and the week's state are the app bar's pill alone;
+//   - a FormStrip (position and the last five results, from teamForm) for every team on every screen;
+//   - your XI first on the pitch, one XI at a time; the chip under a card is the opponent and kick-off, or the role
+//     exception from playerRole; every player row carries the RoleTag and the last-five form chips (playerForm(code, 5));
+//   - In form is inForm(codes, { n: 5, limit: 3 }) for each side;
+//   - the old addresses still land; colours are tokens.
+// Plain Node: the whole engine (core.gen.js) and the real ui.js, kit.js, data/form.js and pages/matchday/*.js run in a
+// vm on the demo's frozen tabs, put into two states by tests/fixtures/matchday-states.js: before the deadline, and
+// live (the first kick-off slot finished, the second on).   node tests/app-matchday-dedupe.js
+const fs = require('fs'), vm = require('vm'), path = require('path');
+let fails = 0;
+const check = (label, cond, info) => { if (!cond) fails++; console.log((cond ? 'PASS ' : 'FAIL ') + label + (info ? '  ' + info : '')); };
+const ROOT = path.join(__dirname, '..'), MW = path.join(ROOT, 'fplgg/tools/matchweek');
+const S = require('./fixtures/matchday-states.js');
+const rd = f => fs.readFileSync(path.join(MW, f), 'utf8');
+const SRC = {}; ['home', 'matchup', 'gameweek', 'model'].forEach(n => { SRC[n] = rd('src/pages/matchday/' + n + '.js'); });
+SRC.page = rd('src/pages/matchday.js'); SRC.kit = rd('src/kit.js');
+const CSS = { kit: rd('src/css/15-kit.css'), md: rd('src/css/20-matchday.css') };
+const CORE = rd('core.gen.js');
+const L = require(path.join(MW, 'tools/league.js'));
+/* the demo's league in front of the engine, as fplgg/tools/demo/build-demo.js writes it: the fictional names its tabs carry */
+const names = require(path.join(ROOT, 'fplgg/tools/demo/names.js')), build = require(path.join(ROOT, 'fplgg/tools/demo/build-demo.js'));
+const CFG = L.load(), MAP = names.mapping(Object.keys(CFG.teams).map(t => ({ Team: t, Manager: CFG.teams[t].mgr })), build.leagueInitials(CFG), build.leagueShorts(CFG), CFG.aliases);
+MAP.ban = names.banMap(CFG);
+const ENGINE = L.header(names.anonymiseLeague(CFG, MAP)) + names.substituteCode(CORE, MAP);
+const TABS = S.read(path.join(ROOT, 'site/public/demo/data'));
+const TEAM = TABS.managers.rows[0].Team;
+const fileOf = name => String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+
+/* an ES module as a function body: imports become lookups, exports a returned object */
+function modFn(src) {
+  const out = [];
+  const s = src.replace(/^import \* as (\w+) from '([^']+)';?/gm, 'const $1 = __req("$2");')
+    .replace(/^import \{([^}]+)\} from '([^']+)';?/gm, (m, list, p) => 'const {' + list.replace(/(\w+) as (\w+)/g, '$1: $2') + '} = __req("' + p + '");')
+    .replace(/^export (async function|function|const|let) ([\w$]+)/gm, (m, k, n) => { out.push(n); return k + ' ' + n; })
+    .replace(/^export default /gm, 'const __default = ');
+  return '(function(__req){' + s + '\nreturn {' + out.map(n => 'get ' + n + '(){return ' + n + '}').join(',') + (/const __default = /.test(s) ? (out.length ? ',' : '') + 'default: __default' : '') + '};})';
+}
+const FEED = {
+  articles: { allArticles: () => [], isCommishTeam: () => false }, index: { buildPosts: () => [], shows: () => [], showPending: () => null, mmss: () => '', warm: () => { } },
+  voices: { pic: () => '', avatar: () => '', VOICES: {} }, showsync: { showSlot: () => null, showNoteHTML: () => '' }, curate: { artLeads: () => false, railOrder: (a, cards) => cards },
+};
+/* the app on one state */
+async function boot(state) {
+  const NOW = state.now.getTime();
+  class FD extends Date { constructor(...a) { if (a.length) super(...a); else super(NOW); } static now() { return NOW; } }
+  const store = { 'emt-myteam': TEAM };
+  const ctx = { console: { log() { }, warn() { }, error: console.error }, Date: FD, Math, JSON, Set, Map, Object, Array, String, Number, Boolean, parseFloat, parseInt, isNaN, isFinite, Promise, setTimeout, clearTimeout, Intl, RegExp, Error, Infinity, NaN, Symbol,
+    window: {}, document: { createElement: () => ({ remove() { } }), head: { appendChild() { } }, body: { getAttribute: () => 'gw' }, querySelector: () => null, querySelectorAll: () => [] },
+    localStorage: { getItem: k => (k in store ? store[k] : null), setItem(k, v) { store[k] = String(v); } }, navigator: {}, location: { search: '', hash: '' } };
+  vm.createContext(ctx);
+  vm.runInContext(ENGINE, ctx, { filename: 'core.js' });
+  ctx.__tabs = name => { const t = state.tabs[fileOf(name)]; return Promise.resolve(t ? JSON.parse(JSON.stringify(t.rows)) : []); };
+  await vm.runInContext('readTab = __tabs; loadData(true)', ctx);
+  const mods = {};
+  const req = p => { const b = path.basename(p, '.js'); if (/feed\//.test(p)) return FEED[b]; if (!mods[b]) throw new Error('module not loaded: ' + p); return mods[b]; };
+  const load = (key, file) => { mods[key] = vm.runInContext(modFn(rd('src/' + file)), ctx, { filename: file })(req); return mods[key]; };
+  load('ui', 'ui.js'); load('form', 'data/form.js'); load('kit', 'kit.js'); load('model', 'pages/matchday/model.js');
+  load('matchup', 'pages/matchday/matchup.js'); load('home', 'pages/matchday/home.js'); load('gameweek', 'pages/matchday/gameweek.js'); load('matchday', 'pages/matchday.js');
+  return { mods, ctx, D: vm.runInContext('D', ctx), g: n => vm.runInContext(n, ctx) };
+}
+/* what a reader sees: the pinned bar is the header's own stand-in once it scrolls away (aria-hidden), tags and the
+   label-only attributes go */
+const noPin = h => h.replace(/<div class="k-pin"[^]*?<\/div><\/div>/, ' ');
+const seen = h => noPin(h).replace(/<svg[^]*?<\/svg>/g, ' ').replace(/ onerror="[^"]*"/g, '').replace(/<\/span><i>-<\/i><span[^>]*>/g, '-').replace(/<[^>]+>/g, ' ').replace(/⁠/g, '').replace(/&nbsp;| /g, ' ');
+const text = h => seen(h).replace(/\s+/g, ' ');
+/* a figure as its own token (41.9 is not inside 141.9 or 41.95) */
+const esc = s => String(s).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+const count = (h, tok) => (seen(h).match(new RegExp('(?<![\\d.])' + esc(tok) + '(?!\\.?\\d)', 'g')) || []).length;
+const countT = (h, re) => (text(h).match(re) || []).length;
+const n = (h, re) => (h.match(re) || []).length;
+const strips = h => n(noPin(h), /class="k-fs( r)?" role="img"/g);
+const block = (h, cls) => { const i = h.indexOf('class="' + cls); if (i < 0) return ''; const j = h.indexOf('<div class="k-sec"', i), k = h.indexOf('<button type="button" class="md-fold', i); const e = [j, k].filter(x => x > 0).sort((a, b) => a - b)[0]; return h.slice(i, e > 0 ? e : h.length); };
+
+(async () => {
+  console.log('--- N one name per concept, and what is gone (the sources)');
+  const ALLSRC = Object.values(SRC).join('\n').replace(/\/\*[^]*?\*\//g, '');
+  check('N1 the forecast is Projected or proj: no Predicted, no "Proj final", no "Projected final"', !/Predicted|PREDICTED|predicted|Proj final|PROJ FINAL|Projected final/.test(ALLSRC));
+  check('N2 players yet to kick off are "to play"; the record is not restated (no W-D-L line outside the live table\'s column head)', !/still to play|Won-drawn-lost/.test(ALLSRC) && n(ALLSRC, /W-D-L/g) === 1 && /<span>W-D-L<\/span>/.test(SRC.gameweek));
+  check('N3 no chip row, no sub-tabs, no pills, no team bars, no totals row, no tiles: the old screens\' parts are gone from the code and the CSS', !/md-fxs|data-md-tab|UI\.pills|md-tb\b|md-tbs|md-tot|md-now|md-tiles2|md-hero|md-ac\b|md-tl\b|md-grid/.test(ALLSRC.replace(/id: 'md-hero'/, '')) && !/\.md-fxs|\.md-tbs|\.md-tot|\.md-now|\.md-tb\{|\.md-ac\{|\.md-tl\{|\.md-big|\.md-seg/.test(CSS.md));
+  check('N4 no em or en dash and no emoji in the Matchday modules, the kit or their CSS', !/[–—]|[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(Object.values(SRC).join('') + CSS.kit + CSS.md));
+  const hex = /#[0-9a-fA-F]{3,8}\b/g, tokenBlocks = CSS.md.replace(/\.md\{[^}]*\}/g, '');
+  check('N5 colour is tokens: no hex in 15-kit.css, none in 20-matchday.css outside its two token blocks, none in the modules', !hex.test(CSS.kit.replace(/\/\*[^]*?\*\//g, '')) && !(tokenBlocks.replace(/\/\*[^]*?\*\//g, '').match(hex) || []).length && !(ALLSRC.match(/['"=:(]#[0-9a-fA-F]{3,8}\b/g) || []).length, (tokenBlocks.replace(/\/\*[^]*?\*\//g, '').match(hex) || []).concat(ALLSRC.match(/['"=:(]#[0-9a-fA-F]{3,8}\b/g) || []).join(' '));
+  check('N6 team colours stay on crests: no glow, no pairCols, no team colour on a bar in Matchday or the kit', !/UI\.glow|pairCols|UI\.tc\(|teamColors|UI\.wbar/.test(ALLSRC));
+  check('N7 the palette tokens come from 01-tokens.css (no Matchday override), and the win bar reads them by role', !/\.md\{[^}]*--bar-you/.test(CSS.md) && /\.k-wb i\.you\{background:var\(--bar-you\)\} \.k-wb i\.them\{background:var\(--bar-them\)\}/.test(CSS.kit) && /\.k-wb i\.hi\{background:var\(--bar-hi\)\} \.k-wb i\.lo\{background:var\(--bar-lo\)\}/.test(CSS.kit));
+  check('N8 form means the last five everywhere: FORM_N is 5 and every caller passes it', /export const FORM_N = 5;/.test(SRC.kit) && /playerForm\(code, FORM_N\)/.test(SRC.kit) && /teamForm\(team, FORM_N\)/.test(SRC.kit) && /inForm\(T\.xi\.map\(p => p\.Code\), \{ n: K\.FORM_N, limit: 3 \}\)/.test(SRC.matchup));
+
+  for (const st of ['pre', 'live']) {
+    const state = S[st](TABS), A = await boot(state), { mods, D } = A, M = mods.model, K = mods.kit, F = mods.form;
+    const i = M.youIndex(), m = M.mx(i), f1 = M.f1, TEAMS = Object.keys(A.g('TEAMS')), SHORT = A.g('SHORTOF'), FIRST = A.g('FIRSTOF');
+    const pj = [f1(m.tl.proj), f1(m.tr.proj)], pjPair = pj[0] + '-' + pj[1], each = v => pj.filter(x => x === v).length, sc = m.sl + '-' + m.sr;
+    const others = M.gwFx().map((f, k) => k).filter(k => k !== i).map(M.mx);
+    console.log('--- ' + st + ': GW' + D.gw + ' at ' + state.now.toISOString() + ', ' + m.L + ' v ' + m.R + ' (' + m.ph + '), projected ' + pjPair + (st === 'live' ? ', score ' + sc : ''));
+    check(st + ' 0 the state is the one asked for, with a projection and a win chance, you on the left', m.ph === st && M.hasProj() && !!m.win && i >= 0 && m.mine && m.L === TEAM, m.ph);
+    const pill = K.statePill(), stateWords = /DEADLINE|Deadline|LOCKED|PROVISIONAL|PROJECTED|\bLIVE\b|FULL TIME|\bin \d+ (hours|days|min)|\bin \d+h /;
+    check(st + ' 1 the pill carries the state' + (st === 'pre' ? ': the deadline\'s day, time and countdown' : ''), st === 'pre' ? /DEADLINE/.test(pill) && /<span>[A-Z]{3} \d/.test(pill) && /aria-label="Deadline /.test(pill) : /LIVE/.test(pill) && /class="state k-pill live"/.test(pill), text(pill));
+    const formOk = (h, teams) => teams.every(t => { const lab = (F.teamForm(t, 5).map(r => r.res).join(' ')); return noPin(h).includes('last ' + F.teamForm(t, 5).length + ': ' + lab + '"'); });
+
+    /* ----- Home ----- */
+    const home = mods.home.render(), hero = (home.match(/<a class="k-mh[^]*?<\/a>/) || [''])[0];
+    check(st + ' H1 your matchup is one header card, a link to the Matchup page, you on the left, each side named by its manager (Parker, 4 Dec: "Parker v Nate")', !!hero && hero.includes('href="#/matchday/matchup/' + i + '"') && n(home, /class="k-mh /g) === 1 && hero.indexOf('<b>' + FIRST(m.L) + '</b>') > 0 && hero.indexOf('<b>' + FIRST(m.L) + '</b>') < hero.indexOf('<b>' + FIRST(m.R) + '</b>') && />You</.test(hero) && !hero.includes('>' + SHORT[m.L] + '<'));
+    if (st === 'pre') check('pre H2 the projected score once on Home, in your card, labelled Projected', count(home, pjPair) === 1 && count(hero, pjPair) === 1 && countT(hero, /Projected/g) === 1, String(count(home, pjPair)));
+    else check('live H2 the live score once, the projection and the players to play once a side, all in your card', count(hero, sc) === 1 && pj.every(v => count(hero, v) === each(v)) && countT(hero, /\d+ to play/g) === 2 && hero.includes('proj <b class="n">' + pj[0]) && hero.includes('<b class="n">' + m.tl.toPlay.length + '</b> to play'), text(hero).slice(0, 160));
+    check(st + ' H3 the win chance once a matchup, the draw in your card alone', n(home, /class="k-wb"/g) === 1 + others.filter(o => o.win).length && countT(home, /draw \d+%/g) === 1 && countT(hero, /draw \d+%/g) === 1 && hero.includes('>' + m.win.l + '%<') && hero.includes('>' + m.win.r + '%<'));
+    check(st + ' H4 a FormStrip for every team on Home, each the team\'s own last five', strips(home) === TEAMS.length && formOk(home, TEAMS), String(strips(home)));
+    check(st + ' H5 the other matchups are compact rows, each a link to its matchup; yours is not repeated', n(home, /<a class="k-mr/g) === others.length && others.every(o => home.includes('<a class="k-mr" href="#/matchday/matchup/' + o.i + '"')) && !/class="k-mr mine/.test(home));
+    check(st + ' H6 the deadline and the state are the pill\'s alone: none of it in the page body', !stateWords.test(text(home)), (text(home).match(stateWords) || [''])[0]);
+    const todo = mods.home.todo(m), todoHTML = block(home, 'md-todo');
+    if (st === 'pre') {
+      const want = m.tl.players.filter(x => { const r = F.playerRole(x.code); return r && r.key !== 'starter'; });
+      check('pre H7 To do lists your starters who are not plain starters, with the real count, each with its role and the reason; hidden when empty', todo.length === want.length && (want.length ? countT(home, new RegExp('To do ' + want.length, 'g')) === 1 && n(todoHTML, /class="k-pr"/g) === want.length && want.every(x => todoHTML.includes(K.roleWord(F.playerRole(x.code))) && todoHTML.includes(mods.ui.esc(F.playerRole(x.code).why))) : !/To do/.test(text(home))), want.map(x => x.p.Player + ' ' + K.roleWord(F.playerRole(x.code))).join(', ') || 'none');
+      check('pre H8 no live blocks before kick-off', !/Playing now|If it ended now/.test(text(home)));
+    } else {
+      const pn = mods.home.playingNow(m);
+      check('live H7 no To do once the lineups are locked', !todo.length && !/To do/.test(text(home)));
+      check('live H8 Playing now: your and their players on the pitch, each once with live points; If it ended now once, a link to the Gameweek screen', pn.length === m.tl.playing.length + m.tr.playing.length && n(home, /class="md-pnc /g) === pn.length && pn.every(o => n(home, new RegExp('class="md-pnc (you|them)" data-open="player:' + o.x.code + '"', 'g')) === 1) && countT(home, /If it ended now/g) === 1 && /<a class="md-ien" href="#\/matchday\/gameweek">/.test(home), pn.length + ' on');
+    }
+
+    /* ----- Matchup: pitch (yours, theirs), list ----- */
+    const ST = mods.matchup.ST; ST.open.clear();
+    const views = [['pitch', 'L'], ['pitch', 'R'], ['list', 'L']];
+    for (const [view, side] of views) {
+      ST.view = view; ST.at = i; ST.side = side;
+      const h = mods.matchup.render([String(i)]), t = text(h), tag = st + ' ' + view + (view === 'pitch' ? ' ' + side : '');
+      const head = (h.match(/<header class="k-mh[^]*?<\/header>/) || [''])[0];
+      if (st === 'pre') check(tag + ' M1 the projected score once, in the header', count(h, pjPair) === 1 && count(head, pjPair) === 1 && pj.every(x => count(h, x) === each(x)), pjPair + ' x' + count(h, pjPair) + ', ' + pj.map(x => x + ' x' + count(h, x)).join(', '));
+      else check(tag + ' M1 the live score once, the projection once a side, players to play once a side, all in the header', count(head, sc) === 1 && n(h, /class="k-mh-s"/g) === 1 && pj.every(x => count(h, x) === each(x)) && countT(h, /\d+ to play/g) === 2 && countT(head, /\d+ to play/g) === 2, sc + ', ' + pj.map(x => x + ' x' + count(h, x)).join(', ') + ', to play x' + countT(h, /\d+ to play/g));
+      check(tag + ' M2 one win chance (two figures, the bar and the draw, small), in the header', n(noPin(h), /class="k-mh-w"/g) === 1 && countT(h, /draw \d+%/g) === 1 && /class="k-mh-d">draw <span class="n">\d+%/.test(head));
+      { const FN = A.g('FIRSTOF'); check(tag + ' M3a the header names each team in full with its manager under it (Parker, 4 Dec)', [m.L, m.R].every(t => head.includes('<b>' + mods.ui.esc(t) + '</b>') && head.includes('<span class="sub">' + mods.ui.esc(FN(t)))), [m.L, m.R].join(' v ')); }
+      check(tag + ' M3 a FormStrip under each team name in the header; no W-D-L line', strips(head) === 2 && formOk(head, [m.L, m.R]) && !/W-D-L/.test(t) && !/\b\d+-\d+-\d+\b/.test(text(h.replace(/<div class="md-pk">[^]*?<\/div>/, ''))), String(strips(head)));
+      check(tag + ' M4 arrows and "' + (i + 1) + ' of ' + M.gwFx().length + '" switch matchups; no chip row, no sub-tabs', head.includes('<span class="n">' + (i + 1) + ' of ' + M.gwFx().length + '</span>') && n(head, /data-k-nav="(prev|next)"/g) === 2 && head.includes('href="#/matchday/matchup/' + ((i + 1) % M.gwFx().length) + '" data-k-nav="next"') && !/md-fxs|data-md-tab/.test(h));
+      { const body = text(h.replace(/<button class="fc [^]*?<\/button>/g, ' ')); check(tag + ' M5 the deadline and the state are the pill\'s alone (a card\'s own bubble label aside)', !stateWords.test(body), (body.match(stateWords) || [''])[0]); }
+      if (view === 'pitch') {
+        const T = side === 'L' ? m.tl : m.tr, O = side === 'L' ? m.tr : m.tl, pitch = block(h, 'md-pitch');
+        const on = (h.match(/data-md-side="(L|R)" aria-selected="true"/) || [])[1];
+        check(tag + ' M6 one XI at a time: ' + (side === 'L' ? 'yours' : 'theirs') + ', every starter once, nobody from the other side', on === side && n(pitch, /class="md-tk"/g) === T.players.length && T.players.every(x => n(pitch, new RegExp('data-open="player:' + x.code + '"', 'g')) === 1) && !O.players.some(x => pitch.includes('data-open="player:' + x.code + '"')), on + ' ' + n(pitch, /class="md-tk"/g));
+        const chips = T.players.map(x => ({ x, c: mods.matchup.chip(x), role: F.playerRole(x.code) }));
+        const words = ['ROTATION', 'FRINGE', 'DOUBT', 'OUT', 'STARTER'], played = chips.filter(o => !o.x.blank);
+        const oppOk = o => { const f = o.x.fx, oc = o.x.club === f.Home ? f.Away : f.Home; return o.c.html.includes('class="sk-cb') && o.c.html.includes('<em>' + oc + '</em>') && new RegExp('<b>' + oc + '(&nbsp;|\\s|\\u00a0)\\((H|A)\\)</b>').test(o.c.html); };
+        check(tag + ' M7 the chip under a card: the opponent club\'s badge and code with home or away, never a role word or a kick-off time (Parker, 4 Dec)', played.every(o => oppOk(o) && pitch.includes(o.c.html)) && !words.some(w => new RegExp('class="md-sl[^"]*"[^>]*>[^]*?' + w + '[^]*?</span></span>').test(played.map(o => o.c.html).join(''))) && !played.some(o => /\d(am|pm)/.test(o.c.html)), played.length + ' chips ' + JSON.stringify(played.slice(0,2).map(o => o.c.html)).slice(0, 600) + ' ' + played.map(o => [oppOk(o), pitch.includes(o.c.html)].join('/')).join(','));
+        if (st === 'live') {
+          const done = chips.filter(o => o.x.finished), on2 = chips.filter(o => o.x.live && o.x.st === 'live');
+          check(tag + ' M8 live chips: FT for a finished match, the minute for one in play, event marks drawn as SVG', done.every(o => /<b>FT<\/b>/.test(o.c.html)) && on2.every(o => /class="md-sl lv">[^]*<span class="md-sl-t"><b>\d+’<\/b>/.test(o.c.html)) && chips.every(o => { const ev = M.events(o.x); return !ev || !(ev.g || ev.a || ev.cs || ev.b) || /<svg class="k-e /.test(o.c.html); }), done.length + ' finished, ' + on2.length + ' on');
+        }
+      } else {
+        const listH = block(h, 'md-list'), all = m.tl.players.concat(m.tr.players);
+        check(tag + ' M6 the List: both XIs side by side, every starter once', all.every(x => n(listH, new RegExp('data-open="player:' + x.code + '"', 'g')) === 1) && n(listH, /class="k-pc( r)?" data-open/g) === all.length);
+        const cells = listH.split('<div class="k-pc').slice(1);
+        const cellOf = x => cells.find(c => c.includes('data-open="player:' + x.code + '"')) || '';
+        check(tag + ' M7 every List row carries the RoleTag playerRole gives (exceptions only: a starter carries none) and the last-five chips of playerForm(code, 5)', all.every(x => { const r = F.playerRole(x.code), f = F.playerForm(x.code, 5), c = cellOf(x); return (!r || (r.key === 'starter' ? !c.includes('class="k-rt ') : c.includes('">' + K.roleWord(r) + '</span>'))) && (!f.gws.length || c.includes('aria-label="Last ' + f.gws.length + ': ' + f.gws.map(g => g.played ? g.pts : 'did not play').join(', ') + '"')); }));
+      }
+      const inf = block(h, 'md-if'), a = F.inForm(m.tl.xi.map(p => p.Code), { n: 5, limit: 3 }), b = F.inForm(m.tr.xi.map(p => p.Code), { n: 5, limit: 3 });
+      const order = (h.match(/data-open="player:(\d+)"/g) || []);
+      const infCodes = (inf.match(/data-open="player:(\d+)"/g) || []).map(s => s.replace(/\D/g, ''));
+      check(tag + ' M9 In form, below the fixtures: the top three of each side by points in their last five (inForm), each with RoleTag, chips and total', h.indexOf('class="md-fxl"') > 0 && h.indexOf('class="md-fxl"') < h.indexOf('class="md-if"') && infCodes.join() === a.map((o, k) => [o.code, b[k] && b[k].code]).flat().filter(Boolean).join() && a.concat(b).every(o => inf.includes('<b class="n">' + o.pts + '</b>')) && n(inf, /class="k-rt /g) === a.concat(b).filter(o => { const r = F.playerRole(o.code); return r && r.key !== 'starter'; }).length && n(inf, /class="k-fc sm"/g) === a.length + b.length, a.concat(b).map(o => o.name + ' ' + o.pts).join(', '));
+      const bench = block(h, 'md-bench'), bn = m.tl.bench.concat(m.tr.bench);
+      check(tag + ' M10 the bench: every bench player once, with RoleTag and chips; the fixtures block pairs players by Premier League match', bn.every(p => n(bench, new RegExp('data-open="player:' + p.Code + '"', 'g')) === 1) && n(h, /class="md-fxb"/g) === mods.matchup.sharedFixtures(m).length && n(bench, /class="k-rt /g) === bn.filter(p => { const r = F.playerRole(p.Code); return r && r.key !== 'starter'; }).length);
+      check(tag + ' M11 the series once, under Head to head', countT(h, /leads the series|The series is level|First ever meeting/g) === 1 && h.indexOf('Head to head') < h.indexOf('leads the series'));
+    }
+    /* the folded numbers: what the header's figures are made of, and the bonus the review could not trace */
+    ST.view = 'pitch'; ST.side = 'L'; ST.open.add('why');
+    const open = mods.matchup.render([String(i)]), stats = open.slice(open.indexOf('class="md-stats'));
+    if (st === 'pre') check('pre M12 "Why ' + Math.max(m.win.l, m.win.r) + '%" opens to the projection by line and by source; the totals stay in the header', countT(open, new RegExp('Why ' + Math.max(m.win.l, m.win.r) + '%', 'g')) === 1 && /Projected points by line/.test(stats) && /Projected points from/.test(stats) && count(open, pjPair) === 1 && n(stats, /class="k-cr"/g) === 15);
+    else {
+      const val = lab => { const r = new RegExp('<div class="k-cr"><b class="n[^"]*">([\\d.]+)</b><div class="k-cr-m"><span>' + esc(lab) + '</span>[^]*?<b class="n[^"]*">([\\d.]+)</b></div>').exec(stats); return r ? [+r[1], +r[2]] : null; };
+      const pb = val('Points before bonus'), bo = val('Bonus') || val('Bonus, provisional');
+      check('live M12 Match stats traces the header: points before bonus plus bonus is the score, each side (the review\'s 18 v 17)', !!pb && !!bo && pb[0] + bo[0] === m.sl && pb[1] + bo[1] === m.sr && /xP so far/.test(stats), JSON.stringify({ pb, bo, score: [m.sl, m.sr] }));
+      check('live M13 Still to come: the points to come once a side on the bars, then the biggest still to kick off as player rows', n(open, /class="md-sb /g) === 2 && [m.tl.split.rem, m.tr.split.rem].every(v => open.includes('<b class="n">+' + f1(Math.max(0, v)) + '</b>')) && n(block(open, 'md-tc'), /class="k-pr"/g) === Math.min(3, m.tl.toPlay.concat(m.tr.toPlay).filter(x => !x.blank).length));
+    }
+    ST.open.clear();
+    /* a matchup you are not in: the home side first, the bar by favourite */
+    const o = others[0]; ST.at = -1;
+    const oh = mods.matchup.render([String(o.i)]);
+    check(st + ' M14 a matchup without you: the home side on the left and on the pitch first, the bar favourite v other, no accent edge', o.L === o.f.Home && ST.side === 'L' && /<header class="k-mh" id="md-mh">/.test(oh) && /class="k-wb" aria-hidden="true"><i class="(hi|lo)"/.test(oh) && !/class="(you|them)"/.test(oh) && block(oh, 'md-pitch').includes('data-open="player:' + o.tl.players[0].code + '"'));
+
+    /* ----- the Gameweek screen ----- */
+    const gw = mods.gameweek.render([]), rows = gw.match(/<a class="k-mr[^]*?<\/a>/g) || [];
+    check(st + ' G1 all the matchups as compact rows, yours first, each with its score once and a FormStrip a side', rows.length === M.gwFx().length && /class="k-mr mine"/.test(rows[0]) && strips(gw) === TEAMS.length && formOk(gw, TEAMS) && (st === 'pre' ? count(gw, pjPair) === 1 : count(rows[0], sc) === 1 && countT(rows[0], /\d+ to play/g) === 2));
+    check(st + ' G2 one win bar a row, no draw figure, no state word in the page body', n(gw, /class="k-wb"/g) === M.gwFx().map((f, k) => M.mx(k)).filter(x => x.win).length && !/draw \d+%/.test(text(gw)) && !/DEADLINE|Deadline|LOCKED|PROJECTED|FULL TIME/.test(text(gw)));
+    check(st + ' G3 a pager: the gameweek before, this one, the next', gw.includes('href="#/matchday/gameweek/' + (D.gw - 1) + '"') && gw.includes('<b class="k-pg-c">Gameweek ' + D.gw + '</b>') && gw.includes('href="#/matchday/gameweek/' + (D.gw + 1) + '"'));
+    check(st + ' G4 one line under the rows: ' + (st === 'pre' ? 'the kick-off window' : 'what is live, finished and to come'), n(gw, /class="md-gwl"/g) === 1 && (st === 'pre' ? /Kick-offs <b>/.test(gw) : /<b class="n">\d+<\/b> live/.test(gw)), text((gw.match(/<div class="md-gwl">[^]*?<\/div>/) || [''])[0]));
+    check(st + ' G5 every Premier League fixture once, your players named under yours', n(gw, /class="md-pr/g) === M.gwCf().length && /class="md-plm me"/.test(gw));
+    if (st === 'live') check('live G6 If it ended now: one compact table, every team once, on the Gameweek screen alone', n(gw, /class="md-tr[ "]/g) === TEAMS.length && countT(gw, /If it ended now/g) === 1 && !/md-tbl/.test(open));
+    else check('pre G6 no table before kick-off', !/If it ended now/.test(text(gw)));
+    mods.gameweek.PLS.all = true;
+    const gwAll = mods.gameweek.render([]); mods.gameweek.PLS.all = false;
+    const mineRows = (gwAll.match(/<div class="md-plx">[^]*?(?=<div class="md-pr|<div class="md-day|$)/g) || []);
+    check(st + ' G7 opened, a fixture lists its league players as rows with RoleTag and chips, yours first', mineRows.length === M.gwCf().length && n(gwAll, /class="k-pr( bn)?" data-open/g) > 20 && mineRows.every(b => { const teams = (b.match(/aria-label="([^"]+) crest"/g) || []); const k = teams.findIndex(x => x.includes(TEAM)); return k <= 0; }));
+    const past = mods.gameweek.render([String(D.gw - 1)]), next = mods.gameweek.render([String(D.gw + 1)]);
+    const fxOf = g => D.fx.filter(f => +f.GW === g);
+    check(st + ' G8 the gameweek before: the results as rows (the loser quiet), FormStrips, the top score; no win bar', n(past, /<div class="k-mr/g) === fxOf(D.gw - 1).length && strips(past) === TEAMS.length && fxOf(D.gw - 1).every(f => count(past, f['Home pts'] + '-' + f['Away pts']) + count(past, f['Away pts'] + '-' + f['Home pts']) >= 1) && /Top score <b class="n">\d+<\/b>/.test(past) && !/class="k-wb"/.test(past) && /class="lo"/.test(past));
+    check(st + ' G9 the next gameweek: its matchups with projections, FormStrips and its own deadline', n(next, /<div class="k-mr/g) === fxOf(D.gw + 1).length && strips(next) === TEAMS.length && /Deadline <b>/.test(next) && n(next, /<em>proj<\/em>/g) === fxOf(D.gw + 1).length);
+    check(st + ' G10 an address out of range shows this gameweek', mods.gameweek.gwOf(['99']) === D.gw && mods.gameweek.gwOf(['0']) === D.gw && mods.gameweek.gwOf([]) === D.gw);
+
+    /* ----- the old addresses (src/main.js parse, with the page's own subs and alias) ----- */
+    if (st === 'pre') {
+      const P = mods.matchday.default, subs = P.subs.map(s => s.id);
+      const parse = h => { const parts = h.replace(/^#\/?/, '').split('/').filter(Boolean); let sub = parts[1] ? (P.alias && P.alias[parts[1]]) || parts[1] : ''; if (!sub || !subs.includes(sub)) sub = subs[0]; return { sub, args: parts.slice(2) }; };
+      const want = { '#/matchday': 'home', '#/matchday/overview': 'home', '#/matchday/home': 'home', '#/matchday/matchup': 'matchup', '#/matchday/matchup/2': 'matchup', '#/matchday/all': 'gameweek', '#/matchday/pl': 'gameweek', '#/matchday/week': 'gameweek', '#/matchday/gameweek/13': 'gameweek', '#/matchday/nonsense': 'home' };
+      const got = Object.keys(want).map(h => h + ' -> ' + parse(h).sub);
+      check('R1 every old address lands: overview is Home, all, pl and week are the Gameweek screen, matchup/N is the Matchup page', Object.keys(want).every(h => parse(h).sub === want[h]) && subs.join() === 'home,matchup,gameweek', got.join(', '));
+      check('R2 each address draws its screen without an error', Object.keys(want).every(h => { const r = parse(h), html = P.render(r.sub, r.args); return !/class="err"/.test(html) && html.includes('<div class="md md-' + r.sub + '">') && /class="phead k-bar/.test(html); }) && mods.matchup.index(['2']) === 2 && mods.matchup.index([]) === i && mods.matchup.index(['9']) === i);
+      const links = [];
+      const walk = d => fs.readdirSync(d).forEach(f => { const p = path.join(d, f); if (fs.statSync(p).isDirectory()) walk(p); else if (/\.js$/.test(f)) (fs.readFileSync(p, 'utf8').match(/#\/matchday[\/\w]*/g) || []).forEach(l => links.push(l)); });
+      walk(path.join(MW, 'src'));
+      const bad = [...new Set(links)].filter(l => { const r = parse(l); const raw = l.replace(/^#\/?/, '').split('/')[1]; return raw && !(subs.includes(raw) || (P.alias && P.alias[raw])); });
+      check('R3 every link into Matchday in the app (' + [...new Set(links)].length + ' addresses: the Feed, the Team pages, the League, the sheets) names a screen that exists', bad.length === 0 && links.length > 10, [...new Set(links)].join(' '));
+      check('R4 pushed pages carry a back arrow to Home and no search button; Home carries the gameweek as its title', /class="k-back" href="#\/matchday\/home"/.test(P.render('matchup', [])) && !/data-open="search"/.test(P.render('gameweek', [])) && P.render('home', []).includes('<h1 class="pt-t">GW' + D.gw + '</h1>') && /data-open="search"/.test(P.render('home', [])));
+    }
+  }
+
+  /* ----- the other states of the week: locked, full time provisional, final ----- */
+  console.log('--- the other states');
+  for (const [st, word] of [['locked', 'LOCKED'], ['prov', 'PROVISIONAL'], ['final', 'FINAL']]) {
+    const state = S[st](TABS), A = await boot(state), { mods, D } = A, M = mods.model, P = mods.matchday.default, i = M.youIndex(), m = M.mx(i);
+    const pages = [P.render('home', []), P.render('matchup', [String(i)]), P.render('gameweek', [])];
+    mods.matchup.ST.view = 'list'; pages.push(P.render('matchup', [String(i)])); mods.matchup.ST.view = 'pitch';
+    check(st + ' S1 the three screens draw, the pill says ' + word + ' and nothing else on the page does', pages.every(h => !/class="err"/.test(h) && n(h, new RegExp('>(GW' + D.gw + ' )?' + word + '<', 'g')) === 1 && n(text(h), new RegExp(word, 'gi')) === 1 + (st === 'prov' ? n(text(h), /Provisional until FPL confirms|Bonus, provisional/g) : 0)), m.ph + ' ' + pages.map(h => n(text(h), new RegExp(word, 'gi'))).join(','));
+    if (st === 'locked') check('locked S2 the projection and the win chance stay in the header; no To do, no live blocks', m.ph === 'locked' && count(pages[1], M.f1(m.tl.proj) + '-' + M.f1(m.tr.proj)) === 1 && n(noPin(pages[1]), /class="k-mh-w"/g) === 1 && !/To do|Playing now|If it ended now/.test(text(pages[0])));
+    else check(st + ' S2 full time: the score once in the header with the loser quiet, no win chance, no players to play; a FormStrip a team on Home', m.final && count((pages[1].match(/<header class="k-mh[^]*?<\/header>/) || [''])[0], m.sl + '-' + m.sr) === 1 && (m.sl === m.sr || /class="lo"/.test(pages[1])) && !/class="k-wb"/.test(noPin(pages[1]).split('Head to head')[0]) && !/to play/.test(text(pages[1])) && strips(pages[0]) === Object.keys(A.g('TEAMS')).length, m.sl + '-' + m.sr);
+  }
+
+  console.log(fails ? fails + ' FAILED' : 'ALL PASS');
+  process.exit(fails ? 1 : 0);
+})().catch(e => { console.error(e); console.log('FAILED'); process.exit(1); });

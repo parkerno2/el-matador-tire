@@ -28,7 +28,7 @@ function resultsFull(team) {
   return results(team).map(r => Object.assign({}, r, { pos: posAt(r.g)[team], xp: agg[r.g] ? agg[r.g].x : null }));
 }
 /* you are always the blue one, your opponent grey; a game without you reads light grey v dim grey */
-function sides(team, opp) { const me = UI.you(); return team === me ? ['var(--you)', 'var(--opp)'] : opp === me ? ['var(--opp)', 'var(--you)'] : ['var(--opp)', 'var(--tx3)']; }
+function sides(team, opp) { const me = UI.you(); return team === me ? ['var(--bar-you)', 'var(--bar-them)'] : opp === me ? ['var(--bar-them)', 'var(--bar-you)'] : ['var(--bar-hi)', 'var(--bar-lo)']; }   /* the win bar tokens of 01-tokens.css: today's blue and greys, a palette's own */
 const shortName = t => UI.short(t);
 function titleTxt(team) {
   if (!K.titleReady()) return UI.waitN();

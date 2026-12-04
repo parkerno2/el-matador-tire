@@ -17,8 +17,9 @@ function seriesText(r) {
 function card(r, me) {
   const s = seriesText(r), tot = r.aw + r.bw + r.dr;
   /* in a comparison you are blue and they are grey; a neutral pair reads lilac against grey */
-  const aCol = r.a === me ? 'var(--you)' : 'var(--p300)', bCol = r.b === me ? 'var(--you)' : 'var(--opp)';
-  const ca = r.b === me ? 'var(--opp)' : aCol;
+  /* (the bar tokens of 01-tokens.css; --pal-hi and --pal-lo exist only in a trial palette, where a neutral pair reads bright against dim) */
+  const aCol = r.a === me ? 'var(--bar-you)' : 'var(--pal-hi,var(--p300))', bCol = r.b === me ? 'var(--bar-you)' : r.a === me ? 'var(--bar-them)' : 'var(--pal-lo,var(--opp))';
+  const ca = r.b === me ? 'var(--bar-them)' : aCol;
   const side = (t, cls) => '<span class="sd ' + cls + (t === me ? ' me' : '') + '"' + tap(t, t) + '>' + UI.crest(t, 40) + '<b>' + esc(t) + '</b><span>' + esc(UI.first(t)) + '</span></span>';
   const bar = tot ? '<div class="srb" role="img" aria-label="All-time: ' + esc(UI.first(r.a)) + ' ' + r.aw + ' wins, ' + esc(UI.first(r.b)) + ' ' + r.bw + ' wins, ' + r.dr + ' drawn">'
     + '<i style="flex:' + r.aw + ';background:' + ca + '"></i>' + (r.dr ? '<i style="flex:' + r.dr + ';background:var(--line)"></i>' : '') + '<i style="flex:' + r.bw + ';background:' + bCol + '"></i></div>'

@@ -315,12 +315,18 @@ export function dangerMan(team) {
   return best ? { opp, f, ...best } : null;
 }
 
-/* ---------- live swing: the win chance before a ball was kicked (locked XIs, pre-match projections) v now ---------- */
+/* ---------- live swing: the win chance before a ball was kicked (locked XIs, pre-match projections) v now, both from the
+   engine's linked model (hpWin; pre: every match still to come) ---------- */
+/* once the deadline has passed the chance before kick-off is fixed, so it is kept for the session: the live re-read every
+   minute would otherwise run the four pre-match simulations again each time */
+const PRE = new Map();
 export function preKick(f) {
-  const side = t => { const xi = ex(t); let mu = 0, v = 0; xi.forEach(p => { const m = hpPlayer(p, D.gw).pts; mu += m; const s = hpSd(m); v += s * s; }); return { mu, sd: Math.sqrt(v) * 1.2 }; };
-  const H = side(f.Home), A = side(f.Away), sd = Math.sqrt(H.sd * H.sd + A.sd * A.sd) || 1, diff = H.mu - A.mu;
-  const h = 1 - hpNorm((.5 - diff) / sd), a = hpNorm((-.5 - diff) / sd), d = Math.max(0, 1 - h - a);
-  return { ...mpxWinPct({ h, d, a }), muH: H.mu, muA: A.mu };
+  const k = D.dlPassed ? num(f.GW) + '|' + f.Home + '|' + f.Away : '';
+  if (k && PRE.has(k)) return PRE.get(k);
+  const w = hpWin(f, { pre: 1 });
+  const out = { ...mpxWinPct(w), muH: w.muH, muA: w.muA };
+  if (k) PRE.set(k, out);
+  return out;
 }
 
 /* ---------- transactions: waiver runs and free-agent moves ---------- */
