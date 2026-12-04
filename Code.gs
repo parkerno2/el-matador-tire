@@ -1,6 +1,6 @@
 /*******************************************************
  * EL MATADOR TIRE — FPL Draft League 45380 · 2026/27
- * Google Sheet + Apps Script · v3.32 (the feed posts checked: complete, counted, true to the facts, no number jokes) · v3.31 (the Player of the Month month written as text) · v3.30 (the Player of the Month card fills itself) · v3.29 (the feed writer's daily floor) · v3.28 (the Gameweek Show in dry British commentary) · v3.27 (the voicing cap counts per script version) · v3.26 (the Gameweek Show on ElevenLabs v4 Turbo, with audio tags for emotion) · v3.25 (ElevenLabs credits guarded: balance, per-gameweek cap, no retries while out) · v3.24 (the Gameweek Show: only current takes, captions in sync) · v3.23 (the research gets its room and says when it ran out) · v3.22 (the Clubs tab mirrors FPL's difficulty ratings) · v3.21 (per-fixture BPS: provisional bonus in a double gameweek) · v3.20 (the writers and the Claude 5.5 models: no more cut-off replies) · v3.19 (waiver times and order in the sheet) · v3.18 (errors reported by phones) · v3.17 (?health=1 data: the last refresh, the live window) · v3.16 (self-update from the tested release branch) · v3.15 (facts without phones: the Facts bot) · v3.14 (articles publish themselves; live rewrites) · v3.13 (articles write themselves; model chains) · v3.12 (the show writes itself; Code.gs updates itself) · v3.11 (the Gameweek Show: voice clips from ElevenLabs) · v3.10 (the rumour mill; fewer, better AI posts) · v3.9 (the AI writer) · v3.8 (social: quotes, reactions, votes)
+ * Google Sheet + Apps Script · v3.33 (FPL parity data: ICT and the points breakdown, trades, past seasons, app opens) · v3.32 (the feed posts checked: complete, counted, true to the facts, no number jokes) · v3.31 (the Player of the Month month written as text) · v3.30 (the Player of the Month card fills itself) · v3.29 (the feed writer's daily floor) · v3.28 (the Gameweek Show in dry British commentary) · v3.27 (the voicing cap counts per script version) · v3.26 (the Gameweek Show on ElevenLabs v4 Turbo, with audio tags for emotion) · v3.25 (ElevenLabs credits guarded: balance, per-gameweek cap, no retries while out) · v3.24 (the Gameweek Show: only current takes, captions in sync) · v3.23 (the research gets its room and says when it ran out) · v3.22 (the Clubs tab mirrors FPL's difficulty ratings) · v3.21 (per-fixture BPS: provisional bonus in a double gameweek) · v3.20 (the writers and the Claude 5.5 models: no more cut-off replies) · v3.19 (waiver times and order in the sheet) · v3.18 (errors reported by phones) · v3.17 (?health=1 data: the last refresh, the live window) · v3.16 (self-update from the tested release branch) · v3.15 (facts without phones: the Facts bot) · v3.14 (articles publish themselves; live rewrites) · v3.13 (articles write themselves; model chains) · v3.12 (the show writes itself; Code.gs updates itself) · v3.11 (the Gameweek Show: voice clips from ElevenLabs) · v3.10 (the rumour mill; fewer, better AI posts) · v3.9 (the AI writer) · v3.8 (social: quotes, reactions, votes)
  *
  * SETUP (one time):
  *   1. Extensions → Apps Script → paste into Code.gs
@@ -9,6 +9,44 @@
  *   4. Deploy → New deployment → Web app · Execute as Me · Anyone → paste the URL into Specials as Setting `API URL`
  *
  * CHANGELOG
+ * v3.33 · 4 Dec 2026
+ *   The data for the FPL-parity push (Parker, 4 Dec 2026: the app should offer everything the official FPL Draft app
+ *   offers except making trades and setting lineups). New columns go on the end of their tabs and every reader finds a
+ *   column by its name, so nothing that reads the old columns changes.
+ *   1. GW Stats gains I, C, T, ICT (that gameweek's influence, creativity, threat and ICT index from the event live
+ *      stats) and Explain (that gameweek's points breakdown from the event live explain, compact: fixtures joined by ;,
+ *      items within a fixture by , and each item identifier:value:points with FPL's own identifiers, for example
+ *      minutes:90:2,goals_scored:1:4,bonus:3:3;minutes:20:1; blank for a player with no points and no minutes). They
+ *      come after Final, so Final is found by name now (GWSTATS_FINAL), never as the last column. An older tab gains
+ *      the five header names on the next refresh and its rows keep every value (emtGwStatsHead; the sheet is widened
+ *      first when it has fewer columns). The draft feed's line is used, and the classic feed's (mapped by code) for a
+ *      player whose draft line lacks the ICT stats or the explain; the classic live overlay now carries the explain of
+ *      the line it takes. A finished gameweek written before this version is filled in place: its event live is read
+ *      again and only the five new cells of its rows are written, newest gameweek first, at most EMT_GWX_PER_RUN (2)
+ *      gameweeks a run and EMT_GWX_TRIES (3) tries a gameweek (EMT_GWSTATS_FILL counts them).
+ *   2. Players gains I, C, T, ICT and ICT rank (season totals and FPL's ict_index_rank), from the draft bootstrap,
+ *      else the classic one, by code.
+ *   3. Transactions carries the league's trades (draft/league/<id>/trades): one row a trade, Type Trade, Team the
+ *      team that proposed it, In and Out the players it received and gave (joined by a comma and a space), Result
+ *      FPL's state in words (Accepted, also for a processed trade; Rejected, Withdrawn, Expired, Vetoed, Invalid;
+ *      Pending for an open offer), When (UTC) the response time, else the offer time. The tab is rewritten whole each
+ *      run as before, so a trade is never written twice; when the trades feed fails the trade rows already in the tab
+ *      are kept. The waiver and free-agent rows are unchanged.
+ *   4. Three web app actions, no login needed for the first two (nothing personal in them):
+ *      past  { code }: the player's earlier seasons from the classic element-summary history_past, newest first, as
+ *            { ok, code, seasons: [{ season, pts, mins, starts, g, a, cs, gc, xg, xa, bonus, bps, ict }] }; an unknown
+ *            player answers seasons []. The player code maps to the classic id through the classic bootstrap (cached
+ *            6 hours, refreshed by every refresh); each answer is cached 6 hours (CacheService's ceiling); at most
+ *            EMT_PAST_RATE (120) reads from FPL every 10 minutes, all phones together.
+ *      hit   { gw }: one app open for that gameweek, counted in the hidden Usage tab (GW, Opens, First (UTC),
+ *            Last (UTC)) under a lock. Nothing else is read or kept: no team, no device, no address. A gameweek that is
+ *            not a whole number from 1 to 38 is refused; at most EMT_HIT_RATE (300) opens are counted every 10 minutes.
+ *      usage { team, token }: the commissioner's (EMT_COMMISH, Cold Palmers) read of the Usage tab, { ok, rows: [{ gw,
+ *            opens }] } newest gameweek first; anyone else gets { ok: false, error: 'commissioner only' }.
+ *   5. The Supabase parity report sets aside the Sheet's trade rows while Supabase has none (its ingest does not read
+ *      trades), lists them and does not count them; the new columns are Sheet-only columns it already lists without
+ *      counting, and it never reads the Usage tab.
+ *   No new setup and no new permissions (the same FPL hosts, the same lock and cache services).
  * v3.32 · 11 Oct 2026
  *   The feed posts are checked before they are kept (P1, the polish pass; Parker, 11 Oct 2026, after the release-readiness
  *   review of the demo's Feed: "Still agreed on the feed too"). The demo showed a voice post cut off mid-word ("Waivers
@@ -607,7 +645,7 @@ function refreshCore() {
     var idToCode = {};
     cboot.elements.forEach(function (e) {
       idToCode[e.id] = e.code; classicIdToCode[e.id] = e.code; cByCode[e.code] = { dream: false };
-      classicByCode[e.code] = { ep_this: e.ep_this, ep_next: e.ep_next };
+      classicByCode[e.code] = { ep_this: e.ep_this, ep_next: e.ep_next, influence: e.influence, creativity: e.creativity, threat: e.threat, ict_index: e.ict_index, ict_index_rank: e.ict_index_rank };   /* v3.33: + the season's ICT for Players */
     });
     cboot.teams.forEach(function (t) { clubCodes[t.short_name] = t.code; classicTeams[t.short_name] = t; }); // v3.6: t carries strength_*
     var lastDone = null;
@@ -622,6 +660,8 @@ function refreshCore() {
       } catch (e) { Logger.log('Dream team fetch failed: ' + e); }
     }
   } catch (e) { Logger.log('Classic bootstrap failed: ' + e); }
+  EMT_FPL_RUN = { ids: classicIdToCode, live: {} };   /* v3.33: this run's classic id map and classic live feeds, for GW Stats' I, C, T, ICT and Explain */
+  emtClassicIdsPut(classicIdToCode);                  /* v3.33: the code to classic id map for the past action */
 
   // current gameweek + live per-player points
   var evs = boot.events.data || boot.events, curEv = null;
@@ -694,8 +734,9 @@ function mergeClassicLive(gwLive, boot, gw, classicIdToCode) {
   if (!classicIdToCode || !Object.keys(classicIdToCode).length) return gwLive;
   var cl = getUrl(CLASSIC + 'event/' + gw + '/live/');
   if (!cl || !cl.elements || !cl.elements.length) return gwLive;
-  var byCode = {};
-  cl.elements.forEach(function (e) { var c = classicIdToCode[e.id]; if (c) byCode[c] = e.stats || null; });
+  var byCode = {}, exByCode = {}, full = {};
+  cl.elements.forEach(function (e) { var c = classicIdToCode[e.id]; if (c) { byCode[c] = e.stats || null; exByCode[c] = e.explain; full[String(c)] = { stats: e.stats || {}, explain: e.explain }; } });
+  if (EMT_FPL_RUN && EMT_FPL_RUN.live) EMT_FPL_RUN.live[String(gw)] = full;   /* v3.33: kept for this run's GW Stats, no second fetch */
   if (!gwLive || !gwLive.elements) gwLive = { elements: {} };
   var used = 0, seen = 0;
   boot.elements.forEach(function (p) {
@@ -705,8 +746,9 @@ function mergeClassicLive(gwLive, boot, gw, classicIdToCode) {
     var dm = ds.minutes || 0, cm = cs.minutes || 0;
     var fresher = cm > dm || (cm === dm && cm > 0 && (cs.bonus || 0) > (ds.bonus || 0));
     if (!fresher) return;
-    if (!d) gwLive.elements[p.id] = { stats: cs, explain: [] };
-    else d.stats = cs;
+    var cx = Array.isArray(exByCode[p.code]) ? exByCode[p.code] : null;   /* v3.33: the explain of the line taken, for GW Stats' Explain */
+    if (!d) gwLive.elements[p.id] = { stats: cs, explain: cx || [] };
+    else { d.stats = cs; if (cx) d.explain = cx; }
     used++;
   });
   Logger.log('Classic live overlay GW' + gw + ': ' + used + ' of ' + seen + ' player lines taken from the classic feed');
@@ -751,12 +793,22 @@ function writePredictions(ss, boot, classicByCode) {
 /* ---------- Players: the full FPL universe with ownership (rewritten each run) ----
    Every active element, Owner = team name or FREE. Feeds club view ("who on
    Arsenal does everyone have"), player search, and the free-agent pool. App
-   joins FC27 tab on Code for card ratings of unowned players. */
+   joins FC27 tab on Code for card ratings of unowned players.
+   v3.33: + I, C, T, ICT and ICT rank on the end (the season's influence, creativity, threat, ICT index and FPL's
+   ict_index_rank), from the draft bootstrap element, else the classic one (same code); blank when neither has it. */
+var PLAYERS_ICT = [['I', 'influence'], ['C', 'creativity'], ['T', 'threat'], ['ICT', 'ict_index'], ['ICT rank', 'ict_index_rank']];
+function emtPlayerIct(e, c) {
+  var has = function (o, k) { return !!o && o[k] !== undefined && o[k] !== null && o[k] !== ''; };
+  return PLAYERS_ICT.map(function (f) {
+    var v = has(e, f[1]) ? e[f[1]] : has(c, f[1]) ? c[f[1]] : null, n = v === null ? NaN : parseFloat(v);
+    return isNaN(n) ? '' : f[1] === 'ict_index_rank' ? Math.round(n) : n;
+  });
+}
 function writePlayers(ss, boot, ownerByEl, classicByCode) {
   var clubs = {}; boot.teams.forEach(function (t) { clubs[t.id] = t.short_name; });
   var natMap = getNationMap(boot.elements.map(function (e) { return String(e.code); }));
   var HEAD = ['Code', 'Player', 'Pos', 'Club', 'Owner', 'Status', 'News', 'Draft rank',
-    'Season pts', 'Mins', 'Form', 'xGI', 'EP next', 'Proj', 'Nation', 'Full name'];
+    'Season pts', 'Mins', 'Form', 'xGI', 'EP next', 'Proj', 'Nation', 'Full name'].concat(PLAYERS_ICT.map(function (f) { return f[0]; }));
   var rows = boot.elements.map(function (e) {
     var c = classicByCode[e.code] || {};
     return [e.code, e.web_name, POS[e.element_type] || '?', clubs[e.team] || '?',
@@ -765,7 +817,7 @@ function writePlayers(ss, boot, ownerByEl, classicByCode) {
       parseFloat(e.expected_goal_involvements || 0),
       c.ep_next != null ? parseFloat(c.ep_next) : '', projPoints(e, clubs[e.team]),
       natMap[String(e.code)] || '',
-      ((e.first_name || '') + ' ' + (e.second_name || '')).trim()];
+      ((e.first_name || '') + ' ' + (e.second_name || '')).trim()].concat(emtPlayerIct(e, c));
   });
   var sh = ss.getSheetByName('Players') || ss.insertSheet('Players');
   sh.clearContents();
@@ -780,26 +832,156 @@ function writePlayers(ss, boot, ownerByEl, classicByCode) {
    endpoint persists for finished GWs, and any finished GW missing a Final block
    is fetched automatically. Feeds: xP (post-GW expected points), player points
    breakdown, luck leaderboard, free-agent scouting. Raw ingredients only — all
-   xP math (position multipliers, Poisson clean sheets) lives in the app. */
+   xP math (position multipliers, Poisson clean sheets) lives in the app.
+   v3.33: + I, C, T, ICT and Explain after Final (the gameweek's influence, creativity, threat, ICT index and the
+   points breakdown, emtExplainStr), so Final is found by name (GWSTATS_FINAL). An older tab gains the header names
+   and keeps its rows; a finished gameweek written before v3.33 is filled in place, a few a run (emtGwxBackfill). */
 var GWSTATS_HEAD = ['GW', 'Code', 'Player', 'Pos', 'Club', 'Owner', 'Mins', 'Pts',
   'G', 'A', 'CS', 'GC', 'OG', 'PS', 'PM', 'YC', 'RC', 'Saves', 'Bonus', 'BPS',
-  'DefCon', 'xG', 'xA', 'xGC', 'Starts', 'Final'];
+  'DefCon', 'xG', 'xA', 'xGC', 'Starts', 'Final', 'I', 'C', 'T', 'ICT', 'Explain'];
+var GWSTATS_FINAL = GWSTATS_HEAD.indexOf('Final');   /* v3.33: the Final sentinel by name, no longer the last column */
+var GWSTATS_X = GWSTATS_HEAD.indexOf('I');           /* v3.33: the first of the five columns after Final */
+var GWSTATS_XN = GWSTATS_HEAD.length - GWSTATS_X;
+var GWSTATS_ICT = GWSTATS_HEAD.indexOf('ICT');
+var EMT_GWX_PER_RUN = 2;                             /* v3.33: finished gameweeks filled in place per run (each one event live read, two at most) */
+var EMT_GWX_TRIES = 3;                               /* v3.33: tries a gameweek gets (EMT_GWSTATS_FILL counts them) */
+var EMT_FPL_RUN = {};                                /* v3.33: this execution's memo: ids (classic id to code) and live (the classic event live by gameweek) */
+
+/* the sheet has at least n columns (a new sheet has 26; GW Stats needs 31) */
+function emtSheetCols(sh, n) {
+  try { var m = sh.getMaxColumns(); if (m < n) sh.insertColumnsAfter(m, n - m); } catch (e) { }
+}
+/* GW Stats' header: a new tab gets it, an older one gains the names after Final; the rows are never touched */
+function emtGwStatsHead(sh) {
+  emtSheetCols(sh, GWSTATS_HEAD.length);
+  if (sh.getLastRow() < 1) { sh.getRange(1, 1, 1, GWSTATS_HEAD.length).setValues([GWSTATS_HEAD]); return 'new'; }
+  var have = sh.getRange(1, 1, 1, GWSTATS_HEAD.length).getValues()[0].map(function (v) { return String(v); });
+  if (have.join('|') === GWSTATS_HEAD.join('|')) return 'ok';
+  if (have.slice(0, GWSTATS_X).join('|') === GWSTATS_HEAD.slice(0, GWSTATS_X).join('|')) {
+    sh.getRange(1, GWSTATS_X + 1, 1, GWSTATS_XN).setValues([GWSTATS_HEAD.slice(GWSTATS_X)]);
+    Logger.log('GW Stats: the header gained ' + GWSTATS_HEAD.slice(GWSTATS_X).join(', ') + '; the rows are unchanged');
+    return 'migrated';
+  }
+  sh.getRange(1, 1, 1, GWSTATS_HEAD.length).setValues([GWSTATS_HEAD]);
+  Logger.log('GW Stats: the header was not the one this code writes (' + have.slice(0, 6).join(', ') + ' ...); rewritten');
+  return 'rewritten';
+}
+
+/* v3.33 · a player's gameweek points breakdown from the event live explain, as one compact string: fixtures joined by
+   ';', items within a fixture by ',', each item identifier:value:points with FPL's own identifiers. Both shapes:
+   classic [{ fixture, stats: [{ identifier, points, value }] }] and draft [[[{ stat, points, value, name }], fixture]].
+   An item without an identifier or numbers is skipped, a fixture without items too; never throws. */
+function emtExplainStr(explain) {
+  var num = function (v) { if (v === null || v === undefined || v === '' || typeof v === 'boolean') return ''; var n = Number(v); return isNaN(n) ? '' : String(n); };
+  var fx = [];
+  (Array.isArray(explain) ? explain : []).forEach(function (f) {
+    var items = Array.isArray(f) ? (f.filter(Array.isArray)[0] || []) : (f && typeof f === 'object' ? (f.stats || f.explain || []) : []);
+    var parts = [];
+    (Array.isArray(items) ? items : []).forEach(function (it) {
+      if (!it || typeof it !== 'object') return;
+      var id = String(it.identifier || it.stat || it.s || '').replace(/[^A-Za-z0-9_]/g, '');
+      var v = num(it.value), pt = num(it.points);
+      if (!id || (v === '' && pt === '')) return;
+      parts.push(id + ':' + (v === '' ? '0' : v) + ':' + (pt === '' ? '0' : pt));
+    });
+    if (parts.length) fx.push(parts.join(','));
+  });
+  return fx.join(';');
+}
+function emtGwxHasIct(st) {
+  return !!st && ['influence', 'creativity', 'threat', 'ict_index'].some(function (k) { return st[k] !== undefined && st[k] !== null && st[k] !== ''; });
+}
+/* the five cells after Final for one player: I, C, T, ICT from ict (a stats line that carries them, else blank) and
+   Explain, blank when the player's own line (st) has no points and no minutes */
+function emtGwxCells(st, ict, explain) {
+  st = st || {};
+  var n = function (k) { if (!ict || ict[k] === undefined || ict[k] === null || ict[k] === '') return ''; var x = parseFloat(ict[k]); return isNaN(x) ? '' : x; };
+  var quiet = !(Number(st.total_points) || 0) && !(Number(st.minutes) || 0);
+  return [n('influence'), n('creativity'), n('threat'), n('ict_index'), quiet ? '' : emtExplainStr(explain)];
+}
+/* the classic event live of gameweek gw by player code ({ stats, explain }), read once a run (the overlay's read is
+   reused); null when the classic id map is missing or the read fails */
+function emtClassicLive(gw) {
+  var R = EMT_FPL_RUN || (EMT_FPL_RUN = {}), k = String(gw);
+  R.live = R.live || {};
+  if (Object.prototype.hasOwnProperty.call(R.live, k)) return R.live[k];
+  R.live[k] = null;
+  if (!R.ids || !Object.keys(R.ids).length) return null;
+  try {
+    var cl = getUrl(CLASSIC + 'event/' + gw + '/live/'), out = {};
+    ((cl && cl.elements) || []).forEach(function (e) { var c = R.ids[e.id]; if (c != null) out[String(c)] = { stats: e.stats || {}, explain: e.explain }; });
+    R.live[k] = out;
+  } catch (e) { Logger.log('GW Stats: the classic live feed for GW' + gw + ' failed: ' + e); }
+  return R.live[k];
+}
+/* code -> the five cells, for every player of a draft event live; the classic line fills what the draft one lacks */
+function emtGwxMap(gw, live, boot) {
+  var codeOf = {}, lines = {}, need = false, out = {};
+  (boot.elements || []).forEach(function (e) { codeOf[e.id] = e.code; });
+  var E = (live && live.elements) || {};
+  Object.keys(E).forEach(function (id) {
+    var c = codeOf[id]; if (c == null) return;
+    var L = E[id] || {}, st = L.stats || {};
+    var o = lines[String(c)] = { st: st, ict: emtGwxHasIct(st) ? st : null, ex: Array.isArray(L.explain) ? L.explain : null };
+    if (!o.ict || !o.ex) need = true;
+  });
+  var C = need ? emtClassicLive(gw) : null;
+  Object.keys(lines).forEach(function (c) {
+    var o = lines[c], k = C && C[c];
+    if (k) { if (!o.ict && emtGwxHasIct(k.stats)) o.ict = k.stats; if (!o.ex && Array.isArray(k.explain)) o.ex = k.explain; }
+    out[c] = emtGwxCells(o.st, o.ict, o.ex);
+  });
+  return out;
+}
+function emtGwxTries() { try { var j = JSON.parse(emtProps().getProperty('EMT_GWSTATS_FILL') || '{}'); return j && typeof j === 'object' ? j : {}; } catch (e) { return {}; } }
+function emtGwxTriesSave(t) { if (Object.keys(t).length) emtProps().setProperty('EMT_GWSTATS_FILL', JSON.stringify(t)); else emtProps().deleteProperty('EMT_GWSTATS_FILL'); }
+/* fill the five cells of finished gameweeks written before v3.33 (every ICT cell of the block blank), in place: the
+   gameweek's event live is read again and only those cells of its rows are written, rows matched by Code. Newest
+   gameweek first, EMT_GWX_PER_RUN a run, EMT_GWX_TRIES tries each (a feed without the stats stops there). */
+function emtGwxBackfill(sh, vals, blocks, done, finished, boot) {
+  var todo = Object.keys(blocks).filter(function (gw) { return done[gw] && finished[gw] && !blocks[gw].filled; })
+    .sort(function (a, b) { return Number(b) - Number(a); });
+  if (!todo.length) return { filled: [], tried: [] };
+  var tries = emtGwxTries(), out = { filled: [], tried: [] };
+  todo.forEach(function (gw) {
+    if (out.tried.length >= EMT_GWX_PER_RUN || (Number(tries[gw]) || 0) >= EMT_GWX_TRIES) return;
+    out.tried.push(Number(gw));
+    tries[gw] = (Number(tries[gw]) || 0) + 1;
+    emtGwxTriesSave(tries);
+    try {
+      var X = emtGwxMap(gw, getJson('event/' + gw + '/live'), boot), b = blocks[gw], sub = [], n = 0, ict = 0;
+      for (var i = b.first; i <= b.last; i++) {
+        var r = vals[i], cells = String(r[0]) === gw ? X[String(r[1])] : null;
+        if (cells) { n++; if (cells[GWSTATS_ICT - GWSTATS_X] !== '') ict++; }
+        sub.push(cells || r.slice(GWSTATS_X, GWSTATS_X + GWSTATS_XN));
+      }
+      if (n) sh.getRange(b.first + 2, GWSTATS_X + 1, sub.length, GWSTATS_XN).setValues(sub);
+      if (ict) { delete tries[gw]; out.filled.push(Number(gw)); }
+      Logger.log('GW Stats GW' + gw + ': I, C, T, ICT and Explain filled on ' + n + ' rows' + (ict ? '' : ', no ICT in the feed (try ' + tries[gw] + ' of ' + EMT_GWX_TRIES + ')'));
+    } catch (err) { Logger.log('GW Stats GW' + gw + ': filling I, C, T, ICT and Explain failed (try ' + tries[gw] + ' of ' + EMT_GWX_TRIES + '): ' + err); }
+  });
+  emtGwxTriesSave(tries);
+  return out;
+}
 
 function writeGwStats(ss, boot, ownerByEl, gwLive, curEv) {
   var sh = ss.getSheetByName('GW Stats') || ss.insertSheet('GW Stats');
-  if (sh.getLastRow() < 1) sh.getRange(1, 1, 1, GWSTATS_HEAD.length).setValues([GWSTATS_HEAD]);
+  emtGwStatsHead(sh);   /* v3.33 */
 
   var evs = boot.events.data || boot.events;
   var finished = {}; evs.forEach(function (e) { if (e.finished) finished[e.id] = true; });
 
-  // scan existing rows: where each GW's block starts, and which are Final
-  var done = {}, blockStart = {}, last = sh.getLastRow();
+  // scan existing rows: where each GW's block starts, and which are Final (v3.33: and each block's rows and ICT)
+  var done = {}, blockStart = {}, blocks = {}, vals = [], last = sh.getLastRow();
   if (last > 1) {
-    var vals = sh.getRange(2, 1, last - 1, GWSTATS_HEAD.length).getValues();
+    vals = sh.getRange(2, 1, last - 1, GWSTATS_HEAD.length).getValues();
     vals.forEach(function (r, i) {
       var gw = String(r[0]);
       if (blockStart[gw] == null) blockStart[gw] = i + 2;
-      if (r[GWSTATS_HEAD.length - 1] === true || String(r[GWSTATS_HEAD.length - 1]).toUpperCase() === 'TRUE') done[gw] = true;
+      if (r[GWSTATS_FINAL] === true || String(r[GWSTATS_FINAL]).toUpperCase() === 'TRUE') done[gw] = true;
+      var b = blocks[gw] || (blocks[gw] = { first: i, last: i, filled: false });
+      b.last = i;
+      if (r[GWSTATS_ICT] !== '' && r[GWSTATS_ICT] !== null && r[GWSTATS_ICT] !== undefined) b.filled = true;
     });
   }
 
@@ -808,6 +990,7 @@ function writeGwStats(ss, boot, ownerByEl, gwLive, curEv) {
 
   var writeBlock = function (gw, live, isFinal) {
     if (!live || !live.elements) return;
+    var X = emtGwxMap(gw, live, boot);   /* v3.33: I, C, T, ICT, Explain */
     var rows = [];
     Object.keys(live.elements).forEach(function (id) {
       var p = els[id]; if (!p) return;
@@ -819,7 +1002,7 @@ function writeGwStats(ss, boot, ownerByEl, gwLive, curEv) {
         st.penalties_saved || 0, st.penalties_missed || 0, st.yellow_cards || 0, st.red_cards || 0,
         st.saves || 0, st.bonus || 0, st.bps || 0, st.defensive_contribution || 0,
         parseFloat(st.expected_goals || 0), parseFloat(st.expected_assists || 0),
-        parseFloat(st.expected_goals_conceded || 0), st.starts || 0, !!isFinal]);
+        parseFloat(st.expected_goals_conceded || 0), st.starts || 0, !!isFinal].concat(X[String(p.code)] || emtGwxCells(st, null, null)));
     });
     if (!rows.length) return;
     var start;
@@ -832,6 +1015,9 @@ function writeGwStats(ss, boot, ownerByEl, gwLive, curEv) {
     sh.getRange(start, 1, rows.length, GWSTATS_HEAD.length).setValues(rows);
   };
 
+  // v3.33: finished gameweeks written before v3.33 get their five new cells, in place, before any block moves
+  try { emtGwxBackfill(sh, vals, blocks, done, finished, boot); }
+  catch (err) { Logger.log('GW Stats: filling I, C, T, ICT and Explain failed: ' + err); }
   // backfill / finalize: any finished GW without a Final block (ascending order)
   evs.forEach(function (e) {
     if (e.finished && !done[String(e.id)]) {
@@ -1127,6 +1313,85 @@ function txResultLabel(code) {
   return 'Denied';
 }
 
+/* ---------- v3.33 · the Transactions tab: the waiver and free-agent moves as before, and the league's trades ----------
+ * The transactions feed carries waivers and free agents only; trades come from draft/league/<id>/trades. One row a
+ * trade: Type 'Trade', Team (and Manager) the team that proposed it (offered_entry), In and Out the players that team
+ * received and gave (tradeitem_set element_in and element_out, joined by ', '), Result FPL's state in words, When (UTC)
+ * the response time, else the offer time, GW FPL's event, else the first gameweek whose deadline is after that time.
+ * The tab is rewritten whole every run, so a trade is never written twice; when the trades feed fails, the trade rows
+ * already in the tab are kept as they are. A trade row goes in above the first older move, so the waiver and
+ * free-agent rows keep their order. 'p' (processed) is an accepted trade that went through; 'o' an open offer. */
+var TX_HEAD = ['GW', 'Team', 'Manager', 'In', 'Out', 'Type', 'Result', 'When (UTC)'];
+var TRADE_RESULT = { 'a': 'Accepted', 'p': 'Accepted', 'r': 'Rejected', 'w': 'Withdrawn', 'e': 'Expired', 'v': 'Vetoed', 'i': 'Invalid', 'o': 'Pending' };
+function tradeResultLabel(code) {
+  var c = String(code == null ? '' : code).trim();
+  if (!c) return '';
+  if (Object.prototype.hasOwnProperty.call(TRADE_RESULT, c)) return TRADE_RESULT[c];
+  Logger.log('Transactions: unmapped trade state "' + c + '", shown as Unknown');
+  return 'Unknown';
+}
+function emtTradeRows(trades, teams, leToEntry, players2, evs) {
+  var seen = {}, rows = [];
+  var team = function (x) { return teams[x] || teams[(leToEntry || {})[x]] || {}; };
+  var names = function (items, k) { return items.map(function (it) { var p = players2[it[k]] || {}; return p.web_name || ('#' + it[k]); }).join(', '); };
+  var gwAt = function (iso) {
+    var t = Date.parse(iso || ''); if (isNaN(t)) return '';
+    for (var i = 0; i < (evs || []).length; i++) { var d = Date.parse(evs[i].deadline_time || ''); if (!isNaN(d) && d > t) return evs[i].id; }
+    return '';
+  };
+  (Array.isArray(trades) ? trades : []).forEach(function (t) {
+    if (!t || typeof t !== 'object') return;
+    var key = t.id != null ? 'id' + t.id : JSON.stringify(t);
+    if (seen[key]) return;
+    seen[key] = true;
+    var items = (Array.isArray(t.tradeitem_set) ? t.tradeitem_set : []).filter(function (it) { return it && (it.element_in != null || it.element_out != null); });
+    if (!items.length) return;
+    var tm = team(t.offered_entry), when = t.response_time || t.offer_time || '';
+    rows.push([Number(t.event) > 0 ? Number(t.event) : gwAt(when), tm.name || '', tm.manager || '',
+      names(items.filter(function (it) { return it.element_in != null; }), 'element_in'),
+      names(items.filter(function (it) { return it.element_out != null; }), 'element_out'),
+      'Trade', tradeResultLabel(t.state), "'" + when]);
+  });
+  return rows.sort(function (a, b) { return emtTxAt(b) - emtTxAt(a); });
+}
+/* a Transactions row's When (UTC) as ms (0 when blank or unreadable) */
+function emtTxAt(r) { var t = Date.parse(String(r[7] == null ? '' : r[7]).replace(/^'/, '')); return isNaN(t) ? 0 : t; }
+/* the trade rows a refresh found in the tab, kept when the trades feed fails */
+function emtTxKeptTrades(ss) {
+  var sh = ss.getSheetByName('Transactions');
+  if (!sh || sh.getLastRow() < 2) return [];
+  var v = sh.getRange(1, 1, sh.getLastRow(), TX_HEAD.length).getValues(), type = v[0].indexOf('Type');
+  if (type < 0) return [];
+  return v.slice(1).filter(function (r) { return String(r[type]) === 'Trade'; }).map(function (r) {
+    return r.map(function (x, i) { return i === TX_HEAD.length - 1 && x !== '' ? "'" + emtUnq(x) : x; });
+  });
+}
+/* newest first: each trade above the first move older than it; the moves keep their own order */
+function emtTxMerge(moves, trades) {
+  var out = [], j = 0;
+  moves.forEach(function (m) {
+    while (j < trades.length && emtTxAt(trades[j]) > emtTxAt(m)) out.push(trades[j++]);
+    out.push(m);
+  });
+  while (j < trades.length) out.push(trades[j++]);
+  return out;
+}
+function emtTxRows(ss, teams, leToEntry, players2, boot) {
+  var tk = { w: 'Waiver', f: 'Free agent' };
+  var trans = (getJson('draft/league/' + LEAGUE_ID + '/transactions').transactions) || [];
+  var moves = trans.slice().reverse().map(function (t) {
+    var tm = teams[t.entry] || {};
+    var pin = players2[t.element_in] || {}, pout = players2[t.element_out] || {};
+    return [t.event || '', tm.name || '', tm.manager || '',
+      pin.web_name || ('#' + t.element_in), pout.web_name || ('#' + t.element_out),
+      tk[t.kind] || t.kind || '', txResultLabel(t.result), "'" + (t.added || '')];
+  });
+  var trades;
+  try { trades = emtTradeRows((getJson('draft/league/' + LEAGUE_ID + '/trades') || {}).trades, teams, leToEntry, players2, boot.events.data || boot.events); }
+  catch (e) { trades = emtTxKeptTrades(ss); Logger.log('Trades failed (' + e + '); the ' + trades.length + ' trade rows in the tab are kept'); }
+  return emtTxMerge(moves, trades);
+}
+
 /* ---------- v3.6 · FPL team strengths for the Clubs tab; v3.22 · the fields FPL publishes now ----------
  * Since 2026/27 the classic bootstrap-static carries FPL's 1 to 5 fixture difficulty in strength_overall_home and
  * strength_overall_away (a club's home figure is the difficulty of hosting it, its away figure the difficulty of
@@ -1257,19 +1522,9 @@ function writeSheets(boot, details, teams, picks, grades, leToEntry, estat, gwLi
     errSh.getRange(1, 1).setValue('Fixture pull failed at ' + new Date().toISOString() + ': ' + e);
   }
 
-  /* ----- trades & waivers: league transactions feed ----- */
-  try {
-    var tk = { w: 'Waiver', f: 'Free agent' };
-    var trans = (getJson('draft/league/' + LEAGUE_ID + '/transactions').transactions) || [];
-    put('Transactions', ['GW', 'Team', 'Manager', 'In', 'Out', 'Type', 'Result', 'When (UTC)'],
-      trans.slice().reverse().map(function (t) {
-        var tm = teams[t.entry] || {};
-        var pin = players2[t.element_in] || {}, pout = players2[t.element_out] || {};
-        return [t.event || '', tm.name || '', tm.manager || '',
-          pin.web_name || ('#' + t.element_in), pout.web_name || ('#' + t.element_out),
-          tk[t.kind] || t.kind || '', txResultLabel(t.result), "'" + (t.added || '')];
-      }));
-  } catch (e) { Logger.log('Transactions failed: ' + e); }
+  /* ----- trades & waivers: league transactions feed (v3.33: and the league's trades, emtTxRows) ----- */
+  try { put('Transactions', TX_HEAD, emtTxRows(ss, teams, leToEntry, players2, boot)); }
+  catch (e) { Logger.log('Transactions failed: ' + e); }
 
   /* v3.19: Waiver pick is FPL's own waiver order (league_entries waiver_pick: 1 = first claim, the lowest team in the table) */
   put('Standings', ['Team', 'Manager', 'W', 'D', 'L', 'Pts For', 'Pts Against', 'League Pts', 'Waiver pick'],
@@ -1675,6 +1930,9 @@ function emtHandle(req) {
   }
 
   if (action === 'clienterror') return emtClientError(req);   // v3.18: a phone reports a script error (no login: nothing personal in it)
+  if (action === 'past') return emtPast(req);                 // v3.33: a player's earlier seasons (no login: public FPL data)
+  if (action === 'hit') return emtHit(req);                   // v3.33: one anonymous app open for a gameweek (no login: nothing personal)
+  if (action === 'usage') return emtUsage(team, req);         // v3.33: the opens per gameweek, the commissioner only
 
   if (action === 'showfacts') {          // v3.12: the facts the Gameweek Show is written from (signed-in managers only)
     if (!emtVerify(team, req.token)) return { ok: false, error: 'auth' };
@@ -3867,7 +4125,7 @@ function emtApiErr(body) {
  *   QUOTA: an idle run reads a few narrow columns. An article takes 2 to 6 batches over an hour or so (one or two
  *   URL fetches a run), about 10 web searches and some 40k tokens at batch prices; v3.13: plus the punch-up batch.
  * ===================================================================================================== */
-var EMT_VERSION = 'v3.32';                  // keep in step with the first CHANGELOG entry (?health reports it)
+var EMT_VERSION = 'v3.33';                  // keep in step with the first CHANGELOG entry (?health reports it)
 var EMT_ART_HEAD = ['Id', 'GW', 'Kind', 'Status', 'Written (UTC)', 'Model', 'Facts received (UTC)', 'Research', 'Article', 'Note', 'Approved (UTC)', 'Log'];
 var EMT_ART_COL = { id: 1, gw: 2, kind: 3, status: 4, written: 5, model: 6, factsAt: 7, research: 8, article: 9, note: 10, approved: 11, log: 12 };
 var EMT_WORK_HEAD = ['Id', 'Key', 'Part', 'Parts', 'Data', 'Saved (UTC)'];
@@ -5458,6 +5716,104 @@ function emtClientError(req) {
     emtErrCacheClear();
     return { ok: true };
   } finally { lock.releaseLock(); }
+}
+/* ---------- v3.33: a player's earlier seasons (past), app opens per gameweek (hit, usage) ----------
+ * past { code }: FPL classic element-summary/<classic id>/ history_past, newest first, trimmed to what the player sheet
+ * shows. The code maps to the classic id through the classic bootstrap (EMT_CLASSIC_IDS in the script cache, written
+ * by every refresh, read from FPL on a miss). An answer is cached for 6 hours, CacheService's ceiling (past seasons do
+ * not change); at most EMT_PAST_RATE reads from FPL every 10 minutes, all phones together, so nobody can make this
+ * script hammer FPL. No login: the data is public.
+ * hit { gw }: counts one app open for that gameweek in the hidden Usage tab (GW, Opens, First (UTC), Last (UTC)), one
+ * row a gameweek, under a lock. Only the gameweek is read from the request: no team, token, device or address is
+ * stored or looked at. A gameweek that is not a whole number from 1 to 38 is refused.
+ * usage { team, token }: the Usage tab as { rows: [{ gw, opens }] }, newest gameweek first, for the commissioner
+ * (EMT_COMMISH, signed in) only. */
+var EMT_PAST_CACHE_S = 21600;               /* 6 hours: CacheService keeps nothing longer */
+var EMT_PAST_RATE = 120, EMT_PAST_RATE_S = 600;
+var EMT_USAGE_TAB = 'Usage';
+var EMT_USAGE_HEAD = ['GW', 'Opens', 'First (UTC)', 'Last (UTC)'];
+var EMT_HIT_RATE = 300, EMT_HIT_RATE_S = 600;
+/* the code to classic id map, from refreshCore's classic bootstrap (id -> code), into the script cache */
+function emtClassicIdsPut(idToCode) {
+  try {
+    var m = {}, n = 0;
+    Object.keys(idToCode || {}).forEach(function (id) { var c = idToCode[id]; if (c != null && c !== '') { m[String(c)] = Number(id); n++; } });
+    if (n) CacheService.getScriptCache().put('EMT_CLASSIC_IDS', JSON.stringify(m), EMT_PAST_CACHE_S);
+  } catch (e) { Logger.log('Past seasons: the classic id map was not cached: ' + e); }
+}
+/* code -> classic id: the cache, else the classic bootstrap (cached again); null when FPL does not answer */
+function emtClassicIds() {
+  var cache = CacheService.getScriptCache(), hit = cache.get('EMT_CLASSIC_IDS');
+  if (hit) { try { return JSON.parse(hit); } catch (e) { } }
+  var boot = getUrl(CLASSIC + 'bootstrap-static/'), idToCode = {};
+  ((boot && boot.elements) || []).forEach(function (e) { idToCode[e.id] = e.code; });
+  if (!Object.keys(idToCode).length) return null;
+  emtClassicIdsPut(idToCode);
+  var m = {}; Object.keys(idToCode).forEach(function (id) { m[String(idToCode[id])] = Number(id); });
+  return m;
+}
+/* history_past as the player sheet needs it, newest season first */
+function emtPastSeasons(hist) {
+  var n = function (v) { var x = Number(v); return isNaN(x) ? 0 : x; };
+  var f = function (v, d) { var x = parseFloat(v); return isNaN(x) ? 0 : Math.round(x * d) / d; };
+  return (Array.isArray(hist) ? hist : []).filter(function (h) { return h && typeof h === 'object' && String(h.season_name || '').trim(); })
+    .map(function (h) {
+      return { season: String(h.season_name).trim(), pts: n(h.total_points), mins: n(h.minutes), starts: n(h.starts), g: n(h.goals_scored), a: n(h.assists),
+        cs: n(h.clean_sheets), gc: n(h.goals_conceded), xg: f(h.expected_goals, 100), xa: f(h.expected_assists, 100), bonus: n(h.bonus), bps: n(h.bps), ict: f(h.ict_index, 10) };
+    })
+    .sort(function (a, b) { return a.season < b.season ? 1 : a.season > b.season ? -1 : 0; });
+}
+function emtPast(req) {
+  var raw = req.code;
+  if ((typeof raw !== 'number' && typeof raw !== 'string') || !/^\d{1,9}$/.test(String(raw).trim())) return { ok: false, error: 'badcode' };
+  var code = Number(String(raw).trim()), key = 'EMT_PAST_' + code, cache = CacheService.getScriptCache(), hit = cache.get(key);
+  if (hit) { try { return { ok: true, code: code, seasons: JSON.parse(hit) }; } catch (e) { } }
+  var used = Number(cache.get('EMT_PAST_N') || 0);
+  if (used >= EMT_PAST_RATE) return { ok: false, error: 'slow' };
+  cache.put('EMT_PAST_N', String(used + 1), EMT_PAST_RATE_S);
+  var ids;
+  try { ids = emtClassicIds(); } catch (e) { Logger.log('Past seasons: the classic bootstrap failed: ' + e); return { ok: false, error: 'fpl' }; }
+  if (!ids) return { ok: false, error: 'fpl' };
+  var id = ids[String(code)];
+  if (!id) return { ok: true, code: code, seasons: [] };
+  var res = UrlFetchApp.fetch(CLASSIC + 'element-summary/' + id + '/', { muteHttpExceptions: true }), st = res.getResponseCode();
+  if (st === 404) return { ok: true, code: code, seasons: [] };
+  if (st !== 200) { Logger.log('Past seasons: element-summary ' + id + ' answered HTTP ' + st); return { ok: false, error: 'fpl' }; }
+  var seasons = emtPastSeasons((JSON.parse(res.getContentText()) || {}).history_past);
+  try { cache.put(key, JSON.stringify(seasons), EMT_PAST_CACHE_S); } catch (e) { }
+  return { ok: true, code: code, seasons: seasons };
+}
+function emtHit(req) {
+  var g = req.gw;
+  if ((typeof g !== 'number' && typeof g !== 'string') || !/^\d{1,2}$/.test(String(g).trim())) return { ok: false, error: 'badgw' };
+  var gw = Number(String(g).trim());
+  if (gw < 1 || gw > 38) return { ok: false, error: 'badgw' };
+  var cache = CacheService.getScriptCache(), n = Number(cache.get('EMT_HIT_N') || 0);
+  if (n >= EMT_HIT_RATE) return { ok: true, dropped: true };
+  cache.put('EMT_HIT_N', String(n + 1), EMT_HIT_RATE_S);
+  /* the document lock, not the script lock a refresh holds for its whole run, so an open is never kept waiting */
+  var lock = (LockService.getDocumentLock && LockService.getDocumentLock()) || LockService.getScriptLock();
+  if (!lock.tryLock(5000)) return { ok: false, error: 'busy' };
+  try {
+    var sh = emtHiddenSheet(EMT_USAGE_TAB, EMT_USAGE_HEAD), last = sh.getLastRow(), at = "'" + new Date().toISOString();
+    if (last > 1) {
+      var v = sh.getRange(2, 1, last - 1, 2).getValues();
+      for (var i = 0; i < v.length; i++) if (Number(v[i][0]) === gw) {
+        sh.getRange(i + 2, 2, 1, 1).setValues([[(Number(v[i][1]) || 0) + 1]]);
+        sh.getRange(i + 2, 4, 1, 1).setValues([[at]]);
+        return { ok: true };
+      }
+    }
+    sh.appendRow([gw, 1, at, at]);
+    return { ok: true };
+  } finally { lock.releaseLock(); }
+}
+function emtUsage(team, req) {
+  if (!team || !emtVerify(team, req.token) || team !== emtCommish()) return { ok: false, error: 'commissioner only' };
+  var sh = SpreadsheetApp.getActive().getSheetByName(EMT_USAGE_TAB), last = sh ? sh.getLastRow() : 0;
+  var rows = last > 1 ? sh.getRange(2, 1, last - 1, 2).getValues() : [];
+  return { ok: true, rows: rows.filter(function (r) { return Number(r[0]) >= 1; }).map(function (r) { return { gw: Number(r[0]), opens: Number(r[1]) || 0 }; })
+    .sort(function (a, b) { return b.gw - a.gw; }) };
 }
 /* ?health=1 errors: { h24, net24, rows, last: { when, build, route, kind, msg } | null }, from the last 400 rows, cached a minute */
 function emtErrorsHealth() {
