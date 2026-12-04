@@ -348,7 +348,7 @@ function __card_base(p,i){
        /* pre-match: the player's own prediction, labeled PROJ — hollow dashed bubble so it can't be mistaken for banked points (v5.5) */
        :'<span class="pts proj"><b>'+projBubble(p)+'</b><i>PROJ</i></span>'))
    +'<span class="face">'+faceImgHTML(p)+'</span>'
-   +'<span class="nm">'+esc(p.Player)+'</span>'
+   +'<span class="nm'+(String(p.Player||'').length>=15?' xl':String(p.Player||'').length>=12?' l':'')+'">'+esc(p.Player)+'</span>'
    +'<span class="meta">'+badgeImg(p.Club,0)+'<span class="sep"></span>'+flagImg(p.Nation,0)+'</span>'
    +'</button>';
 }
