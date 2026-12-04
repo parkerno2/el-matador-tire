@@ -325,7 +325,7 @@ function faceImgHTML(p){
  return '<img decoding="async"'+(isFplPhoto(ok[0])?' class="fpl"':'')+' src="'+ok[0]+'" data-alt="'+ok.slice(1).join('|')+'" alt="" onerror="FACEBAD.add(this.getAttribute(\'src\'));var a=(this.dataset.alt||\'\').split(\'|\').filter(Boolean);if(a.length){this.src=a.shift();this.dataset.alt=a.join(\'|\');this.classList.toggle(\'fpl\',this.src.indexOf(\'premierleague25/photos\')>-1)}else{this.outerHTML=\'<span class=noface>'+initials(p.Player)+'</span>\'}">';
 }
 function projBubble(p){ // pre-match bubble text: the prediction if one exists, otherwise a dash (never a fake 0.0)
-  const e=D.hasEP?epOf(p.Code):null;return e===null?'–':fmt1(e);
+  const e=D.hasEP?epOf(p.Code):null;return e===null?'-':fmt1(e);
 }
 function __card_base(p,i){
   const t=tierOf(p),o=dynOvr(p),fd=formDelta(p);
@@ -369,7 +369,7 @@ function series(h,a){const x=TEAMS[h]?.ini,y=TEAMS[a]?.ini;if(!x||!y)return null
   const sd=SEED[k]||[0,0,0],lv=LIVEH2H[k]||[0,0,0];
   const w1=sd[0]+lv[0],w2=sd[1]+lv[1],dr=sd[2]+lv[2];
   if(w1+w2+dr===0)return'First ever meeting';
-  const rec=(a1,b1)=>a1+'–'+b1+(dr?' ('+dr+' drawn)':'');
+  const rec=(a1,b1)=>a1+'-'+b1+(dr?' ('+dr+' drawn)':'');
   const[wa,wb]=(x===f1)?[w1,w2]:[w2,w1];
   if(wa>wb)return FIRST[x]+' leads '+rec(wa,wb);
   if(wb>wa)return FIRST[y]+' leads '+rec(wb,wa);
@@ -389,7 +389,7 @@ function benchOf(team){
 }
 function formation(xi){
   const c=p=>xi.filter(x=>x.Pos===p).length;
-  return c('DEF')+'–'+c('MID')+'–'+c('FWD');
+  return c('DEF')+'-'+c('MID')+'-'+c('FWD');
 }
 function rowsFor(xi,mirror){
   const order=mirror?['FWD','MID','DEF','GKP']:['GKP','DEF','MID','FWD'];
@@ -452,13 +452,13 @@ function gwsPlayed(p){ // finished GWs + the live one once this player's club ha
   return D.gwsDone+(fxStarted(p.Club)?1:0);
 }
 function avgOf(p){
-  if(!D.started)return'–';
+  if(!D.started)return'-';
   return(seasonTot(p)/Math.max(1,gwsPlayed(p))).toFixed(1);
 }
 function nextFixture(club){
   const f=D.cf.filter(x=>!fin(x.Finished)&&!fin(x.Started)&&(x.Home===club||x.Away===club))
     .sort((a,b)=>num(a.GW)-num(b.GW)||String(a['Kickoff (UTC)']).localeCompare(String(b['Kickoff (UTC)'])))[0];
-  if(!f)return'–';
+  if(!f)return'-';
   return f.Home===club?(f.Away+' (H)'):(f.Home+' (A)');
 }
 let BENCHOPEN=false,XPMODE=false,SUBMARK={};
@@ -473,7 +473,7 @@ const RECAPS=[
 const PREVIEWS=[
   {gw:2,href:'preview-gw2.html',title:'The Mr. Marks Bowl, seven City players in the Hasbulla Derby, and Isak at Anfield',
    sub:'Who owns whom in every real game, predicted scores, and the transfer clock'},
-  {gw:3,href:'preview-gw3.html',title:'El Jl\u00e1sico\u2019s 26-point gap, 22 starters in Arsenal\u2013Chelsea, and the Fortnite Derby\u2019s first meeting',
+  {gw:3,href:'preview-gw3.html',title:'El Jl\u00e1sico\u2019s 26-point gap, 22 starters in Arsenal-Chelsea, and the Fortnite Derby\u2019s first meeting',
    sub:'Who owns whom in every real game, predicted scores, and the last transfer clock of the window'},
   {gw:4,href:'preview-gw4.html',title:'A 17-shirt Manchester derby, Gakpo\u2019s 9.3 as the whole margin, and Hull\u2019s zero',
    sub:'Who owns whom in every real game, predicted scores, and the injury clock, now with Malcolm Tyre in the booth'}
@@ -483,7 +483,7 @@ function mscore(f){
   const hp=num(f['Home pts']),ap=num(f['Away pts']);
   const done=fin(f.Finished),liveNow=!done&&(hp+ap>0||D.dlPassed);
   const hs=done?hp:Math.max(hp,liveScoreOf(f.Home)),as2=done?ap:Math.max(ap,liveScoreOf(f.Away));
-  return{done,liveNow,hs,as2,score:(done||liveNow)?(hs+' – '+as2):'vs'};
+  return{done,liveNow,hs,as2,score:(done||liveNow)?(hs+'-'+as2):'vs'};
 }
 function luckAgg(){ /* per owner: per-GW actual (excl. bonus) vs xP, from GW Stats history */
   const out={};
@@ -828,14 +828,14 @@ function squadHealth(team){
   const up=rows.filter(r=>r.d>0).sort((a,b)=>b.d-a.d).slice(0,3),dn=rows.filter(r=>r.d<0).sort((a,b)=>a.d-b.d).slice(0,3);
   const li=(r,c)=>'<div class="hr"><b>'+esc(r.p.Player)+'</b><span>'+fmt1(r.l3)+' / GW</span><span class="d '+c+'">'+(r.d>0?'+':'−')+fmt1(Math.abs(r.d))+'</span></div>';
   return '<h2 class="v10">Squad health<span class="lnk" style="cursor:default">last '+last.length+' GW'+(last.length>1?'s':'')+'</span></h2><div class="health">'
-   +'<div class="card"><span class="hk up">▲ Trending up</span>'+(up.length?up.map(r=>li(r,'up')).join(''):'<span class="hr"><span>–</span></span>')+'</div>'
-   +'<div class="card"><span class="hk dn">▼ Trending down</span>'+(dn.length?dn.map(r=>li(r,'dn')).join(''):'<span class="hr"><span>–</span></span>')+'</div></div>';
+   +'<div class="card"><span class="hk up">▲ Trending up</span>'+(up.length?up.map(r=>li(r,'up')).join(''):'<span class="hr"><span>-</span></span>')+'</div>'
+   +'<div class="card"><span class="hk dn">▼ Trending down</span>'+(dn.length?dn.map(r=>li(r,'dn')).join(''):'<span class="hr"><span>-</span></span>')+'</div></div>';
 }
 function nextFive(team){
   /* every club in the 15-man squad, XI slots first (the label promises your players' clubs, not your XI's) */
   const sq=squadOf(team).slice().sort((a,b)=>(num(a.Slot)||99)-(num(b.Slot)||99));const clubs=[...new Set(sq.map(p=>p.Club))];
   const gws=[0,1,2,3,4].map(i=>D.gw+i);
-  const cell=(c,g)=>{const fs=(D.cf||[]).filter(x=>num(x.GW)===g&&(x.Home===c||x.Away===c));if(!fs.length)return '<span class="x">–</span>';
+  const cell=(c,g)=>{const fs=(D.cf||[]).filter(x=>num(x.GW)===g&&(x.Home===c||x.Away===c));if(!fs.length)return '<span class="x">-</span>';
     return '<span class="fxc'+(fs.length>1?' dbl':'')+'">'+fs.map(f=>{const h=f.Home===c,opp=h?f.Away:f.Home,n=fdrOf(c,f);
       return '<span class="fd" style="background:'+FDRCOL[n]+';color:'+FDRTXT[n]+'" title="'+esc(clubName(opp))+' ('+(h?'H':'A')+') · difficulty '+n+'">'+badgeImg(opp,16)+'<i>'+(h?'H':'A')+'</i></span>';}).join('')+'</span>';};
   return '<div class="card fixt" style="padding:0;margin:0 0 10px"><div class="fh" id="fixh">Next five · your clubs</div>'
@@ -918,8 +918,8 @@ function fixNations(){[D.ro,D.plr].forEach(a=>(a||[]).forEach(p=>{if(!p.Nation&&
 function mxScore(f){
   const s=mscore(f);let st,nums,lab;
   if(s.done||D.provOver){st=s.done?'ft':'prov';nums=[s.hs,s.as2];lab=s.done?'Full time':'Provisional';}
-  else if(s.liveNow){st='live';nums=[s.hs,s.as2];lab=D.hasEP?'Proj final '+fmt1(teamProj(f.Home))+' – '+fmt1(teamProj(f.Away)):'Live';}
-  else{st='pred';nums=D.hasEP?[teamProj(f.Home).toFixed(1),teamProj(f.Away).toFixed(1)]:['–','–'];lab='Projected';}
+  else if(s.liveNow){st='live';nums=[s.hs,s.as2];lab=D.hasEP?'Proj final '+fmt1(teamProj(f.Home))+'-'+fmt1(teamProj(f.Away)):'Live';}
+  else{st='pred';nums=D.hasEP?[teamProj(f.Home).toFixed(1),teamProj(f.Away).toFixed(1)]:['-','-'];lab='Projected';}
   return {st,nums,lab,s};
 }
 function mxKeyMan(team,xi){
@@ -971,12 +971,12 @@ function derbyMeta(r){
   /* scores read in the card's column order (r.a left, r.b right), whichever side was at home that week */
   const bits=[];
   if(r.thisGw){const {st,nums,lab}=mxScore(r.thisGw);const flip=r.thisGw.Home!==r.a;const l=flip?nums[1]:nums[0],rt=flip?nums[0]:nums[1];
-    bits.push('<b class="now">This week</b> · '+esc(FIRSTOF(r.a))+' <span class="num">'+l+'</span> – <span class="num">'+rt+'</span> '+esc(FIRSTOF(r.b))+' <i>'+esc(lab)+'</i>');}
+    bits.push('<b class="now">This week</b> · '+esc(FIRSTOF(r.a))+' <span class="num">'+l+'</span>-<span class="num">'+rt+'</span> '+esc(FIRSTOF(r.b))+' <i>'+esc(lab)+'</i>');}
   else if(r.next){const d=gwDeadline(num(r.next.GW));bits.push('<b>Next</b> · GW'+num(r.next.GW)+(d?' · '+esc(d.toLocaleDateString([], {weekday:'short',month:'short',day:'numeric'})):''));}
   else bits.push('<b>Next</b> · not scheduled this season');
   if(r.last&&!(r.thisGw&&r.last===r.thisGw)){const hp=num(r.last['Home pts']),ap=num(r.last['Away pts']);const w=hp===ap?'draw':(hp>ap?FIRSTOF(r.last.Home):FIRSTOF(r.last.Away))+' won';
     const flip=r.last.Home!==r.a;
-    bits.push('<b>Last</b> · GW'+num(r.last.GW)+' · <span class="num">'+(flip?ap+'–'+hp:hp+'–'+ap)+'</span> '+esc(w));}
+    bits.push('<b>Last</b> · GW'+num(r.last.GW)+' · <span class="num">'+(flip?ap+'-'+hp:hp+'-'+ap)+'</span> '+esc(w));}
   return bits.join('<span class="dot">·</span>');
 }
 function resFixtures(team){
@@ -1302,7 +1302,7 @@ function tsxMemo(k,f){
   return k in TSXC?TSXC[k]:(TSXC[k]=f());
 }
 const tsxSgn=(v,d)=>{const r=Math.round(v*Math.pow(10,d||0))/Math.pow(10,d||0);return r>0?'+'+r.toFixed(d||0):r<0?'−'+Math.abs(r).toFixed(d||0):(0).toFixed(d||0)};
-const tsxRec=o=>o.w+'–'+o.d+'–'+o.l;
+const tsxRec=o=>o.w+'-'+o.d+'-'+o.l;
 const TSX_POS=[['GKP','GKP','goalkeeper'],['DEF','DEF','defence'],['MID','MID','midfield'],['FWD','FWD','attack']];
 function tsxFinGws(){return tsxMemo('fin',()=>{const by={};(D.fx||[]).forEach(f=>{const g=num(f.GW);(by[g]=by[g]||[]).push(f)});
   return Object.keys(by).map(Number).filter(g=>by[g].length>=4&&by[g].every(f=>fin(f.Finished))).sort((a,b)=>a-b);})}
@@ -1486,7 +1486,7 @@ function fbxOrder(rows){const mine=myTeam();const me=f=>mine&&(f.Home===mine||f.
   return rows.map((f,i)=>({f,i})).sort((a,b)=>me(a.f)-me(b.f)||a.i-b.i)}
 function fbxShort(t){return (typeof SHORTOF!=='undefined'&&SHORTOF[t])||t}
 function fbxRes(a,b){return a>b?'W':a<b?'L':'D'}
-function fbxRec(t){const s=(D.st||[]).find(x=>x.Team===t);return s&&s.W!==undefined&&s.W!==''?num(s.W)+'–'+num(s.D)+'–'+num(s.L):''}
+function fbxRec(t){const s=(D.st||[]).find(x=>x.Team===t);return s&&s.W!==undefined&&s.W!==''?num(s.W)+'-'+num(s.D)+'-'+num(s.L):''}
 function fbxKicks(g){return (D.cf||[]).filter(x=>num(x.GW)===g).map(x=>dt(x['Kickoff (UTC)'])).filter(Boolean).sort((a,b)=>a-b)}
 function fbxDay(d){try{return d.toLocaleDateString(undefined,{weekday:'short',day:'numeric',month:'short'})}catch(e){return ''}}
 function fbxWhen(d){try{return d.toLocaleString(undefined,{weekday:'short',day:'numeric',month:'short',hour:'numeric',minute:'2-digit'})}catch(e){return ''}}
