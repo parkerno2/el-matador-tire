@@ -107,6 +107,7 @@
 /* Plate card wrapper: lets the locked card fill any width */
 .plate{display:block;flex:none}
 .plate .fc{width:100%;max-width:none;min-width:0}
+.fc .nm.l{font-size:9cqw}.fc .nm.xl{font-size:7.8cqw}   /* a name of 12 letters or more (Dewsbury-Hall) steps down a size, 15 or more (Alexander-Arnold) two: a name is never cut */
 .plate .fc:hover,.plate .fc:focus-visible{transform:translateY(-2px) scale(1.02)}
 /* the small Plate (UI.plateMini): no overall rating; the bubble stays, the face sits a little higher, the tag moves off
    the bubble's corner */

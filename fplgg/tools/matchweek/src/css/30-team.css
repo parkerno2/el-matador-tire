@@ -344,6 +344,7 @@
 
 /* ---------- narrow phones ---------- */
 @media (max-width:370px){
+  .tm-gr{grid-template-columns:minmax(62px,1fr) repeat(var(--cols),40px)}   /* the club column gets the room, so a long name (Muharemović) is never broken */
   .tm-id{gap:12px}
   .tm-crest svg{width:68px;height:auto}
   .tm-idt h1{font-size:26px}
