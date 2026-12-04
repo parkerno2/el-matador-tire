@@ -53,7 +53,7 @@ console.log('--- S the scope');
 const body = strip(ST);
 const scope = /\n([^{}]*?)\{\s*--base:var\(--st-base\)/.exec(body);
 check('S1 one rule sets the neutral tokens on the scope', !!scope);
-['.sheet.sk-player', 'main.lgx-stats', '.md-stats', '.md-rks', '.md-tiles2'].forEach(s => check('S2 the scope names ' + s, !!scope && scope[1].split(',').map(x => x.trim()).includes(s)));
+['.sheet.sk-player', 'main.lgx-stats', '.md-stats'].forEach(s => check('S2 the scope names ' + s, !!scope && scope[1].split(',').map(x => x.trim()).includes(s)));
 ['--card:var(--st-card)', '--raised:var(--st-raised)', '--top:var(--st-top)', '--tx:var(--st-num)', '--tx2:var(--st-num2)', '--tx3:var(--st-lab)', '--tx4:var(--st-lab2)', '--you:var(--st-you)', '--bar:var(--st-base)'].forEach(d =>
   check('S3 the scope maps ' + d.split(':')[0] + ' to its neutral token', body.includes(d)));
 check('S4 no purple token anywhere in the stats stylesheet (purple stays on tabs and active states, which the scope does not touch)', !/--p[0-9]{3}\b|#37003C|#5B2D8E|#7B52D3|#A88BEB|#CDBDF0/i.test(body), (body.match(/--p[0-9]{3}\b/g) || []).join(' '));
@@ -72,7 +72,7 @@ check('W3 the player sheet is .sheet.sk-player', /cls: 'sk-player'/.test(player)
 check('W4 the season card carries the rating badge in its colour (ps-rb ok, wn, no) and the arrow (ps-rating em)', player.includes('ps-rb') && player.includes('ps-rating') && /\.ps-rb\.no\{background:var\(--loss\);color:var\(--base\)\}/.test(fs.readFileSync(MW + 'src/css/60-sheets.css', 'utf8')));
 check('W5 the kit colours the next five green, amber, red', kit.includes("return n <= 2 ? 'var(--win)' : n === 3 ? 'var(--doubt)' : 'var(--loss)';"));
 check('W6 League > Stats renders inside main.lgx-stats', league.includes('<main class="lgx lgx-\' + sub + \'">') && /case 'stats'/.test(league));
-check('W7 the Matchup Stats tab\'s cards are .md-stats, .md-rks and the tiles .md-tiles2', /class="card md-stats/.test(matchup) && /class="card md-rks"/.test(matchup) && /class="md-tiles2"/.test(matchup));
+check('W7 the Matchup page\'s folded stats are .md-stats (the Minutes risk card and the tiles went with the redesign of 4 Dec 2026)', /<div class="md-stats' \+ \(mine \? ' md-mine' : ''\)/.test(matchup) && !/md-rks|md-tiles2/.test(matchup));
 check('W8 the kit\'s points tiers are the UI pass\'s (p3 from 6, p2 from 3, else p1, z for no minutes)', kit.includes("return dnp ? 'z' : v >= 6 ? 'p3' : v >= 3 ? 'p2' : 'p1';"));
 check('W9 the sheet\'s red chip carries dark figures on red everywhere (DESIGN.md: nothing is white on --loss)', /\.sk-pc\.p1\{background:var\(--loss\);color:var\(--base\)\}/.test(fs.readFileSync(MW + 'src/css/60-sheets.css', 'utf8')));
 
@@ -100,10 +100,10 @@ const FEED = strip(fs.readFileSync(MW + 'src/css/50-feed.css', 'utf8')), MD = st
 const purpleFill = /#37003C|#5B2D8E|#7B52D3|var\(--p900\)|var\(--p700\)|var\(--p500\)/i;
 check('X11 no purple fill behind the Feed\'s match bubbles, the article kicker or Malcolm\'s cards', !purpleFill.test((FEED.match(/\.fmb\{[^}]*\}|\.fmb\.ft \.fmb-hd[^}]*\}|\.far-k\{[^}]*\}|\.fpc\.v-malcolm\{[^}]*\}/g) || []).join('')));
 check('X12 the Feed\'s figures are not purple (--p100 gone from the bubble heads, the projection lines and the kicker)', !/\.fmb-hd>span\{[^}]*--p100|\.fsb-proj\{[^}]*--p100|\.fbd-pf\{[^}]*--p100|\.far-k em\{[^}]*--p100/.test(FEED));
-check('X13 the Week grid\'s heat and the xP pill are blue, not purple', /\.md-gc\{[^}]*rgba\(30,61,214,var\(--a\)\)/.test(MD) && /\.pb\.xp\{background:var\(--b700\)/.test(MD));
+check('X13 no purple fill in Matchday or the kit beyond the accent token (the Week grid and the xP pill went with the redesign of 4 Dec 2026)', !purpleFill.test(MD.replace(/--acc:var\(--p500\)/, '')) && !purpleFill.test(strip(fs.readFileSync(MW + 'src/css/15-kit.css', 'utf8'))));
 check('X14 the League hero and the progress line carry no purple behind or in a number', !purpleFill.test((LG.match(/\.lg-tbl-hd\{[^}]*\}/) || [''])[0]) && /\.lg-prog \.n\{[^}]*color:var\(--tx2\)/.test(LG));
 check('X15 dimmed rows dim their picture, never their words (no opacity on .tm-lr.off, .tm-tx.no .tm-txio, .tm-gcl .bn, .ms-tx.dim)', !/\.tm-lr\.off\{opacity|\.tm-tx\.no \.tm-txio\{opacity|\.tm-gcl \.bn\{opacity|\.ms-tx\.dim\{opacity/.test(strip(fs.readFileSync(MW + 'src/css/30-team.css', 'utf8')) + strip(fs.readFileSync(MW + 'src/css/60-sheets.css', 'utf8'))));
-check('X16 the matchup token\'s line is a solid pill in a light neutral, and the live minute reads a light green', /\.md-sl\{[^}]*color:#E4EAE6[^}]*background:rgba\(7,20,12,\.84\)/.test(MD) && /\.md-sl\.lv\{color:#7CF7B8\}/.test(MD));
+check('X16 the chip under a matchup card is a solid pill in a light neutral, and the live minute reads a light green while the opponent stays neutral (Matchday\'s own tokens)', /--md-chip:rgba\(7,20,12,\.84\); --md-chip-tx:#E4EAE6; --md-chip-live:#7CF7B8/.test(MD) && /\.md-sl\{[^}]*background:var\(--md-chip\);color:var\(--md-chip-tx\)/.test(MD) && /\.md-sl\.lv \.md-sl-t b\{color:var\(--md-chip-live\)\}/.test(MD) && /\.md-sl\.lv \.md-sl-o b\{color:var\(--md-chip-tx\)\}/.test(MD));
 check('X17 the lineup list\'s status chip wraps under the club, never under the fixture column', /\.tm-lmeta\{display:flex;align-items:center;flex-wrap:wrap;/.test(strip(fs.readFileSync(MW + 'src/css/30-team.css', 'utf8'))));
 
 console.log('--- P the Plate\'s text');
@@ -155,7 +155,7 @@ check('A8 report groups by screen, selector, colour and rule, keeps the worst an
 
 console.log('--- C the audit in CI');
 const AUD = fs.readFileSync(__dirname + '/../fplgg/tools/contrast/audit.js', 'utf8');
-check('C1 the audit walks every page and sub-tab, the sheets and the menu, with the clock fixed at the snapshot', ['#/matchday/matchup/', "'all', 'pl', 'week'", "'squad', 'transfers', 'season'", "'overview', 'results', 'money', 'derbies', 'stats', 'alltime'", "'league', 'foryou', 'articles', 'messages'", "openSheet('player'", "openSheet('manager'", "openSheet('menu')", "openSheet('menu', 'how')", "openSheet('search')", "openSheet('identity')", "openSheet('post'", 'clock.setFixedTime'].every(x => AUD.includes(x)));
+check('C1 the audit walks every page and sub-tab, the sheets and the menu, with the clock fixed at the snapshot', ['#/matchday/matchup/', "'#/matchday/gameweek'", '[data-md-view="list"]', "'squad', 'transfers', 'season'", "'overview', 'results', 'money', 'derbies', 'stats', 'alltime'", "'league', 'foryou', 'articles', 'messages'", "openSheet('player'", "openSheet('manager'", "openSheet('menu')", "openSheet('menu', 'how')", "openSheet('search')", "openSheet('identity')", "openSheet('post'", 'clock.setFixedTime'].every(x => AUD.includes(x)));
 check('C2 the audit hides the text, photographs the view and reads the pixels under every text box (darkest, lightest, median)', AUD.includes('color:transparent!important') && AUD.includes('getImageData') && /at\(0\.02\)/.test(AUD) && /at\(0\.98\)/.test(AUD));
 check('C3 the audit clips a text box to its clipping ancestors and away from fixed and sticky covers', /overflowX !== 'visible'/.test(AUD) && /ps !== 'fixed' && ps !== 'sticky'/.test(AUD));
 check('C4 the audit checks the manager line under the team name and the owner pill', /never the team name twice/.test(AUD) && /not Free agent/.test(AUD));
