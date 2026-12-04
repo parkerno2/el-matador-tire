@@ -78,7 +78,7 @@
 .fdots i{width:6px;height:6px;border-radius:1.5px;display:block}
 .fdots .w{background:var(--win)} .fdots .d{background:var(--tx3)} .fdots .l{background:var(--loss)}
 
-/* fixture difficulty (FPL's 1–5): one palette for every grid and chip */
+/* fixture difficulty (FPL's 1-5): one palette for every grid and chip */
 .fd-e{--fdb:color-mix(in srgb,var(--win) 26%,var(--card));--fdt:color-mix(in srgb,var(--win) 35%,#fff)}
 .fd-n{--fdb:var(--top);--fdt:var(--tx2)}
 .fd-h{--fdb:color-mix(in srgb,var(--loss) 28%,var(--card));--fdt:color-mix(in srgb,var(--loss) 35%,#fff)}
