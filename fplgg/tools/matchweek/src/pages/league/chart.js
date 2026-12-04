@@ -61,7 +61,7 @@ export function lineChart(o) {
   /* readouts, one per gameweek (the latest shows) */
   const on = o.series.filter(s => s.on);
   const ro = xs.map((gw, i) => '<div class="ro" data-i="' + i + '"' + (i === last ? '' : ' hidden') + '><b>GW' + gw + '</b>'
-    + on.map(s => ({ s, v: s.vals.find(q => q.g === gw) })).sort((a, b) => (b.v ? b.v.v : -1e9) - (a.v ? a.v.v : -1e9)).map(({ s, v }) => { return '<span><i style="background:' + s.color + '"></i>' + esc(s.label) + ' <b class="n">' + (v ? o.fmt(v.v) : '–') + '</b>' + (v && v.live ? '<em>live</em>' : '') + '</span>'; }).join('')
+    + on.map(s => ({ s, v: s.vals.find(q => q.g === gw) })).sort((a, b) => (b.v ? b.v.v : -1e9) - (a.v ? a.v.v : -1e9)).map(({ s, v }) => { return '<span><i style="background:' + s.color + '"></i>' + esc(s.label) + ' <b class="n">' + (v ? o.fmt(v.v) : '-') + '</b>' + (v && v.live ? '<em>live</em>' : '') + '</span>'; }).join('')
     + '</div>').join('');
   return '<div class="lg-chart" id="' + o.id + '" data-n="' + n + '" data-l="' + L + '" data-r="' + R + '" data-w="' + W + '">'
     + '<div class="ros" aria-live="polite">' + ro + '</div>'

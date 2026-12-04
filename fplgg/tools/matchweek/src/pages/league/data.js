@@ -30,7 +30,7 @@ export function fastXi(fn) {
   fastXi.on = true;
   try { return fn(); } finally { xiOf = o.xiOf; benchOf = o.benchOf; effXiOf = o.effXiOf; fastXi.on = false; }
 }
-/* seeded standard normals, two per Box–Muller draw */
+/* seeded standard normals, two per Box-Muller draw */
 export function normals(seed) {
   const r = hpRng(seed); let spare = null;
   return () => {
@@ -49,7 +49,7 @@ export const ord = n => n + (n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 
 export const money = v => '$' + Math.round(v).toLocaleString('en-US');
 export const sgn = (v, d = 1) => { const r = +(Math.round(v * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d); return r > 0 ? '+' + r.toFixed(d) : r < 0 ? '−' + Math.abs(r).toFixed(d) : (0).toFixed(d); };
 export const teams = () => Object.keys(TEAMS);
-export const perName = p => String(p[0]).replace(' & ', '–');
+export const perName = p => String(p[0]).replace(' & ', '-');
 export const words = n => ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] || String(n);
 
 /* ---------- the week ---------- */
@@ -130,7 +130,7 @@ export function tableSummary() {
    simulate() run on this week as not yet played (no live points, no kickoffs). Cached until a result changes. */
 export const oddsReady = () => UI.oddsReady();
 export const odds = () => UI.titleOdds();
-export const pctTxt = v => v == null ? '–' : v < 1 ? (v > 0 ? '<1%' : '0%') : v > 99 && v < 100 ? '>99%' : Math.round(v) + '%';
+export const pctTxt = v => v == null ? '-' : v < 1 ? (v > 0 ? '<1%' : '0%') : v > 99 && v < 100 ? '>99%' : Math.round(v) + '%';
 export function bahaTeam() { return teams().find(t => FIRSTOF(t) === 'Baha') || 'Kobbie Mainoo Fan'; }
 
 /* ---------- Manager of the Month ---------- */
@@ -344,7 +344,7 @@ export function metricSeries(t, metric) {
   }
   return [];
 }
-/* the old Lab tiles: average per gameweek played, best finished gameweek, W–D–L, star man (started points only) */
+/* the old Lab tiles: average per gameweek played, best finished gameweek, W-D-L, star man (started points only) */
 export function tiles() {
   return memo('tiles', () => {
     const { xm } = lab(), xiP = p => ((xm[String(p.Code)] || {}).xi || 0);

@@ -73,7 +73,7 @@ function luckCard() {
   const { luck, sched } = lab(), me = UI.you(), perf = S.luck !== 'sched';
   const rows = perf
     ? Object.keys(luck).filter(t => TEAMS[t]).map(t => ({ t, d: luck[t].act - luck[t].x, sub: Math.round(luck[t].act) + ' · xP ' + luck[t].x.toFixed(1) }))
-    : Object.keys(sched).filter(t => TEAMS[t]).map(t => { const s = sched[t]; return { t, d: s.pts - s.ap, sub: 'beats ' + (Math.round(s.beat * 10) / 10) + ' of ' + s.opp + (s.cw + s.cd + s.cl ? ' · close ' + s.cw + '–' + s.cd + '–' + s.cl + ' W–D–L' : '') }; });
+    : Object.keys(sched).filter(t => TEAMS[t]).map(t => { const s = sched[t]; return { t, d: s.pts - s.ap, sub: 'beats ' + (Math.round(s.beat * 10) / 10) + ' of ' + s.opp + (s.cw + s.cd + s.cl ? ' · close ' + s.cw + '-' + s.cd + '-' + s.cl + ' W-D-L' : '') }; });
   rows.sort((a, b) => b.d - a.d);
   const tog = '<div class="seg lg-seg" role="group" aria-label="Luck measure"><button class="' + (perf ? 'on' : '') + '" data-luck="perf" aria-pressed="' + perf + '">Performance</button><button class="' + (!perf ? 'on' : '') + '" data-luck="sched" aria-pressed="' + !perf + '">Results</button></div>';
   if (!rows.length) return UI.sh('Luck index') + UI.empty('No luck to measure yet', 'It starts once gameweek 1 is played.');
@@ -93,7 +93,7 @@ function managerTiles() {
     return '<div class="lg-mt' + (r.team === me ? ' you' : '') + '"' + tap(r.team, r.team + ', open the team') + '>'
       + UI.glow(r.team, 'left', .32, 150)
       + '<div class="top">' + UI.crest(r.team, 32) + '<span class="tx"><b>' + esc(r.team) + '</b><span>' + esc(r.mgr) + ' · ' + ord(r.pos) + '</span></span></div>'
-      + '<div class="st"><span><b class="n">' + (r.avg == null ? '–' : r.avg.toFixed(1)) + '</b><i>per GW</i></span><span><b class="n">' + (r.best || '–') + '</b><i>best GW</i></span><span><b class="n">' + r.w + '–' + r.d + '–' + r.l + '</b><i>W–D–L</i></span></div>'
+      + '<div class="st"><span><b class="n">' + (r.avg == null ? '-' : r.avg.toFixed(1)) + '</b><i>per GW</i></span><span><b class="n">' + (r.best || '-') + '</b><i>best GW</i></span><span><b class="n">' + r.w + '-' + r.d + '-' + r.l + '</b><i>W-D-L</i></span></div>'
       + (star && r.starPts > 0 ? '<div class="star">' + UI.face(star, 30) + '<span><i>Star man · <em class="n">' + r.starPts + ' pts started</em></i><b>' + esc(star.Player) + '</b></span></div>' : '')
       + '</div>';
   }).join('') + '</div>';
@@ -121,8 +121,8 @@ function recs() {
   return UI.sh('Season records') + '<div class="tiles lg-recs">'
     + (R.haul ? tile('Biggest haul', R.haul.v, cap(R.haul.who, x => line(x.t, esc(x.name) + ' · GW' + x.g))) : '')
     + (R.ben ? tile('Most left on the bench', R.ben.v, cap(R.ben.who, x => line(x.t, esc(UI.short(x.t)) + ' · GW' + x.g))) : '')
-    + (R.run ? tile('Longest winning run', R.run.v, cap(R.run.who, x => line(x.t, esc(UI.short(x.t)) + ' · GW' + x.from + '–' + x.to))) : '')
-    + (R.loss ? tile('Best score in a defeat', R.loss.v, cap(R.loss.who, x => line(x.t, esc(UI.short(x.t)) + ' · ' + R.loss.v + '–' + x.op + ' v ' + esc(UI.short(x.o)) + ', GW' + x.g))) : '')
+    + (R.run ? tile('Longest winning run', R.run.v, cap(R.run.who, x => line(x.t, esc(UI.short(x.t)) + ' · GW' + x.from + '-' + x.to))) : '')
+    + (R.loss ? tile('Best score in a defeat', R.loss.v, cap(R.loss.who, x => line(x.t, esc(UI.short(x.t)) + ' · ' + R.loss.v + '-' + x.op + ' v ' + esc(UI.short(x.o)) + ', GW' + x.g))) : '')
     + '</div><p class="lg-cap">Finished gameweeks only.</p>';
 }
 

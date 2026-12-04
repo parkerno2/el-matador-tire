@@ -20,7 +20,7 @@ function gridCard() {
     const t = r.team;
     const tds = G.gws.map(({ g, live, prov }) => {
       const c = G.cell[t + '|' + g];
-      if (!c) return '<td><span class="c none">–</span></td>';
+      if (!c) return '<td><span class="c none">-</span></td>';
       const hi = !live && c.p === G.top[g], lo = !live && c.p === G.bot[g];
       const showRes = !live || prov;
       const lab = 'GW' + g + ': ' + c.p + ' against ' + c.opp + ' ' + c.op + (showRes ? ', ' + RES[c.r].toLowerCase() : ', live') + (hi ? ', top score of the week' : lo ? ', lowest score of the week' : '');
@@ -54,7 +54,7 @@ function gwCards() {
         + (cls === 'h' ? UI.crest(t, 24) + nm2(t) : nm2(t) + UI.crest(t, 24)) + '</span>';
       const idx = num(f.GW) === D.gw ? curRows.indexOf(f) : -1;
       const sc = '<span class="sc' + (live && !prov ? ' lv' : '') + '"' + (idx >= 0 ? ' data-go="#/matchday/matchup/' + idx + '" role="button" tabindex="0" aria-label="Open the matchup"' : '') + '>'
-        + '<b class="n' + (done && aw ? ' dim' : '') + '">' + s.h + '</b><i>–</i><b class="n' + (done && hw ? ' dim' : '') + '">' + s.a + '</b>'
+        + '<b class="n' + (done && aw ? ' dim' : '') + '">' + s.h + '</b><i>-</i><b class="n' + (done && hw ? ' dim' : '') + '">' + s.a + '</b>'
         + '</span>';
       return '<div class="lg-res">' + side(f.Home, hw, 'h') + sc + side(f.Away, aw, 'a') + '</div>' + (nm ? '<div class="lg-dn">' + esc(nm) + '</div>' : '');
     }).join('');
@@ -76,8 +76,8 @@ function recordTiles() {
   return UI.sh('Season records') + '<div class="tiles lg-recs">'
     + tile('Highest score', R.hi.v, who(R.hi.who, x => 'GW' + x.g))
     + tile('Lowest score', R.lo.v, who(R.lo.who, x => 'GW' + x.g))
-    + (R.big ? tile('Biggest win', 'by ' + R.big.v, who(R.big.who, x => x.s + '–' + x.os + ' v ' + esc(UI.short(x.o)) + ', GW' + x.g)) : '')
-    + (R.close ? tile('Closest win', 'by ' + R.close.v, who(R.close.who, x => x.s + '–' + x.os + ' v ' + esc(UI.short(x.o)) + ', GW' + x.g)) : '')
+    + (R.big ? tile('Biggest win', 'by ' + R.big.v, who(R.big.who, x => x.s + '-' + x.os + ' v ' + esc(UI.short(x.o)) + ', GW' + x.g)) : '')
+    + (R.close ? tile('Closest win', 'by ' + R.close.v, who(R.close.who, x => x.s + '-' + x.os + ' v ' + esc(UI.short(x.o)) + ', GW' + x.g)) : '')
     + '</div><p class="lg-cap">Finished gameweeks only.</p>';
 }
 

@@ -38,7 +38,7 @@ function holders() {
 function motmHistory() {
   const cur = curPeriodIdx(), me = UI.you(), m = motm();
   const rows = PERIODS.map((p, i) => {
-    const st = periodState(p), range = 'GW' + p[1] + '–' + p[2];
+    const st = periodState(p), range = 'GW' + p[1] + '-' + p[2];
     const head = '<span class="per"><b>' + esc(perName(p)) + '</b><span class="n">' + range + '</span></span>';
     let body, tag, cls = '';
     if (st.complete) {
