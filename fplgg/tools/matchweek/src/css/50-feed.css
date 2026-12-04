@@ -535,8 +535,8 @@ button.fl-more{width:calc(100% - 2 * var(--gutter))}
   .crm-r{grid-template-columns:80px minmax(0,1fr) 50px}
 }
 .fp-tx .nw,.fpc-tx .nw,.ps-r .nw{white-space:nowrap}
-.finj-t em{display:flex;align-items:center;gap:6px}
-.finj-t em>span{min-width:0;overflow:hidden;text-overflow:ellipsis}
+.finj-t em{display:flex;flex-wrap:wrap;align-items:center;gap:2px 6px;white-space:normal;overflow:visible}   /* the status wraps under its chip, never cut ("Suspended until 14 Dec") */
+.finj-t em>span{min-width:0}
 .finj-t em .chip{flex:none;font-size:11px;padding:1px 6px}
 
 /* Clark's stamp: a scoreline on the terrace */
