@@ -65,7 +65,7 @@ function gallery() {
 function para(title, html) { return '<div class="mn-p"><h3>' + title + '</h3>' + html + '</div>'; }
 function moneyRows() {
   const r = (l, v) => '<div class="mn-mr"><span>' + l + '</span><b class="n gold-c">' + v + '</b></div>';
-  const months = (typeof PERIODS !== 'undefined' ? PERIODS : []).map(p => String(p[0]).replace(' & ', '–') + ' (GW' + p[1] + (p[2] !== p[1] ? '–' + p[2] : '') + ')').join(', ');
+  const months = (typeof PERIODS !== 'undefined' ? PERIODS : []).map(p => String(p[0]).replace(' & ', '-') + ' (GW' + p[1] + (p[2] !== p[1] ? '-' + p[2] : '') + ')').join(', ');
   const n = (typeof PERIODS !== 'undefined' ? PERIODS : []).length, teams = Object.keys(TEAMS).length;
   return '<div class="mn-money">' + r('1st place', money(PAY.first)) + r('2nd place', money(PAY.second)) + r('3rd place', money(PAY.third)) + r('Leader after GW19', money(PAY.half)) + r('Manager of the Month, ' + n + ' × ' + money(PAY.motm), money(PAY.motm * n)) + '<div class="mn-mr tot"><span>The pot, ' + teams + ' × ' + money(PAY.buyin) + ' buy-in</span><b class="n gold-c">' + money(POT) + '</b></div></div>'
     + '<p>Manager of the Month goes to the most points scored in each period: ' + esc(months) + '.</p>';

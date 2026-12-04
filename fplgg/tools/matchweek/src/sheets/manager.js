@@ -40,14 +40,14 @@ function titleTxt(team) {
 function formChips(team) {
   const done = results(team).filter(r => !r.live || D.provOver).slice(-5);
   if (!done.length) return '';
-  return done.map((r, i) => '<span class="fm ' + r.res.toLowerCase() + (i === done.length - 1 ? ' last' : '') + '" title="GW' + r.g + ': ' + r.my + '–' + r.their + '">' + r.res + '</span>').join('');
+  return done.map((r, i) => '<span class="fm ' + r.res.toLowerCase() + (i === done.length - 1 ? ' last' : '') + '" title="GW' + r.g + ': ' + r.my + '-' + r.their + '">' + r.res + '</span>').join('');
 }
 function lastLine(team) {
   const rs = results(team), r = rs[rs.length - 1];
   if (!r) return '';
   const where = (r.home ? 'v ' : 'at ') + shortName(r.opp);
-  if (r.live && !D.provOver) return (r.my > r.their ? 'Leading ' : r.my < r.their ? 'Trailing ' : 'Level ') + r.my + '–' + r.their + ' ' + where + ', live';
-  return (r.res === 'W' ? 'Won ' : r.res === 'L' ? 'Lost ' : 'Drew ') + r.my + '–' + r.their + ' ' + where + (r.live ? ', provisional' : '');
+  if (r.live && !D.provOver) return (r.my > r.their ? 'Leading ' : r.my < r.their ? 'Trailing ' : 'Level ') + r.my + '-' + r.their + ' ' + where + ', live';
+  return (r.res === 'W' ? 'Won ' : r.res === 'L' ? 'Lost ' : 'Drew ') + r.my + '-' + r.their + ' ' + where + (r.live ? ', provisional' : '');
 }
 function header(team) {
   const col = UI.teamColors(team), pr = (PROFILE && PROFILE[team]) || {}, s = K.standOf(team), me = UI.you();
@@ -65,9 +65,9 @@ function header(team) {
     + '<h2 class="wide">' + esc(team) + '</h2>'
     + '<span class="ms-mg">' + (ph ? '<span class="sk-av" style="width:22px;height:22px"><img src="' + esc(ph) + '" alt=""></span>' : '') + esc(mgr) + '</span></div></div>'
     + '<div class="ms-glass">'
-    + '<div><b class="n">' + (s.has ? K.ord(s.pos) : '–') + '</b><span>in the table</span></div>'
-    + '<div><b class="n">' + (s.has ? s.pts : '–') + '</b><span>points</span></div>'
-    + '<div><b class="n">' + (s.has ? K.rec(s) : '–') + '</b><span>W–D–L</span></div>'
+    + '<div><b class="n">' + (s.has ? K.ord(s.pos) : '-') + '</b><span>in the table</span></div>'
+    + '<div><b class="n">' + (s.has ? s.pts : '-') + '</b><span>points</span></div>'
+    + '<div><b class="n">' + (s.has ? K.rec(s) : '-') + '</b><span>W-D-L</span></div>'
     + '<div><b class="n" data-title>' + titleTxt(team) + '</b><span>title chance</span></div></div>'
     + '<div class="ms-form"><span class="k">Form</span>' + (formChips(team) || '<span class="sub">No results yet</span>') + '<span class="sub ms-last">' + esc(lastLine(team)) + '</span></div>'
     + '</header>';
@@ -85,10 +85,10 @@ function nextMatchCard(team) {
     if (locked) { m.st = 'pred'; m.nums = [K.f1(teamProj(f.Home)), K.f1(teamProj(f.Away))]; }
     const mine = home ? m.nums[0] : m.nums[1], theirs = home ? m.nums[1] : m.nums[0];
     const st = m.st === 'live' ? '<span class="live-dot"><i></i>LIVE</span>' : m.st === 'ft' ? '<span class="state ft">FULL TIME</span>' : m.st === 'prov' ? '<span class="state ft">PROVISIONAL</span>' : '<span class="k">' + (locked ? 'Locked' : 'Predicted') + '</span>';
-    mid = '<div class="ms-sc"><b class="n" style="color:' + cA + '">' + mine + '</b><i>–</i><b class="n" style="color:' + cB + '">' + theirs + '</b></div>' + st;
-    if (m.st === 'live' && D.hasEP) cap = 'Projected final ' + K.f1(home ? teamProj(f.Home) : teamProj(f.Away)) + '–' + K.f1(home ? teamProj(f.Away) : teamProj(f.Home));
+    mid = '<div class="ms-sc"><b class="n" style="color:' + cA + '">' + mine + '</b><i>-</i><b class="n" style="color:' + cB + '">' + theirs + '</b></div>' + st;
+    if (m.st === 'live' && D.hasEP) cap = 'Projected final ' + K.f1(home ? teamProj(f.Home) : teamProj(f.Away)) + '-' + K.f1(home ? teamProj(f.Away) : teamProj(f.Home));
   } else {
-    mid = '<div class="ms-sc"><b class="n" style="color:' + cA + '">' + K.f1(hpTeam(team, g)) + '</b><i>–</i><b class="n" style="color:' + cB + '">' + K.f1(hpTeam(opp, g)) + '</b></div><span class="k">Projected</span>';
+    mid = '<div class="ms-sc"><b class="n" style="color:' + cA + '">' + K.f1(hpTeam(team, g)) + '</b><i>-</i><b class="n" style="color:' + cB + '">' + K.f1(hpTeam(opp, g)) + '</b></div><span class="k">Projected</span>';
   }
   if (!mscore(f).done && !D.provOver) {
     const w = mpxWinPct(hpWin(f)), a = home ? w.h : w.a, b = home ? w.a : w.h;
@@ -114,7 +114,7 @@ function lineup(team) {
   const inXi = new Set(xi.map(p => String(p.Code)));
   const bench = benchOf(team).filter(p => !inXi.has(String(p.Code))).concat(squadOf(team).filter(p => !inXi.has(String(p.Code)) && !benchOf(team).includes(p)));
   const subs = as.subs.length ? '<div class="ms-subs">' + as.subs.map(s => '<span><b>' + esc(s.inn.Player) + '</b> ' + (s.kind === 'likely' ? 'likely on' : 'on') + ' for ' + esc(s.out.Player) + '</span>').join('') + '</div>' : '';
-  return UI.sh('Lineup', { aside: formation(xi).replace(/–/g, '-') + (real ? '' : ' · likely XI') })
+  return UI.sh('Lineup', { aside: formation(xi).replace(/-/g, '-') + (real ? '' : ' · likely XI') })
     + '<div class="card ms-pitch" style="--pt:' + col.deep + '"><i class="ms-lines" aria-hidden="true"></i>' + rows + '</div>'
     + (bench.length ? '<div class="ms-bench"><span class="k">Bench</span>' + bench.map(p => '<button type="button" data-open="player:' + esc(p.Code) + '">' + UI.face(p, 30) + '<span>' + esc(p.Player) + '</span></button>').join('') + '</div>' : '')
     + subs;
@@ -136,7 +136,7 @@ function topScorer(team) {
 function gwBubble(p) {
   if (fxStarted(p.Club)) return '<span class="pb ' + (fxFinished(p.Club) ? 'bk' : 'lv') + '">' + Math.round(num(p['GW pts']) + ((D.pbonus || {})[String(p.Code)] || 0)) + '</span>';
   const e = D.hasEP ? epOf(p.Code) : null;
-  return '<span class="pb pj">' + (e === null ? '–' : K.f1(e)) + '</span>';
+  return '<span class="pb pj">' + (e === null ? '-' : K.f1(e)) + '</span>';
 }
 function squadPanel(team) {
   const sq = squadOf(team); if (!sq.length) return UI.empty('No squad', 'This team has no players listed.');
@@ -156,7 +156,7 @@ function clubGrid(team) {
   if (!clubs.length || !gws.length) return '';
   const cell = (c, g) => {
     const fs = (D.cf || []).filter(x => num(x.GW) === g && (x.Home === c || x.Away === c));
-    if (!fs.length) return '<span class="ms-fd none">–</span>';
+    if (!fs.length) return '<span class="ms-fd none">-</span>';
     return '<span class="ms-fd">' + fs.map(f => { const h = f.Home === c, n = fdrOf(c, f); return '<i class="fd-' + (n <= 2 ? 'e' : n === 3 ? 'n' : n === 4 ? 'h' : 'x') + '" title="' + esc(K.clubName(h ? f.Away : f.Home)) + ' (' + (h ? 'H' : 'A') + '), ' + K.FDRWORD[n] + '">' + esc(h ? f.Away : f.Home) + '<em>' + (h ? 'H' : 'A') + '</em></i>'; }).join('') + '</span>';
   };
   return UI.sh('Their clubs, next five', { aside: 'FPL difficulty' }) + '<div class="card ms-grid"><div class="ms-gr hd"><span></span>' + gws.map(g => '<span>GW' + g + '</span>').join('') + '</div>'
@@ -174,11 +174,11 @@ function resultsPanel(team) {
       const lv = r.live && !D.provOver; if (!lv) T[r.res.toLowerCase()]++; T.pf += r.my; T.pa += r.their;
       return '<div class="ms-r' + (r.live ? ' lv' : '') + '"><span class="gw sub">GW' + r.g + '</span>' + UI.crest(r.opp, 24)
         + '<div class="ms-ro"><b class="ell">' + (r.home ? 'v ' : 'at ') + esc(shortName(r.opp)) + '</b><span class="sub ell">' + esc(r.nm || K.nameOf(r.opp)) + '</span></div>'
-        + K.res(r.res, r.my + '–' + r.their, lv) + '<span class="ms-rp n">' + (r.pos ? K.ord(r.pos) : '') + (r.live ? '*' : '') + '</span><span class="ms-rx n">' + (r.xp === null ? '–' : K.f1(r.xp)) + '</span></div>';
+        + K.res(r.res, r.my + '-' + r.their, lv) + '<span class="ms-rp n">' + (r.pos ? K.ord(r.pos) : '') + (r.live ? '*' : '') + '</span><span class="ms-rx n">' + (r.xp === null ? '-' : K.f1(r.xp)) + '</span></div>';
     }).join('');
     html += UI.sh('Results', { aside: UI.recL(T.w, T.d, T.l) })
       + '<div class="card"><div class="ms-r hd"><span class="gw"></span><span></span><span></span><span>Score</span><span class="ms-rp">Pos</span><span class="ms-rx nt">xP</span></div>' + rows
-      + '<div class="ms-r tot"><span class="gw"></span><span></span><b>Points for and against</b><span class="n">' + T.pf + '–' + T.pa + '</span><span class="ms-rp"></span><span class="ms-rx"></span></div></div>'
+      + '<div class="ms-r tot"><span class="gw"></span><span></span><b>Points for and against</b><span class="n">' + T.pf + '-' + T.pa + '</span><span class="ms-rp"></span><span class="ms-rx"></span></div></div>'
       + (rs.some(r => r.live) ? K.note('* live, moves until FPL confirms.') : '');
   }
   const up = (D.fx || []).filter(f => (f.Home === team || f.Away === team) && num(f.GW) > D.gw).sort((a, b) => num(a.GW) - num(b.GW)).slice(0, 5);
@@ -242,8 +242,8 @@ function seasonRows(team) {
   const st = K.standOf(team), pfRank = 1 + K.standings().filter(x => num(x['Pts For']) > st.pf).length;
   const mine = results(team).filter(r => !r.live), best = mine.reduce((b, r) => (!b || r.my > b.my ? r : b), null);
   row('Points for', st.pf, K.ord(pfRank) + ' in the league' + (mine.length ? ' · ' + K.f1(mine.reduce((s, r) => s + r.my, 0) / mine.length) + ' a week' : '') + (best ? ' · best ' + best.my + ' in GW' + best.g : ''));
-  const A = S.ap; if (A.last) row('All-play record', tsxRec(A), 'Would be ' + K.ord(A.rank) + ' against all seven every week' + (A.rank === A.pos ? ', same as the table' : ', actually ' + K.ord(A.pos)) + (A.live ? ' (GW' + A.live + ' live)' : ''), 'W–D–L');
-  const C = S.close; row('Close games', tsxRec(C), C.n ? 'Matchups decided by ' + C.margin + ' or fewer' : 'None decided by ' + C.margin + ' or fewer yet', 'W–D–L');
+  const A = S.ap; if (A.last) row('All-play record', tsxRec(A), 'Would be ' + K.ord(A.rank) + ' against all seven every week' + (A.rank === A.pos ? ', same as the table' : ', actually ' + K.ord(A.pos)) + (A.live ? ' (GW' + A.live + ' live)' : ''), 'W-D-L');
+  const C = S.close; row('Close games', tsxRec(C), C.n ? 'Matchups decided by ' + C.margin + ' or fewer' : 'None decided by ' + C.margin + ' or fewer yet', 'W-D-L');
   const P = S.pa; row('Points against', P.v, P.rank === 1 ? 'Most in the league: the toughest schedule' : P.rank === n8 ? 'Fewest in the league: the kindest schedule' : K.ord(P.rank) + ' most in the league · average ' + Math.round(P.avg));
   if (S.pos.n) rows.push('<div class="row ms-sn"><div><b>Points by position</b><span class="sub">XI points a gameweek v the league average</span></div><div class="ms-pp">' + TSX_POS.map(([k]) => { const d = S.pos[k].d; return '<span><i>' + k + '</i><b class="n ' + (Math.abs(d) < .05 ? '' : d > 0 ? 'win-c' : 'loss-c') + '">' + tsxSgn(d, 1) + '</b></span>'; }).join('') + '</div></div>');
   const B = S.bench; if (B.worst) row('Left on the bench', B.v, tsxLeagueOrd(B.rank, n8) + ' · worst ' + B.worst.v + ' in GW' + B.worst.g);
@@ -251,7 +251,7 @@ function seasonRows(team) {
   const Dr = S.draft;
   if (Dr.hit) row('Best pick: ' + esc(Dr.hit.name), Dr.hit.pts, 'Taken ' + K.ord(Dr.hit.pick) + ', ' + K.ord(Dr.hit.rank) + ' in points of the ' + Dr.n + ' drafted');
   if (Dr.miss) row((Dr.miss.pick - Dr.miss.rank < 0 ? 'Biggest miss: ' : 'Weakest early pick: ') + esc(Dr.miss.name), Dr.miss.pts, 'Taken ' + K.ord(Dr.miss.pick) + ', ' + K.ord(Dr.miss.rank) + ' in points of the ' + Dr.n + ' drafted' + (Dr.miss.gone ? ' · since dropped' : ''));
-  const span = fgs.length > 1 ? 'GW' + fgs[0] + '–' + fgs[fgs.length - 1] : 'GW' + fgs[0];
+  const span = fgs.length > 1 ? 'GW' + fgs[0] + '-' + fgs[fgs.length - 1] : 'GW' + fgs[0];
   return UI.sh('Season numbers', { aside: span }) + '<div class="card">' + rows.join('') + '</div>';
 }
 function moves(team) {
@@ -259,7 +259,7 @@ function moves(team) {
   if (!tx.length) return UI.sh('Recent moves') + UI.empty('No moves yet', 'Waivers and free-agent signings show here.');
   return UI.sh('Recent moves') + '<div class="card">' + tx.map(t => {
     const ok = /accept|success/i.test(t.Result || ''), pend = /pending/i.test(t.Result || '');
-    return '<div class="row ms-tx' + (ok || pend ? '' : ' dim') + '"><span class="gw sub">' + (t.GW ? 'GW' + num(t.GW) : '') + '</span><div class="ms-mv"><span class="in"><i>IN</i>' + esc(t.In || '–') + '</span><span class="out"><i>OUT</i>' + esc(t.Out || '–') + '</span></div>'
+    return '<div class="row ms-tx' + (ok || pend ? '' : ' dim') + '"><span class="gw sub">' + (t.GW ? 'GW' + num(t.GW) : '') + '</span><div class="ms-mv"><span class="in"><i>IN</i>' + esc(t.In || '-') + '</span><span class="out"><i>OUT</i>' + esc(t.Out || '-') + '</span></div>'
       + '<span class="ms-tr"><b>' + esc(t.Type || '') + '</b><span class="sub">' + esc(t.Result || '') + '</span></span></div>';
   }).join('') + '</div>';
 }

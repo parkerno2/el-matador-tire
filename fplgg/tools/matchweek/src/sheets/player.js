@@ -59,7 +59,7 @@ function fixtureNow(x) {
   const started = fin(f.Started) || fin(f.Finished), done = fin(f.Finished);
   const hg = num(f['Home goals']), ag = num(f['Away goals']);
   let when;
-  if (done) when = 'FT ' + (home ? hg + '–' + ag : ag + '–' + hg);
+  if (done) when = 'FT ' + (home ? hg + '-' + ag : ag + '-' + hg);
   else if (started) when = (num(f.Mins) ? Math.round(num(f.Mins)) + '’' : 'LIVE');
   else when = UI.dayHm(K.kickoff(f)) || 'TBC';
   return { f, g, opp, home, started, done, when, blank: g !== D.gw };
@@ -109,7 +109,7 @@ function fxMid(f, club) {
   const started = fin(f.Started) || fin(f.Finished), done = fin(f.Finished);
   if (started) {
     const hg = f['Home goals'], has = hg !== '' && hg !== undefined && hg !== null;
-    return '<div class="ps-mid"><b class="n">' + (has ? num(hg) + '–' + num(f['Away goals']) : 'v') + '</b>'
+    return '<div class="ps-mid"><b class="n">' + (has ? num(hg) + '-' + num(f['Away goals']) : 'v') + '</b>'
       + (done ? '<span class="sub">Full time</span>' : '<span class="live-dot"><i></i>' + (num(f.Mins) ? Math.round(num(f.Mins)) + '’' : 'LIVE') + '</span>') + '</div>';
   }
   const tp = K.timeParts(K.kickoff(f));
@@ -125,7 +125,7 @@ function thisMatch(x) {
   let cells;
   if (done) {
     const r = gwsRow(code), pb = (D.pbonus || {})[code] || 0, pts = Math.round(num(x.eng['GW pts'])) + pb;
-    cells = cell(pts, pb ? 'points, ' + pb + ' bonus provisional' : 'points') + cell(r ? K.f1(xpOf(r)) : '–', 'xP', 'mute') + cell(Math.round(num(x.eng['GW mins'])), 'minutes', 'mute');
+    cells = cell(pts, pb ? 'points, ' + pb + ' bonus provisional' : 'points') + cell(r ? K.f1(xpOf(r)) : '-', 'xP', 'mute') + cell(Math.round(num(x.eng['GW mins'])), 'minutes', 'mute');
   } else {
     const L = hpLive(x.eng), so = L.pts - L.rem;
     cells = cell(K.f1(so).replace(/\.0$/, ''), 'points so far') + cell(K.f1(L.pts), 'projected final', 'mute') + cell(Math.round(num(x.eng['GW mins'])) + '’', 'minutes', 'mute');
@@ -162,9 +162,9 @@ function gwBlock(x) {
       return UI.sh('Gameweek ' + D.gw, { aside: done ? 'full time' : 'live' }) + '<div class="card ps-gw">' + live
         + '<div class="ps-bd two none"><span>' + (done ? 'Did not play.' : 'Not on the pitch yet.') + '</span></div></div>';
     }
-    const body = rows.length ? rows.map((b, i) => '<div class="ps-bd"><span>' + esc(b.lbl) + '</span><b class="n">' + sgnPts(b.pts) + '</b><b class="n xv">' + (b.x === null || b.x === undefined ? '–' : sgnX(xr[i])) + '</b></div>').join('')
+    const body = rows.length ? rows.map((b, i) => '<div class="ps-bd"><span>' + esc(b.lbl) + '</span><b class="n">' + sgnPts(b.pts) + '</b><b class="n xv">' + (b.x === null || b.x === undefined ? '-' : sgnX(xr[i])) + '</b></div>').join('')
       : '<div class="ps-bd none"><span>' + (r.Mins ? 'Nothing scored yet' : 'Not on the pitch yet') + '</span></div>';
-    const pbRow = pb && !r.Bonus ? '<div class="ps-bd"><span>Bonus, provisional</span><b class="n">' + sgnPts(pb) + '</b><b class="n xv">–</b></div>' : '';
+    const pbRow = pb && !r.Bonus ? '<div class="ps-bd"><span>Bonus, provisional</span><b class="n">' + sgnPts(pb) + '</b><b class="n xv">-</b></div>' : '';
     const cs = r.Mins >= 60 && x.pos !== 'FWD' ? ' · clean-sheet odds ' + Math.round(Math.exp(-r.xGC) * 100) + '%' : '';
     return UI.sh('Gameweek ' + D.gw, { aside: done ? 'full time' : 'live' })
       + '<div class="card ps-gw">' + live
@@ -256,7 +256,7 @@ function nextFiveBlock(x) {
   const cells = [];
   for (let g = start; g <= last; g++) {
     const fs = gwFixtures(club, g);
-    if (!fs.length) { cells.push('<div class="ps-n5 none"><span class="sub">GW' + g + '</span><span class="ps-n5b">–</span><b>No match</b><i></i></div>'); continue; }
+    if (!fs.length) { cells.push('<div class="ps-n5 none"><span class="sub">GW' + g + '</span><span class="ps-n5b">-</span><b>No match</b><i></i></div>'); continue; }
     const n = Math.max(...fs.map(f => fdrOf(club, f)));
     cells.push('<div class="ps-n5" title="Difficulty ' + n + ' of 5, ' + K.FDRWORD[n] + '"><span class="sub">GW' + g + '</span><span class="ps-n5b">' + fs.map(f => K.cb(f.Home === club ? f.Away : f.Home, fs.length > 1 ? 22 : 30)).join('') + '</span><b>'
       + fs.map(f => (f.Home === club ? (fs.length > 1 ? 'H' : 'Home') : (fs.length > 1 ? 'A' : 'Away'))).join(' · ') + '</b><i style="background:' + K.fdrColor(n) + '"></i></div>');
@@ -274,7 +274,7 @@ function histRows(code) {
       const home = f.Home === r.Club, hg = f['Home goals'], ag = f['Away goals'];
       const has = hg !== '' && hg !== undefined && hg !== null && (fin(f.Started) || fin(f.Finished));
       const me = home ? num(hg) : num(ag), them = home ? num(ag) : num(hg);
-      return { o: home ? f.Away : f.Home, home, has, sc: has ? me + '–' + them : '', r: me > them ? 'W' : me < them ? 'L' : 'D', live: fin(f.Started) && !fin(f.Finished) };
+      return { o: home ? f.Away : f.Home, home, has, sc: has ? me + '-' + them : '', r: me > them ? 'W' : me < them ? 'L' : 'D', live: fin(f.Started) && !fin(f.Finished) };
     });
     out.push({ g, r, opp, xp: xpOf(r) });
   });
