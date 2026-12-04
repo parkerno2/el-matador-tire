@@ -50,15 +50,15 @@ function gwState0(team, f) {
     o.st = s.done ? 'ft' : 'prov';
     o.me = home ? s.hs : s.as2; o.them = home ? s.as2 : s.hs;
     o.lab = s.done ? 'final' : 'provisional';
-    o.sub = D.hasXP && num(f.GW) === D.gw ? 'xP ' + f1(teamXP(team)) + '–' + f1(teamXP(opp)) : '';
+    o.sub = D.hasXP && num(f.GW) === D.gw ? 'xP ' + f1(teamXP(team)) + '-' + f1(teamXP(opp)) : '';
   } else if (s.liveNow && kicked()) {
     o.st = 'live';
     o.me = home ? s.hs : s.as2; o.them = home ? s.as2 : s.hs;
     o.lab = 'live';
-    o.sub = D.hasEP ? 'Proj final ' + f1(projOfTeam(team)) + '–' + f1(projOfTeam(opp)) : '';
+    o.sub = D.hasEP ? 'Proj final ' + f1(projOfTeam(team)) + '-' + f1(projOfTeam(opp)) : '';
   } else {
     o.st = 'pred';
-    o.me = D.hasEP ? f1(projOfTeam(team)) : '–'; o.them = D.hasEP ? f1(projOfTeam(opp)) : '–';
+    o.me = D.hasEP ? f1(projOfTeam(team)) : '-'; o.them = D.hasEP ? f1(projOfTeam(opp)) : '-';
     o.lab = D.dlPassed ? 'locked in' : 'predicted';
     o.sub = '';
   }
@@ -105,8 +105,8 @@ export function gwBlock(team) {
     + '<div class="tm-gwt"><span class="wide">' + head + '</span>' + (sr ? '<span class="sub">' + esc(sr) + '</span>' : '') + '</div>'
     + '<div class="tm-gwr">'
     + '<div class="tm-side me">' + UI.crest(team, 40) + '<b>' + esc(UI.short(team)) + '</b>' + lab + '</div>'
-    + '<div class="tm-score n' + (live ? ' live' : '') + '">' + o.me + '<span>–</span>' + o.them + '</div>'
-    + '<button class="tm-side them" data-open="manager:' + esc(opp) + '" aria-label="' + esc(opp) + ', ' + esc(mgrName(opp)) + '">' + UI.crest(opp, 40) + '<b>' + esc(UI.short(opp)) + '</b><span class="sub">' + (fbxRec(opp) ? '<span class="n">' + esc(fbxRec(opp)) + '</span> W\u2013D\u2013L' : esc(mgrName(opp))) + '</span></button>'
+    + '<div class="tm-score n' + (live ? ' live' : '') + '">' + o.me + '<span>-</span>' + o.them + '</div>'
+    + '<button class="tm-side them" data-open="manager:' + esc(opp) + '" aria-label="' + esc(opp) + ', ' + esc(mgrName(opp)) + '">' + UI.crest(opp, 40) + '<b>' + esc(UI.short(opp)) + '</b><span class="sub">' + (fbxRec(opp) ? '<span class="n">' + esc(fbxRec(opp)) + '</span> W-D-L' : esc(mgrName(opp))) + '</span></button>'
     + '</div>' + foot + '</div>'
     + xiStrip(team, live || o.st === 'prov')
     + '</section>';

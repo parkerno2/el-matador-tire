@@ -10,7 +10,7 @@ export function formRun(team) {
 function lastLine(r) {
   if (!r) return '';
   const v = r.res === 'W' ? 'Won' : r.res === 'L' ? 'Lost' : 'Drew';
-  return v + ' ' + r.my + '\u2013' + r.their + ' ' + (r.home ? 'v' : 'at') + ' ' + r.opp + (r.live ? ', provisional' : '');
+  return v + ' ' + r.my + '-' + r.their + ' ' + (r.home ? 'v' : 'at') + ' ' + r.opp + (r.live ? ', provisional' : '');
 }
 
 export function titleCell(team) {
@@ -32,9 +32,9 @@ export function clubHead(team) {
     + '<button class="tm-clubbtn" data-open="identity" aria-label="Edit club identity">' + UI.icon('edit', 13, '#fff', 2.2) + 'Club</button></div>'
     + '</div></div>'
     + '<a class="tm-glass" href="#/league/overview" aria-label="League table">'
-    + '<span class="tm-stt"><b class="n">' + (rec.pos && D.started ? ord(rec.pos) : '–') + '</b><span>in the table</span></span>'
+    + '<span class="tm-stt"><b class="n">' + (rec.pos && D.started ? ord(rec.pos) : '-') + '</b><span>in the table</span></span>'
     + '<span class="tm-stt"><b class="n">' + num(st['League Pts']) + '</b><span>points</span></span>'
-    + '<span class="tm-stt"><b class="n">' + rec.w + '–' + rec.d + '–' + rec.l + '</b><span>W–D–L</span></span>'
+    + '<span class="tm-stt"><b class="n">' + rec.w + '-' + rec.d + '-' + rec.l + '</b><span>W-D-L</span></span>'
     + '<span class="tm-stt">' + titleCell(team) + '<span>title chance</span></span>'
     + '</a>'
     + '<div class="tm-formrow"><span class="k">Form</span>'

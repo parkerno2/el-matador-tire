@@ -15,9 +15,9 @@ function summary(team, R) {
   const tile = (lb, v, cm) => '<div class="tile"><span class="lb">' + lb + '</span><b class="n">' + v + '</b><span class="cm">' + cm + '</span></div>';
   return '<div class="tiles tm-tiles">'
     + tile('Points for', pf, ord(pfRank) + ' in the league')
-    + tile('Average', done.length ? f1(avg) : '–', done.length ? 'a gameweek · league ' + f1(lgAvg) : 'no gameweeks yet')
-    + tile('Best gameweek', best ? best.my : '–', best ? 'GW' + best.g + ' ' + (best.home ? 'v ' : 'at ') + esc(UI.short(best.opp)) + ' · ' + (best.res === 'W' ? 'won' : best.res === 'L' ? 'lost' : 'drew') : '–')
-    + tile('Worst gameweek', worst ? worst.my : '–', worst ? 'GW' + worst.g + ' ' + (worst.home ? 'v ' : 'at ') + esc(UI.short(worst.opp)) + ' · ' + (worst.res === 'W' ? 'won' : worst.res === 'L' ? 'lost' : 'drew') : '–')
+    + tile('Average', done.length ? f1(avg) : '-', done.length ? 'a gameweek · league ' + f1(lgAvg) : 'no gameweeks yet')
+    + tile('Best gameweek', best ? best.my : '-', best ? 'GW' + best.g + ' ' + (best.home ? 'v ' : 'at ') + esc(UI.short(best.opp)) + ' · ' + (best.res === 'W' ? 'won' : best.res === 'L' ? 'lost' : 'drew') : '-')
+    + tile('Worst gameweek', worst ? worst.my : '-', worst ? 'GW' + worst.g + ' ' + (worst.home ? 'v ' : 'at ') + esc(UI.short(worst.opp)) + ' · ' + (worst.res === 'W' ? 'won' : worst.res === 'L' ? 'lost' : 'drew') : '-')
     + '</div>';
 }
 
@@ -30,13 +30,13 @@ function resultsBlock(team, R) {
     const chip = lv ? '<span class="fm lv">LIVE</span>' : '<span class="fm ' + r.res.toLowerCase() + (r.live ? ' prov' : '') + '"' + (r.live ? ' title="Provisional until FPL confirms"' : '') + '>' + r.res + '</span>';
     return '<button class="row tap tm-rr" data-open="manager:' + esc(r.opp) + '">'
       + '<span class="tm-rg n">GW' + r.g + '</span>' + chip
-      + '<span class="tm-rs n">' + r.my + '<i>–</i>' + r.their + '</span>'
+      + '<span class="tm-rs n">' + r.my + '<i>-</i>' + r.their + '</span>'
       + UI.crest(r.opp, 24)
       + '<span class="tm-ro"><b>' + (r.home ? 'v ' : 'at ') + '<span class="tm-full">' + esc(r.opp) + '</span><span class="tm-short">' + esc(UI.short(r.opp)) + '</span></b>' + (r.nm ? '<span class="sub ell">' + esc(r.nm) + '</span>' : '') + '</span>'
       + '<span class="tm-rp"><b class="n">' + ord(r.pos) + (r.live ? '*' : '') + '</b><span class="sub">after</span></span></button>';
   }).join('');
   const anyLive = R.some(r => r.live);
-  return UI.sh('Results', { aside: T.w + '–' + T.d + '–' + T.l + ' W–D–L' })
+  return UI.sh('Results', { aside: T.w + '-' + T.d + '-' + T.l + ' W-D-L' })
     + '<div class="card tm-rl">' + rows + (anyLive ? '<div class="foot">* live, it moves until FPL confirms.</div>' : '') + '</div>';
 }
 
@@ -72,7 +72,7 @@ function luckBlock(team) {
   return UI.sh('Luck')
     + '<div class="tiles tm-lks">'
     + (P ? card('Performance', pD, '', '<span class="n">' + Math.round(P.act) + '</span> scored, <span class="n">' + f1(P.x) + '</span> expected.', '') : '')
-    + (S ? card('Results', sD, '', '<span class="n">' + S.pts + '</span> banked, <span class="n">' + f1(S.ap) + '</span> if you played all seven every week.', 'You beat ' + f1(S.beat).replace(/\.0$/, '') + ' of ' + S.opp + ' scores. Close games ' + S.cw + '–' + S.cd + '–' + S.cl + ' (W–D–L).') : '')
+    + (S ? card('Results', sD, '', '<span class="n">' + S.pts + '</span> banked, <span class="n">' + f1(S.ap) + '</span> if you played all seven every week.', 'You beat ' + f1(S.beat).replace(/\.0$/, '') + ' of ' + S.opp + ' scores. Close games ' + S.cw + '-' + S.cd + '-' + S.cl + ' (W-D-L).') : '')
     + '</div>';
 }
 
@@ -132,11 +132,11 @@ function numbersBlock(team) {
   const S = tsxCalc()[team]; if (!S) return '';
   const n8 = Object.keys(TEAMS).length, rows = [];
   const row = (lab, val, ctx, unit) => '<div class="row tm-sn2"><span class="tm-snl"><b>' + lab + '</b><span class="sub">' + ctx + '</span></span><span class="tm-snv"><b class="n">' + val + '</b>' + (unit ? '<span class="sub">' + unit + '</span>' : '') + '</span></div>';
-  const rec = o => o.w + '–' + o.d + '–' + o.l;
+  const rec = o => o.w + '-' + o.d + '-' + o.l;
   const A = S.ap;
-  if (A.last) rows.push(row('All-play record', rec(A), 'Would be ' + ord(A.rank) + ' against all seven every week' + (A.rank === A.pos ? ', same as the table' : ', actually ' + ord(A.pos)) + (A.live ? ' (GW' + A.live + ' live)' : ''), 'W\u2013D\u2013L'));
+  if (A.last) rows.push(row('All-play record', rec(A), 'Would be ' + ord(A.rank) + ' against all seven every week' + (A.rank === A.pos ? ', same as the table' : ', actually ' + ord(A.pos)) + (A.live ? ' (GW' + A.live + ' live)' : ''), 'W-D-L'));
   const C = S.close;
-  rows.push(row('Close games', rec(C), C.n ? 'Matchups decided by ' + C.margin + ' or fewer' : 'No matchup decided by ' + C.margin + ' or fewer yet', 'W\u2013D\u2013L'));
+  rows.push(row('Close games', rec(C), C.n ? 'Matchups decided by ' + C.margin + ' or fewer' : 'No matchup decided by ' + C.margin + ' or fewer yet', 'W-D-L'));
   const P = S.pa;
   rows.push(row('Points against', P.v, P.rank === 1 ? 'Most in the league: the toughest schedule' : P.rank === n8 ? 'Fewest in the league: the kindest schedule' : ord(P.rank) + ' most in the league · average ' + Math.round(P.avg)));
   if (S.pos.n) rows.push('<div class="row tm-sn2 full"><span class="tm-snl"><b>Points by position</b><span class="sub">XI points a gameweek v the league average</span></span><span class="tm-pcs4">'
@@ -148,7 +148,7 @@ function numbersBlock(team) {
   const Dr = S.draft;
   if (Dr.hit) rows.push(row('Best pick: ' + esc(Dr.hit.name), Dr.hit.pts, 'Taken ' + ord(Dr.hit.pick) + ', ' + ord(Dr.hit.rank) + ' in points of the ' + Dr.n + ' drafted'));
   if (Dr.miss) { const bad = Dr.miss.pick - Dr.miss.rank < 0; rows.push(row((bad ? 'Biggest miss: ' : 'Weakest early pick: ') + esc(Dr.miss.name), Dr.miss.pts, 'Taken ' + ord(Dr.miss.pick) + ', ' + ord(Dr.miss.rank) + ' in points of the ' + Dr.n + ' drafted' + (Dr.miss.gone ? ' · since dropped' : ''))); }
-  const span = fgs.length > 1 ? 'GW' + fgs[0] + '–' + fgs[fgs.length - 1] : 'GW' + fgs[0];
+  const span = fgs.length > 1 ? 'GW' + fgs[0] + '-' + fgs[fgs.length - 1] : 'GW' + fgs[0];
   return UI.sh('Season numbers', { aside: span }) + '<div class="card tm-nums">' + rows.join('') + '</div>';
 }
 

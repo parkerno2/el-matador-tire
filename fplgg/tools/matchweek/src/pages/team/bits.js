@@ -80,7 +80,7 @@ export const lastSum = p => lastN(p, 5).reduce((s, x) => s + (x.mins > 0 ? x.pts
 /* points chip (Parker, 10 Oct 2026): green 6 points or more, amber 3 to 5, red 0 to 2, grey for no minutes (the player
    sheet's scale, kit.js ptsCls) */
 export function pc(x, sm) {
-  if (x.pts === null || !(x.mins > 0)) return '<span class="tm-pc dnp' + (sm ? ' sm' : '') + '" title="GW' + x.g + ': did not play">–</span>';
+  if (x.pts === null || !(x.mins > 0)) return '<span class="tm-pc dnp' + (sm ? ' sm' : '') + '" title="GW' + x.g + ': did not play">-</span>';
   const v = x.pts, k = v >= 6 ? 'c3' : v >= 3 ? 'c2' : 'c1';
   return '<span class="tm-pc ' + k + (x.live ? ' live' : '') + (sm ? ' sm' : '') + '" title="GW' + x.g + ': ' + v + ' pts' + (x.live ? ', live' : '') + '">' + v + '</span>';
 }
@@ -100,7 +100,7 @@ export function gwFix(p) {
   const f = fs[0], home = f.Home === p.Club, opp = home ? f.Away : f.Home;
   const started = fin(f.Started) || fin(f.Finished), done = fin(f.Finished);
   const hg = num(f['Home goals']), ag = num(f['Away goals']);
-  return { f, fs, home, opp, started, done, sc: started ? (home ? hg + '–' + ag : ag + '–' + hg) : '', min: num(f.Mins), dbl: fs.length > 1 };
+  return { f, fs, home, opp, started, done, sc: started ? (home ? hg + '-' + ag : ag + '-' + hg) : '', min: num(f.Mins), dbl: fs.length > 1 };
 }
 
 /* ---------- league ---------- */
