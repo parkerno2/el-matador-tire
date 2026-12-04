@@ -1,6 +1,7 @@
 /* My team · Transfers: free agents (search, position, sort) and league activity. Claims are made in FPL Draft. */
 import * as UI from '../../ui.js';
 import { esc, memo, f1, chips, ppg, apps, lastSum, oppChip, POSN, chev, mgrName, dlText, ord } from './bits.js';
+import { moveRow, isTrade } from '../league/moves.js';   /* a trade reads as League > Moves shows it: both sides, every name whole */
 
 const DRAFT = 'https://draft.premierleague.com/';
 export const FA = { q: '', pos: 'ALL', sort: 'tot', n: 20, tx: 'all', txAll: false, focus: false };
@@ -52,6 +53,7 @@ function txResult(r) {
   return { ok, pend, main: (m ? m[1] : r).trim(), why: m ? m[2].trim() : '' };
 }
 function txRow(t, mine) {
+  if (isTrade(t)) return moveRow(t, UI.you());
   const R = txResult(t.Result);
   const tm = TEAMS[t.Team] ? t.Team : null;
   return '<div class="row tm-tx' + (mine ? ' mine' : '') + (R.ok || R.pend ? '' : ' no') + '"' + (tm ? ' data-open="manager:' + esc(tm) + '"' : '') + '>'
