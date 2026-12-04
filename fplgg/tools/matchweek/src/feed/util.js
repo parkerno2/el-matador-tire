@@ -33,11 +33,11 @@ export const ord = n => n + (n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 
 export const ROUND_WORD = ['', 'first', 'second', 'third', 'fourth', 'fifth', 'sixth', 'seventh', 'eighth', 'ninth', 'tenth', 'eleventh', 'twelfth', 'thirteenth', 'fourteenth', 'fifteenth'];
 export const f1 = v => (Math.round(v * 10) / 10).toFixed(1);
 export const pc = v => Math.round(v * 100) + '%';
-/* a title-odds percentage (0–100 scale) as the League page prints it */
+/* a title-odds percentage (0-100 scale) as the League page prints it */
 export const oddsTxt = v => v < 1 ? '<1%' : v > 99 ? '>99%' : Math.round(v) + '%';
 export const hash = s => { let h = 2166136261; s = String(s); for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; };
 
-/* ---------- deterministic wording: one of a kind's 3–6 phrasings, the same on every phone and every reload ----------
+/* ---------- deterministic wording: one of a kind's 3-6 phrasings, the same on every phone and every reload ----------
    pickIndex(kind, gw, n, slot) = (hash(kind) mod n + gw + slot) mod n.
    · The start point is a stable hash of the kind, so kinds don't all rotate in step.
    · It moves one place per gameweek, so a kind never repeats a phrasing in consecutive gameweeks (any n ≥ 2;

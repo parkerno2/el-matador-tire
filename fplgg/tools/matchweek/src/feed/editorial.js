@@ -38,7 +38,7 @@ function kmfProbe(out) {
     : moves === 1 ? 'The club has made one move all season: ' + esc(mv[0].In) + ' in for ' + esc(mv[0].Out) + ', GW' + num(mv[0].GW) + ' ' + (/waiver/i.test(mv[0].Type) ? 'waivers' : 'free agency') + '. That is under review too.'
     : 'All ' + moves + ' of the club’s completed moves this season are under review.';
   const S = D.gwsDone === G ? sim() : null, last = S && S.last && S.last[T] != null ? oddsTxt(S.last[T]) : null;
-  const rec = r.w + '–' + r.d + '–' + r.l, mgr = (TEAMS[T] && TEAMS[T].mgr) || 'Baha';
+  const rec = r.w + '-' + r.d + '-' + r.l, mgr = (TEAMS[T] && TEAMS[T].mgr) || 'Baha';
   const unbeaten = run >= 2 ? 'unbeaten in ' + ['', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight'][run] : '';
   const at = new Date('2026-10-07T13:05:00Z'), at2 = new Date('2026-10-07T13:12:00Z'), hot = Date.now() < Date.parse('2026-10-10T10:00:00Z');
   const article = [

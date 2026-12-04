@@ -117,7 +117,7 @@ export function periodDone(per) { for (let g = per[1]; g <= per[2]; g++) { const
 
 /* ---------- luck (two separate components, never blended) ---------- */
 /* Performance luck through the last finished gameweek: luckAgg()'s formula (started points excl. bonus v xP, GW Log XI)
-   without the live week, so a post that says GW1–5 means GW1–5 even while GW6 is being played. */
+   without the live week, so a post that says GW1-5 means GW1-5 even while GW6 is being played. */
 export function perfLuck() {
   return memo('luck', () => {
     const upto = D.gwsDone, logXI = {}, logGws = new Set(), out = {};

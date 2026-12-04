@@ -75,7 +75,7 @@ function sceneOpen(s) {
     const m = i > -1 ? M.mx(i) : null, w = m && m.win ? (m.flip ? { h: m.win.r, a: m.win.l } : { h: m.win.l, a: m.win.r }) : null;
     const dn = derbyName(f.Home, f.Away);
     return '<div class="gs-fx">' + UI.crest(f.Home, 30) + '<span class="gs-fxn"><b>' + esc(firstOf(f.Home)) + ' <i>v</i> ' + esc(firstOf(f.Away)) + '</b>' + (dn ? '<em>' + esc(dn) + '</em>' : '') + '</span>'
-      + (w ? '<span class="gs-fxw n">' + w.h + '<i>–</i>' + w.a + '</span>' : '') + UI.crest(f.Away, 30) + '</div>';
+      + (w ? '<span class="gs-fxw n">' + w.h + '<i>-</i>' + w.a + '</span>' : '') + UI.crest(f.Away, 30) + '</div>';
   }).join('');
   const dl = gwDeadline(s.gw);
   return '<div class="gs-open">' + UI.mwMark(30) + '<span class="gs-k">Gameweek ' + s.gw + '</span><h2 class="gs-ttl f-cond">The Gameweek Show</h2><span class="gs-by">Malcolm Tyre in the booth</span>'
@@ -88,7 +88,7 @@ function sceneIntro(c, side, s) {
   let proj = null; try { if (live && M.hasProj()) proj = M.team(t).proj; } catch (e) { }
   return '<div class="gs-intro ' + side + '">' + crestBig(t, 168)
     + '<h2 class="gs-tn f-cond">' + esc(t) + '</h2><span class="gs-mg">' + esc(firstOf(t)) + '’s week</span>'
-    + '<div class="gs-stats">' + (live && pos ? '<span><b class="n">' + ORD[pos] + '</b><em>in the table</em></span>' : '') + (live && r ? '<span><b class="n">' + UI.rec(r.w, r.d, r.l) + '</b><em>W–D–L</em></span>' : '')
+    + '<div class="gs-stats">' + (live && pos ? '<span><b class="n">' + ORD[pos] + '</b><em>in the table</em></span>' : '') + (live && r ? '<span><b class="n">' + UI.rec(r.w, r.d, r.l) + '</b><em>W-D-L</em></span>' : '')
     + (proj ? '<span><b class="n">' + M.f1(proj) + '</b><em>projected</em></span>' : '') + '</div>'
     + chips(results(t, s.gw - 1)) + '</div>';
 }
@@ -129,10 +129,10 @@ function sceneFace(c, s) {
   let nums = '', bar = '';
   if (m && !m.final) {
     const ph = m.flip ? m.tr.proj : m.tl.proj, pa = m.flip ? m.tl.proj : m.tr.proj;
-    if (M.hasProj()) nums = '<div class="gs-pred"><span class="gs-pk">Predicted</span><b class="n">' + M.f1(ph) + '<i>–</i>' + M.f1(pa) + '</b></div>';
+    if (M.hasProj()) nums = '<div class="gs-pred"><span class="gs-pk">Predicted</span><b class="n">' + M.f1(ph) + '<i>-</i>' + M.f1(pa) + '</b></div>';
     if (m.win) { const w = m.flip ? { h: m.win.r, d: m.win.d, a: m.win.l } : { h: m.win.l, d: m.win.d, a: m.win.r }; bar = '<div class="gs-win"><b class="n" style="color:' + ch + '">' + w.h + '%</b>' + UI.wbar(w.h / 100, w.d / 100, w.a / 100, ch, ca) + '<b class="n" style="color:' + ca + '">' + w.a + '%</b></div>'; }
-  } else if (fin(f.Finished)) nums = '<div class="gs-pred"><span class="gs-pk">Full time</span><b class="n">' + num(f['Home pts']) + '<i>–</i>' + num(f['Away pts']) + '</b></div>';
-  const rc = M.record(H, A), lead = rc && rc.n ? (rc.a === rc.b ? 'Level at ' + rc.a + '–' + rc.b : esc(firstOf(rc.a > rc.b ? H : A)) + ' leads ' + Math.max(rc.a, rc.b) + '–' + Math.min(rc.a, rc.b)) + (rc.d ? ', ' + rc.d + ' drawn' : '') : 'First ever meeting';
+  } else if (fin(f.Finished)) nums = '<div class="gs-pred"><span class="gs-pk">Full time</span><b class="n">' + num(f['Home pts']) + '<i>-</i>' + num(f['Away pts']) + '</b></div>';
+  const rc = M.record(H, A), lead = rc && rc.n ? (rc.a === rc.b ? 'Level at ' + rc.a + '-' + rc.b : esc(firstOf(rc.a > rc.b ? H : A)) + ' leads ' + Math.max(rc.a, rc.b) + '-' + Math.min(rc.a, rc.b)) + (rc.d ? ', ' + rc.d + ' drawn' : '') : 'First ever meeting';
   const q = quoteFor(c, s.gw);
   return '<div class="gs-face"><span class="gs-dn">' + esc(dn || 'Gameweek ' + s.gw) + '</span>'
     + '<div class="gs-vs"><span class="gs-fs l">' + crestBig(H, 120) + '<b>' + esc(firstOf(H)) + '</b></span><b class="gs-x f-cond">VS</b><span class="gs-fs r">' + crestBig(A, 120) + '<b>' + esc(firstOf(A)) + '</b></span></div>'
@@ -144,8 +144,8 @@ function sceneClose(s) {
     const { f, i } = chapterFx(c, s.gw); if (!f) return '';
     const m = i > -1 ? M.mx(i) : null;
     let mid = '';
-    if (fin(f.Finished)) mid = num(f['Home pts']) + '<i>–</i>' + num(f['Away pts']);
-    else if (m && M.hasProj()) mid = M.f1(m.flip ? m.tr.proj : m.tl.proj) + '<i>–</i>' + M.f1(m.flip ? m.tl.proj : m.tr.proj);
+    if (fin(f.Finished)) mid = num(f['Home pts']) + '<i>-</i>' + num(f['Away pts']);
+    else if (m && M.hasProj()) mid = M.f1(m.flip ? m.tr.proj : m.tl.proj) + '<i>-</i>' + M.f1(m.flip ? m.tl.proj : m.tr.proj);
     return '<div class="gs-fx">' + UI.crest(f.Home, 30) + '<span class="gs-fxn"><b>' + esc(firstOf(f.Home)) + ' <i>v</i> ' + esc(firstOf(f.Away)) + '</b></span><span class="gs-fxw n">' + mid + '</span>' + UI.crest(f.Away, 30) + '</div>';
   }).join('');
   const live = s.gw === D.gw && !D.dlPassed;

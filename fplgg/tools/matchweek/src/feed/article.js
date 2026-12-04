@@ -12,7 +12,7 @@ import { sideAt, seriesThrough, predictedAt, projAt, flaggedIn } from './showfac
 import { body, mod, retry, KIND, commishFirst, isCommish, maxRedos, review, liveInfo } from './articles.js';
 
 const f1 = v => (Math.round(v * 10) / 10).toFixed(1);
-const DASH = '<i class="arm-d">–</i>';
+const DASH = '<i class="arm-d">-</i>';
 const EXT = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--tx3)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 /* the review panel's own state: which step is open, the note being typed, busy, the last error */
 export const REV = { id: null, step: '', note: '', busy: false, err: '', focus: false, caret: 0 };
@@ -32,12 +32,12 @@ function playerOf(code, g, sides) {
   const p = UI.player(code); if (p) return { code: String(code), name: p.Player, pos: p.Pos, club: p.Club, team: p.Team || '' };
   const r = (D.gl || []).find(x => String(x.Code) === String(code)); return r ? { code: String(code), name: r.Player, pos: r.Pos, club: r.Club, team: r.Team } : null;
 }
-/* "4–3" with the leader's first name, or level */
+/* "4-3" with the leader's first name, or level */
 function seriesChip(home, away, g) {
   const r = seriesThrough(home, away, g); if (!r) return null;
-  if (!r.home && !r.away && !r.d) return { v: '0–0', who: 'First meeting' };
+  if (!r.home && !r.away && !r.d) return { v: '0-0', who: 'First meeting' };
   const lead = r.home > r.away ? home : r.away > r.home ? away : null, hi = Math.max(r.home, r.away), lo = Math.min(r.home, r.away);
-  return { v: hi + '–' + lo, who: (lead ? FIRSTOF(lead) : 'Level') + (r.d ? ' · ' + r.d + ' drawn' : '') };
+  return { v: hi + '-' + lo, who: (lead ? FIRSTOF(lead) : 'Level') + (r.d ? ' · ' + r.d + ' drawn' : '') };
 }
 
 /* ---------- pieces ---------- */

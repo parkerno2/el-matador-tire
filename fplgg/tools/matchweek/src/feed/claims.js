@@ -12,7 +12,7 @@ const tail = z => 1 - hpNorm(z);                       /* P(X ≥ ...) from a z-
 export const pct = p => p == null ? '' : p < .01 ? '<1%' : p > .99 ? '>99%' : Math.round(p * 100) + '%';
 const perOf = name => (PERIODS || []).find(p => p[0] === name) || null;
 const perFor = g => (PERIODS || []).find(p => g >= p[1] && g <= p[2]) || null;
-const pname = name => String(name).replace(' & ', '–');
+const pname = name => String(name).replace(' & ', '-');
 
 /* ---------- what a claim is called ---------- */
 export function claimLabel(c) {
@@ -125,7 +125,7 @@ export function settle(q) {
   if (c.type === 'win' || c.type === 'margin' || c.type === 'score') {
     const r = results(c.gw).find(x => x.home === c.team || x.away === c.team); if (!r) return { state: 'open' };
     const ts = r.home === c.team ? r.hs : r.as, os = r.home === c.team ? r.as : r.hs;
-    const line = esc(r.home) + ' ' + r.hs + '–' + r.as + ' ' + esc(r.away), plain = r.home + ' ' + r.hs + '–' + r.as + ' ' + r.away;
+    const line = esc(r.home) + ' ' + r.hs + '-' + r.as + ' ' + esc(r.away), plain = r.home + ' ' + r.hs + '-' + r.as + ' ' + r.away;
     if (!fxFinal(r)) return (r.live || r.done) ? { state: 'live', line, plain, ts, os } : { state: 'open' };
     let won, sev;
     if (c.type === 'win') { won = ts > os; sev = ts === os ? .3 : clamp((os - ts) / 25, .15, 1); }

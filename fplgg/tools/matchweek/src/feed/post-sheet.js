@@ -28,7 +28,7 @@ export default {
     const teams = (p.teams || []).filter(t => TEAMS[t]).slice(0, 8);
     let extra = '';
     if (p.kind === 'show') extra = showPlayer(p.media.gw);
-    const nb = t => String(t).replace(/(\d+(?:\.\d+)?%?)–(\d+(?:\.\d+)?%?)/g, '<span class="nw">$1–$2</span>');
+    const nb = t => String(t).replace(/(\d+(?:\.\d+)?%?)-(\d+(?:\.\d+)?%?)/g, '<span class="nw">$1-$2</span>');
     const rows = (p.detail || []).map(d => '<div class="ps-r"><span>' + d.k + '</span><b>' + nb(d.v) + '</b></div>').join('');
     const links = (p.links || []).map(l => l.open ? '<button class="row tap ps-l" data-open="' + esc(l.open) + '"><b>' + esc(l.label) + '</b>' + UI.icon('chev', 16, 'var(--tx3)') + '</button>' : '<a class="row tap ps-l" href="' + esc(l.href) + '"><b>' + esc(l.label) + '</b>' + UI.icon('chev', 16, 'var(--tx3)') + '</a>').join('');
     return '<div class="ps">'

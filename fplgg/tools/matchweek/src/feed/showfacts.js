@@ -14,7 +14,7 @@ const PREVIEW_WINDOW = 54 * 3600e3, RECAP_WINDOW = 5 * 864e5, SLOT = 3 * 3600e3,
 const r1 = v => Math.round(v * 10) / 10;
 const iso = s => { const d = dt(s); return d ? d.toISOString().replace('.000Z', 'Z') : ''; };
 const clubFull = c => { try { return clubName(c) || c; } catch (e) { return c; } };
-const form = xi => { try { return formation(xi).replace(/–/g, '-'); } catch (e) { return null; } };
+const form = xi => { try { return formation(xi).replace(/-/g, '-'); } catch (e) { return null; } };
 const squad = t => (D.ro || []).filter(r => r.Team === t);
 
 /* ---------- the all-time series between two teams, through gameweek g (seeded history plus this season) ---------- */

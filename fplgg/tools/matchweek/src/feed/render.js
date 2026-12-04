@@ -108,7 +108,7 @@ function odds(m) {
   const mx = Math.max(...m.rows.map(r => r.v), 1);
   return '<div class="ap-panel"><div class="ap-hd"><span class="f-cond ap-ttl big">Title odds</span><span class="f-mono ap-meta">AFTER GW' + D.gwsDone + '</span></div>'
     + m.rows.map((r, i) => '<div class="od-r' + (i === 0 ? ' top' : '') + '">' + crest(r.team, 20) + '<span class="od-n">' + esc(r.team) + '</span><span class="od-b"><i style="width:' + Math.max(1.5, r.v / mx * 100).toFixed(1) + '%"></i></span><b class="f-cond">' + oddsTxt(r.v) + '</b>'
-      + (r.d !== null && m.prev ? '<span class="f-mono od-d ' + (r.d >= .5 ? 'up' : r.d <= -.5 ? 'dn' : '') + '">' + (Math.abs(r.d) < .5 ? '–' : (r.d > 0 ? '+' : '−') + Math.round(Math.abs(r.d))) + '</span>' : '') + '</div>').join('')
+      + (r.d !== null && m.prev ? '<span class="f-mono od-d ' + (r.d >= .5 ? 'up' : r.d <= -.5 ? 'dn' : '') + '">' + (Math.abs(r.d) < .5 ? '-' : (r.d > 0 ? '+' : '−') + Math.round(Math.abs(r.d))) + '</span>' : '') + '</div>').join('')
     + '<div class="ap-ft"><span class="f-mono">5,000 SIMULATED SEASONS' + (m.prev ? ' · CHANGE SINCE GW' + m.prev : '') + '</span>' + apMark + '</div></div>';
 }
 function market(m) {
@@ -205,7 +205,7 @@ function poll(m, post) {
     + (t ? crest(t, 24) : '<span class="fcp-eq">=</span>') + '<b>' + (t ? esc(t) : 'A draw') + '</b>'
     + (won === k ? '<span class="fcp-r">RESULT</span>' : '') + bar(k) + '</button>').join('') + '</div>'
     + '<div class="fcp-ft"><span>' + (m.open ? (pickd ? 'Your vote is in · ' : signedIn() ? '' : 'Sign in to vote · ') + V.n + ' of eight voted · closes at the deadline' : 'Poll closed · ' + V.n + ' of eight voted' + (pickd ? ' · you said ' + esc(pickd === 'd' ? 'a draw' : short(pickd === 'h' ? m.h : m.a)) : '')) + '</span>'
-    + (done ? '<span class="fcp-m">' + (D.provOver ? 'Provisional: ' : 'Result: ') + '<b>' + res.hs + '–' + res.as + '</b></span>'
+    + (done ? '<span class="fcp-m">' + (D.provOver ? 'Provisional: ' : 'Result: ') + '<b>' + res.hs + '-' + res.as + '</b></span>'
       : '<span class="fcp-m">The model' + (res ? ' now' : '') + ': ' + esc(short(m.fav)) + ' <b' + (m.fav === youOf() ? ' class="you-c"' : '') + '>' + Math.max(m.w.h, m.w.a) + '%</b></span>') + '</div>';
 }
 function stamp(m) {
@@ -234,7 +234,7 @@ function scorebug(m) {
     + '<div class="fmb-hd"><b class="n">' + lab + '</b><span class="n">' + right + '</span></div>'
     + '<div class="fsb-row"><span class="fsb-t">' + crest(m.h, 52) + '<b>' + esc(m.h) + '</b></span>' + scoreLine(m) + '<span class="fsb-t">' + crest(m.a, 52) + '<b>' + esc(m.a) + '</b></span></div>'
     + ((m.state === 'ft' || m.state === 'prov') && m.nm ? '<div class="fsb-nm">' + esc(m.nm.toUpperCase()) + '</div>' : '')
-    + (m.state === 'live' ? '<div class="fsb-proj n">PROJ FINAL ' + f1(m.ph) + ' – ' + f1(m.pa) + '</div>' : '')
+    + (m.state === 'live' ? '<div class="fsb-proj n">PROJ FINAL ' + f1(m.ph) + '-' + f1(m.pa) + '</div>' : '')
     + (m.w ? winRow(m.w, m.h, m.a, m.was) : '')
     + (st ? '<div class="fsb-star" data-open="player:' + esc(st.code) + '">' + UI.face(st.code, 48) + '<span class="fsb-st"><em>STAR MAN</em><b>' + esc(st.name) + ' · ' + esc(short(st.team)) + '</b>' + (st.line ? '<i>' + esc(st.line.toUpperCase()) + '</i>' : '') + '</span><span class="fsb-sp"><b class="n">' + st.pts + '</b><em>PTS</em></span></div>' : '')
     + '</div>';
@@ -244,29 +244,29 @@ function voicenote(m, post) {
     + '<button class="vn-play" data-fx="speak:' + esc(post.id) + '" aria-label="Play the preview">' + PLAY + '</button>'
     + '<span class="vn-mid"><b>' + esc(m.nm || (short(m.h) + ' v ' + short(m.a))) + '</b>' + wave(post.id) + '<span class="vn-cap">GW' + m.gw + ' PREVIEW · READ ALOUD BY YOUR PHONE</span></span></div>'
     + '<div class="vn-bug"><span class="vb-t">' + crest(m.h, 24) + '<b class="n">' + esc(short(m.h).toUpperCase()) + '</b></span><span class="n vb-v">v</span><span class="vb-t">' + crest(m.a, 24) + '<b class="n">' + esc(short(m.a).toUpperCase()) + '</b></span>'
-    + '<span class="vb-w n">WIN CHANCE <b style="color:' + sideCols(m.h, m.a)[0] + '">' + m.w.h + '</b>–<b style="color:' + sideCols(m.h, m.a)[1] + '">' + m.w.a + '</b></span></div></div>';
+    + '<span class="vb-w n">WIN CHANCE <b style="color:' + sideCols(m.h, m.a)[0] + '">' + m.w.h + '</b>-<b style="color:' + sideCols(m.h, m.a)[1] + '">' + m.w.a + '</b></span></div></div>';
 }
 function board(m) {
   return '<div class="fmb"><i class="fmb-edge"></i><div class="fmb-hd"><b class="n">' + (m.live ? '<span class="live-dot"><i></i>LIVE</span>' : 'PREDICTED') + '</b><span class="n">GAMEWEEK ' + m.gw + '</span></div>'
     + m.rows.map(r => {
       const [ch, ca] = sideCols(r.h, r.a);
-      const sc = m.live ? '<b class="n">' + r.hs + '</b><i>–</i><b class="n">' + r.as + '</b>' : '<b class="n">' + f1(r.ph) + '</b><i>–</i><b class="n">' + f1(r.pa) + '</b>';
+      const sc = m.live ? '<b class="n">' + r.hs + '</b><i>-</i><b class="n">' + r.as + '</b>' : '<b class="n">' + f1(r.ph) + '</b><i>-</i><b class="n">' + f1(r.pa) + '</b>';
       return '<div class="fbd-r">' + (r.nm ? '<span class="fbd-nm">' + esc(r.nm.toUpperCase()) + '</span>' : '')
         + '<div class="fbd-m"><span class="fbd-t">' + crest(r.h, 22) + '<b>' + esc(short(r.h)) + '</b></span><span class="fbd-s">' + sc + '</span><span class="fbd-t r"><b>' + esc(short(r.a)) + '</b>' + crest(r.a, 22) + '</span></div>'
         + '<div class="fbd-w"><span class="n">' + r.w.h + '%</span>' + UI.wbar(r.w.h / 100, r.w.d / 100, r.w.a / 100, ch, ca, true) + '<span class="n">' + r.w.a + '%</span></div>'
-        + (m.live ? '<div class="fbd-pf n">PROJ FINAL ' + f1(r.ph) + ' – ' + f1(r.pa) + '</div>' : '') + '</div>';
+        + (m.live ? '<div class="fbd-pf n">PROJ FINAL ' + f1(r.ph) + '-' + f1(r.pa) + '</div>' : '') + '</div>';
     }).join('') + '</div>';
 }
 function results(m) {
   return '<div class="fmb res"><i class="fmb-edge"></i><div class="fmb-hd ftg"><b class="n">FULL TIME</b><span class="n">GAMEWEEK ' + m.gw + '</span></div>'
-    + m.rows.map(r => '<div class="fbd-r"><div class="fbd-m"><span class="fbd-t">' + crest(r.home, 22) + '<b>' + esc(short(r.home)) + '</b></span><span class="fbd-s"><b class="n' + (r.hs > r.as ? ' w' : '') + '">' + r.hs + '</b><i>–</i><b class="n' + (r.as > r.hs ? ' w' : '') + '">' + r.as + '</b></span><span class="fbd-t r"><b>' + esc(short(r.away)) + '</b>' + crest(r.away, 22) + '</span></div></div>').join('')
+    + m.rows.map(r => '<div class="fbd-r"><div class="fbd-m"><span class="fbd-t">' + crest(r.home, 22) + '<b>' + esc(short(r.home)) + '</b></span><span class="fbd-s"><b class="n' + (r.hs > r.as ? ' w' : '') + '">' + r.hs + '</b><i>-</i><b class="n' + (r.as > r.hs ? ' w' : '') + '">' + r.as + '</b></span><span class="fbd-t r"><b>' + esc(short(r.away)) + '</b>' + crest(r.away, 22) + '</span></div></div>').join('')
     + (m.star ? '<div class="fsb-star" data-open="player:' + esc(m.star.code) + '">' + UI.face(m.star.code, 44) + '<span class="fsb-st"><em>STAR OF THE WEEK</em><b>' + esc(m.star.name) + ' · ' + esc(short(m.star.team)) + '</b></span><span class="fsb-sp"><b class="n">' + m.star.pts + '</b><em>PTS</em></span></div>' : '')
     + '</div>';
 }
 function table(m) {
   return '<div class="fmb"><i class="fmb-edge"></i><div class="fmb-hd ftg"><b class="n">THE TABLE</b><span class="n">AFTER GW' + m.gw + '</span></div><div class="ftb">'
     + m.ord.map(t => { const d = m.before[t] - m.now[t], s = D.st.find(x => x.Team === t) || {};
-      return '<div class="ftb-r' + (t === youOf() ? ' me' : '') + '"><b class="n ftb-p">' + m.now[t] + '</b><span class="ftb-m ' + (d > 0 ? 'up' : d < 0 ? 'dn' : '') + '">' + (d > 0 ? '▲' + d : d < 0 ? '▼' + (-d) : '–') + '</span>' + crest(t, 18) + '<span class="ftb-n">' + esc(t) + '</span><b class="n ftb-pts">' + (num(s['League Pts']) || 0) + '</b></div>'; }).join('')
+      return '<div class="ftb-r' + (t === youOf() ? ' me' : '') + '"><b class="n ftb-p">' + m.now[t] + '</b><span class="ftb-m ' + (d > 0 ? 'up' : d < 0 ? 'dn' : '') + '">' + (d > 0 ? '▲' + d : d < 0 ? '▼' + (-d) : '-') + '</span>' + crest(t, 18) + '<span class="ftb-n">' + esc(t) + '</span><b class="n ftb-pts">' + (num(s['League Pts']) || 0) + '</b></div>'; }).join('')
     + '</div></div>';
 }
 function article(m) {
@@ -337,7 +337,7 @@ function head(post, opt) {
     + '<div class="fp-who"><b><span class="fp-nm">' + esc(V.name) + '</span>' + tagChip(post.voice) + (post.viral ? '<span class="fp-viral">GOING VIRAL</span>' : '') + '</b><span>' + esc(handle) + (post.time ? ' · ' + esc(post.time) : '') + '</span></div>'
     + (opt.unread ? '<i class="fp-new" aria-label="New"></i>' : '') + '</div>';
 }
-const nb = t => String(t).replace(/(\d+(?:\.\d+)?%?)–(\d+(?:\.\d+)?%?)/g, '<span class="nw">$1–$2</span>');
+const nb = t => String(t).replace(/(\d+(?:\.\d+)?%?)-(\d+(?:\.\d+)?%?)/g, '<span class="nw">$1-$2</span>');
 export function renderPost(post, opt = {}) {
   if (!post) return '';
   const id = esc(post.id);
@@ -422,7 +422,7 @@ function miniMedia(post) {
 }
 /* compact media for rails */
 function miniBug(m) {
-  const sc = m.state === 'pred' ? f1(m.ph) + '<i>–</i>' + f1(m.pa) : m.hs !== undefined ? m.hs + '<i>–</i>' + m.as : '<i>v</i>';
+  const sc = m.state === 'pred' ? f1(m.ph) + '<i>-</i>' + f1(m.pa) : m.hs !== undefined ? m.hs + '<i>-</i>' + m.as : '<i>v</i>';
   return '<div class="mini-bug">' + crest(m.h, 22) + '<b class="n">' + esc(short(m.h).toUpperCase()) + '</b><span class="n">' + sc + '</span><b class="n">' + esc(short(m.a).toUpperCase()) + '</b>' + crest(m.a, 22) + '</div>';
 }
 function miniDeal(m) {
