@@ -58,12 +58,12 @@ function ifEnded(ph) {
   const after = order(Object.values(now)), me = UI.you();
   const rows = after.map((r, i) => {
     const was = before.findIndex(x => x.t === r.t), mv = was - i;
-    const move = mv > 0 ? '<span class="md-mv up">' + UI.icon('up', 11, 'currentColor', 3) + mv + '</span>' : mv < 0 ? '<span class="md-mv dn">' + UI.icon('up', 11, 'currentColor', 3) + (-mv) + '</span>' : '<span class="md-mv">–</span>';
-    return '<div class="md-tr' + (r.t === me ? ' me' : '') + '" data-open="manager:' + esc(r.t) + '" role="button" tabindex="0"><span class="n md-tp2">' + (i + 1) + '</span>' + move + UI.crest(r.t, 20) + '<span class="ell md-tn">' + nameHTML(r.t) + '</span><span class="n sub">' + r.w + '–' + r.d + '–' + r.l + '</span><span class="n md-tpf">' + r.pf + '</span><b class="n md-tlp">' + r.lp + '</b></div>';
+    const move = mv > 0 ? '<span class="md-mv up">' + UI.icon('up', 11, 'currentColor', 3) + mv + '</span>' : mv < 0 ? '<span class="md-mv dn">' + UI.icon('up', 11, 'currentColor', 3) + (-mv) + '</span>' : '<span class="md-mv">-</span>';
+    return '<div class="md-tr' + (r.t === me ? ' me' : '') + '" data-open="manager:' + esc(r.t) + '" role="button" tabindex="0"><span class="n md-tp2">' + (i + 1) + '</span>' + move + UI.crest(r.t, 20) + '<span class="ell md-tn">' + nameHTML(r.t) + '</span><span class="n sub">' + r.w + '-' + r.d + '-' + r.l + '</span><span class="n md-tpf">' + r.pf + '</span><b class="n md-tlp">' + r.lp + '</b></div>';
   }).join('');
   const mine = me ? after.findIndex(r => r.t === me) : -1, was = me ? before.findIndex(r => r.t === me) : -1;
   const lead = mine >= 0 ? '<div class="md-tlead">You’d be <b>' + ORD(mine + 1) + '</b>' + (mine < was ? ', up ' + (was - mine) : mine > was ? ', down ' + (mine - was) : ', no change') + '.</div>' : '';
-  return UI.sh('If it ended now', { aside: 'live scores held' }) + '<div class="card md-tbl">' + lead + '<div class="md-th"><span>#</span><span></span><span></span><span>Team</span><span>W–D–L</span><span>PF</span><span>Pts</span></div>' + rows
+  return UI.sh('If it ended now', { aside: 'live scores held' }) + '<div class="card md-tbl">' + lead + '<div class="md-th"><span>#</span><span></span><span></span><span>Team</span><span>W-D-L</span><span>PF</span><span>Pts</span></div>' + rows
     + '</div>';
 }
 
@@ -82,7 +82,7 @@ function provBonus() {
   const blocks = fxs.map(x => {
     const rows = codes.map(c => (D.gwsCur || {})[c]).filter(r => r && (r.Club === x.Home || r.Club === x.Away)).map(r => ({ r, b: pb[r.Code] })).sort((a, b) => b.b - a.b || b.r.BPS - a.r.BPS);
     if (!rows.length) return '';
-    return '<div class="md-pbx"><div class="md-pbh">' + UI.badge(x.Home, 16) + '<b>' + esc(x.Home) + ' ' + num(x['Home goals']) + '–' + num(x['Away goals']) + ' ' + esc(x.Away) + '</b>' + UI.badge(x.Away, 16) + '</div>'
+    return '<div class="md-pbx"><div class="md-pbh">' + UI.badge(x.Home, 16) + '<b>' + esc(x.Home) + ' ' + num(x['Home goals']) + '-' + num(x['Away goals']) + ' ' + esc(x.Away) + '</b>' + UI.badge(x.Away, 16) + '</div>'
       + rows.map(o => { const ro = (D.ro || []).find(p => String(p.Code) === String(o.r.Code)); const own = ro && TEAMS[ro.Team] ? ro.Team : null;
         return '<div class="md-pbr" data-open="player:' + esc(o.r.Code) + '" role="button" tabindex="0"><span class="pb lv">+' + o.b + '</span>' + UI.face(o.r.Code, 26) + '<span class="ell"><b>' + esc(o.r.Player) + '</b><span class="sub">' + esc(o.r.Club) + ' · ' + o.r.BPS + ' BPS</span></span>' + (own ? UI.crest(own, 18) + '<span class="sub">' + esc(SHORTOF[own] || own) + '</span>' : '<span class="sub">Not owned</span>') + '</div>'; }).join('') + '</div>';
   }).join('');

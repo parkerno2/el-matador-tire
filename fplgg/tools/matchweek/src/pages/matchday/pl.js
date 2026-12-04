@@ -19,7 +19,7 @@ function clubPlayers(club) {
 }
 function bub(o) {
   const x = o.x;
-  if (!x.started) return '<span class="md-pv2 pj"><b class="n">' + (x.proj === null ? '–' : M.f1(x.proj)) + '</b><i>PROJ</i></span>';
+  if (!x.started) return '<span class="md-pv2 pj"><b class="n">' + (x.proj === null ? '-' : M.f1(x.proj)) + '</b><i>PROJ</i></span>';
   const lab = x.dgw ? 'GW' : x.finished ? 'PTS' : 'LIVE';
   return '<span class="md-pv2 ' + (x.finished ? 'bk' : 'lv') + '"><b class="n">' + M.int(x.pts) + '</b><i>' + lab + '</i></span>';
 }
@@ -35,7 +35,7 @@ function fxRow(x) {
   const nXI = hp.filter(o => o.xi).length + ap.filter(o => o.xi).length, nAll = hp.length + ap.length;
   const ko = M.koOf(x);
   const st = done ? '<span class="md-pst">FT</span>' : live ? '<span class="md-pst lv">' + Math.round(num(x.Mins)) + '’</span>' : '';
-  const mid = '<span class="md-pm">' + (sc ? '<b class="n md-ps">' + num(x['Home goals']) + '<i>–</i>' + num(x['Away goals']) + '</b>' : '<span class="n md-pk">' + esc(M.tTime(ko)) + '</span>') + st + '</span>';
+  const mid = '<span class="md-pm">' + (sc ? '<b class="n md-ps">' + num(x['Home goals']) + '<i>-</i>' + num(x['Away goals']) + '</b>' : '<span class="n md-pk">' + esc(M.tTime(ko)) + '</span>') + st + '</span>';
   /* your men in this game, before you open it */
   const me = UI.you();
   const mine = me ? hp.concat(ap).filter(o => o.p.Team === me && o.xi) : [];

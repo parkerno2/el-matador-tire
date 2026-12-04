@@ -26,7 +26,7 @@ export function nums(m) {
   return { l: String(m.sl), r: String(m.sr), dec: false };
 }
 /* the two numbers as markup; "v" when there is nothing to predict with */
-export const pairHTML = (n, loL, loR) => n.vs ? '<span class="md-v">v</span>' : '<span' + (loL ? ' class="lo"' : '') + '>' + n.l + '</span><i>–</i><span' + (loR ? ' class="lo"' : '') + '>' + n.r + '</span>';
+export const pairHTML = (n, loL, loR) => n.vs ? '<span class="md-v">v</span>' : '<span' + (loL ? ' class="lo"' : '') + '>' + n.l + '</span><i>-</i><span' + (loR ? ' class="lo"' : '') + '>' + n.r + '</span>';
 /* win chance bar coloured by role: you blue v grey; a game without you reads light grey v dark grey */
 export function winBar(m, thin) {
   if (!m.win) return '';
@@ -35,7 +35,7 @@ export function winBar(m, thin) {
 }
 export const seriesText = s => s ? s.replace(/ leads /, ' leads the series ') : '';
 /* the series line as HTML, the record kept on one line */
-export const seriesHTML = s => UI.esc(seriesText(s)).replace(/(\d+–\d+(?: \(\d+ drawn\))?)$/, '<span class="md-nw">$1</span>');
+export const seriesHTML = s => UI.esc(seriesText(s)).replace(/(\d+-\d+(?: \(\d+ drawn\))?)$/, '<span class="md-nw">$1</span>');
 const youCls = m => (m.mine ? ' md-mine' : '');
 
 /* a record, always labelled */
@@ -45,7 +45,7 @@ export const nameHTML = t => '<span class="md-fn">' + esc(t) + '</span><span cla
 /* result wording at full time */
 export function resultLine(m) {
   const d = m.sl - m.sr;
-  if (!d) return 'Honours even, ' + m.sl + '–' + m.sr;
+  if (!d) return 'Honours even, ' + m.sl + '-' + m.sr;
   const w = d > 0 ? m.L : m.R, by = Math.abs(d);
   if (m.me === w) return 'You win by ' + by;
   if (m.mine) return FIRSTOF(w) + ' wins by ' + by;
@@ -114,7 +114,7 @@ function lastResult(m) {
   if (!f) return '';
   const h = f.Home === m.me, me = num(h ? f['Home pts'] : f['Away pts']), op = num(h ? f['Away pts'] : f['Home pts']), opp = h ? f.Away : f.Home;
   const r = me > op ? 'w' : me < op ? 'l' : 'd';
-  return '<div class="md-last"><span class="fm ' + r + '">' + r.toUpperCase() + '</span><span>GW' + D.gwsDone + ': ' + (r === 'w' ? 'beat ' : r === 'l' ? 'lost to ' : 'drew with ') + esc(opp) + ' <b class="n">' + me + '–' + op + '</b></span></div>';
+  return '<div class="md-last"><span class="fm ' + r + '">' + r.toUpperCase() + '</span><span>GW' + D.gwsDone + ': ' + (r === 'w' ? 'beat ' : r === 'l' ? 'lost to ' : 'drew with ') + esc(opp) + ' <b class="n">' + me + '-' + op + '</b></span></div>';
 }
 function subsNote(m) {
   const T = m.mine ? m.tl : null; if (!T) return '';
@@ -125,7 +125,7 @@ function subsNote(m) {
 function finalBlock(m) {
   const pl = M.projLine(m);
   return '<div class="md-res"><b>' + resultLine(m) + '</b>'
-    + (pl ? '<span class="sub">xP <b class="n">' + M.f1(pl.l) + '</b> – <b class="n">' + M.f1(pl.r) + '</b> · what the performances deserved</span>' : '')
+    + (pl ? '<span class="sub">xP <b class="n">' + M.f1(pl.l) + '</b>-<b class="n">' + M.f1(pl.r) + '</b> · what the performances deserved</span>' : '')
     + (m.ph === 'prov' ? '<span class="sub">Provisional.' + (Object.keys(D.pbonus || {}).length ? ' Bonus is estimated from live BPS.' : '') + '</span>' : '')
     + '</div>';
 }

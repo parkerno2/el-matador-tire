@@ -24,7 +24,7 @@ function header(m) {
     + '<b>' + esc(t) + '</b><span class="sub">' + esc(M.who(m, t)) + '</span></div>';
   const toPlay = T => T.toPlay.length;
   let foot = '';
-  if (m.final) foot = '<div class="md-hf c"><span>' + resultLine(m) + (pl ? ' · xP ' + M.f1(pl.l) + '–' + M.f1(pl.r) : '') + '</span></div>';
+  if (m.final) foot = '<div class="md-hf c"><span>' + resultLine(m) + (pl ? ' · xP ' + M.f1(pl.l) + '-' + M.f1(pl.r) : '') + '</span></div>';
   else if (pl && (m.ph === 'pre' || m.ph === 'locked')) foot = m.win ? '<div class="md-hf c"><span>Win chance · draw ' + m.win.d + '%</span></div>' : '';
   else if (pl) {
     const live = m.ph === 'live';
@@ -92,7 +92,7 @@ function pitch(m) {
 
 /* ---------- head-to-head rows (List tab and the By line drawer) ---------- */
 function cell(x, T, r) {
-  if (!x) return '<div class="md-hc' + (r ? ' r' : '') + ' none"><span class="sub">–</span></div>';
+  if (!x) return '<div class="md-hc' + (r ? ' r' : '') + ' none"><span class="sub">-</span></div>';
   const st = M.statusLine(x, true), sub = T.subs.find(s => String(s.inn.Code) === x.code);
   const tag = sub ? UI.subChip(sub.kind === 'locked' ? 'in' : 'inl') : (!x.started ? UI.statusChip(x.p) : st.dnp ? '<span class="chip out">DID NOT PLAY</span>' : '');
   const where = x.fx ? M.fxOpp(x.fx, x.club) : '';
@@ -273,7 +273,7 @@ function tabHistory(m) {
       + '<div class="md-sh2">' + esc(head) + '</div>'
       + (rec.n ? '<div class="md-s3"><div><b class="n' + (m.mine ? ' you-c' : '') + '">' + rec.a + '</b><span class="sub">' + (m.me === a ? 'You won' : esc(FIRSTOF(a)) + ' won') + '</span></div><div><b class="n">' + rec.d + '</b><span class="sub">Drawn</span></div><div><b class="n' + (m.mine ? ' opp-c' : '') + '">' + rec.b + '</b><span class="sub">' + (m.me === b ? 'You won' : esc(FIRSTOF(b)) + ' won') + '</span></div></div>'
         + UI.wbar(rec.a / t, rec.d / t, rec.b / t, ...UI.pairCols(a, b)) : '')
-      + '<div class="foot">' + (rec.seeded ? rec.seeded + ' meeting' + (rec.seeded === 1 ? '' : 's') + ' before this season (' + rec.seedA + '–' + rec.seedB + (rec.seedD ? ', ' + rec.seedD + ' drawn' : '') + ', scores not recorded)' : 'No meetings before this season') + (mt.length ? ', ' + mt.length + ' this season.' : ', none yet this season.') + '</div></div>';
+      + '<div class="foot">' + (rec.seeded ? rec.seeded + ' meeting' + (rec.seeded === 1 ? '' : 's') + ' before this season (' + rec.seedA + '-' + rec.seedB + (rec.seedD ? ', ' + rec.seedD + ' drawn' : '') + ', scores not recorded)' : 'No meetings before this season') + (mt.length ? ', ' + mt.length + ' this season.' : ', none yet this season.') + '</div></div>';
   }
   /* this season's meetings, this week, the next one */
   const rows = mt.map(f => { const l = num(f.Home === a ? f['Home pts'] : f['Away pts']), r = num(f.Home === a ? f['Away pts'] : f['Home pts']); return { f, l, r, gw: num(f.GW), d: l - r }; });
@@ -282,11 +282,11 @@ function tabHistory(m) {
   const n = nums(m);
   let rs = rows.map(o => {
     const res = o.d > 0 ? 'w' : o.d < 0 ? 'l' : 'd';
-    return '<div class="row"><span class="md-gw n">GW' + o.gw + '</span>' + (m.mine ? '<span class="fm ' + res + '">' + res.toUpperCase() + '</span>' : '') + '<span class="ell md-mtx">' + esc(short(a)) + ' <b class="n md-scr">' + o.l + '–' + o.r + '</b> ' + esc(short(b)) + '</span>' + (big === o ? '<span class="chip mute">BIGGEST WIN</span>' : '') + '</div>';
+    return '<div class="row"><span class="md-gw n">GW' + o.gw + '</span>' + (m.mine ? '<span class="fm ' + res + '">' + res.toUpperCase() + '</span>' : '') + '<span class="ell md-mtx">' + esc(short(a)) + ' <b class="n md-scr">' + o.l + '-' + o.r + '</b> ' + esc(short(b)) + '</span>' + (big === o ? '<span class="chip mute">BIGGEST WIN</span>' : '') + '</div>';
   }).join('');
-  if (!m.final || !rows.some(o => o.gw === D.gw)) rs += '<div class="row md-now"><span class="md-gw n">GW' + D.gw + '</span><span class="ell md-mtx">' + esc(short(a)) + ' <b class="n md-scr">' + (n.vs ? 'v' : n.l + '–' + n.r) + '</b> ' + esc(short(b)) + '</span>' + stateTag(m) + '</div>';
+  if (!m.final || !rows.some(o => o.gw === D.gw)) rs += '<div class="row md-now"><span class="md-gw n">GW' + D.gw + '</span><span class="ell md-mtx">' + esc(short(a)) + ' <b class="n md-scr">' + (n.vs ? 'v' : n.l + '-' + n.r) + '</b> ' + esc(short(b)) + '</span>' + stateTag(m) + '</div>';
   if (next) { const nd = gwDeadline(num(next.GW)); rs += '<div class="row"><span class="md-gw n">GW' + num(next.GW) + '</span><span class="ell md-mtx sub">Next meeting' + (nd ? ', deadline ' + esc(nd.toLocaleDateString(undefined, { weekday: 'short', day: 'numeric', month: 'short' })) : '') + '</span></div>'; }
-  h += UI.sh('This season') + '<div class="card">' + rs + '<div class="foot">' + (big ? 'Biggest win this season: ' + esc(big.d > 0 ? a : b) + ', ' + Math.max(big.l, big.r) + '–' + Math.min(big.l, big.r) + ' in GW' + big.gw + '.' : rows.length ? 'Every meeting this season has been a draw.' : 'Their first meeting this season.') + '</div></div>';
+  h += UI.sh('This season') + '<div class="card">' + rs + '<div class="foot">' + (big ? 'Biggest win this season: ' + esc(big.d > 0 ? a : b) + ', ' + Math.max(big.l, big.r) + '-' + Math.min(big.l, big.r) + ' in GW' + big.gw + '.' : rows.length ? 'Every meeting this season has been a draw.' : 'Their first meeting this season.') + '</div></div>';
   /* tale of the tape */
   const row = t => (D.st || []).find(s => s.Team === t) || {};
   const ra = row(a), rb = row(b), A = m.tl.rec, B = m.tr.rec;
@@ -299,7 +299,7 @@ function tabHistory(m) {
       + statRow('Points for', num(ra['Pts For']), num(rb['Pts For']))
       + statRow('Average score', pl(ra) ? num(ra['Pts For']) / pl(ra) : 0, pl(rb) ? num(rb['Pts For']) / pl(rb) : 0, M.f1)
       + statRow('Points against', num(ra['Pts Against']), num(rb['Pts Against']), null, { lowWins: true })
-      + '<div class="md-sr md-rec"><b class="n md-sv">' + A.w + '–' + A.d + '–' + A.l + '</b><div class="md-sc2"><span>Won–drawn–lost</span></div><b class="n md-sv">' + B.w + '–' + B.d + '–' + B.l + '</b></div>'
+      + '<div class="md-sr md-rec"><b class="n md-sv">' + A.w + '-' + A.d + '-' + A.l + '</b><div class="md-sc2"><span>Won-drawn-lost</span></div><b class="n md-sv">' + B.w + '-' + B.d + '-' + B.l + '</b></div>'
       + '<div class="md-sr md-rec"><span class="md-sv">' + form(a) + '</span><div class="md-sc2"><span>Form, last five</span></div><span class="md-sv">' + form(b) + '</span></div>'
       + '</div>';
   }

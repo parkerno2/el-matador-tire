@@ -125,10 +125,10 @@ export function pl(p) {
 }
 /* the bubble a player wears: banked (white), live (green), projected (dashed) */
 export function bubble(x, mode) {
-  if (!x) return { cls: 'pj', txt: '–' };
+  if (!x) return { cls: 'pj', txt: '-' };
   if (mode === 'xp' && x.started && x.xp !== null) return { cls: 'xp', txt: f1(x.xp) };
-  if (x.blank) return { cls: 'pj', txt: '–' };
-  if (!x.started) return { cls: 'pj', txt: x.proj === null ? '–' : f1(x.proj) };
+  if (x.blank) return { cls: 'pj', txt: '-' };
+  if (!x.started) return { cls: 'pj', txt: x.proj === null ? '-' : f1(x.proj) };
   return { cls: x.finished ? 'bk' : 'lv', txt: int(x.pts) };
 }
 /* the short line under a player: kick-off, minute, FT, not on yet. A finished match he did not play says FT too, with
@@ -168,7 +168,7 @@ export function team(t) {
       xp: D.hasXP ? teamXP(t) : null, xpBlend: D.hasXP ? teamXPBlend(t) : null,
       /* xP of the effective XI players who have actually played (the live "so far" figure) */
       xpPlayed: D.hasXP ? xiL.map(pl).reduce((s2, x) => s2 + (x.started && x.mins > 0 ? x.xp || 0 : 0), 0) : null,
-      form: formation(xi).replace(/–/g, '-'),
+      form: formation(xi).replace(/-/g, '-'),
       rec: mpxRecord(t),
     };
   });

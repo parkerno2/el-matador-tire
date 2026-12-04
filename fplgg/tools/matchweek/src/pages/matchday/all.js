@@ -10,8 +10,8 @@ function card(m) {
   const rec = T => T.rec && T.rec.played ? ORD(T.rec.pos) + ' · ' + wdl(T.rec) : '';
   const side = (T, r) => '<div class="md-as' + (r ? ' r' : '') + '">' + UI.crest(T.t, 36) + '<b>' + esc(T.t) + '</b><span class="sub">' + esc(M.who(m, T.t)) + '</span><span class="sub n">' + esc(rec(T)) + '</span></div>';
   let foot = [];
-  if (m.ph === 'live') foot.push('<span><b class="n">' + m.tl.toPlay.length + '</b> to play</span>', pl ? '<span>Proj final <b class="n">' + M.f1(pl.l) + '–' + M.f1(pl.r) + '</b></span>' : '', '<span><b class="n">' + m.tr.toPlay.length + '</b> to play</span>');
-  else if (m.final) foot.push('<span>' + resultLine(m) + '</span>', pl ? '<span>xP <b class="n">' + M.f1(pl.l) + '–' + M.f1(pl.r) + '</b></span>' : '');
+  if (m.ph === 'live') foot.push('<span><b class="n">' + m.tl.toPlay.length + '</b> to play</span>', pl ? '<span>Proj final <b class="n">' + M.f1(pl.l) + '-' + M.f1(pl.r) + '</b></span>' : '', '<span><b class="n">' + m.tr.toPlay.length + '</b> to play</span>');
+  else if (m.final) foot.push('<span>' + resultLine(m) + '</span>', pl ? '<span>xP <b class="n">' + M.f1(pl.l) + '-' + M.f1(pl.r) + '</b></span>' : '');
   else foot.push('<span>' + seriesHTML(m.series || '') + '</span>');
   return '<a class="card md-ac' + (m.mine ? ' md-mine' : '') + '" href="' + href + '">' + UI.glow(m.L, 'left', .28, 180) + UI.glow(m.R, 'right', .2, 180)
     + '<div class="md-ack">' + (m.mine ? '<span class="md-you">YOU</span>' : '') + '<span class="wide">' + (m.derby ? esc(m.derby) : esc(FIRSTOF(m.L) + ' v ' + FIRSTOF(m.R))) + '</span>' + stateTag(m) + '</div>'
@@ -34,7 +34,7 @@ function nextGw() {
     const nm = derbyName(f.Home, f.Away), sr = series(f.Home, f.Away);
     const side = (t, r) => '<div class="md-mt' + (r ? ' r' : '') + '" data-open="manager:' + esc(t) + '">' + (r ? '' : UI.crest(t, 24)) + nameHTML(t) + (r ? UI.crest(t, 24) : '') + '</div>';
     return '<div class="md-mr md-nx' + (mine ? ' md-mine' : '') + '">' + (nm || mine ? '<div class="md-dt">' + (mine ? '<span class="md-you">YOU</span>' : '') + (nm ? '<span>' + esc(nm) + '</span>' : '') + '<i></i></div>' : '')
-      + '<div class="md-mg">' + side(L) + '<div class="md-ms n dec">' + (ok ? M.f1(a) + '<i>–</i>' + M.f1(b) : 'v') + '</div>' + side(R, 1) + '</div>'
+      + '<div class="md-mg">' + side(L) + '<div class="md-ms n dec">' + (ok ? M.f1(a) + '<i>-</i>' + M.f1(b) : 'v') + '</div>' + side(R, 1) + '</div>'
       + (w && ok ? '<div class="md-wb"><span class="n' + (mine ? ' you-c' : ' l') + '">' + w.l + '%</span>' + UI.wbar(w.l / 100, w.d / 100, w.r / 100, ...UI.pairCols(L, R), true) + '<span class="n">' + w.r + '%</span></div>' : '')
       + (sr ? '<div class="sub md-nxs">' + seriesHTML(sr) + '</div>' : '')
       + '</div>';
