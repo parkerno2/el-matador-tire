@@ -279,6 +279,7 @@ const gradientColors = s => (String(s).match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)
 
   /* League */
   for (const s of ['overview', 'results', 'money', 'derbies', 'stats', 'alltime']) { await go('#/league/' + s); await scan('league ' + s); }
+  for (const s of ['players', 'moves', 'moves/draft']) { await go('#/league/' + s); await scan('league ' + s); }   /* the FPL-parity pages (4 Dec 2026) */
 
   /* Feed */
   for (const s of ['league', 'foryou', 'articles', 'messages']) { await go('#/feed/' + s); await scan('feed ' + s); }
@@ -294,7 +295,8 @@ const gradientColors = s => (String(s).match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)
     check('player sheet (owned): the owner pill names his team, not Free agent', !own.fa && own.pill.includes(codes.ownedTeam), JSON.stringify(own));
     check('player sheet: no second name line that is part of the full name', !own.web || !own.name.toLowerCase().includes(own.web.toLowerCase()), JSON.stringify({ name: own.name, web: own.web }));
     await scan('player sheet, owned', { sheet: true });
-    for (const t of ['matches', 'ratings']) { if (await tap('.sk-player [data-tab="' + t + '"]')) await scan('player sheet, ' + t, { sheet: true }); }
+    if (await tap('.sk-player .ps-allfx [data-ps-fold]')) await scan('player sheet, all fixtures', { sheet: true });
+    for (const t of ['matches', 'history', 'ratings']) { if (await tap('.sk-player [data-tab="' + t + '"]')) await scan('player sheet, ' + t, { sheet: true }); }
     await closeSheets();
   }
   if (codes.fa) { await page.evaluate(c => window.MW.openSheet('player', c), codes.fa); await sheetOpen(); await scan('player sheet, free agent', { sheet: true }); await closeSheets(); }
