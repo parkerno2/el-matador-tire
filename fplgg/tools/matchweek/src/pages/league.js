@@ -7,8 +7,10 @@ import { moneyPage } from './league/money.js';
 import { derbiesPage } from './league/derbies.js';
 import { statsPage, mountStats } from './league/stats.js';
 import { alltimePage, mountAlltime } from './league/alltime.js';
+import { playersPage, mountPlayers } from './league/players.js';   /* every player, like FPL's list (4 Dec 2026) */
+import { movesPage, mountMoves } from './league/moves.js';   /* the moves log and the draft board (4 Dec 2026) */
 
-const SUBS = [{ id: 'overview', label: 'Table' }, { id: 'results', label: 'Results' }, { id: 'money', label: 'Money' }, { id: 'derbies', label: 'Derbies' }, { id: 'stats', label: 'Stats' }, { id: 'alltime', label: 'All-time' }];
+const SUBS = [{ id: 'overview', label: 'Table' }, { id: 'results', label: 'Results' }, { id: 'players', label: 'Players' }, { id: 'moves', label: 'Moves' }, { id: 'money', label: 'Money' }, { id: 'derbies', label: 'Derbies' }, { id: 'stats', label: 'Stats' }, { id: 'alltime', label: 'All-time' }];
 const NEEDS_ODDS = { overview: 1, money: 1 };
 
 function season() {
@@ -44,6 +46,8 @@ export default {
       case 'derbies': body = derbiesPage(); break;
       case 'stats': body = statsPage(); break;
       case 'alltime': body = alltimePage(); break;
+      case 'players': body = playersPage(); break;
+      case 'moves': body = movesPage(args); break;
       default: body = overview();
     }
     return (sub === 'overview' ? head() : compactHead()) + UI.pills(SUBS.map(s => ({ label: s.label, href: '#/league/' + s.id, on: s.id === sub })))
@@ -64,6 +68,8 @@ export default {
     if (sub === 'results') mountResults(root);
     if (sub === 'stats') mountStats(root);
     if (sub === 'alltime') mountAlltime(root);
+    if (sub === 'players') mountPlayers(root);
+    if (sub === 'moves') mountMoves(root);
     /* title odds take ~0.5 s and the month's projections ~50 ms: draw the page first, then fill them in */
     if ((NEEDS_ODDS[sub] && !oddsReady()) || heavyPending()) {
       const tok = ++PENDING;
