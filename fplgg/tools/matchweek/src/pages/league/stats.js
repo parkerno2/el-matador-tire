@@ -28,6 +28,7 @@ function selection() {
 /* comparison colours: you in blue, everyone else in the house greys and purples, never team colours side by side */
 const CMP = ['var(--opp)', 'var(--p300)', 'var(--p500)', 'var(--p100)'];
 function colorOf(t, me) {
+  if (UI.palOn()) return UI.tc(t);   /* in a trial palette the eight team colours are built to sit side by side: a line is its team's mark */
   if (t === me) return 'var(--you)';
   const others = selection().filter(x => x !== me), i = others.indexOf(t);
   return CMP[i < 0 ? 0 : i % CMP.length];
