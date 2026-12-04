@@ -317,7 +317,7 @@
 .md-ser2 > .wbar{margin:0 14px 14px}
 .md-gw{width:40px;font-size:13px;font-weight:700;color:var(--tx3);flex:none}
 .md-scr{font-size:17px;margin:0 4px}
-.md-mtx{flex:1;font-size:13px}
+.md-mtx{flex:1;font-size:13px}.md-mtx.ell{white-space:normal;overflow:visible;line-height:1.3}   /* a meeting line wraps at 360 px, never cut ("Violets 44-37 Wirtz") */
 .md-now .md-nw{white-space:nowrap}
 .md-tag{margin-left:8px}
 .md-t2 .sub{display:block}
