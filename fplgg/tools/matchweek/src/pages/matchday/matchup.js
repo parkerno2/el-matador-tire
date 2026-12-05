@@ -1,6 +1,6 @@
 /* matchday/matchup.js: one matchup on one page (the redesign of 4 Dec 2026). The header is the one home of the
    projected score, the live score, the win chance (with the draw) and the players to play; it stays pinned as a 56 px
-   bar while the page scrolls. Under it: Head to head (both XIs on a position spine, card against card, the default)
+   bar while the page scrolls, with the Head to head / Pitch switch stuck under it. Under it: Head to head (both XIs on a position spine, card against card, the default)
    or Pitch (one XI at a time, yours first), the benches with the auto-subs, what is still to come, who is in form,
    the series, and the numbers behind the projection or the score. Every component is the kit's (src/kit.js); every number is the engine's (./model.js). */
 import * as UI from '../../ui.js';
@@ -16,27 +16,33 @@ const POS = [['FWD', 'Forwards'], ['MID', 'Midfield'], ['DEF', 'Defence'], ['GKP
 const nb = s => esc(s).replace(/ /g, ' ');
 
 /* ---------- the chip under a pitch card ----------
-   Parker, 4 Dec 2026: the opponent with his badge is what sits under a card, not the role or the kick-off. Before his
-   match: the opponent club's badge and code with home or away ("[badge] SUN (H)"). Once it starts, a second line: the
-   minute (or FT) and the event marks. Roles (Rotation, Fringe, Doubt, Out) live in the Head to head view, the bench and
-   To do; the card's own status badge still flags a doubt or an injury on the pitch. Kick-off times live on the
-   Gameweek screen. */
+   Parker, 4 Dec 2026: the opponent with his badge is what sits under a card, not the role or the kick-off. Roles
+   (Rotation, Fringe, Doubt, Out) live in the Head to head view, the bench and To do; the card's own status badge still
+   flags a doubt or an injury on the pitch. Kick-off times live on the Gameweek screen.
+   One line, one height (Parker, 5 Dec 2026, after the review: chips wrapped and a row's cards stood uneven): the
+   opponent club's badge and code with a quiet h or a, before his match and after it (no FT: the card's own badge says
+   it is over); the green minute in place of h or a while he is on; "not on" while his match is on without him; "off"
+   once he has been taken off. The event marks are not in the chip: they sit on their own line under it (marks), kept
+   in every card of a row once one card has any, so the chips of a row stay level. */
 const oppClub = x => { const f = x && x.fx; return !f ? '' : x.club === f.Home ? f.Away : f.Home; };
+const notOn = x => x.st === 'bench' || (x.mins <= 0 && x.minute !== null);   /* M.statusLine's "not on yet" */
 export function chip(x) {
-  if (!x) return { html: '', say: '' };
+  if (!x) return { html: '', say: '', marks: '' };
   const st = M.statusLine(x, true);
-  if (x.blank) return { html: '<span class="md-sl">No match</span>', say: 'no match' };
-  const opp = M.oppOf(x), oc = oppClub(x);
-  const top = '<span class="md-sl-o">' + K.clubBadge(oc, 16) + '<b>' + nb(opp) + '</b></span>';
-  if (!x.started || x.st === 'pre') return { html: '<span class="md-sl">' + top + '</span>', say: opp };
+  if (x.blank) return { html: '<span class="md-sl">No match</span>', say: 'no match', marks: '' };
+  const opp = M.oppOf(x), oc = oppClub(x), badge = K.clubBadge(oc, 16), code = '<b>' + esc(oc) + '</b>';
+  const ha = '<i>' + (x.club === x.fx.Home ? 'h' : 'a') + '</i>';
+  if (!x.started || x.st === 'pre') return { html: '<span class="md-sl"><span class="md-sl-o">' + badge + code + ha + '</span></span>', say: opp, marks: '' };
   const marks = K.eventMarks(M.events(x));
-  if (x.finished) return { html: '<span class="md-sl ft">' + top + '<span class="md-sl-t"><b>FT</b>' + marks + '</span></span>', say: opp + ', full time', dnp: !!st.dnp };
-  return { html: '<span class="md-sl' + (st.live ? ' lv' : '') + '">' + top + '<span class="md-sl-t"><b>' + nb(st.t) + '</b>' + marks + '</span></span>', say: opp + ', ' + st.t };
+  if (x.finished) return { html: '<span class="md-sl ft"><span class="md-sl-o">' + badge + code + ha + '</span></span>', say: opp + ', full time', marks, dnp: !!st.dnp };
+  if (notOn(x)) return { html: '<span class="md-sl no"><span class="md-sl-o">' + badge + '</span><span class="md-sl-t"><i>not on</i></span></span>', say: opp + ', not on yet', marks };
+  if (x.st === 'off') return { html: '<span class="md-sl"><span class="md-sl-o">' + badge + code + '</span><span class="md-sl-t"><i>off</i></span></span>', say: opp + ', ' + st.t, marks };
+  return { html: '<span class="md-sl' + (st.live ? ' lv' : '') + '"><span class="md-sl-o">' + badge + code + '</span><span class="md-sl-t"><b class="n">' + nb(st.t) + '</b></span></span>', say: opp + ', ' + st.t, marks };
 }
 
 /* ---------- the pitch: one XI ---------- */
-function token(x, T) {
-  const st = M.statusLine(x, true), b = M.bubble(x), c = chip(x);
+function token(x, T, c = chip(x), evLine = false) {
+  const st = M.statusLine(x, true), b = M.bubble(x);
   const sub = T.subs.find(s => String(s.inn.Code) === x.code);
   /* the card is the small Plate, untouched: the one status badge (UI.plateStatus; a sub outranks a doubt, and a doubt
      stops mattering once his match has started) and the bubble in its three states */
@@ -48,12 +54,12 @@ function token(x, T) {
   const pv = parseFloat(b.txt), tone = (b.cls === 'bk' || b.cls === 'lv') && pv >= 10 ? 'haul' : b.cls === 'bk' && pv <= 1 ? 'blank' : '';
   return '<span class="md-tk" data-open="player:' + esc(x.code) + '" role="button" tabindex="0" aria-label="' + esc(label) + '"><span class="md-ph">'
     + UI.plateMini(x.p, 64, { noOpen: true, mark, title, flag: !x.started, dnp: !!st.dnp, bubble: { st: b.cls, txt: b.txt, cls: tone, live: x.live } }) + '</span>'
-    + c.html + '</span>';
+    + c.html + (evLine ? '<span class="md-ev">' + c.marks + '</span>' : '') + '</span>';
 }
 function pitch(m, T) {
   const rows = POS.map(([pos]) => {
-    const g = T.players.filter(x => x.pos === pos);
-    return '<div class="md-row n' + Math.max(1, g.length) + '">' + g.map(x => token(x, T)).join('') + '</div>';
+    const g = T.players.filter(x => x.pos === pos), cs = g.map(chip), ev = cs.some(c => c.marks);
+    return '<div class="md-row n' + Math.max(1, g.length) + '">' + g.map((x, k) => token(x, T, cs[k], ev)).join('') + '</div>';
   }).join('');
   /* before the deadline the XI is the likely one (the engine leaves out players FPL has flagged) */
   const likely = m.ph === 'pre' && !lineupsLocked();
@@ -86,6 +92,13 @@ export function lineSum(m, list) {
   if (pre) return M.hasProj() ? M.f1(list.reduce((s, x) => s + (x && x.proj !== null ? x.proj : 0), 0)) : null;
   return M.int(list.reduce((s, x) => s + (x && x.started ? x.pts : 0), 0));
 }
+/* once the line is under way: the projections still to come in it (its players yet to start), summed as their rows show
+   them, so the points so far and this add up to the line's figures ("13 +4.3"); '' when nobody there is still to start */
+export function lineRest(m, list) {
+  if (m.ph === 'pre' || m.ph === 'locked') return '';
+  const todo = list.filter(x => x && !x.started && !x.blank && x.proj !== null);
+  return todo.length ? M.f1(todo.reduce((s, x) => s + parseFloat(M.f1(x.proj)), 0)) : '';
+}
 export const sameMatch = (a, b) => !!(a && b && a.fx && a.fx === b.fx && a.club !== b.club);
 /* one side of a row. opt.mark: the sub mark his card wears (in, inl on the pitch; out, outl on the bench) */
 function hhSide(x, opt = {}) {
@@ -106,14 +119,17 @@ function hhStarter(x, T, over) {
   const sub = T.subs.find(s => String(s.inn.Code) === x.code);
   return hhSide(x, sub ? { over, mark: sub.kind === 'locked' ? 'in' : 'inl', title: (sub.kind === 'locked' ? 'On for ' : 'Likely on for ') + sub.out.Player } : { over });
 }
+/* the XI's rows carry no position chip (Parker, 5 Dec 2026, after the review: the line's head says it); the spine keeps
+   only the same-match link and its width goes to the two sides */
 function headToHead(m) {
-  return '<div class="md-hh">' + HH_POS.map(([pos, code, name]) => {
+  const pre = m.ph === 'pre' || m.ph === 'locked';
+  return '<div class="md-hh">' + HH_POS.map(([pos, , name]) => {
     const ps = pairs(m, pos);
     if (!ps.length) return '';
     /* a line of one row a side (the goalkeepers) has no subtotal: it would repeat the row's own figures */
-    const one = ps.length < 2;
-    return K.h2hHead(name, one ? null : lineSum(m, ps.map(o => o.l)), one ? null : lineSum(m, ps.map(o => o.r)))
-      + ps.map(o => K.h2hRow({ pos: code, l: hhStarter(o.l, m.tl, m.final), r: hhStarter(o.r, m.tr, m.final), link: sameMatch(o.l, o.r) ? SAME_MATCH : '' })).join('');
+    const one = ps.length < 2, L = ps.map(o => o.l), R = ps.map(o => o.r);
+    return K.h2hHead(name, one ? null : lineSum(m, L), one ? null : lineSum(m, R), { pj: pre, rem: one ? null : [lineRest(m, L), lineRest(m, R)] })
+      + ps.map(o => K.h2hRow({ l: hhStarter(o.l, m.tl, m.final), r: hhStarter(o.r, m.tr, m.final), link: sameMatch(o.l, o.r) ? SAME_MATCH : '' })).join('');
   }).join('') + '</div>';
 }
 
@@ -251,7 +267,9 @@ export function render(args) {
   if (!fx.length) return UI.empty('No matchups this gameweek', 'The fixtures for Gameweek ' + D.gw + ' aren’t in the sheet yet.');
   const i = index(args), m = M.mx(i), d = M.rowData(m), n = fx.length;
   if (ST.at !== i) { ST.at = i; ST.side = 'L'; }
-  d.kicker = 'GW' + D.gw + (m.derby ? ' · ' + m.derby : '');
+  /* the eyebrow is the all-time series (Parker, 5 Dec 2026: it moved here from Home's card; the state pill already
+     says the gameweek), after the derby's name when it is one */
+  d.kicker = [m.derby, M.seriesLine(m)].filter(Boolean);
   const href = k => '#/matchday/matchup/' + ((k + n) % n);
   const head = K.matchupHeader(d, { id: 'md-mh', nav: n > 1 ? { i, n, prev: href(i - 1), next: href(i + 1) } : null }) + K.pinBar(d);
   const T = ST.side === 'R' ? m.tr : m.tl;
