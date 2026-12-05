@@ -165,12 +165,11 @@ export function computeFacts() {
   };
   fx.forEach(f => {
     let win = null; try { win = mpxWinPct(hpWin(f)); } catch (e) { }
+    /* the series before this gameweek, counted from the H2H tab itself (seriesThrough), never from LIVEH2H: that table is
+       only filled once loadData has finished, and the Facts bot computed these facts before then, so a pair with no seeded
+       history read 0, 0 and 0, "the first ever meeting" (GW14, 4 Dec 2026). null for a team the league does not know. */
     let rec = null;
-    try {
-      const x = (TEAMS[f.Home] || {}).ini, y = (TEAMS[f.Away] || {}).ini, k = pairKey(x, y), first = k.split('|')[0];
-      const sd = SEED[k] || [0, 0, 0], lv = LIVEH2H[k] || [0, 0, 0], w1 = sd[0] + lv[0], w2 = sd[1] + lv[1], dr = sd[2] + lv[2];
-      rec = x === first ? { home: w1, away: w2, d: dr } : { home: w2, away: w1, d: dr };
-    } catch (e) { }
+    try { rec = seriesThrough(f.Home, f.Away, D.gw - 1); } catch (e) { }
     res.fixtures.push({ home: f.Home, away: f.Away, derby: derbyName(f.Home, f.Away) || null, win, rec, H: side(f.Home), A: side(f.Away) });
   });
   res.quotes = weekQuotes(D.gw, true);
