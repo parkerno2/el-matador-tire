@@ -57,6 +57,11 @@ darkest and the lightest part behind it, and the lower ratio counts.
   never used as tiers.
 - One status badge per card, top left (`UI.plateStatus`, `statusBadge`): a dark glyph (`--base`) on the status colour,
   no tag, frame or swap icon. List views carry one text chip in the same three colours.
+- One chip (the consistency pass, 5 Dec 2026): every status chip and tag is `.chip` (`02-components.css`), 18 px tall,
+  11 px caps at 700, a 4 px radius, 6 px each side, in three tones: neutral (FREE, BENCH, FRINGE, TO DO, YOU,
+  Provisional), warn (amber: a doubt's chance, ROTATION, LIKELY SUB) and bad (red: OUT, SUSPENDED, DID NOT PLAY,
+  SUBBED OFF); IN and SUB ON keep the green tint at the same size. The words are the tone's colour on a 14% tint of it,
+  so no chip is the loudest thing on its row. The RoleTag is the same chip (`class="k-rt chip warn"`).
 - The chip under a Matchup card (the redesign of 4 Dec 2026): before his match the opponent and the kick-off
   ("HUL (H) Sat 3pm"), or the exception that matters more (OUT, DOUBT 75%, ROTATION, FRINGE, from `playerRole` in
   `src/data/form.js`; a starter shows no tag); while it is on the minute, after it FT, both with the event marks
@@ -101,8 +106,12 @@ the module's header), and the other tabs follow.
   are in the MatchupHeader (the Matchup page, pinned as a 56 px bar on scroll; Home's own card) and in the compact
   MatchupRow elsewhere, and nowhere else on a page. The deadline and the week's state are the StatePill in the app
   bar, and nowhere else.
-- Team form is everywhere a manager's team appears: the FormStrip (league position and five letter chips, the latest
-  on the right and outlined, from `teamForm`).
+- Team form is everywhere a manager's team appears: the FormStrip (league position and five solid circles with a white
+  letter, the latest on the right, from `teamForm`). It is the app's one form indicator (5 Dec 2026): the League
+  table's rows draw it at 15 px, My team's and the manager sheet's headers at full size, and a single result (a results
+  list, a match log) is its circle alone (`resultDot`). No pastel squares, no dots, no outlined latest.
+- One scoreboard: My team's Overview and the manager sheet draw the matchup as Home does, the MatchupHeader as a card
+  (`src/matchcard.js`), with no caption under it.
 - Every player row carries the RoleTag (STARTER, ROTATION, FRINGE, DOUBT 75%, OUT, from `playerRole`) and the FormChips
   (his points in each of his last five gameweeks, from `playerForm(code, 5)`; five everywhere, `FORM_N`).
 - The Plate cards do not change. What sits around them may.
