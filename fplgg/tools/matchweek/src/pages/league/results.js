@@ -59,7 +59,7 @@ function gwCards() {
       return '<div class="lg-res">' + side(f.Home, hw, 'h') + sc + side(f.Away, aw, 'a') + '</div>' + (nm ? '<div class="lg-dn">' + esc(nm) + '</div>' : '');
     }).join('');
     return '<details class="card lg-gw" data-gw="' + g + '"' + (OPEN.has(g) ? ' open' : '') + '><summary><span class="g"><b>Gameweek ' + g + '</b><span>' + (dl ? esc(UI.day(dl)) + ' · ' : '') + esc(top) + '</span></span>'
-      + (live ? '<span class="lg-tag ' + (prov ? 'prov' : 'live') + '">' + (prov ? 'Provisional' : '<i></i>Live') + '</span>' : '') + UI.icon('chev', 16, 'var(--tx3)', 2.4) + '</summary>'
+      + (live ? '<span class="chip lg-tag ' + (prov ? 'prov' : 'live') + '">' + (prov ? 'Provisional' : '<i></i>Live') + '</span>' : '') + UI.icon('chev', 16, 'var(--tx3)', 2.4) + '</summary>'
       + '<div class="body">' + rows + '</div></details>';
   }).join('');
 }

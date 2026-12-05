@@ -27,7 +27,7 @@ const gone = [
 const left = gone.filter(t => JS.indexOf(t) > -1);
 check('S1 every removed subtitle is gone from the app (' + gone.length + ' checked)', left.length === 0, left.join(' | '));
 const MENU = rd('src/sheets/menu.js');
-check('S2 the menu rows How it works and Search have no subtitle; the Data card keeps the updated line and the refresh button', /rowLink\('data-open="menu:how"', 'info', 'How it works'\)/.test(MENU) && /rowLink\('data-open="search"', 'search', 'Search'\)/.test(MENU) && /Updated ' \+ ago\(\)/.test(MENU) && /Refresh now/.test(MENU));
+check('S2 the menu row How it works has no subtitle (Search left the menu on 5 Dec 2026: it is in every page\'s top row); the Data card keeps the updated line and the refresh button', /rowLink\('data-open="menu:how"', 'info', 'How it works'\)/.test(MENU) && !/data-open="search"/.test(MENU) && /Updated ' \+ ago\(\)/.test(MENU) && /Refresh now/.test(MENU));
 check('S3 the labels, data states and empty states stay: Pick your team, Provisional until FPL confirms, provisional bonus, Finished gameweeks only, Likely XI, the How it works page', /<b>Pick your team<\/b>/.test(MENU) && /Provisional until FPL confirms/.test(SRC['src/pages/matchday/gameweek.js']) && /'Bonus' \+ \(Object\.keys\(D\.pbonus \|\| \{\}\)\.length \? ', provisional' : ''\)/.test(SRC['src/pages/matchday/matchup.js']) && /Finished gameweeks only\./.test(SRC['src/pages/league/results.js']) && /<span>Likely XI<\/span>/.test(SRC['src/pages/matchday/matchup.js']) && /function howView/.test(MENU) && /Auto-subs/.test(MENU));
 
 console.log('--- I the one-time intro');

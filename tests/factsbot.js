@@ -47,7 +47,8 @@ const run = (fn, stubs, arg) => { const ctx = Object.assign({ JSON, Number, Arra
 const big = n => Array.from({ length: n }, (_, i) => 'Player Name Number ' + i + ' (CLUB)');
 let st = run(B.PAGE.state, { D: { gw: 6, dlPassed: false, gwsDone: 5, ro: [1] }, gwDeadline: () => new Date('2026-10-10T10:00:00Z') });
 check('state: gw, deadline iso, done, build stamp', st.gw === 6 && st.deadline === '2026-10-10T10:00:00.000Z' && st.gwsDone === 5 && st.build === '20261008112958' && st.dlPassed === false, JSON.stringify(st));
-check('ready needs MW.facts and loaded rosters', run(B.PAGE.ready, { window: { MW: { facts: {} } }, D: { ro: [1] } }) === true && run(B.PAGE.ready, { window: { MW: { facts: {} } }, D: { ro: [] } }) === false && run(B.PAGE.ready, { window: {}, D: { ro: [1] } }) === false);
+check('ready needs MW.facts, loaded rosters and a finished load (LOADED_AT, Code.gs v3.35: the series table is built last)', run(B.PAGE.ready, { window: { MW: { facts: {} } }, D: { ro: [1] }, LOADED_AT: 1 }) === true && run(B.PAGE.ready, { window: { MW: { facts: {} } }, D: { ro: [] }, LOADED_AT: 1 }) === false && run(B.PAGE.ready, { window: {}, D: { ro: [1] }, LOADED_AT: 1 }) === false &&
+  run(B.PAGE.ready, { window: { MW: { facts: {} } }, D: { ro: [1] }, LOADED_AT: 0 }) === false && run(B.PAGE.ready, { window: { MW: { facts: {} } }, D: { ro: [1] } }) === false);
 let r = run(B.PAGE.preview, { MW: { facts: { preview: () => Object.assign(prev(), { rosters: { A: big(2000) } }) } } }, 60000);
 check('preview over the cap: rosters dropped, as the phone does', r.body && r.body.length < 60000 && !JSON.parse(r.body).rosters && r.gw === 6, r.none || r.body.length);
 r = run(B.PAGE.preview, { MW: { facts: { preview: () => prev() } } }, 60000);

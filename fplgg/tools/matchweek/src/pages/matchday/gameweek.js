@@ -44,7 +44,8 @@ function matchups(g) {
     const fx = M.gwFx(), yi = M.youIndex();
     return fx.map((f, i) => i).sort((a, b) => (b === yi) - (a === yi) || a - b).map(i => K.matchupRow(M.rowData(M.mx(i)))).join('');
   }
-  return youFirst(fxOf(g)).map(({ f }) => K.matchupRow(rowOf(f, g), { tag: 'div' })).join('');
+  /* a finished week shows its results without today's form, which would read as that week's (the review of 5 Dec 2026) */
+  return youFirst(fxOf(g)).map(({ f }) => K.matchupRow(rowOf(f, g), { tag: 'div', form: g > D.gw })).join('');
 }
 
 /* ---------- one line: the kick-off window, the live state, the top score ---------- */
@@ -107,23 +108,34 @@ function ordered(list, g) {
   const rank = t => (t === me ? 0 : t === opp ? 1 : 2);
   return list.slice().sort((a, b) => rank(a.team) - rank(b.team) || (b.xi - a.xi) || String(a.team).localeCompare(String(b.team)) || b.pts - a.pts || b.proj - a.proj);
 }
+/* under a fixture, your matchup's players in it split by manager, not by club (the review of 5 Dec 2026: a Liverpool
+   player sat under Chelsea): a band of its own, yours left of a rule and your opponent's right of it, whatever club
+   they play for, each group led by its manager's crest */
 function fixture(x, g) {
   const k = g + ':' + key(x), open = PLS.all || PLS.open.has(k);
   const list = g > D.gw ? [] : ordered((g === D.gw ? clubPlayers(x.Home).concat(clubPlayers(x.Away)) : loggedPlayers(x.Home, g).concat(loggedPlayers(x.Away, g))), g);
   const me = UI.you(), f = me ? fxOf(g).find(y => y.Home === me || y.Away === me) : null, opp = f ? (f.Home === me ? f.Away : f.Home) : null;
-  const names = (t, k) => { const l = list.filter(o => o.team === t && o.xi); return l.length ? '<span class="md-plm ' + k + '">' + UI.crest(t, 14) + '<span>' + l.map(o => esc(o.p.Player) + (o.started ? ' <b class="n">' + M.int(o.pts) + '</b>' : '')).join(', ') + '</span></span>' : ''; };
-  const mine = me && !open ? names(me, 'me') + (opp ? names(opp, 'op') : '') : '';
+  const xiOf = t => (t ? list.filter(o => o.team === t && o.xi) : []);
+  const names = (t, k2) => { const l = xiOf(t); return '<span class="md-plm ' + k2 + '">' + (l.length ? UI.crest(t, 16) + '<span>' + l.map(o => esc(o.p.Player) + (o.started ? ' <b class="n">' + M.int(o.pts) + '</b>' : '')).join(', ') + '</span>' : '') + '</span>'; };
+  const mine = me && !open && (xiOf(me).length || xiOf(opp).length) ? names(me, 'me') + '<i class="md-pld" aria-hidden="true"></i>' + names(opp, 'op') : '';
   const head = K.fixtureRow(fxData(x, true), list.length ? { tag: 'button', attrs: 'type="button" data-md-pl="' + esc(k) + '" aria-expanded="' + open + '"', end: UI.icon('chev', 14, 'currentColor', 2.2) } : {});
   return '<div class="md-pr' + (open ? ' open' : '') + '">' + head
     + (mine ? '<div class="md-plms">' + mine + '</div>' : '')
     + (open ? '<div class="md-plx">' + list.map(o => K.playerRow(o.p, { cls: o.xi ? '' : 'bn', lead: UI.crest(o.team, 16), sub: esc(short(o.team)) + (o.xi ? '' : ' · bench'), marks: o.marks, bubble: o.bubble })).join('') + '</div>' : '')
     + '</div>';
 }
+/* which players show under the fixtures, as a switch that shows its state (the review of 5 Dec 2026): your matchup's
+   (the band under each fixture) or every league player (each fixture open). The selected half carries no action, so
+   the one data-md-plall on the page is always the other choice */
+function plSeg() {
+  const html = K.seg([{ id: 'mine', label: UI.you() ? 'Matchup' : 'None', on: !PLS.all }, { id: 'all', label: 'All', on: PLS.all }], { attr: 'md-plall', label: 'Players under each fixture', cls: 'md-pls' });
+  return html.replace(/ data-md-plall="[a-z]+"(?= aria-selected="true")/, '');
+}
 function fixtures(g) {
   const rows = M.gwCf(g);
   if (!rows.length) return '';
   const days = []; rows.forEach(x => { const d = M.koOf(x), k = M.dayKey(d); let o = days.find(y => y.k === k); if (!o) { o = { k, d, list: [] }; days.push(o); } o.list.push(x); });
-  return K.section('Premier League', g > D.gw ? {} : { id: 'md-pl', aside: '<button type="button" class="md-all" data-md-plall="1">' + (PLS.all ? 'Hide players' : 'Show players') + '</button>' })
+  return K.section('Premier League', g > D.gw ? {} : { id: 'md-pl', aside: plSeg() })
     + days.map(o => '<div class="md-day">' + esc(o.d ? M.tDayLong(o.d) : 'Date to be confirmed') + '</div><div class="md-pl">' + o.list.map(x => fixture(x, g)).join('') + '</div>').join('');
 }
 

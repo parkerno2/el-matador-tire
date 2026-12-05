@@ -68,7 +68,7 @@ function serve(dir) {
       const tn = r.querySelector('.tn'), rect = r.getBoundingClientRect();
       const kids = [...r.children].map(c => c.getBoundingClientRect());
       return { team: tn.textContent, pf: +r.querySelector('.pf').textContent, pts: +r.querySelector('.pts').textContent, rec: r.querySelector('.rec').textContent,
-        dots: r.querySelectorAll('.fdots').length, l2: r.querySelector('.l2').textContent,
+        dots: r.querySelectorAll('.k-fs').length, l2: r.querySelector('.l2').textContent,
         whole: tn.scrollHeight <= tn.clientHeight + 1 && tn.scrollWidth <= tn.clientWidth + 1, lines: Math.round(tn.clientHeight / parseFloat(getComputedStyle(tn).lineHeight)),
         inRow: kids.every(k => k.left >= rect.left - 0.5 && k.right <= rect.right + 0.5), overlap: kids.some((k, i) => i > 0 && k.left < kids[i - 1].right - 0.5) };
     });
@@ -78,7 +78,7 @@ function serve(dir) {
   check('no dollar sign anywhere in the table', !/\$/.test(T.text), T.text.match(/\$\S*/g) ? T.text.match(/\$\S*/g).join(' ') : '');
   check('the columns are #, crest, Team, W-D-L, PF, Pts, Title', T.heads.join('|') === '#||Team|W-D-L|PF|Pts|Title', T.heads.join('|'));
   check('8 rows, each with PF equal to the Standings tab and the record and points too', T.rows.length === 8 && T.rows.every(r => T.st[r.team] && r.pf === T.st[r.team].pf && r.pts === T.st[r.team].pts && r.rec === T.st[r.team].rec), JSON.stringify(T.rows.map(r => [r.team, r.pf, r.rec, r.pts])));
-  check('form dots on every row, and the line under the name is only the manager (or You) and the dots', T.rows.every(r => r.dots === 1 && !/\d/.test(r.l2)), T.rows.map(r => r.l2).join(' | '));
+  check('the form (the kit\'s FormStrip) on every row, and the line under the name is only the manager (or You) and the dots', T.rows.every(r => r.dots === 1 && !/\d/.test(r.l2)), T.rows.map(r => r.l2).join(' | '));
   check('every team name is whole: no clipped line, no cut text, at most two lines', T.rows.every(r => r.whole && r.lines <= 2), T.rows.filter(r => !r.whole || r.lines > 2).map(r => r.team + ' ' + r.lines + ' lines').join(', ') || T.rows.map(r => r.lines).join(''));
   check('every cell inside its row, no two cells overlapping', T.rows.every(r => r.inRow && !r.overlap));
   check('one plain line under 3rd, with no text', T.zone === 1 && T.zoneText === '');

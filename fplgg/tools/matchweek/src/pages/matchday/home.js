@@ -1,6 +1,7 @@
 /* matchday/home.js: the Matchday tab's root (the redesign of 4 Dec 2026). Your matchup as one compact header card,
-   what needs doing before the deadline (hidden when there is nothing), the other matchups as rows, the two latest
-   from the feed as one line each. Live: who is on the pitch in your matchup, and where you would finish if it ended now. */
+   what needs doing before the deadline (hidden when there is nothing), the other matchups as compact rows, the two
+   latest from the feed as one line each. Live: who is on the pitch in your matchup, and, in your card's foot, where you
+   would finish if it ended now. */
 import * as UI from '../../ui.js';
 import * as K from '../../kit.js';
 import { allArticles, isCommishTeam } from '../../feed/articles.js';
@@ -41,12 +42,13 @@ function playingBlock(m) {
       + '<span class="md-pnt"><b>' + esc(o.x.p.Player) + '</b><span class="sub">' + nb(M.oppOf(o.x)) + ' <span class="live-c">' + nb(M.statusLine(o.x, true).t) + '</span>' + K.eventMarks(M.events(o.x)) + '</span></span>'
       + K.bubble(M.bubble(o.x)) + '</div>').join('') + '</div>';
 }
-/* where you would finish if every live score held; the table itself is on the Gameweek screen */
-function ifEndedLine(m) {
+/* where you would finish if every live score held: a small link in your card's foot (Parker, 5 Dec 2026, after the
+   review: it had a 56 px row of its own), and only when it is not where you are now; the table is on the Gameweek screen */
+export function ifEndedLink(m) {
   if (m.ph !== 'live' || !m.mine) return '';
-  const t = M.liveTable(), r = t && t.find(x => x.t === m.me); if (!r) return '';
+  const t = M.liveTable(), r = t && t.find(x => x.t === m.me); if (!r || r.pos === r.was) return '';
   const mv = r.was - r.pos;
-  return '<a class="md-ien" href="#/matchday/gameweek"><span>If it ended now</span><b><span class="n">' + ORD(r.pos) + '</span>' + (mv > 0 ? ', up ' + mv : mv < 0 ? ', down ' + (-mv) : '') + '</b>' + UI.icon('chev', 14, 'currentColor', 2.2) + '</a>';
+  return '<a class="md-ien" href="#/matchday/gameweek">If it ended now <b class="n">' + ORD(r.pos) + '</b>' + (mv > 0 ? ', up ' + mv : ', down ' + (-mv)) + UI.icon('chev', 12, 'currentColor', 2.4) + '</a>';
 }
 
 /* ---------- latest: two headlines from the feed, one line each ---------- */
@@ -110,12 +112,15 @@ export function render() {
   const hi = featured ? M.featuredIndex() : yi;
   const hm = M.mx(hi), d = M.rowData(hm);
   const others = fx.map((f, i) => i).filter(i => i !== hi).map(M.mx);
+  /* your card: the derby's name alone over it (the series moved to the Matchup page's header, Parker, 5 Dec 2026); the
+     other matchups as compact rows that keep each side's form (Parker: form on most screens), the detail on Gameweek */
+  const ien = ifEndedLink(hm);
   return (featured ? '<button class="md-pick" data-open="menu">' + UI.icon('team', 16, 'currentColor') + '<span><b>Pick your team</b> to make this page yours</span>' + UI.icon('chev', 14, 'currentColor', 2.2) + '</button>' : '')
-    + '<div class="md-you">' + K.matchupHeader(Object.assign(d, { kicker: [hm.derby, M.seriesLine(hm)].filter(Boolean).join(' · ') }), { card: true, id: 'md-hero' }) + '</div>'
-    + playingBlock(hm) + ifEndedLine(hm)
+    + '<div class="md-you' + (ien ? ' ft' : '') + '">' + K.matchupHeader(Object.assign(d, { kicker: hm.derby || '' }), { card: true, id: 'md-hero' }) + ien + '</div>'
+    + playingBlock(hm)
     + todoBlock(hm)
     + K.section(featured ? 'Matchups' : 'Other matchups', { link: { label: 'Gameweek ' + D.gw, href: '#/matchday/gameweek' } })
-    + '<div class="md-rows">' + others.map(m => K.matchupRow(M.rowData(m))).join('') + '</div>'
+    + '<div class="md-rows">' + others.map(m => K.matchupRow(M.rowData(m), { compact: true })).join('') + '</div>'
     + showRow()
     + latest();
 }

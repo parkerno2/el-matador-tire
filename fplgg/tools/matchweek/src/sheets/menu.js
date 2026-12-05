@@ -38,9 +38,9 @@ function rowLink(attr, icon, title, sub) {
 function mainView() {
   return '<div class="mn-wrap"><div class="mn-top">' + UI.leagueCrest(28) + '<div><b>El Matador Tire</b><span class="sub">FPL Draft · 8 managers · 38 gameweeks</span></div></div>'
     + clubCard() + switcher()
+    /* Search lives in every page's top row (the consistency pass, 5 Dec 2026: it was here twice) */
     + UI.sh('The app') + '<div class="card">'
     + rowLink('data-open="menu:how"', 'info', 'How it works')
-    + rowLink('data-open="search"', 'search', 'Search')
     + '</div>'
     + UI.sh('Data') + '<div class="card mn-data"><div class="mn-fr"><div><b data-ago>Updated ' + ago() + '</b></div>'
     + '<button type="button" class="btn ghost mn-rf" data-refresh>' + UI.icon('refresh', 16, 'var(--tx)') + 'Refresh now</button></div></div>'

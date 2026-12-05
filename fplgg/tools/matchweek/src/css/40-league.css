@@ -21,10 +21,8 @@
 .lgx .k{display:block}
 .lg-more{display:inline-flex;align-items:center;gap:2px;min-height:40px;font-size:13px;font-weight:700;color:var(--b300);white-space:nowrap}
 .lg-more svg{flex:none}
-.lg-tag{display:inline-flex;align-items:center;gap:5px;margin-top:6px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;border-radius:5px;background:var(--top);color:var(--tx2)}
-.lg-tag.live{background:var(--live-bg);color:var(--live)}
+.lg-tag{margin-top:6px}   /* the app's one chip: Provisional neutral, Live green */
 .lg-tag.live i{width:6px;height:6px;border-radius:50%;background:var(--live);animation:pulse 1.6s infinite}
-.lg-tag.prov{background:var(--raised);color:var(--p100)}
 
 /* the three overview blocks share one big card */
 .lg-hero{position:relative;margin:0 var(--gutter) 18px;border-radius:var(--r-xl);overflow:hidden;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh-2)}
@@ -60,7 +58,6 @@
 .lg-tr .tn{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
 .lg-tr .l2{display:flex;align-items:center;flex-wrap:wrap;column-gap:5px;row-gap:3px;margin-top:4px;font-size:11px;color:var(--tx3);white-space:nowrap}
 .lg-tr .l2 .me{color:var(--you);font-weight:800}
-.fdots i.e{background:none;box-shadow:inset 0 0 0 1px var(--line)}
 .lg-tr .rec,.lg-tr .pf{font-size:15px;font-weight:600;line-height:1;color:var(--tx2);text-align:center;white-space:nowrap}
 .lg-tr .pts{font-size:24px;font-weight:700;line-height:1;text-align:center}
 .lg-tr .tc{display:flex;flex-direction:column;gap:5px;align-items:flex-end}
@@ -177,6 +174,9 @@
 .lg-pool-more{display:flex;justify-content:flex-end;padding:0 14px 4px;border-top:1px solid rgba(255,210,63,.12)}
 .lg-pool-more .lg-more{white-space:normal;text-align:right}
 
+/* a 360 px phone: the form strip under the first name on every row, so the rows stay even (beside it, a first name
+   longer than "Sam" pushed it to a line of its own on that row alone) */
+@media (max-width:374px){.lg-tr .l2 .k-fs{flex-basis:100%}}
 /* narrow phones: the table keeps every column, names may take two lines */
 @media (max-width:359px){
   .lg-th,.lg-tr{grid-template-columns:20px 30px minmax(0,1fr) 34px 28px 24px 32px;gap:4px;padding-left:8px;padding-right:8px}
@@ -386,6 +386,7 @@
 .lg-chart .on{fill:none;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
 .lg-chart .dot{stroke:var(--card);stroke-width:2}
 .lg-chart .lvd{fill:var(--card);stroke-width:2}
+.lg-chart .on.lvs{stroke-dasharray:3 4;opacity:.6}   /* the live week's step: not yet a result */
 .lg-chart .ld{fill:none;stroke:var(--tx4);stroke-width:1}
 .lg-chart .el{font:700 11px var(--f-ui);fill:var(--tx2)}
 .lg-chart .cx{stroke:var(--tx3);stroke-width:1;opacity:0}
@@ -545,9 +546,7 @@
 .lg-mv .side .who{min-width:96px}
 .lg-mv .in,.lg-mv .out{display:block;min-width:0}
 .lg-mv .side .in{flex:1 1 140px}
-.lg-mv .in > i,.lg-mv .out > i{display:inline-block;font:800 11px/1 var(--f-ui);font-style:normal;letter-spacing:.06em;padding:3px 4px;border-radius:4px;margin-right:6px;vertical-align:1px}
-.lg-mv .in > i{background:var(--win-bg);color:var(--win)}
-.lg-mv .out > i{background:var(--loss-bg);color:var(--loss)}
+.lg-mv .in > .chip,.lg-mv .out > .chip{margin-right:6px}
 .lg-mv .pn{color:var(--tx);overflow-wrap:normal;word-break:keep-all}
 .lg-mv .pn[data-open]{cursor:pointer}
 .lg-mv .out .pn,.lg-mv.no .pn{color:var(--tx3)}

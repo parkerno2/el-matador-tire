@@ -68,22 +68,28 @@
 .cta .ch{color:var(--b300)}
 .divider{height:1px;background:var(--hair);margin:0 14px}
 
-/* chips and tags */
-.chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;letter-spacing:.04em;padding:2px 6px;border-radius:5px;line-height:1.35;white-space:nowrap}
-.chip.doubt{background:var(--doubt);color:var(--base)}
-.chip.out{background:var(--loss);color:var(--base)}
-.chip.on{background:var(--win);color:var(--base)}
-.chip.free{background:var(--b300);color:var(--base)}
-.chip.mute{background:var(--top);color:var(--tx2)}
-.chip.gold{background:var(--gold-bg);color:var(--gold)}
-.chip.live{background:var(--live);color:var(--base)}
+/* chips and tags: one chip for every status chip and tag in the app (the consistency pass, 5 Dec 2026). One size and
+   shape (18 px tall, 11 px caps at 700, a 4 px radius, 6 px each side) and three tones: neutral, a light tint of the
+   text colour with the second text colour on it (FREE, BENCH, FRINGE, TO DO, YOU, PROVISIONAL); warn, amber on its own
+   tint (a doubt's chance, ROTATION, LIKELY SUB); bad, red on its own tint (OUT, SUSPENDED, DID NOT PLAY, SUBBED OFF).
+   IN and SUB ON keep the green tint at the same size. The words are the tone's colour on a 14% tint of it, so a chip
+   is never the loudest thing on its row and reads 7:1 on a card (a chance is a number) and 4.5:1 on every surface up
+   to --top. The tint is a layer over the surface; a chip over a picture sets --chip-under to a solid surface. Centred to
+   the quarter pixel (measured at 4x): the letter-spacing after the last letter comes off the right padding, and half a
+   pixel on top lowers the caps to the middle (they sat 0.25 to 0.5 px high). */
+.chip{--chip-bg:color-mix(in srgb,var(--tx) 12%,transparent);--chip-tx:var(--tx2);--chip-under:transparent;
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:none;box-sizing:border-box;height:18px;padding:.5px calc(6px - .05em) 0 6px;border-radius:4px;
+  background:linear-gradient(var(--chip-bg),var(--chip-bg)) var(--chip-under);color:var(--chip-tx);
+  font:700 11px/1 var(--f-ui);font-style:normal;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.chip.doubt,.chip.warn{--chip-bg:color-mix(in srgb,var(--doubt) 14%,transparent);--chip-tx:var(--doubt)}
+.chip.out,.chip.bad{--chip-bg:color-mix(in srgb,var(--loss) 14%,transparent);--chip-tx:var(--loss)}
+.chip.on,.chip.good,.chip.live{--chip-bg:color-mix(in srgb,var(--win) 14%,transparent);--chip-tx:var(--win)}
 .live-dot{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--live)}
 .live-dot i{width:7px;height:7px;border-radius:50%;background:var(--live);display:block;animation:pulse 1.6s infinite}
+/* the Results grid's legend (League > Results): its letters as the grid's cells draw them. A team's form and a result
+   anywhere else are the kit's FormStrip and its circles (15-kit.css) */
 .fm{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;font:800 11px/1 var(--f-ui);color:var(--base)}
 .fm.w{background:var(--win)} .fm.d{background:var(--tx3)} .fm.l{background:var(--loss)}
-.fdots{display:inline-flex;gap:2px;align-items:center}
-.fdots i{width:6px;height:6px;border-radius:1.5px;display:block}
-.fdots .w{background:var(--win)} .fdots .d{background:var(--tx3)} .fdots .l{background:var(--loss)}
 
 /* fixture difficulty (FPL's 1-5): one palette for every grid and chip */
 .fd-e{--fdb:color-mix(in srgb,var(--win) 26%,var(--card));--fdt:color-mix(in srgb,var(--win) 35%,#fff)}

@@ -1,0 +1,203 @@
+// Matchday's second pass (Parker, 5 Dec 2026, after the independent review graded the app B-: he chose "Live matchup"
+// and "Home and Gameweek"). The rules this suite holds:
+//   P  a projection never looks like a score: banked and live figures white and bold, a projection smaller, lighter and
+//      --tx3 (7:1 where it sits), its label kept; in Head to head the XI's rows carry no position chip (the line's head
+//      says it, the bench keeps its sub order) and, once a line is under way, its head adds the projections still to
+//      come ("13 +4.3") so the rows add up;
+//   H  the Matchup header: the manager on one line with no "you", a team name two lines at most, the eyebrow the
+//      all-time series (after the derby's name) and never the gameweek, the draw only at 10% or more; the pinned bar
+//      solid and shown only once the header has gone under it, the Head to head / Pitch switch stuck under it;
+//   C  the chip under a pitch card on one line and one height: no FT, the green minute while he is on, "not on" while
+//      his match is on without him; the event marks on a line of their own, in every card of a row once one has any;
+//   E  the clean sheet and the bonus as text marks ("CS", "B2"), never a shield or a star;
+//   O  Home: the other matchups as compact rows that keep each side's five results (no position, no projected final, no
+//      players to play), a derby's name only on a derby row; your card without the series; "If it ended now" a link
+//      in its foot, only when it is not where you are;
+//   G  Gameweek: the league players under a fixture split by manager (yours left of a rule, your opponent's right of
+//      it, each group led by its crest), whatever club they play for; the players switch shows its state; next week's
+//      projections quiet; a finished week without today's form.
+// Plain Node: the engine (core.gen.js) and the real ui.js, kit.js, data/form.js and pages/matchday/*.js in a vm on the
+// demo's frozen tabs, in the states of tests/fixtures/matchday-states.js; the CSS read as text.
+//   node tests/app-matchday-pass2.js
+const fs = require('fs'), vm = require('vm'), path = require('path');
+let fails = 0;
+const check = (label, cond, info) => { if (!cond) fails++; console.log((cond ? 'PASS ' : 'FAIL ') + label + (cond || info === undefined ? '' : '  ' + info)); };
+const ROOT = path.join(__dirname, '..'), MW = path.join(ROOT, 'fplgg/tools/matchweek');
+const S = require('./fixtures/matchday-states.js');
+const rd = f => fs.readFileSync(path.join(MW, f), 'utf8');
+const strip = css => css.replace(/\/\*[\s\S]*?\*\//g, '');
+const KIT = rd('src/kit.js'), PAGE = rd('src/pages/matchday.js'), MU = rd('src/pages/matchday/matchup.js'), HOME = rd('src/pages/matchday/home.js'), GW = rd('src/pages/matchday/gameweek.js');
+const KCSS = strip(rd('src/css/15-kit.css')), MCSS = strip(rd('src/css/20-matchday.css')), PAL = strip(rd('src/css/03-palettes.css')), TOK = strip(rd('src/css/01-tokens.css'));
+const L = require(path.join(MW, 'tools/league.js'));
+const names = require(path.join(ROOT, 'fplgg/tools/demo/names.js')), build = require(path.join(ROOT, 'fplgg/tools/demo/build-demo.js'));
+const CFG = L.load(), MAP = names.mapping(Object.keys(CFG.teams).map(t => ({ Team: t, Manager: CFG.teams[t].mgr })), build.leagueInitials(CFG), build.leagueShorts(CFG), CFG.aliases);
+MAP.ban = names.banMap(CFG);
+const ENGINE = L.header(names.anonymiseLeague(CFG, MAP)) + names.substituteCode(rd('core.gen.js'), MAP);
+const TABS = S.read(path.join(ROOT, 'site/public/demo/data'));
+const TEAM = TABS.managers.rows[0].Team;
+const fileOf = n => String(n).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const rule = (css, sel) => { const i = css.indexOf(sel + '{'); return i < 0 ? '' : css.slice(i + sel.length + 1, css.indexOf('}', i)); };
+const n = (h, re) => (h.match(re) || []).length;
+const text = h => h.replace(/<svg[^]*?<\/svg>/g, ' ').replace(/<[^>]+>/g, ' ').replace(/\s+/g, ' ');
+
+/* an ES module as a function body (as in tests/app-matchday-dedupe.js) */
+function modFn(src) {
+  const out = [];
+  const s = src.replace(/^import \* as (\w+) from '([^']+)';?/gm, 'const $1 = __req("$2");')
+    .replace(/^import \{([^}]+)\} from '([^']+)';?/gm, (m, list, p) => 'const {' + list.replace(/(\w+) as (\w+)/g, '$1: $2') + '} = __req("' + p + '");')
+    .replace(/^export (async function|function|const|let) ([\w$]+)/gm, (m, k, nm) => { out.push(nm); return k + ' ' + nm; })
+    .replace(/^export default /gm, 'const __default = ');
+  return '(function(__req){' + s + '\nreturn {' + out.map(nm => 'get ' + nm + '(){return ' + nm + '}').join(',') + (/const __default = /.test(s) ? (out.length ? ',' : '') + 'default: __default' : '') + '};})';
+}
+const FEED = {
+  articles: { allArticles: () => [], isCommishTeam: () => false }, index: { buildPosts: () => [], shows: () => [], showPending: () => null, mmss: () => '', warm: () => { } },
+  voices: { pic: () => '', avatar: () => '', VOICES: {} }, showsync: { showSlot: () => null, showNoteHTML: () => '' }, curate: { artLeads: () => false, railOrder: (a, cards) => cards },
+};
+async function boot(state) {
+  const NOW = state.now.getTime();
+  class FD extends Date { constructor(...a) { if (a.length) super(...a); else super(NOW); } static now() { return NOW; } }
+  const store = { 'emt-myteam': TEAM };
+  const ctx = { console: { log() { }, warn() { }, error: console.error }, Date: FD, Math, JSON, Set, Map, Object, Array, String, Number, Boolean, parseFloat, parseInt, isNaN, isFinite, Promise, setTimeout, clearTimeout, Intl, RegExp, Error, Infinity, NaN, Symbol,
+    window: {}, document: { createElement: () => ({ remove() { } }), head: { appendChild() { } }, body: { getAttribute: () => 'gw' }, querySelector: () => null, querySelectorAll: () => [] },
+    localStorage: { getItem: k => (k in store ? store[k] : null), setItem(k, v) { store[k] = String(v); } }, navigator: {}, location: { search: '', hash: '' } };
+  vm.createContext(ctx);
+  vm.runInContext(ENGINE, ctx, { filename: 'core.js' });
+  ctx.__tabs = nm => { const t = state.tabs[fileOf(nm)]; return Promise.resolve(t ? JSON.parse(JSON.stringify(t.rows)) : []); };
+  await vm.runInContext('readTab = __tabs; loadData(true)', ctx);
+  const mods = {};
+  const req = p => { const b = path.basename(p, '.js'); if (/feed\//.test(p)) return FEED[b]; if (!mods[b]) throw new Error('module not loaded: ' + p); return mods[b]; };
+  const load = (key, file) => { mods[key] = vm.runInContext(modFn(rd('src/' + file)), ctx, { filename: file })(req); return mods[key]; };
+  load('ui', 'ui.js'); load('form', 'data/form.js'); load('kit', 'kit.js'); load('model', 'pages/matchday/model.js');
+  load('matchup', 'pages/matchday/matchup.js'); load('home', 'pages/matchday/home.js'); load('gameweek', 'pages/matchday/gameweek.js'); load('matchday', 'pages/matchday.js');
+  return { mods, store, D: vm.runInContext('D', ctx), g: nm => vm.runInContext(nm, ctx) };
+}
+
+/* WCAG contrast */
+const lum = h => { const c = [1, 3, 5].map(i => parseInt(h.slice(i, i + 2), 16) / 255).map(v => v <= 0.03928 ? v / 12.92 : Math.pow((v + 0.055) / 1.055, 2.4)); return 0.2126 * c[0] + 0.7152 * c[1] + 0.0722 * c[2]; };
+const cr = (a, b) => { const x = lum(a), y = lum(b); return (Math.max(x, y) + 0.05) / (Math.min(x, y) + 0.05); };
+const tokensOf = body => { const t = {}; (body || '').split(';').forEach(d => { const m = /^\s*--([a-z0-9-]+)\s*:\s*(#[0-9A-Fa-f]{6})\s*$/.exec(d); if (m) t[m[1]] = m[2]; }); return t; };
+const PALS = { default: tokensOf(rule(TOK, ':root')) };
+['matchnight', 'royal', 'graphite'].forEach(p => { PALS[p] = tokensOf(rule(PAL, 'html[data-pal="' + p + '"]')); });
+
+(async () => {
+  console.log('--- P a projection is not a score (the stylesheets)');
+  const px = (css, sel, prop) => { const m = new RegExp(prop + ':(\\d+)px').exec(rule(css, sel)); return m ? +m[1] : null; };
+  const quiet = (sel, base) => { const r = rule(KCSS, sel); return /color:var\(--tx3\)/.test(r) && (base === null || (px(KCSS, sel, 'font-size') || 99) < base) && /font-weight:[56]00/.test(r); };
+  check('P1 a projected score on a row (the compact one too), in the header and on the pinned bar: smaller than the live score, weight 500 or 600, --tx3', quiet('.k-mr-s b.pj', px(KCSS, '.k-mr-s b', 'font-size')) && quiet('.k-mh-s b.pj', px(KCSS, '.k-mh-s b', 'font-size')) && quiet('.k-pin-s.pj', px(KCSS, '.k-pin-s', 'font-size')) && px(KCSS, '.k-mr.cp .k-mr-s b.pj', 'font-size') < px(KCSS, '.k-mr.cp .k-mr-s b', 'font-size'));
+  check('P2 a projected figure in Head to head: 17 px, weight 500, --tx3, in the 24 px line the banked figure fills (white, 700), the bench\'s too', /\.k-hh-f\{display:block;font-size:24px;font-weight:700;line-height:24px;color:var\(--tx\)\}/.test(KCSS) && /\.k-hh-f\.pj,\.k-hh\.bn \.k-hh-f\.pj\{font-size:17px;font-weight:500;color:var\(--tx3\)\}/.test(KCSS));
+  check('P3 the projected final in a live line is quiet, the players to play stay white', /\.k-lv b\{font-size:14px;font-weight:700;color:var\(--tx\)\}/.test(KCSS) && /\.k-lv b\.pj\{font-weight:600;color:var\(--tx3\)\}/.test(KCSS) && /proj <b class="n pj">/.test(KIT));
+  check('P4 a score is drawn quiet exactly when it is a projection (numCls), the labels kept: "Projected" in the header, "proj" on a row', /const numCls = n => 'n' \+ \(n\.kind === 'proj' \? ' pj' : ''\);/.test(KIT) && /<em>Projected<\/em>/.test(KIT) && n(KIT, /<em>proj<\/em>/g) === 2 && !/ dec'/.test(KIT));
+  /* where a projection sits: the page (Head to head), a card (a row), your tint (your row, Home's card, the header), the pinned bar, a pressed row */
+  const MN = PALS.matchnight;
+  const surf = ['base', 'card', 'mine-bg', 'bar', 'raised'];
+  check('P5 Matchnight (the app\'s palette): --tx3 reads 7:1 as a figure on every surface a projection sits on', surf.every(k => MN[k] && cr(MN.tx3, MN[k]) >= 7), surf.map(k => k + ' ' + (MN[k] ? cr(MN.tx3, MN[k]).toFixed(2) : '?')).join(', '));
+  check('P6 every palette: --tx3 reads 7:1 on the page itself, where the Head to head figures sit', Object.keys(PALS).every(p => cr(PALS[p].tx3, PALS[p].base) >= 7), Object.keys(PALS).map(p => p + ' ' + cr(PALS[p].tx3, PALS[p].base).toFixed(2)).join(', '));
+  check('P7 the XI\'s spine is narrow (14 px, the same-match link) and the bench\'s keeps room for its order chip', /--k-hh-sp:14px;display:grid;grid-template-columns:minmax\(0,1fr\) var\(--k-hh-sp\) minmax\(0,1fr\)/.test(KCSS) && /\.k-hh\.bn\{--k-hh-sp:34px\}/.test(KCSS) && /\.k-hh\.bn\{--k-hh-sp:32px\}/.test(KCSS));
+  check('P8 a line\'s head: the projected subtotal quiet before kick-off, the projections still to come quiet after the points so far', /\.k-hh-hf b\.pj\{[^}]*color:var\(--tx3\)\}/.test(KCSS) && /\.k-hh-hf em\{[^}]*color:var\(--tx3\)\}/.test(KCSS) && /'<em class="n">\+' \+ esc\(r\) \+ '<\/em>'/.test(KIT));
+
+  console.log('--- H the Matchup header, the pinned bar and the switch (the code and the stylesheets)');
+  check('H1 no "you" beside the manager: the tint and the stripe say it; the manager one line at 13 px, weight 500', !/' · you'/.test(KIT) && /\.k-mh-c \.sub\{font-size:13px;font-weight:500;white-space:nowrap\}/.test(KCSS));
+  check('H2 a team name two lines at most: the page steps a longer one down a pixel at a time, never below 14 px, never cut', /function fitNames\(md\)/.test(PAGE) && /px > 13; px--/.test(PAGE) && /2 \* lh \+ 1/.test(PAGE) && /fitNames\(md\);/.test(PAGE) && /document\.fonts\.ready\.then/.test(PAGE) && !/\.k-mh-t > b\{[^}]*(ellipsis|line-clamp|overflow:hidden)/.test(KCSS));
+  check('H3 the eyebrow is the derby\'s name and the all-time series, never the gameweek; a line breaks only between the two', /d\.kicker = \[m\.derby, M\.seriesLine\(m\)\]\.filter\(Boolean\);/.test(MU) && !/'GW' \+ D\.gw \+ \(m\.derby/.test(MU) && /\.k-mh-kt \.k-nw\{white-space:nowrap\}/.test(KCSS));
+  check('H4 the draw has its own line only at 10% or more', /opt\.draw === false \|\| !\(d\.win\.d >= 10\)/.test(KIT));
+  const pinIn = rule(KCSS, '.k-pin-in');
+  check('H5 the pinned bar is solid or absent: no opacity, no fade; display none until it is on, then it slides in (not when the page is drawn again while scrolled)', /display:none/.test(pinIn) && /background:var\(--bar\)/.test(pinIn) && !/opacity|transition/.test(pinIn) && /\.k-pin\.on \.k-pin-in\{display:grid;animation:k-pin-in \.16s ease-out\}/.test(KCSS) && /\.k-pin\.on\.now \.k-pin-in\{animation:none\}/.test(KCSS) && !/\.k-pin[^{]*\{[^}]*opacity/.test(KCSS));
+  check('H6 it is on once the header has gone under it, read on every scroll before the frame is painted (no observer that lags a frame), on a resize and when the page is drawn', /head\.getBoundingClientRect\(\)\.bottom <= barH\(ctl\) \+ 0\.5/.test(PAGE) && /document\.addEventListener\('scroll', f, \{ passive: true, capture: true \}\)/.test(PAGE) && /addEventListener\('resize', f, \{ passive: true \}\)/.test(PAGE) && !/IntersectionObserver/.test(PAGE) && /pinWatch\(head, pin, md\.querySelector\('\.md-ctl'\)\)/.test(PAGE) && /if \(!head\.isConnected\) \{ unpin\(\); return; \}/.test(PAGE));
+  const ctl = rule(MCSS, '.md-ctl');
+  check('H7 the Head to head / Pitch switch sticks right under the bar (56 px and the notch), solid, under the bar\'s layer, with a rule while stuck', /position:sticky;top:calc\(56px \+ var\(--safe-t\)\);z-index:17/.test(ctl) && /background:var\(--base\)/.test(ctl) && /\.k-pin\{position:sticky;top:0;z-index:18;height:0\}/.test(KCSS) && /\.md-ctl\.stuck\{box-shadow:0 1px 0 var\(--top\)\}/.test(MCSS) && /ctl\.classList\.toggle\('stuck', on\)/.test(PAGE) && /height:calc\(56px \+ var\(--safe-t\)\)/.test(pinIn));
+  check('H8 switching the view (or the side) while scrolled starts the new view right under the stuck switch', n(PAGE, /window\.MW\.render\(\{ keepScroll: true \}\); toViewTop\(\);/g) === 2 && /if \(scrollY > y\) scrollTo\(0, y\);/.test(PAGE));
+
+  console.log('--- C the chip under a pitch card, E the event marks');
+  const sl = rule(MCSS, '.md-sl');
+  check('C1 one line, one height: 20 px, no wrap, no column; five across a tighter pill', /height:20px/.test(sl) && /white-space:nowrap/.test(sl) && !/flex-wrap|flex-direction:column/.test(sl) && !/\.md-sl\{flex-direction:column\}/.test(MCSS) && /\.md-row\.n5 \.md-sl\{max-width:calc\(100% \+ 2px\);margin:2px -1px 0;padding:0 4px;gap:2px\}/.test(MCSS));
+  check('C2 the quiet h or a, "not on" and "off" on the chip read 7:1 on its fill (Matchday\'s own token)', (() => { const q = (/--md-chip-q:(#[0-9A-F]{6})/i.exec(MCSS) || [])[1]; const fill = [7, 20, 12].map((v, i) => Math.round(v * .84 + [0x1A, 0x40, 0x29][i] * .16)); const hex = '#' + fill.map(v => v.toString(16).padStart(2, '0')).join(''); return q && cr(q, hex) >= 7 && /\.md-sl i\{font-style:normal;font-weight:500;color:var\(--md-chip-q\)\}/.test(MCSS); })());
+  check('C3 the event marks sit on their own 16 px line under the chip, on the chip\'s own fill', /\.md-ev\{display:flex;align-items:center;justify-content:center;height:16px;margin-top:3px\}/.test(MCSS) && /\.md-ev \.k-ev\{[^}]*background:var\(--md-chip\)\}/.test(MCSS) && /ev = cs\.some\(c => c\.marks\)/.test(MU));
+  const EVSRC = KIT.slice(KIT.indexOf('const EV = {'), KIT.indexOf('export const bubble'));
+  check('E1 no shield and no star: the clean sheet is "CS" (filled once kept, outlined while it holds), the bonus "B" and its points', /cs: '<span class="k-e k-et cs">CS<\/span>'/.test(EVSRC) && /hold: '<span class="k-e k-et hold">CS<\/span>'/.test(EVSRC) && /'<span class="k-e k-et b">B' \+ esc\(ev\.b\) \+ '<\/span>'/.test(EVSRC) && !/M6 \.8 10\.6|M6 \.7 7\.6/.test(EVSRC));
+  check('E2 the text marks are 12 px high like the ball, 11 px figures (the readability floor), dark on a fill', /\.k-et\{display:inline-flex;align-items:center;justify-content:center;height:12px;[^}]*font:700 11px\/1 var\(--f-num\)/.test(KCSS) && /\.k-et\.cs\{background:var\(--win\);color:var\(--base\)\}/.test(KCSS) && /\.k-et\.b\{background:var\(--tx2\);color:var\(--base\)\}/.test(KCSS) && /\.k-et\.hold\{box-shadow:inset 0 0 0 1px var\(--win\);color:var\(--win\)\}/.test(KCSS) && /<svg class="k-e g" width="12" height="12"/.test(EVSRC));
+  check('E3 every palette: "CS" and "B2" read 7:1 on their fills, the holding "CS" 7:1 on the page', Object.keys(PALS).every(p => { const t = PALS[p]; return cr(t.base, t.win) >= 7 && cr(t.base, t.tx2) >= 7 && cr(t.win, t.base) >= 7; }), Object.keys(PALS).map(p => p + ' ' + cr(PALS[p].base, PALS[p].win).toFixed(1) + '/' + cr(PALS[p].base, PALS[p].tx2).toFixed(1)).join(', '));
+
+  console.log('--- O Home and G Gameweek (the code and the stylesheets)');
+  check('O1 your card\'s eyebrow is the derby\'s name alone (the series moved to the Matchup header)', /kicker: hm\.derby \|\| ''/.test(HOME) && !/seriesLine/.test(HOME));
+  check('O2 the compact row: no position, no projected final or players to play, a thin win bar between the two sides\' results', /formStrip\(d\.L\.team, \{ pos: false \}\)/.test(KIT) && /formStrip\(d\.R\.team, \{ side: 'r', pos: false \}\)/.test(KIT) && /winBar\(d\.win, \{ mine: d\.mine, thin: true \}\)/.test(KIT) && /\.k-mr\.cp\{padding:7px 12px\}/.test(KCSS) && /K\.matchupRow\(M\.rowData\(m\), \{ compact: true \}\)/.test(HOME));
+  check('O3 "If it ended now" in your card\'s foot: absolute over the card\'s padding, a tap target beyond its text', /\.md-you\.ft \.k-mh\{padding-bottom:34px\}/.test(MCSS) && /\.md-ien\{position:absolute;/.test(MCSS) && /\.md-ien::after\{content:'';position:absolute;inset:-12px -12px -10px\}/.test(MCSS) && /if \(!r \|\| r\.pos === r\.was\) return '';/.test(HOME));
+  check('G1 the owners\' band: its own surface under the fixture, yours left and your opponent\'s right of a rule, each led by the manager\'s crest (16 px), not mirrored under the clubs', /\.md-plms\{display:grid;grid-template-columns:minmax\(0,1fr\) 1px minmax\(0,1fr\);[^}]*background:var\(--bar\)/.test(MCSS) && /\.md-pld\{background:var\(--top\)\}/.test(MCSS) && !/\.md-plm\.op\{[^}]*row-reverse/.test(MCSS) && /UI\.crest\(t, 16\)/.test(GW) && /names\(me, 'me'\) \+ '<i class="md-pld" aria-hidden="true"><\/i>' \+ names\(opp, 'op'\)/.test(GW));
+  check('G2 the players switch is a segmented control that shows its state; the chosen half carries no action', /function plSeg\(\)/.test(GW) && /attr: 'md-plall'/.test(GW) && /\.replace\(\/ data-md-plall="\[a-z\]\+"\(\?= aria-selected="true"\)\/, ''\)/.test(GW) && /Gameweek\.PLS\.all = a\.getAttribute\('data-md-plall'\) === 'all';/.test(PAGE) && !/Show players|Hide players/.test(GW));
+
+  /* ---------- the screens, drawn ---------- */
+  for (const st of ['pre', 'live', 'final']) {
+    const state = S[st](TABS), A = await boot(state), { mods, D } = A, M = mods.model, K = mods.kit, MUm = mods.matchup;
+    const i = M.youIndex(), m = M.mx(i), others = M.gwFx().map((f, k) => k).filter(k => k !== i).map(M.mx);
+    console.log('--- ' + st + ': GW' + D.gw + ', ' + m.L + ' v ' + m.R + ' (' + m.ph + ')');
+    MUm.ST.view = 'h2h'; MUm.ST.at = i; MUm.ST.side = 'L'; MUm.ST.open.clear();
+    const h = MUm.render([String(i)]), head = (h.match(/<header class="k-mh[^]*?<\/header>/) || [''])[0], pin = (h.match(/<div class="k-pin"[^]*?<\/div><\/div>/) || [''])[0];
+    const proj = m.ph === 'pre' || m.ph === 'locked';
+    check(st + ' P9 the header\'s and the pinned bar\'s score: quiet as a projection ' + (proj ? '(it is one), labelled Projected' : 'only; this one is ' + (m.final ? 'final' : 'live') + ', white'), proj ? /<b class="n pj">/.test(head) && /class="n pj k-pin-s"/.test(pin) && /<em>Projected<\/em>/.test(head) : !/<b class="n pj">\d+<i>/.test(head) && /<b class="n k-pin-s">/.test(pin));
+    const hh = h.slice(h.indexOf('class="md-hh"'), h.indexOf('<div class="md-bench"')), bench = h.slice(h.indexOf('class="md-bench"'), h.indexOf('<div class="k-sec"', h.indexOf('class="md-bench"')));
+    check(st + ' P10 no position chip in the XI\'s rows; the bench keeps GK, 1, 2, 3', !/<span class="k-hh-p"><b>/.test(hh) && /<span class="k-hh-p"><b>GK<\/b>/.test(bench) && /<span class="k-hh-p"><b>1<\/b>/.test(bench));
+    const all = m.tl.players.concat(m.tr.players);
+    check(st + ' P11 each player\'s figure: quiet (pj) exactly while his match is still to come', all.every(x => { const b = M.bubble(x); return (b.cls === 'pj') === (!x.started || x.blank); }) && n(hh, /class="n k-hh-f pj"/g) === all.filter(x => !x.started || x.blank).length);
+    /* a line's head, read back: [points or projection, rest] a side; the rows of that line */
+    const LINES = [['GKP', 'Goalkeeper'], ['DEF', 'Defence'], ['MID', 'Midfield'], ['FWD', 'Forwards']];
+    const segs = hh.split('<div class="k-hh-h">').slice(1);
+    const seg = name => segs.find(x => x.includes('<span class="k-hh-hn">' + name + '</span>')) || '';
+    const headOf = name => { const hd = seg(name).slice(0, seg(name).indexOf('</div>')); return (hd.match(/<span class="k-hh-hf">[^]*?<\/span>/g) || []).map(x => ({ v: (/<b class="n[^"]*">([^<]*)<\/b>/.exec(x) || [])[1], rest: (/<em class="n">\+([^<]*)<\/em>/.exec(x) || [])[1] || '', pj: /<b class="n pj/.test(x) })); };
+    const rowsOf = (name, side) => seg(name).split('<div class="k-hh">').slice(1).map(r => { const cut = r.indexOf('<span class="k-hh-p">'); const part = side ? r.slice(cut) : r.slice(0, cut); return (/<b class="n k-hh-f (pj|lv|bk)">([^<]*)<\/b>/.exec(part) || []).slice(1); }).filter(x => x.length);
+    const add = (name, k) => { const hd = headOf(name)[k], rows = rowsOf(name, k); if (!hd) return true; const sum = rows.reduce((s, [, v]) => s + (parseFloat(v) || 0), 0); return Math.abs((parseFloat(hd.v) || 0) + (parseFloat(hd.rest) || 0) - sum) < 0.05; };
+    const multi = LINES.filter(([pos]) => Math.max(m.tl.players.filter(x => x.pos === pos).length, m.tr.players.filter(x => x.pos === pos).length) > 1);
+    check(st + ' P12 each line\'s head adds up to its rows' + (proj ? ' (the projections, quiet)' : st === 'live' ? ': the points so far and, quiet, the projections still to come' : ': the points, nothing still to come'), multi.every(([, name]) => add(name, 0) && add(name, 1)) && multi.every(([, name]) => headOf(name).every(o => o.pj === proj && (proj || st !== 'final' || !o.rest))) && (st !== 'live' || multi.some(([, name]) => headOf(name).some(o => o.rest))), multi.map(([, name]) => name + ' ' + headOf(name).map(o => o.v + (o.rest ? '+' + o.rest : '')).join(' v ')).join(', '));
+    check(st + ' H9 the header: no "you", the eyebrow the series (and the derby), not the gameweek', !/ · you|>you</.test(head) && head.includes('<span class="k-mh-kt">') && text(head).includes(M.seriesLine(m)) && !/GW\d+/.test(text((/<span class="k-mh-kt">[^]*?<\/span><span class="k-mh-nav">/.exec(head) || [''])[0])) && (!m.derby || text(head).includes(m.derby)), text((/<span class="k-mh-kt">[^]*?<\/span><span class="k-mh-nav">/.exec(head) || [''])[0]));
+    if (m.win) check(st + ' H10 the draw line follows the 10% rule (' + m.win.d + '%)', (m.win.d >= 10) === /class="k-mh-d">draw/.test(head));
+    /* the pitch */
+    MUm.ST.view = 'pitch';
+    for (const side of ['L', 'R']) {
+      MUm.ST.side = side;
+      const p = MUm.render([String(i)]), T = side === 'L' ? m.tl : m.tr;
+      const chips = T.players.map(x => ({ x, c: MUm.chip(x) }));
+      const rowsHtml = p.slice(p.indexOf('class="md-half"'), p.indexOf('<div class="md-bench"')).split('<div class="md-row').slice(1);
+      check(st + ' ' + side + ' C4 no chip says FT; a chip holds no event mark; a playing player\'s chip shows the minute, one not on yet "not on"', chips.every(o => !/>FT</.test(o.c.html) && !/class="k-e /.test(o.c.html)) && chips.filter(o => o.x.live && o.x.st === 'live' && o.x.mins > 0).every(o => /class="md-sl lv"/.test(o.c.html) && /<b class="n">\d+’<\/b>/.test(o.c.html)) && chips.filter(o => o.x.live && (o.x.st === 'bench' || (o.x.mins <= 0 && o.x.minute !== null))).every(o => /<i>not on<\/i>/.test(o.c.html)));
+      check(st + ' ' + side + ' C5 a row with any mark gives every card the marks line; a row without none', rowsHtml.every(r => { const toks = n(r, /class="md-tk"/g), ev = n(r, /class="md-ev"/g), any = /class="k-ev"/.test(r); return any ? ev === toks : ev === 0; }) && (st !== 'pre' || !p.includes('class="md-ev"')), rowsHtml.map(r => n(r, /class="md-tk"/g) + '/' + n(r, /class="md-ev"/g)).join(' '));
+    }
+    MUm.ST.view = 'h2h';
+    /* Home */
+    const home = mods.home.render(), hero = (home.match(/<a class="k-mh[^]*?<\/a>/) || [''])[0];
+    const rows = home.match(/<a class="k-mr cp[^]*?<\/a>/g) || [];
+    check(st + ' O4 the other matchups: compact rows, each with both sides\' five results and no position, no projected final, no players to play; a derby name only on a derby row', rows.length === others.length && rows.every((r, k) => n(r, /class="k-fs( r)?" role="img"/g) === 2 && !/<b class="n">\d+(st|nd|rd|th)<\/b>/.test(r) && !/class="k-mr-l"|to play|class="k-mr-w"/.test(r) && (/class="k-mr-k"/.test(r) === !!others[k].derby)), rows.length + ' rows');
+    check(st + ' O5 a compact row\'s score: quiet with "proj" when it is a projection, white otherwise', rows.every((r, k) => (others[k].ph === 'pre' || others[k].ph === 'locked') ? /<b class="n pj">/.test(r) && /<em>proj<\/em>/.test(r) : !/<b class="n pj">/.test(r)));
+    check(st + ' O6 your card carries no series line', !/leads \d+-\d+|Level \d+-\d+|First meeting/.test(text(hero)));
+    if (st === 'live') {
+      /* every team followed in turn: the foot link exactly when the live table moves you */
+      const res = Object.keys(A.g('TEAMS')).map(t => { A.store['emt-myteam'] = t; const yi = M.youIndex(), mm = M.mx(yi), r = M.liveTable().find(x => x.t === t), link = mods.home.ifEndedLink(mm); return { t, moved: r.pos !== r.was, link, ok: (r.pos !== r.was) === !!link && (!link || (link.includes('>' + A.g('ORD')(r.pos) + '</b>') && link.includes(r.was > r.pos ? ', up ' + (r.was - r.pos) : ', down ' + (r.pos - r.was)))) }; });
+      A.store['emt-myteam'] = TEAM;
+      check('live O7 "If it ended now" in your card\'s foot exactly when the live table moves you, with the place and the move (' + res.filter(o => o.moved).length + ' of ' + res.length + ' teams move)', res.every(o => o.ok) && res.some(o => o.moved) && res.some(o => !o.moved), res.filter(o => !o.ok).map(o => o.t).join(', '));
+    }
+    /* Gameweek */
+    const gw = mods.gameweek.render([]);
+    const bands = gw.match(/<div class="md-plms">[^]*?<\/span><\/div>/g) || [];
+    const me = TEAM, f = M.gwFx()[i], opp = f.Home === me ? f.Away : f.Home;
+    const crestOf = b => (b.match(/aria-label="([^"]+) crest"/g) || []).map(x => x.slice(12, -7));
+    check(st + ' G3 every owners\' band: yours left of the rule, your opponent\'s right, each group led by its crest, whatever club the players are at', bands.length > 0 && bands.every(b => { const [l, r] = b.split('<i class="md-pld" aria-hidden="true"></i>'); return r !== undefined && crestOf(l).every(t => t === me) && crestOf(r).every(t => t === opp) && (crestOf(l).length + crestOf(r).length) >= 1 && (!crestOf(l).length || /<span class="md-plm me"><span class="cr/.test(l)) && (!crestOf(r).length || /<span class="md-plm op"><span class="cr/.test(r)); }), bands.length + ' bands');
+    const seg2 = (gw.match(/<div class="k-seg md-pls"[^]*?<\/div>/) || [''])[0];
+    mods.gameweek.PLS.all = true; const gwAll = mods.gameweek.render([]); mods.gameweek.PLS.all = false;
+    const segAll = (gwAll.match(/<div class="k-seg md-pls"[^]*?<\/div>/) || [''])[0];
+    check(st + ' G4 the switch shows its state: Matchup chosen by default, All once chosen; the one action is always the other half', /aria-selected="true" class="on">Matchup</.test(seg2) && n(seg2, /data-md-plall=/g) === 1 && /data-md-plall="all"/.test(seg2) && /aria-selected="true" class="on">All</.test(segAll) && n(segAll, /data-md-plall=/g) === 1 && /data-md-plall="mine"/.test(segAll) && !/class="md-plms"/.test(gwAll));
+    const next = mods.gameweek.render([String(D.gw + 1)]), past = mods.gameweek.render([String(D.gw - 1)]);
+    check(st + ' G5 next week: every score a quiet projection with its label; the week before: no form strips', n(next, /<div class="k-mr/g) > 0 && n(next, /<b class="n pj">/g) === n(next, /<div class="k-mr/g) && n(next, /<em>proj<\/em>/g) === n(next, /<div class="k-mr/g) && n(past, /class="k-fs( r)?" role="img"/g) === 0 && n(past, /<div class="k-mr/g) > 0);
+  }
+
+  /* crafted: the draw rule and the eyebrow's parts at the component */
+  {
+    const state = S.pre(TABS), A = await boot(state), K = A.mods.kit;
+    const T = Object.keys(A.g('TEAMS')), side = t => ({ team: t, name: 'N', full: t, mgr: 'M', you: false });
+    const d = w => ({ href: '#', mine: false, kicker: ['The Pier Derby', 'Sam leads 5-4'], L: side(T[0]), R: side(T[1]), num: { l: '40.1', r: '39.0', kind: 'proj' }, win: { l: 50, d: w, r: 50 - w }, live: null });
+    const h9 = K.matchupHeader(d(9)), h10 = K.matchupHeader(d(10));
+    check('X1 a 9% draw has no line of its own, a 10% one does', !/k-mh-d/.test(h9) && /<div class="k-mh-d">draw <span class="n">10%<\/span><\/div>/.test(h10));
+    check('X2 the eyebrow in parts: the derby, then the series kept on one line', h9.includes('<span class="k-mh-kt">The Pier Derby · <span class="k-nw">Sam leads 5-4</span></span>'));
+    check('X3 a head with figures still to come; a bench head with none', K.h2hHead('Midfield', '13', '16', { rem: ['4.3', ''] }).includes('<span class="k-hh-hf"><b class="n">13</b><em class="n">+4.3</em></span>') && !/<em/.test(K.h2hHead('Bench', null, null)));
+    const ev = K.eventMarks({ g: 1, cs: true, b: 2 });
+    check('X4 a goal, a clean sheet and two bonus points: the ball, "CS", "B2", said in words', /class="k-e g"/.test(ev) && ev.includes('<span class="k-e k-et cs">CS</span>') && ev.includes('<span class="k-e k-et b">B2</span>') && /aria-label="goal, clean sheet, 2 bonus"/.test(ev));
+  }
+
+  console.log(fails ? fails + ' FAILED' : 'ALL PASS');
+  process.exit(fails ? 1 : 0);
+})().catch(e => { console.error(e); console.log('FAILED'); process.exit(1); });

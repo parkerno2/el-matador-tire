@@ -12,18 +12,21 @@
      opt.count   a number beside the title ("To do 3")          opt.link  { label, href } on the right
      opt.aside   quiet text on the right (HTML)                 opt.id    an id for the head (anchors)
 
-   statePill(opt)                   The one home of the deadline and the week's state (the app bar).
-     Reads the engine: before the deadline the day, time and countdown ("DEADLINE SAT 11AM · 19H"), then LOCKED, LIVE,
-     PROVISIONAL, FINAL. opt.gw (default true) puts "GW14" in front of the state words.
-     Carries data-k-pill, so a page can redraw it on a timer (the countdown).
+   statePill(opt)                   The one home of the deadline and the week's state (the app bar): UI.statePill,
+     the one builder every page's top row uses. Reads the engine: before the deadline the day, time and countdown
+     ("DEADLINE SAT 11AM · 19H"), then LOCKED, LIVE, PROVISIONAL, FINAL, the state words alone on every page (the
+     consistency pass, 5 Dec 2026; opt.gw is no longer read). Carries data-k-pill, so a page can redraw it on a timer.
 
    appBar(opt)                      The page's top row: back, title, state pill, search, your crest.
      opt.title   the h1                    opt.back  an href: a back chevron before the title (a pushed page)
      opt.search  false leaves the search button out (pushed pages)      opt.pill  statePill's opt
 
    formStrip(team, opt)             A manager's league position and last five results: "1st W W L W W", latest on
-     the right and outlined. From mpxRecord(team).pos and teamForm(team, 5).
+     the right. From mpxRecord(team).pos and teamForm(team, 5). The app's one form indicator (the consistency pass,
+     5 Dec 2026): solid circles, a white letter, no outlined variant; every team's form on every screen is this.
      opt.side 'r' mirrors it (the position at the right end)    opt.pos false leaves the position out
+     opt.sm the 15 px circles of a table row (the League table)
+   resultDot(res)                   One result as the FormStrip draws it (W, D or L in its circle): a results list.
 
    winBar(win, opt)                 win = { l, d, r } in percent.   opt.mine: you v them, else favourite v the other
      opt.thin    a 3 px bar
@@ -31,22 +34,33 @@
    matchupRow(d, opt)               One matchup as a compact row (Home, the Gameweek screen, later every list of matchups).
    matchupHeader(d, opt)            The same anatomy at header size (the Matchup page, Home's own card).
      d = { href, mine, kicker, L, R, num, win, live }
+       kicker the eyebrow: text, or its parts ([derby, series]) for the header, which breaks a line only between them
        L, R   { team, name (the short name), mgr, you }
-       num    { l, r, kind }: kind 'proj' (a projection, labelled), 'live', 'final' (the loser quiet), 'vs' (no numbers)
+       num    { l, r, kind }: kind 'proj' (a projection, labelled, quiet), 'live', 'final' (the loser quiet), 'vs' (no numbers)
        win    { l, d, r } or null
        live   { proj: [l, r], toPlay: [l, r] } or null: the projected final and the players to play under each side
-     matchupRow opt:     tag 'a' (default) or 'div'; form false leaves the FormStrips out
+     A projection is never drawn like a score (Parker, 5 Dec 2026): banked and live figures are white and bold, a
+     projection is smaller, lighter and --tx3 (7:1 on every surface it sits on in Matchnight), with its label kept.
+     matchupRow opt:     tag 'a' (default) or 'div'; form false leaves the FormStrips out; cls (extra classes);
+                         compact: true is the short row (Home's other matchups, about 60 px): crest, first name and the
+                         score on one line, each side's five results under it with no position, a thin win bar between
+                         them, no projected final or players to play, a derby's name as a small caps line above
      matchupHeader opt:  nav { i, n, prev, next } draws the arrows and "1 of 4"; aside (HTML, the kicker's right end);
-                         card: true makes the whole header one link to d.href; id; draw false hides the draw chance
-   pinBar(d)                        The header's 56 px stand-in once it has scrolled away (aria-hidden; the page shows it).
+                         card: true makes the whole header one link to d.href; id; cls (extra classes); draw false hides
+                         the draw chance, which shows only when it is 10% or more. The manager is one line under the
+                         crest (no "you": the tint and the stripe say it), a team name two lines at most (the page
+                         shrinks a longer one to fit, src/pages/matchday.js)
+   pinBar(d)                        The header's 56 px stand-in once it has scrolled away (aria-hidden; the page shows it,
+     solid, once the header has gone under it; the view switch sticks under it).
 
    clubBadge(club, px)              A Premier League club's badge in a light circle (class sk-cb), its code when no badge.
-   roleTag(code, opt)               STARTER (quiet), ROTATION, FRINGE (outlined), DOUBT 75% (amber), OUT (red), from
-     playerRole(code). opt.exceptions: nothing for a starter (the chip under a pitch card). roleWord(role) is the label alone.
+   roleTag(code, opt)               STARTER (quiet), ROTATION (amber), FRINGE (neutral), DOUBT 75% (amber), OUT (red),
+     the app's one chip (.chip) in its tones, from playerRole(code). opt.exceptions: nothing for a starter (the chip under a pitch card). roleWord(role) is the label alone.
    formChips(code, opt)             A player's points in each of his last five gameweeks (playerForm(code, 5)), oldest
      first; a dash for a gameweek without minutes. opt.sm: the small size (two-sided rows). FORM_N is the 5.
-   eventMarks(ev)                   Small SVG marks for a live or finished line: ev = { g, a, cs, hold, b, yc, rc }
-     (goals, assists, clean sheet kept, clean sheet holding, bonus, yellow, red). Never emoji.
+   eventMarks(ev)                   Small marks for a live or finished line, 12 px high: ev = { g, a, cs, hold, b, yc, rc }
+     (goals, assists, clean sheet kept, clean sheet holding, bonus, yellow, red). The ball, the boot and the cards are
+     SVG; the clean sheet and the bonus are text marks ("CS", "B2"), never a shield or a star. Never emoji.
    bubble(b)                        The points bubble of a row: b = { cls: 'pj' | 'lv' | 'bk', txt } (projected, live, banked).
 
    playerRow(p, opt)                One player on a full-width row: face, name, RoleTag, a sub line, FormChips, bubble.
@@ -56,10 +70,11 @@
    playerCell(p, opt)               One player as half of a two-sided row: name and RoleTag, a sub line, FormChips.
      opt.side 'r' mirrors it        opt.sub   opt.marks   opt.extra (HTML after the RoleTag: a sub chip)
    pairRow(left, mid, right, opt)   A two-sided row: a cell, the two figures, a cell. mid = [htmlL, htmlR].
-   h2hRow(d)                        One slot of a head to head: a card and its figure, the position on the spine, the
-     figure and the card of the other side (the Matchup page's Head to head view and its bench).
+   h2hRow(d)                        One slot of a head to head: a card and its figure, the spine, the figure and the card
+     of the other side (the Matchup page's Head to head view and its bench).
      d = { pos, l, r, link, cls }
-       pos    the spine's label: GK, DEF, MID, FWD, or 1, 2, 3 on a bench
+       pos    the spine's label on a bench: GK, 1, 2, 3 (the sub order); none in the XI, where the line's head names it
+              and the spine stays narrow, its width given to the two sides
        l, r   a side, or null for a blank slot (the other side has more players there): a quiet outline, no figure
               { code, label (the aria-label), card (HTML: the card, UI.plateMini with noBubble),
                 fig: { txt, kind: 'pj' a projection, quiet | 'lv' live points | 'bk' final points },
@@ -67,9 +82,10 @@
                 when: { t, live } the minute or FT, marks (HTML: eventMarks), tag (HTML: a RoleTag or a chip) }
        link   a title: the two players are in the same Premier League match on opposite sides (a link mark on the spine)
        cls    'bn' for a bench row (the figures quiet: they do not count)
-   h2hHead(label, a, b)             The slim row above a group of h2hRows: the line's name on the left, each side's
+   h2hHead(label, a, b, opt)        The slim row above a group of h2hRows: the line's name on the left, each side's
      subtotal over its column of figures, "v" on the spine. a, b: text (the larger is drawn brighter), or null for a
-     head without figures (the bench).
+     head without figures (the bench). opt.pj: the subtotals are projections (quiet); opt.rem [ra, rb]: the projections
+     still to come in that line, a quiet "+4.3" after the points so far, so the rows add up.
    fixtureRow(fx, opt)              One Premier League fixture on one line: "CHE v LIV" with the kick-off, or the score
      and the minute. fx = { home, away, ko (text), score: [h, a] or null, state: '' | 'live' | 'ft', minute }
      opt.attrs (HTML attributes: a button's data-*)   opt.end (HTML at the right end)   opt.tag
@@ -93,20 +109,7 @@ export function section(title, opt = {}) {
 }
 
 /* ---------- StatePill ---------- */
-const LOCK = '<svg class="k-lock" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
-export function statePill(opt = {}) {
-  const w = UI.week(), gw = opt.gw === false ? '' : 'GW' + w.gw + ' ';
-  const fx = (D.fx || []).filter(f => num(f.GW) === D.gw), final = fx.length > 0 && fx.every(f => fin(f.Finished));
-  const pill = (cls, body, label) => '<span class="state k-pill' + (cls ? ' ' + cls : '') + '" data-k-pill="' + (opt.gw === false ? '0' : '1') + '"' + (label ? ' role="img" aria-label="' + esc(label) + '"' : '') + '>' + body + '</span>';
-  if (final) return pill('ft', gw + 'FINAL');
-  if (w.mode === 'prov') return pill('ft', gw + 'PROVISIONAL');
-  if (w.mode === 'live') return pill('live', '<i></i>' + gw + 'LIVE');
-  if (w.mode === 'locked') return pill('', LOCK + gw + 'LOCKED');
-  if (!w.dl) return pill('', gw.trim() || 'GW' + w.gw);
-  const far = w.dl.getTime() - Date.now() > 6 * 864e5;
-  const at = (far ? UI.day(w.dl) : UI.dayHm(w.dl)).toUpperCase(), left = UI.untilText(w.dl);
-  return pill('dl', LOCK + '<em>DEADLINE</em><span>' + esc(at) + '</span><u>·</u><span>' + esc(left) + '</span>', 'Deadline ' + (far ? UI.day(w.dl) : UI.dayHm(w.dl)) + ', ' + (left === 'now' ? 'now' : 'in ' + left.toLowerCase()));
-}
+export function statePill() { return UI.statePill(); }
 
 /* ---------- AppBar ---------- */
 export function appBar(opt = {}) {
@@ -127,10 +130,16 @@ export function formStrip(team, opt = {}) {
   if (!res.length && !pos) return '';
   const chips = [];
   for (let i = res.length; i < FORM_N; i++) chips.push('<i class="e"></i>');
-  res.forEach((r, i) => chips.push('<i class="' + r.res.toLowerCase() + (i === res.length - 1 ? ' last' : '') + '">' + r.res + '</i>'));
+  res.forEach(r => chips.push('<i class="' + r.res.toLowerCase() + '">' + r.res + '</i>'));
   const label = (pos ? pos + ', ' : '') + (res.length ? 'last ' + res.length + ': ' + res.map(r => r.res).join(' ') : 'no results yet');
   const p = pos ? '<b class="n">' + pos + '</b>' : '';
-  return '<span class="k-fs' + (opt.side === 'r' ? ' r' : '') + '" role="img" aria-label="' + esc(label) + '">' + (opt.side === 'r' ? '' : p) + '<span class="k-fs-c">' + chips.join('') + '</span>' + (opt.side === 'r' ? p : '') + '</span>';
+  return '<span class="k-fs' + (opt.side === 'r' ? ' r' : '') + (opt.sm ? ' sm' : '') + '" role="img" aria-label="' + esc(label) + '">' + (opt.side === 'r' ? '' : p) + '<span class="k-fs-c">' + chips.join('') + '</span>' + (opt.side === 'r' ? p : '') + '</span>';
+}
+const RES_WORD = { W: 'won', D: 'drew', L: 'lost' };
+export function resultDot(res) {
+  const r = String(res || '').toUpperCase();
+  if (!RES_WORD[r]) return '';
+  return '<i class="k-rd ' + r.toLowerCase() + '" role="img" aria-label="' + RES_WORD[r] + '">' + r + '</i>';
 }
 
 /* ---------- WinBar ---------- */
@@ -145,37 +154,48 @@ export function winBar(win, opt = {}) {
 const numHTML = n => n.kind === 'vs' ? '<span class="k-vs">v</span>'
   : '<span' + (n.kind === 'final' && +n.l < +n.r ? ' class="lo"' : '') + '>' + esc(n.l) + '</span><i>-</i><span' + (n.kind === 'final' && +n.r < +n.l ? ' class="lo"' : '') + '>' + esc(n.r) + '</span>';
 const numLabel = d => d.num.kind === 'vs' ? '' : (d.num.kind === 'proj' ? 'projected ' : '') + d.num.l + ' to ' + d.num.r;
-const liveLine = (d, k) => '<span class="k-lv' + (k ? ' r' : '') + '">proj <b class="n">' + esc(d.live.proj[k]) + '</b><u>·</u><b class="n">' + esc(d.live.toPlay[k]) + '</b> to play</span>';
+/* a score's figures: a projection quiet (pj), a live or final score white */
+const numCls = n => 'n' + (n.kind === 'proj' ? ' pj' : '');
+const liveLine = (d, k) => '<span class="k-lv' + (k ? ' r' : '') + '">proj <b class="n pj">' + esc(d.live.proj[k]) + '</b><u>·</u><b class="n">' + esc(d.live.toPlay[k]) + '</b> to play</span>';
 export function matchupRow(d, opt = {}) {
-  const tag = opt.tag || 'a';
-  const side = (s, r) => '<span class="k-mr-t' + (r ? ' r' : '') + '">' + UI.crest(s.team, 28, { full: true }) + '<b>' + esc(s.name) + '</b></span>';
-  const form = opt.form === false ? '' : '<span class="k-mr-f">' + formStrip(d.L.team) + (d.num.kind === 'proj' ? '<em>proj</em>' : '<em></em>') + formStrip(d.R.team, { side: 'r' }) + '</span>';
-  return '<' + tag + ' class="k-mr' + (d.mine ? ' mine' : '') + (opt.cls ? ' ' + opt.cls : '') + '"' + (tag === 'a' ? ' href="' + esc(d.href) + '"' : '') + ' aria-label="' + esc(d.L.name + ' v ' + d.R.name + (numLabel(d) ? ', ' + numLabel(d) : '')) + '">'
-    + (d.kicker ? '<span class="k-mr-k">' + esc(d.kicker) + '</span>' : '')
-    + '<span class="k-mr-g">' + side(d.L) + '<span class="k-mr-s"><b class="n' + (d.num.kind === 'proj' ? ' dec' : '') + '">' + numHTML(d.num) + '</b></span>' + side(d.R, 1) + '</span>' + form
-    + (d.live ? '<span class="k-mr-l">' + liveLine(d, 0) + liveLine(d, 1) + '</span>' : '')
-    + (d.win ? '<span class="k-mr-w"><b class="n">' + d.win.l + '%</b>' + winBar(d.win, { mine: d.mine }) + '<b class="n">' + d.win.r + '%</b></span>' : '')
+  const tag = opt.tag || 'a', cp = !!opt.compact;
+  const side = (s, r) => '<span class="k-mr-t' + (r ? ' r' : '') + '">' + UI.crest(s.team, cp ? 24 : 28, { full: true }) + '<b>' + esc(s.name) + '</b></span>';
+  const grid = '<span class="k-mr-g">' + side(d.L) + '<span class="k-mr-s"><b class="' + numCls(d.num) + '">' + numHTML(d.num) + '</b></span>' + side(d.R, 1) + '</span>';
+  /* the compact row: the five results a side with no position, the projection's label and a thin win bar between them */
+  const body = cp
+    ? grid + '<span class="k-mr-f">' + formStrip(d.L.team, { pos: false }) + '<span class="k-mr-m">' + (d.num.kind === 'proj' ? '<em>proj</em>' : '') + (d.win ? winBar(d.win, { mine: d.mine, thin: true }) : '') + '</span>' + formStrip(d.R.team, { side: 'r', pos: false }) + '</span>'
+    : grid + (opt.form === false ? '' : '<span class="k-mr-f">' + formStrip(d.L.team) + (d.num.kind === 'proj' ? '<em>proj</em>' : '<em></em>') + formStrip(d.R.team, { side: 'r' }) + '</span>')
+      + (d.live ? '<span class="k-mr-l">' + liveLine(d, 0) + liveLine(d, 1) + '</span>' : '')
+      + (d.win ? '<span class="k-mr-w"><b class="n">' + d.win.l + '%</b>' + winBar(d.win, { mine: d.mine }) + '<b class="n">' + d.win.r + '%</b></span>' : '');
+  return '<' + tag + ' class="k-mr' + (cp ? ' cp' : '') + (d.mine ? ' mine' : '') + (opt.cls ? ' ' + opt.cls : '') + '"' + (tag === 'a' ? ' href="' + esc(d.href) + '"' : '') + ' aria-label="' + esc(d.L.name + ' v ' + d.R.name + (numLabel(d) ? ', ' + numLabel(d) : '')) + '">'
+    + (d.kicker ? '<span class="k-mr-k">' + esc(d.kicker) + '</span>' : '') + body
     + '</' + tag + '>';
 }
 export function matchupHeader(d, opt = {}) {
   const nav = opt.nav;
-  const side = (s, r) => '<div class="k-mh-t' + (r ? ' r' : '') + '"' + (opt.card ? '' : ' data-open="manager:' + esc(s.team) + '" role="button" tabindex="0" aria-label="' + esc(s.team) + ', manager sheet"') + '><span class="k-mh-c">' + UI.crest(s.team, 32)
-    + '<span class="sub">' + (opt.card ? (s.you ? 'You' : '') : esc(s.mgr) + (s.you ? ' · you' : '')) + '</span></span><b>' + esc(opt.card ? s.name : (s.full || s.name)) + '</b>' + formStrip(s.team, { side: r ? 'r' : '' }) + '</div>';
-  const kick = (d.kicker || nav || opt.aside) ? '<div class="k-mh-k' + (nav ? ' pg' : '') + '"><span class="k-mh-kt">' + esc(d.kicker || '') + '</span>'
+  /* the manager on one line beside the crest (Parker, 5 Dec 2026: no "Parker ·" over "you"; the tint and the stripe say
+     whose matchup it is), then the team name, then the form */
+  const side = (s, r) => '<div class="k-mh-t' + (r ? ' r' : '') + '"' + (opt.card ? '' : ' data-open="manager:' + esc(s.team) + '" role="button" tabindex="0" aria-label="' + esc(s.team) + ', manager sheet"') + '><span class="k-mh-c">' + UI.crest(s.team, 26)
+    + '<span class="sub">' + (opt.card ? (s.you ? 'You' : '') : esc(s.mgr)) + '</span></span><b>' + esc(opt.card ? s.name : (s.full || s.name)) + '</b>' + formStrip(s.team, { side: r ? 'r' : '' }) + '</div>';
+  /* the kicker may come in parts ([the derby, the series]): a line breaks between them, never inside the last */
+  const kparts = (Array.isArray(d.kicker) ? d.kicker : [d.kicker]).filter(Boolean);
+  const kt = kparts.map((t, i) => (i && i === kparts.length - 1 ? '<span class="k-nw">' + esc(t) + '</span>' : esc(t))).join(' · ');
+  const kick = (kparts.length || nav || opt.aside) ? '<div class="k-mh-k' + (nav ? ' pg' : '') + '"><span class="k-mh-kt">' + kt + '</span>'
     + (nav ? '<span class="k-mh-nav"><a class="k-mh-a' + (nav.prev ? '' : ' off') + '"' + (nav.prev ? ' href="' + esc(nav.prev) + '"' : ' aria-disabled="true"') + ' data-k-nav="prev" aria-label="Previous matchup">' + CHEV_L + '</a><span class="n">' + (nav.i + 1) + ' of ' + nav.n + '</span><a class="k-mh-a' + (nav.next ? '' : ' off') + '"' + (nav.next ? ' href="' + esc(nav.next) + '"' : ' aria-disabled="true"') + ' data-k-nav="next" aria-label="Next matchup">' + CHEV_R + '</a></span>' : '')
     + (opt.aside ? '<span class="k-mh-as">' + opt.aside + '</span>' : '') + '</div>' : '';
   const inner = kick
-    + '<div class="k-mh-g">' + side(d.L) + '<div class="k-mh-s">' + (d.num.kind === 'proj' ? '<em>Projected</em>' : '') + '<b class="n' + (d.num.kind === 'proj' ? ' dec' : '') + '">' + numHTML(d.num) + '</b></div>' + side(d.R, 1) + '</div>'
+    + '<div class="k-mh-g">' + side(d.L) + '<div class="k-mh-s">' + (d.num.kind === 'proj' ? '<em>Projected</em>' : '') + '<b class="' + numCls(d.num) + '">' + numHTML(d.num) + '</b></div>' + side(d.R, 1) + '</div>'
     + (d.live ? '<div class="k-mh-l">' + liveLine(d, 0) + liveLine(d, 1) + '</div>' : '')
     + (d.win ? '<div class="k-mh-w"><b class="n">' + d.win.l + '%</b>' + winBar(d.win, { mine: d.mine }) + '<b class="n">' + d.win.r + '%</b></div>'
-      + (opt.draw === false ? '' : '<div class="k-mh-d">draw <span class="n">' + d.win.d + '%</span></div>') : '');
-  const cls = 'k-mh' + (d.mine ? ' mine' : '') + (opt.card ? ' card-link' : '');
+      /* the draw has its own line only when it is a real outcome, 10% or more (the bar's notch shows it anyway) */
+      + (opt.draw === false || !(d.win.d >= 10) ? '' : '<div class="k-mh-d">draw <span class="n">' + d.win.d + '%</span></div>') : '');
+  const cls = 'k-mh' + (d.mine ? ' mine' : '') + (opt.card ? ' card-link' : '') + (opt.cls ? ' ' + opt.cls : '');
   if (opt.card) return '<a class="' + cls + '"' + (opt.id ? ' id="' + esc(opt.id) + '"' : '') + ' href="' + esc(d.href) + '" aria-label="' + esc(d.L.name + ' v ' + d.R.name) + ', open the matchup">' + inner.replace(/<div /g, '<span ').replace(/<\/div>/g, '</span>') + '</a>';
   return '<header class="' + cls + '"' + (opt.id ? ' id="' + esc(opt.id) + '"' : '') + '>' + inner + '</header>';
 }
 export function pinBar(d) {
   const side = (s, r, k) => '<span class="k-pin-t' + (r ? ' r' : '') + '">' + UI.crest(s.team, 20, { full: true }) + '<span><b>' + esc(s.name) + '</b>' + (d.live ? '<em><span class="n">' + esc(d.live.toPlay[k]) + '</span> to play</em>' : '') + '</span></span>';
-  return '<div class="k-pin" aria-hidden="true"><div class="k-pin-in' + (d.mine ? ' mine' : '') + '">' + side(d.L, 0, 0) + '<b class="n k-pin-s' + (d.num.kind === 'proj' ? ' dec' : '') + '">' + numHTML(d.num) + '</b>' + side(d.R, 1, 1)
+  return '<div class="k-pin" aria-hidden="true"><div class="k-pin-in' + (d.mine ? ' mine' : '') + '">' + side(d.L, 0, 0) + '<b class="' + numCls(d.num) + ' k-pin-s">' + numHTML(d.num) + '</b>' + side(d.R, 1, 1)
     + (d.win ? winBar(d.win, { mine: d.mine, thin: true }) : '') + '</div></div>';
 }
 
@@ -188,7 +208,7 @@ export function roleWord(role) {
   if (role.key === 'doubt') return 'DOUBT' + (role.chance != null ? ' ' + role.chance + '%' : '');
   return 'OUT';   /* injured, suspended, unavailable */
 }
-const ROLE_CLS = { starter: 'st', rotation: 'ro', fringe: 'fr', doubt: 'db' };
+const ROLE_CLS = { starter: 'st', rotation: 'chip warn', fringe: 'chip', doubt: 'chip warn' };
 /* a Premier League club's badge in a light circle, the same atom as the sheets' (sheets/kit.js cb, class sk-cb): the
    club's code shows only when the badge is missing or fails to load */
 export function clubBadge(club, px = 16) {
@@ -199,7 +219,7 @@ export function roleTag(code, opt = {}) {
   const role = code && typeof code === 'object' ? code : playerRole(code);
   if (!role || (opt.exceptions && role.key === 'starter')) return '';
   const tip = role.label + (role.why ? ': ' + role.why : '');
-  return '<span class="k-rt ' + (ROLE_CLS[role.key] || 'out') + '" title="' + esc(tip) + '">' + roleWord(role) + '</span>';
+  return '<span class="k-rt ' + (ROLE_CLS[role.key] || 'chip bad') + '" title="' + esc(tip) + '">' + roleWord(role) + '</span>';
 }
 export const ptsCls = v => (v >= 6 ? 'c3' : v >= 3 ? 'c2' : 'c1');   /* the app's points scale: green 6 or more, amber 3 to 5, red 0 to 2 */
 export function formChips(code, opt = {}) {
@@ -214,13 +234,15 @@ export function formChips(code, opt = {}) {
 /* ---------- event marks ----------
    The goal is a ball and the assist a boot, the look every football app shares (Parker, 5 Dec 2026: "a bit confused at
    first ... make it look more like FotMob but same size"); two or three of one kind repeat the mark, four or more show
-   it once with the count. Drawn here, not taken from any app. */
+   it once with the count. Drawn here, not taken from any app. The clean sheet and the bonus are short words in a 12 px
+   box (Parker, 5 Dec 2026, after the review: the shield read as a manager's crest and the star as a rating): "CS" filled
+   green once it is kept, outlined while it is holding in a live match, and "B" with the bonus points ("B2") in a neutral
+   box. */
 const EV = {
   g: '<svg class="k-e g" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><circle class="bl" cx="12" cy="12" r="11"/><path class="pt" d="M12 8.3 15.52 10.86 14.17 14.99H9.83L8.48 10.86ZM12 3.4 14.78 2.29 14.66 1.33A11 11 0 0 0 9.34 1.33L9.22 2.29ZM20.18 9.34 22.09 11.65 22.97 11.23A11 11 0 0 0 21.33 6.17L20.37 6.35ZM17.05 18.96 15.45 21.49 16.12 22.2A11 11 0 0 0 20.43 19.07L19.96 18.22ZM6.95 18.96 4.04 18.22 3.57 19.07A11 11 0 0 0 7.88 22.2L8.55 21.49ZM3.82 9.34 3.63 6.35 2.67 6.17A11 11 0 0 0 1.03 11.23L1.91 11.65Z"/><path class="sm" d="M12 8.3V3.4M15.52 10.86 20.18 9.34M14.17 14.99 17.05 18.96M9.83 14.99 6.95 18.96M8.48 10.86 3.82 9.34"/></svg>',
   a: '<svg class="k-e a" width="14" height="9" viewBox="1 4.6 23 14.8" aria-hidden="true"><path d="M2.2 7C3.6 6.2 6 5.8 8.2 6.2 9.4 7.8 11.2 8.8 13.4 9.4 16.6 10.2 19.8 10.6 21.6 11.6 22.9 12.3 23.4 13.4 23.2 14.8L23 15.8H1.6C1.3 12.6 1.4 9.4 2.2 7ZM2.8 15.8H5.8L5.4 18.2H3.2ZM10.8 15.8H13.8L13.4 18.2H11.2ZM18.2 15.8H21.2L20.8 18.2H18.6Z"/></svg>',
-  cs: '<svg class="k-e cs" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .8 10.6 2.4v3.4c0 2.7-1.9 4.5-4.6 5.4C3.3 10.3 1.4 8.5 1.4 5.8V2.4Z"/></svg>',
-  hold: '<svg class="k-e hold" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.6 9.8 2.9v2.9c0 2.2-1.5 3.7-3.8 4.5C3.7 9.5 2.2 8 2.2 5.8V2.9Z"/></svg>',
-  b: '<svg class="k-e b" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .7 7.6 4l3.7.4-2.8 2.5.8 3.6L6 8.7l-3.3 1.8.8-3.6L.7 4.4 4.4 4Z"/></svg>',
+  cs: '<span class="k-e k-et cs">CS</span>',
+  hold: '<span class="k-e k-et hold">CS</span>',
   yc: '<svg class="k-e yc" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="3" y="1.2" width="6" height="9.6" rx="1.3"/></svg>',
   rc: '<svg class="k-e rc" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><rect x="3" y="1.2" width="6" height="9.6" rx="1.3"/></svg>',
 };
@@ -230,7 +252,7 @@ export function eventMarks(ev) {
   const add = (k, n, one, many) => { if (!(n > 0)) return; out.push(n > 3 ? EV[k] + '<em class="n">' + n + '</em>' : EV[k].repeat(n)); say.push(n > 1 ? n + ' ' + many : one); };
   add('g', ev.g, 'goal', 'goals'); add('a', ev.a, 'assist', 'assists');
   if (ev.cs) { out.push(EV.cs); say.push('clean sheet'); } else if (ev.hold) { out.push(EV.hold); say.push('clean sheet so far'); }
-  if (ev.b > 0) { out.push(EV.b + '<em class="n">' + ev.b + '</em>'); say.push(ev.b + ' bonus'); }
+  if (ev.b > 0) { out.push('<span class="k-e k-et b">B' + esc(ev.b) + '</span>'); say.push(ev.b + ' bonus'); }
   if (ev.rc > 0) { out.push(EV.rc); say.push('red card'); } else if (ev.yc > 0) { out.push(EV.yc); say.push('yellow card'); }
   return out.length ? '<span class="k-ev" role="img" aria-label="' + esc(say.join(', ')) + '">' + out.join('') + '</span>' : '';
 }
@@ -269,13 +291,13 @@ function h2hSide(s, r) {
   return '<div class="k-hh-s' + (r ? ' r' : '') + '" data-open="player:' + esc(s.code) + '" role="button" tabindex="0" aria-label="' + esc(s.label || '') + '">' + (r ? info + card : card + info) + '</div>';
 }
 export function h2hRow(d) {
-  return '<div class="k-hh' + (d.cls ? ' ' + d.cls : '') + '">' + h2hSide(d.l) + '<span class="k-hh-p"><b>' + esc(d.pos) + '</b>'
+  return '<div class="k-hh' + (d.cls ? ' ' + d.cls : '') + '">' + h2hSide(d.l) + '<span class="k-hh-p">' + (d.pos ? '<b>' + esc(d.pos) + '</b>' : '')
     + (d.link ? '<i class="k-hh-l" role="img" title="' + esc(d.link) + '" aria-label="' + esc(d.link) + '">' + LINK + '</i>' : '') + '</span>' + h2hSide(d.r, 1) + '</div>';
 }
-export function h2hHead(label, a, b) {
-  const has = a != null && b != null, x = parseFloat(a), y = parseFloat(b);
-  const fig = (v, lead) => (has ? '<b class="n' + (lead ? ' lead' : '') + '">' + esc(v) + '</b>' : '<b></b>');
-  return '<div class="k-hh-h"><span class="k-hh-hs"><span class="k-hh-hn">' + esc(label) + '</span>' + fig(a, x >= y) + '</span><span class="k-hh-v">' + (has ? 'v' : '') + '</span><span class="k-hh-hs r">' + fig(b, y >= x) + '<span class="k-hh-hn"></span></span></div>';
+export function h2hHead(label, a, b, opt = {}) {
+  const has = a != null && b != null, x = parseFloat(a), y = parseFloat(b), rem = opt.rem || [];
+  const fig = (v, lead, r) => (has ? '<span class="k-hh-hf"><b class="n' + (opt.pj ? ' pj' : '') + (lead ? ' lead' : '') + '">' + esc(v) + '</b>' + (r ? '<em class="n">+' + esc(r) + '</em>' : '') + '</span>' : '<b></b>');
+  return '<div class="k-hh-h"><span class="k-hh-hs"><span class="k-hh-hn">' + esc(label) + '</span>' + fig(a, x >= y, rem[0]) + '</span><span class="k-hh-v">' + (has ? 'v' : '') + '</span><span class="k-hh-hs r">' + fig(b, y >= x, rem[1]) + '<span class="k-hh-hn"></span></span></div>';
 }
 
 /* ---------- FixtureRow ---------- */

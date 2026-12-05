@@ -75,10 +75,10 @@ console.log('--- T the 1-minute trigger');
   props.EMT_FAST_OK = String(Date.now() - 13 * MIN);
   r = ctx.liveTick();
   check('T6 no light refresh for 13 minutes: liveTick runs the full refresh, as every 10 minutes before', full === 1);
-  props.EMT_RUN_DAY = JSON.stringify({ d: new Date().toISOString().slice(0, 10), ms: 76 * MIN, n: 300, by: {} });
+  props.EMT_RUN_DAY = JSON.stringify({ d: new Date().toISOString().slice(0, 10), ms: 83 * MIN, n: 300, by: {} });   /* v3.35: the safety net is 84 estimated minutes (83 measured + 300 runs x 0.4 s), was 75 measured */
   props.EMT_LAST_REFRESH = String(Date.now() - 12 * MIN);
   r = ctx.liveTick();
-  check('T7 past 75 minutes of trigger time today: the fallback full refresh waits for 30 minutes since the last one', r.thrift === true && full === 1);
+  check('T7 past the safety net of the day\'s trigger time (v3.35: 84 estimated minutes, was 75): the fallback full refresh waits for 30 minutes since the last one', r.thrift === true && full === 1);
   props.EMT_LAST_REFRESH = String(Date.now() - 31 * MIN);
   ctx.liveTick();
   check('T8 ... and runs once 30 minutes have passed', full === 2);
@@ -220,12 +220,16 @@ function vmCall(fn, ...a) { return ctx[fn](...a); }
 
 console.log('--- B the budget: a heavy Saturday against the 90-minute quota');
 {
-  check('B1 the gaps by the day\'s trigger time: 1 minute, 3 minutes past 60, none past 75', ctx.emtFastGap(0) === 55e3 && ctx.emtFastGap(59 * MIN) === 55e3 && ctx.emtFastGap(60 * MIN) === 175e3 && ctx.emtFastGap(75 * MIN) === Infinity);
+  const V34 = { SOFT: 60 * MIN, HARD: 75 * MIN, FULL: 30 * MIN, STALE: 12 * MIN }, V34_GAP = used => used >= V34.HARD ? Infinity : used >= V34.SOFT ? 175e3 : 55e3;   /* v3.34's rules (v3.35 replaced them with the plan) */
+  /* v3.35: the plan sets the cadence (tests/codegs/v335.js); emtFastGap is only the safety net, so the day below runs on
+     v3.34's own rules (V34_GAP), which is what the v3.34 budget in the source describes */
+  check('B1 the gaps by the day\'s trigger time (v3.34\'s rules, kept here; v3.35: emtFastGap is the safety net only, 1 minute below 84 estimated minutes, none past it)', V34_GAP(0) === 55e3 && V34_GAP(59 * MIN) === 55e3 && V34_GAP(60 * MIN) === 175e3 && V34_GAP(75 * MIN) === Infinity &&
+    ctx.emtFastGap(0) === 55e3 && ctx.emtFastGap(83 * MIN) === 55e3 && ctx.emtFastGap(84 * MIN) === Infinity);
   delete props.EMT_RUN_DAY;
   ctx.emtRunAdd('x', 1500); ctx.emtRunAdd('y', 500);
   const td = ctx.emtRunToday();
   check('B2 the ledger: today\'s milliseconds, runs and kinds; yesterday\'s starts at zero', td.ms === 2000 && td.n === 2 && td.by.x === 1500 && (props.EMT_RUN_DAY = JSON.stringify({ d: '2020-01-01', ms: 9e9, n: 9, by: {} }), ctx.emtRunToday().ms === 0));
-  /* the day minute by minute through the real rules (emtFastState, emtFastGap); kick-offs 12:30, 15:00 (four), 17:30,
+  /* the day minute by minute through v3.34's rules (emtFastState, V34_GAP); kick-offs 12:30, 15:00 (four), 17:30,
      20:00 UK = UTC in winter; a match is over 112 minutes after kick-off. Assumed costs: a light refresh L s, a full one
      30 s, liveTick idle or skipping 1.5 s, liveFastTick between light refreshes 0.3 s, aiTick 3 s. */
   function day(L) {
@@ -238,11 +242,11 @@ console.log('--- B the budget: a heavy Saturday against the 90-minute quota');
       if (m % 15 === 0) { used += 3e3; n.ai++; }
       if (m % 10 === 0) {   /* liveTick: the fallback full refresh when the light one has stopped (past 75 minutes), every 30 minutes */
         used += 1.5e3; n.tick++;
-        if (s !== 'over' && t - last > ctx.EMT_FAST_STALE_MS && t - lastFull >= (used >= ctx.EMT_RUN_HARD_MS ? ctx.EMT_RUN_LIVE_FULL_MS : 0)) { used += 30e3; n.fallback++; lastFull = t; }
+        if (s !== 'over' && t - last > V34.STALE && t - lastFull >= (used >= V34.HARD ? V34.FULL : 0)) { used += 30e3; n.fallback++; lastFull = t; }
       }
       if (s === 'over') continue;
-      const gap = s === 'window' ? ctx.EMT_FAST_SLOW_MS : ctx.emtFastGap(used);
-      if (t - last >= gap) { used += L * 1e3; last = t; if (s === 'play') n.play++; else n.slow++; if (soft === null && used >= ctx.EMT_RUN_SOFT_MS) soft = m; }
+      const gap = s === 'window' ? ctx.EMT_FAST_SLOW_MS : V34_GAP(used);
+      if (t - last >= gap) { used += L * 1e3; last = t; if (s === 'play') n.play++; else n.slow++; if (soft === null && used >= V34.SOFT) soft = m; }
       else { used += 300; n.idle++; }
     }
     return { min: used / MIN, n, soft: soft === null ? '' : String(Math.floor(soft / 60)).padStart(2, '0') + ':' + String(soft % 60).padStart(2, '0') };

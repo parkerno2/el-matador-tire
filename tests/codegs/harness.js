@@ -44,7 +44,7 @@ function standardSheets() {
 
 function make(opts) {
   opts = opts || {};
-  const src = fs.readFileSync(__dirname + '/../../Code.gs', 'utf8');
+  const src = opts.src || fs.readFileSync(__dirname + '/../../Code.gs', 'utf8');   // v3.35: opts.src, another Code.gs to load (the Saturday harness compares v3.34's)
   const T = { src, Sheet, F, H, D, iso, sheets: opts.sheets || standardSheets(), props: {}, cache: {}, logs: [], creates: [], raw: [], other: [], REPO: {}, RAW_THROW: false, BSEQ: 0 };
   const resp = (code, body) => ({ getResponseCode: () => code, getContentText: () => typeof body === 'string' ? body : JSON.stringify(body), getContent: () => [] });
   T.resp = resp;

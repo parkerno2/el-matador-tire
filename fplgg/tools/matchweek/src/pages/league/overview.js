@@ -1,5 +1,6 @@
 /* League › Overview: the table (hero), the Manager of the Month race, the prize pool. Three blocks, nothing else. */
 import * as UI from '../../ui.js';
+import * as K from '../../kit.js';   /* the one form indicator, the kit's FormStrip (the consistency pass, 5 Dec 2026) */
 import { DEMO } from '../../data/tabs.js';   /* no market in the demo (S1, 11 Oct 2026) */
 import { table, movement, tableSummary, odds, oddsReady, pctTxt, motm, payouts, halfway, wk, ord, money, perName, PAY, FINAL, POT, dayWord, dayMonth, koOf, begun } from './data.js';
 
@@ -8,10 +9,10 @@ export const tap = (team, label) => ' data-open="manager:' + esc(team) + '" role
 /* "the Gulls" reads right; "the Palmers" doesn't: the article only for clubs whose full name has one */
 export const theShort = t => (/^The /.test(t) ? 'the ' : '') + UI.short(t);
 
+/* a row's form: the kit's FormStrip at the table's size (15 px circles, the letter in white), the same letters as
+   formOf(team); the position is the row's own first column */
 export function formDots(team) {
-  const f = String(formOf(team) || '').split('');
-  const lab = f.filter(c => c !== '-').join(' ');
-  return '<span class="fdots" role="img" aria-label="Last five, oldest first: ' + esc(lab || 'none yet') + '">' + f.map(c => '<i class="' + (c === 'W' ? 'w' : c === 'L' ? 'l' : c === 'D' ? 'd' : 'e') + '"></i>').join('') + '</span>';
+  return K.formStrip(team, { pos: false, sm: true });
 }
 export function moveTag(n) {
   if (n == null) return '<span class="mv nil" aria-hidden="true"></span>';
@@ -28,7 +29,7 @@ export function tableBlock() {
   const ready = oddsReady(), od = ready ? odds() : null;
   const maxT = od ? Math.max(1, ...rows.map(r => od.title[r.team] || 0)) : 1;
   const after = w.basis ? 'After gameweek ' + w.basis + ' of 38' : 'Before gameweek 1 of 38';
-  const tag = w.prov ? '<span class="lg-tag prov">Provisional</span>' : '';   /* live: the pill at the top says it, once (11 Oct 2026) */
+  const tag = w.prov ? '<span class="chip lg-tag prov">Provisional</span>' : '';   /* live: the pill at the top says it, once (11 Oct 2026) */
   let h = '<section class="lg-hero lg-tbl" aria-labelledby="lg-tbl-h">'
     + '<div class="lg-tbl-hd"><div class="l"><h2 id="lg-tbl-h" class="wide">The table</h2><span>' + after + '</span>' + tag + '</div>'
     + '<div class="r"><b class="n">' + esc(sum.big) + '</b><span>' + esc(sum.sub) + '</span></div></div>'

@@ -1,6 +1,7 @@
 /* kit.js — small helpers shared by the sheets (player, manager, identity, search, menu).
    Engine globals (D, TEAMS, num, fin, …) come from core.js as bare names. */
 import * as UI from '../ui.js';
+import { resultDot } from '../kit.js';
 
 const esc = UI.esc;
 
@@ -91,9 +92,10 @@ export function ptsCls(v, dnp) { return dnp ? 'z' : v >= 6 ? 'p3' : v >= 3 ? 'p2
 export function pc(v, opt = {}) {
   return '<span class="sk-pc ' + (opt.live ? 'lv' : ptsCls(v, opt.dnp)) + '"' + (opt.w ? ' style="width:' + opt.w + 'px;height:' + (opt.h || 30) + 'px"' : '') + '>' + v + '</span>';
 }
-/* W/D/L chip with the score */
+/* a result with the score: the FormStrip's circle (the app's one form indicator, 5 Dec 2026) and the score beside it;
+   a match still on is the green LIVE chip */
 export function res(r, score, live) {
-  return '<span class="sk-res ' + (live ? 'lv' : r.toLowerCase()) + '">' + (live ? 'LIVE' : r) + (score ? ' ' + score : '') + '</span>';
+  return '<span class="sk-res' + (live ? ' lv' : '') + '">' + (live ? '<span class="chip live">LIVE</span>' : resultDot(r)) + (score ? '<b class="n">' + score + '</b>' : '') + '</span>';
 }
 /* fixture difficulty in the three standard colours (Parker, 10 Oct 2026): 1 and 2 green, 3 amber, 4 and 5 red */
 export function fdrColor(n) { return n <= 2 ? 'var(--win)' : n === 3 ? 'var(--doubt)' : 'var(--loss)'; }

@@ -4,7 +4,7 @@
 /* Matchday's own tokens: the one green pitch and the chip that sits on it */
 .md{
   --md-pitch-a:#1A4029; --md-pitch-b:#1D472D; --md-line:rgba(255,255,255,.2);
-  --md-chip:rgba(7,20,12,.84); --md-chip-tx:#E4EAE6; --md-chip-live:#7CF7B8; --md-shade:rgba(0,0,0,.4);
+  --md-chip:rgba(7,20,12,.84); --md-chip-tx:#E4EAE6; --md-chip-live:#7CF7B8; --md-chip-q:#9FB0A6; --md-shade:rgba(0,0,0,.4);
 }
 .md-end{height:8px}
 /* the demo's label is one short line on Matchday, so the first screen is the app's */
@@ -19,7 +19,13 @@ body[data-page="matchday"] .demo-tag span{display:none}
 .md-pick{display:flex;align-items:center;gap:10px;width:calc(100% - 2 * var(--gutter));margin:0 var(--gutter) 8px;padding:10px 14px;min-height:44px;border-radius:12px;background:var(--raised);font-size:13px;color:var(--tx2);text-align:left}
 .md-pick b{color:var(--tx)}
 .md-pick svg:last-child{margin-left:auto;color:var(--tx3)}
-.md-you{padding-top:2px}
+.md-you{position:relative;padding-top:2px}
+/* live: where you would finish if every score held, a small link in your card's foot, only when it is not where you are */
+.md-you.ft .k-mh{padding-bottom:34px}
+.md-ien{position:absolute;right:calc(var(--gutter) + 14px);bottom:11px;z-index:1;display:inline-flex;align-items:center;white-space:pre;font-size:12px;line-height:16px;color:var(--tx2)}
+.md-ien::after{content:'';position:absolute;inset:-12px -12px -10px}
+.md-ien b{font-size:15px;line-height:16px;color:var(--tx)}
+.md-ien svg{margin-left:3px;color:var(--tx3)}
 /* the Gameweek Show, one row under the matchups (Parker, 5 Dec 2026: "move Malcolm Tyre out of the way") */
 .md-shw{padding:12px var(--gutter) 0}
 .md-shw .md-show{margin:0}
@@ -34,10 +40,6 @@ body[data-page="matchday"] .demo-tag span{display:none}
 .md-pnt{display:flex;flex-direction:column;gap:2px}
 .md-pnt b{font-size:13px;font-weight:700;line-height:1.2;white-space:nowrap}
 .md-pnt .sub{display:flex;align-items:center;gap:4px;font-size:11px;white-space:nowrap}
-.md-ien{display:flex;align-items:center;gap:8px;margin:10px var(--gutter) 0;padding:0 12px 0 14px;min-height:44px;border-radius:12px;background:var(--card);border:1px solid var(--top);font-size:13px;color:var(--tx2)}
-.md-ien b{margin-left:auto;font-size:14px;color:var(--tx)}
-.md-ien b .n{font-size:17px}
-.md-ien svg{color:var(--tx3)}
 /* latest from the feed: one line each */
 .md-hl{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 16px;border-top:1px solid var(--hair);color:var(--tx);cursor:pointer}
 .md-hl:first-child{border-top:0}
@@ -46,7 +48,10 @@ body[data-page="matchday"] .demo-tag span{display:none}
 .md-hl-i{flex:none;display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--raised);color:var(--tx2)}
 
 /* ---------- Matchup: controls ---------- */
-.md-ctl{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px var(--gutter) 10px}
+/* the view switch sticks right under the pinned bar (56 px), so the view can change mid-scroll; solid, on the page's own
+   colour, with a rule under it while it is stuck (src/pages/matchday.js sets stuck with the bar) */
+.md-ctl{position:sticky;top:calc(56px + var(--safe-t));z-index:17;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px var(--gutter);background:var(--base)}
+.md-ctl.stuck{box-shadow:0 1px 0 var(--top)}
 .md-sides button{padding:0 10px}
 
 /* ---------- Matchup: the pitch, one XI ---------- */
@@ -73,18 +78,23 @@ body[data-page="matchday"] .demo-tag span{display:none}
 .md-ph{position:relative;width:100%;flex:none}
 .md-ph .plate{width:100%!important}
 .md-tk .fc{filter:drop-shadow(0 2px 6px var(--md-shade))}
-/* the chip under a card: a solid pill on the pitch. The opponent and the kick-off before his match (two short lines
-   when the row is tight), the minute or FT with the event marks after, or the exception that matters more */
-.md-sl{display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 4px;max-width:calc(100% + 2px);margin:2px -1px 0;padding:2px 5px;border-radius:9px;background:var(--md-chip);color:var(--md-chip-tx);font-size:11px;font-weight:600;line-height:1.2;text-align:center}
-.md-sl b{font-weight:800;white-space:nowrap}
-.md-sl{flex-direction:column}
-.md-sl-o{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+/* the chip under a card: a solid pill on the pitch, one line and one height in every state (Parker, 5 Dec 2026): the
+   opponent's badge and code with a quiet h or a, the green minute while he is on, "not on" or "off" (quiet); the event
+   marks on their own line under it (md-ev), in every card of a row once one has any, so a row stays level */
+.md-sl{display:inline-flex;align-items:center;justify-content:center;gap:3px;height:20px;max-width:calc(100% + 4px);margin:2px -2px 0;padding:0 5px;border-radius:10px;background:var(--md-chip);color:var(--md-chip-tx);font-size:11px;font-weight:600;line-height:1;text-align:center;white-space:nowrap}
+.md-sl b{font-weight:800}
+.md-sl-o,.md-sl-t{display:inline-flex;align-items:center;gap:3px}
 .md-sl-o .sk-cb{flex:none}
-.md-sl-t{display:inline-flex;align-items:center;gap:0 4px;white-space:nowrap}
+.md-sl i{font-style:normal;font-weight:500;color:var(--md-chip-q)}
+.md-sl-t b.n{font-size:13px;font-weight:700}
 .md-sl.lv .md-sl-t b{color:var(--md-chip-live)}
-.md-sl > span{white-space:nowrap}
 .md-sl.lv .md-sl-o b{color:var(--md-chip-tx)}
-.md-sl .k-ev{margin-left:1px}
+/* five across, the chips keep apart: a tighter pill */
+.md-row.n5 .md-sl{max-width:calc(100% + 2px);margin:2px -1px 0;padding:0 4px;gap:2px}
+.md-row.n5 .md-sl-o,.md-row.n5 .md-sl-t{gap:2px}
+.md-row.n5 .md-sl-t b.n{font-size:12px}
+.md-ev{display:flex;align-items:center;justify-content:center;height:16px;margin-top:3px}
+.md-ev .k-ev{height:16px;padding:0 4px;border-radius:8px;background:var(--md-chip)}
 .md-sl.ex{font-weight:800;font-stretch:84%;letter-spacing:.03em}
 .md-sl.ex.out{background:var(--loss);color:var(--base)}
 .md-sl.ex.db{background:var(--doubt);color:var(--base)}
@@ -157,16 +167,19 @@ body[data-page="matchday"] .demo-tag span{display:none}
 .md-mv{display:inline-flex;align-items:center;gap:1px;font:700 12px/1 var(--f-num);color:var(--tx4)}
 .md-mv.up{color:var(--win)} .md-mv.dn{color:var(--loss)} .md-mv.dn svg{transform:rotate(180deg)}
 /* Premier League fixtures */
-.md-all{min-height:40px;padding:0 0 0 12px;font-size:13px;font-weight:700;color:var(--tx)}
+.md-pls button{padding:0 12px}
 .md-day{padding:10px 16px 4px;font-size:12px;font-weight:700;color:var(--tx3)}
 .md-pr{border-top:1px solid var(--hair)}
 .md-pl .md-pr:first-child{border-top:0}
 .md-pr.open > .k-fx > svg{transform:rotate(90deg)}
-.md-plms{display:flex;justify-content:space-between;gap:12px;padding:0 16px 10px;margin-top:-2px}
-.md-plm{display:flex;align-items:flex-start;gap:5px;min-width:0;font-size:12px;line-height:1.35;color:var(--tx2)}
-.md-plm .cr{margin-top:1px}
-.md-plm b{color:var(--tx)}
-.md-plm.op{flex-direction:row-reverse;margin-left:auto;text-align:right}
+/* the league players in a fixture, split by manager and not by club (the review of 5 Dec 2026: a Liverpool player sat
+   under Chelsea): a band of its own under the fixture, yours on the left and your opponent's on the right of a rule,
+   each group led by its manager's crest */
+.md-plms{display:grid;grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr);gap:0 10px;padding:6px 16px 7px;background:var(--bar);border-top:1px solid var(--hair)}
+.md-pld{background:var(--top)}
+.md-plm{display:flex;align-items:flex-start;gap:6px;min-width:0;font-size:12px;font-weight:600;line-height:16px;color:var(--tx2)}
+.md-plm .cr{flex:none}
+.md-plm b{font:700 14px/16px var(--f-num);color:var(--tx)}
 .md-plx{padding-bottom:6px;background:var(--bar)}
 .md-plx .k-pr{padding-top:6px;padding-bottom:6px;min-height:48px}
 

@@ -1,7 +1,8 @@
 /* My team · Overview: the club header (in head.js), To do from Jive, This gameweek. */
 import * as UI from '../../ui.js';
 import { jiveTodo } from '../../feed/index.js';
-import { esc, safe, memo, chanceOf, curFx, dlText, dayTime, dayDate, f1, mgrName, chev, words, asOf, projOfTeam } from './bits.js';
+import { matchCard } from '../../matchcard.js';   /* the one matchup card, as Home draws it (the consistency pass, 5 Dec 2026) */
+import { esc, safe, memo, chanceOf, curFx, dlText, dayTime, dayDate, f1, mgrName, chev, asOf, projOfTeam } from './bits.js';
 
 const DRAFT = 'https://draft.premierleague.com/';
 
@@ -32,7 +33,7 @@ export function todoBlock(team) {
     + '<section class="card tm-todo" aria-label="To do from Jive Tidlsey">'
     + '<div class="tm-jh"><span class="tm-jmark" aria-hidden="true">' + UI.icon('clip', 15, '#EEF3EA', 2) + '</span>'
     + '<div class="tm-jw"><b>From Jive Tidlsey</b>' + (when ? '<span class="sub">' + esc(when) + '</span>' : '') + '</div>'
-    + '<span class="tm-count n">' + items.length + ' TO DO</span></div>'
+    + '<span class="chip tm-count">' + items.length + ' TO DO</span></div>'
     + items.slice(0, 3).map(todoItem).join('')
     + '<div class="foot"><a class="tm-ext" href="' + DRAFT + '" target="_blank" rel="noopener">Open FPL Draft ' + chev + '</a></div>'
     + '</section>';
@@ -79,37 +80,17 @@ function xiStrip(team, live) {
     else { toPlay++; if (p.Status === 'd') ring = 'var(--doubt)'; else if (flaggedOut(p)) ring = 'var(--loss)'; }
     return UI.face(p, 28, { ring, ringW: 2, cls });
   }).join('');
-  const lab = live ? (toPlay ? words(toPlay).replace(/^./, c => c.toUpperCase()) + ' to play' : 'All played') : 'Lineup';
-  return '<a class="tm-xi" href="#/team/lineup" aria-label="Lineup"><span class="tm-xif">' + faces + '</span><span class="tm-xil">' + esc(lab) + ' ' + chev + '</span></a>';
+  /* the players to play are the matchup card's figure (one home per figure): this strip is the way to the Lineup */
+  return '<a class="card tm-xi" href="#/team/lineup" aria-label="Lineup' + (live ? ', ' + toPlay + ' to play' : '') + '"><span class="tm-xif">' + faces + '</span><span class="tm-xil">Lineup ' + chev + '</span></a>';
 }
+/* your matchup as the kit's card, the scoreboard Home draws (no caption under it), then your XI's faces as the way to
+   the Lineup: a green ring is on the pitch now, a dimmed face has played */
 export function gwBlock(team) {
   const f = curFx(team);
   if (!f) return UI.sh('This gameweek') + UI.empty('No match this gameweek', 'Your next matchup shows here when the fixtures list has one.');
-  const o = gwState(team, f), opp = o.opp;
-  const nm = derbyName(f.Home, f.Away), sr = series(team, opp);
-  const head = (nm ? esc(nm) + ' · GW' + D.gw : 'Gameweek ' + D.gw);
-  const live = o.st === 'live';
-  const lab = '<span class="sub tm-lab' + (live ? ' live-c' : '') + '">' + (live ? '<span class="live-dot"><i></i></span>' : '') + esc(o.lab) + '</span>';
-  let foot = '';
-  if (o.win) {
-    foot = '<div class="tm-wl n"><span class="you-c">' + o.win.me + '%</span>' + UI.wbar(o.win.me / 100, o.win.d / 100, o.win.them / 100, ...UI.pairCols(team, opp)) + '<span class="opp-c">' + o.win.them + '%</span></div>'
-      + '<div class="tm-wlc sub">win chance · draw ' + o.win.d + '%' + (o.sub ? ' · ' + esc(o.sub.replace(/^Proj final/, 'proj final')) : '') + '</div>';
-  } else if (o.st === 'ft' || o.st === 'prov') {
-    const d = o.me - o.them;
-    foot = '<div class="tm-res"><span class="fm ' + (d > 0 ? 'w' : d < 0 ? 'l' : 'd') + '">' + (d > 0 ? 'W' : d < 0 ? 'L' : 'D') + '</span><span>' + (d > 0 ? 'Won by ' + d : d < 0 ? 'Lost by ' + (-d) : 'Drawn') + (o.st === 'prov' ? ', until FPL confirms' : '') + '</span>' + (o.sub ? '<span class="sub">' + esc(o.sub) + '</span>' : '') + '</div>';
-  }
+  const o = gwState(team, f);
   return UI.sh('This gameweek', { more: 'Matchup', href: '#/matchday/matchup' })
-    + '<section class="card tm-gw" aria-label="Your matchup this gameweek">'
-    + UI.glow(team, 'left', .35, 200) + UI.glow(opp, 'right', .2, 200)
-    + '<div class="tm-gwin">'
-    + '<div class="tm-gwt"><span class="wide">' + head + '</span>' + (sr ? '<span class="sub">' + esc(sr) + '</span>' : '') + '</div>'
-    + '<div class="tm-gwr">'
-    + '<div class="tm-side me">' + UI.crest(team, 40) + '<b>' + esc(UI.short(team)) + '</b>' + lab + '</div>'
-    + '<div class="tm-score n' + (live ? ' live' : '') + '">' + o.me + '<span>-</span>' + o.them + '</div>'
-    + '<button class="tm-side them" data-open="manager:' + esc(opp) + '" aria-label="' + esc(opp) + ', ' + esc(mgrName(opp)) + '">' + UI.crest(opp, 40) + '<b>' + esc(UI.short(opp)) + '</b><span class="sub">' + (fbxRec(opp) ? '<span class="n">' + esc(fbxRec(opp)) + '</span> W-D-L' : esc(mgrName(opp))) + '</span></button>'
-    + '</div>' + foot + '</div>'
-    + xiStrip(team, live || o.st === 'prov')
-    + '</section>';
+    + '<div class="tm-gw">' + matchCard(f) + xiStrip(team, o.st === 'live' || o.st === 'prov') + '</div>';
 }
 
 export function switchLine(team) {

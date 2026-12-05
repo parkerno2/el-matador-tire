@@ -1,7 +1,8 @@
 /* league/chart.js — one clean SVG line chart for the Stats page.
-   Only the picked managers draw, in their comparison colours (you in you-blue), each labelled at its end (11 Oct 2026: the
-   seven grey context lines made one picked line hard to find). The scale still spans every manager, so it holds still
-   as picks change.
+   Only the picked managers draw, in their comparison colours, each labelled at its end (11 Oct 2026: the seven grey
+   context lines made one picked line hard to find). The scale fits the lines drawn (the consistency pass, 5 Dec 2026:
+   spanning every manager put the axis at 100 over a top score near 58), and a gameweek still being played is drawn as
+   unfinished: a dashed, lighter last step to a hollow dot, never a solid line into a collapse.
    A readout above the plot shows the values at one gameweek (the latest by default); tap or drag to move it. */
 import * as UI from '../../ui.js';
 
@@ -15,7 +16,8 @@ export function lineChart(o) {
   const W = 344, H = 196, L = 30, R = 62, T = 12, B = 24;
   const xs = o.xs, n = xs.length;
   if (!n) return '';
-  const all = o.series.flatMap(s => s.vals.map(v => v.v));
+  const drawn = o.series.filter(s => s.on && s.vals.length), all = (drawn.length ? drawn : o.series).flatMap(s => s.vals.map(v => v.v));
+  if (!all.length) return '';
   let lo = Math.min(...all), hi = Math.max(...all);
   if (o.zero || o.floor0) { lo = Math.min(0, lo); hi = Math.max(0, hi); }
   if (hi - lo < 1) { hi += 1; lo -= o.floor0 ? 0 : 1; }
@@ -41,8 +43,11 @@ export function lineChart(o) {
   };
   o.series.filter(s => s.on).forEach(s => {
     const p = path(s); if (!p.length) return;
-    const d = p.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('');
-    if (p.length > 1) g += '<path d="' + d + '" class="on" style="stroke:' + s.color + '"/>';
+    const line = pts => pts.map((q, i) => (i ? 'L' : 'M') + q[0].toFixed(1) + ' ' + q[1].toFixed(1)).join('');
+    /* the finished weeks solid; the step into a live week dashed and lighter */
+    const k = p.findIndex(q => q[2].live), done = k < 0 ? p : p.slice(0, k);
+    if (done.length > 1) g += '<path d="' + line(done) + '" class="on" style="stroke:' + s.color + '"/>';
+    if (k >= 0 && p.length > 1) g += '<path d="' + line(p.slice(Math.max(0, k - 1))) + '" class="on lvs" style="stroke:' + s.color + '"/>';
     p.forEach((q, i) => { if (q[2].live || i === p.length - 1 || p.length === 1) g += '<circle cx="' + q[0].toFixed(1) + '" cy="' + q[1].toFixed(1) + '" r="4" class="' + (q[2].live ? 'lvd' : 'dot') + '" style="' + (q[2].live ? 'stroke:' : 'fill:') + s.color + '"/>'; });
   });
   /* end labels: no overlaps, leader lines when nudged */

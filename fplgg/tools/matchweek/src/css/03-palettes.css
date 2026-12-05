@@ -88,13 +88,24 @@ html[data-pal] .vn-play.on{background:var(--acc-tx);color:var(--acc)}
 html[data-pal] .mini-play svg{fill:var(--acc-tx)}
 html[data-pal] :focus-visible{outline-color:var(--tx)}
 
-/* "you" is a tag and a team-colour edge, never a colour of its own: the highlighted rows sit on the raised surface */
+/* "you" is a tag and the white edge, never a colour of its own: the highlighted rows sit on the raised surface. Your
+   row in the League table takes the same 3 px white stripe as your matchup, your moves and your picks (the consistency
+   pass, 5 Dec 2026; it wore your team colour) */
 html[data-pal] .lg-tr.you,html[data-pal] .at-tr.you{background:var(--raised)}
-html[data-pal] .lg-tr.you::before{width:3px;background:var(--tc,var(--tx))}
+html[data-pal] .lg-tr.you::before{width:3px;background:var(--you)}
 html[data-pal] .lg-mr.you,html[data-pal] .lg-lk.you{background:var(--raised)}
 html[data-pal] .lg-mt.you{border-color:var(--tx3)}
 html[data-pal] .ps-ml.cur,html[data-pal] .ps-fl.cur{background:color-mix(in srgb,var(--tx) 5%,transparent)}
 html[data-pal] .ps-own.fa{background:var(--raised);border-color:var(--line)}
+
+/* League > Players and League > Stats sit on the palette's own navy, like every other League tab (the consistency pass,
+   5 Dec 2026): the near-black stats surfaces of 65-stats.css were made for the old purple look, and their "you" was a
+   light blue (Parker: no light blue anywhere). inherit hands each token back to the palette's value on the root. The
+   player sheet keeps its surfaces (its hero is another pass) and loses only the light blue. */
+html[data-pal] main.lgx-stats,html[data-pal] main.lgx-players{--base:inherit;--bar:inherit;--card:inherit;--raised:inherit;--top:inherit;--hair:inherit;--line:inherit;
+  --tx:inherit;--tx2:inherit;--tx3:inherit;--tx4:inherit;--you:inherit;--num2:inherit}
+html[data-pal] .sheet.sk-player{--you:inherit}
+html[data-pal] main.lgx-stats .lg-mt .star i{color:var(--tx3)}
 
 /* bars: neutral, never a team colour; yours takes the bar accent */
 html[data-pal] .lg-tr .tb i,html[data-pal] .lg-odds .bar i,html[data-pal] .lg-odds .r.baha .bar i{background:var(--bar-hi)}
@@ -103,7 +114,7 @@ html[data-pal] .lg-mr .lane{--c:var(--bar-hi)}
 html[data-pal] .lg-mr.you .lane{--c:var(--bar-you)}
 html[data-pal] .lg-prog .bar i{background:var(--bar-hi)}
 html[data-pal] .lg-prog .bar i.cur{background:var(--bar-you);opacity:1}
-html[data-pal] .fsb-wl b.n,html[data-pal] .gs-win b.n,html[data-pal] .ms-wbl b.n,html[data-pal] .ms-sc b.n{color:var(--tx)!important}   /* the figure beside a bar is a number: white */
+html[data-pal] .fsb-wl b.n,html[data-pal] .gs-win b.n{color:var(--tx)!important}   /* the figure beside a bar is a number: white */
 
 /* a number is white or the quiet number, a kicker is the quiet label: never the accent */
 html[data-pal] .ps-bd b.xv,html[data-pal] .ps-bd.hd b.xv,html[data-pal] .ps-ml .xp,html[data-pal] .ms-rx{color:var(--num2)}

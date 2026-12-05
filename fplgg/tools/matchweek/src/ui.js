@@ -344,12 +344,25 @@ export const rec = (w, d, l) => (typeof w === 'object' && w ? rec(w.w, w.d, w.l)
 export const recL = (w, d, l) => rec(w, d, l) + '\u00a0W' + J + 'D' + J + 'L';
 /* a number still being worked out (title odds land a moment after first paint) */
 export const waitN = () => '<span class="wait-n" role="img" aria-label="Working it out"></span>';
+/* the state pill: the one home of the deadline and the week's state, in every page's top row (the kit's appBar and the
+   appbar below call this one builder; the consistency pass, 5 Dec 2026: one wording on every page). Before the deadline
+   its day, time and countdown ("DEADLINE SAT 11AM · 19H"; a narrow phone or a pushed page shows the lock for the word),
+   then LOCKED, LIVE, PROVISIONAL, FINAL: the state words alone, never "GW14 LIVE" on one page and "LIVE" on another
+   (Home's title is the gameweek; "GW14 PROVISIONAL" left 8 px at 360 px). Carries data-k-pill, so a page can redraw it
+   on a timer (the countdown). */
+const LOCK = '<svg class="k-lock" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
 export function statePill() {
   const w = week();
-  if (w.mode === 'live') return '<span class="state live"><i></i>GW' + w.gw + ' LIVE</span>';
-  if (w.mode === 'prov') return '<span class="state ft">GW' + w.gw + ' FULL TIME</span>';
-  if (w.mode === 'locked') return '<span class="state">GW' + w.gw + ' LOCKED</span>';
-  return '<span class="state dl">DEADLINE ' + untilText(w.dl) + '</span>';
+  const fx = (D.fx || []).filter(f => num(f.GW) === D.gw), final = fx.length > 0 && fx.every(f => fin(f.Finished));
+  const pill = (cls, body, label) => '<span class="state k-pill' + (cls ? ' ' + cls : '') + '" data-k-pill="1"' + (label ? ' role="img" aria-label="' + esc(label) + '"' : '') + '>' + body + '</span>';
+  if (final) return pill('ft', 'FINAL', 'Gameweek ' + w.gw + ', final');
+  if (w.mode === 'prov') return pill('ft', 'PROVISIONAL', 'Gameweek ' + w.gw + ', provisional');
+  if (w.mode === 'live') return pill('live', '<i></i>LIVE', 'Gameweek ' + w.gw + ', live');
+  if (w.mode === 'locked') return pill('', LOCK + 'LOCKED', 'Gameweek ' + w.gw + ', locked');
+  if (!w.dl) return pill('', 'GW' + w.gw);
+  const far = w.dl.getTime() - Date.now() > 6 * 864e5;
+  const at = (far ? day(w.dl) : dayHm(w.dl)).toUpperCase(), left = untilText(w.dl);
+  return pill('dl', LOCK + '<em>DEADLINE</em><span>' + esc(at) + '</span><u>·</u><span>' + esc(left) + '</span>', 'Deadline ' + (far ? day(w.dl) : dayHm(w.dl)) + ', ' + (left === 'now' ? 'now' : 'in ' + left.toLowerCase()));
 }
 
 /* ---------- icons ---------- */
