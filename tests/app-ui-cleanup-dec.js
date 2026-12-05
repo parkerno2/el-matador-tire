@@ -65,7 +65,7 @@ check('the three fields that were under 16 px are 16 px now (the rewrite note, t
 console.log('--- the bottom bar stays put');
 const nav = rule('.nav');
 check('the bar is fixed to the bottom edge, full width', /position:fixed/.test(nav) && /left:0/.test(nav) && /right:0/.test(nav) && /bottom:0/.test(nav));
-check('its height is the bar plus the home indicator\'s inset, and its padding keeps the icons above the indicator', /height:calc\(var\(--nav-h\) \+ var\(--safe-b\)\)/.test(nav) && /padding:8px 6px var\(--safe-b\)/.test(nav) && /--safe-b:env\(safe-area-inset-bottom,0px\)/.test(TOK) && /--nav-h:70px/.test(TOK));
+check('its height is the bar plus most of the home indicator\'s inset (5 Dec 2026: less dead space at the bottom), and its padding keeps the icons above the indicator', /height:calc\(var\(--nav-h\) \+ var\(--safe-b-nav\)\)/.test(nav) && /padding:6px 6px var\(--safe-b-nav\)/.test(nav) && /--safe-b:env\(safe-area-inset-bottom,0px\)/.test(TOK) && /--nav-h:60px/.test(TOK) && /--safe-b-nav:max\(calc\(var\(--safe-b\) - 12px\),6px\)/.test(TOK));
 check('nothing in the bar depends on the viewport\'s height, and nothing transforms or animates the bar itself', !/\d(vh|dvh|svh|lvh)\b/.test(nav) && !/transform|animation|transition/.test(nav));
 check('the page cannot rubber-band: overscroll-behavior on the root element, the only place Safari reads it for the page', /html\{[^}]*overscroll-behavior-y:none/.test(TOK) && /body\{[^}]*overscroll-behavior-y:none/.test(TOK));
 check('the page leaves room for the bar and is as tall as the screen showing (dvh after the vh fallback), so a short page does not scroll', /#app\{min-height:100vh;min-height:100dvh;padding-bottom:calc\(var\(--nav-h\) \+ var\(--safe-b\) \+ 24px\)\}/.test(CMP));

@@ -5,8 +5,11 @@
 //     in the matchup header (and in the compact row elsewhere), nowhere else on the page;
 //   - the deadline and the week's state are the app bar's pill alone;
 //   - a FormStrip (position and the last five results, from teamForm) for every team on every screen;
-//   - your XI first on the pitch, one XI at a time; the chip under a card is the opponent and kick-off, or the role
-//     exception from playerRole; every player row carries the RoleTag and the last-five form chips (playerForm(code, 5));
+//   - Head to head is the Matchup page's first view (Parker, 5 Dec 2026): both XIs on a position spine, the card on each
+//     side without its bubble, the figure as plain type (the engine's projection or points), a blank slot where the
+//     formations differ, a subtotal per line, the bench under it in sub order; Pitch stays one tap away, your XI first,
+//     one XI at a time, the chip under a card the opponent with his badge; In form carries the last-five form chips
+//     (playerForm(code, 5));
 //   - In form is inForm(codes, { n: 5, limit: 3 }) for each side;
 //   - the old addresses still land; colours are tokens.
 // Plain Node: the whole engine (core.gen.js) and the real ui.js, kit.js, data/form.js and pages/matchday/*.js run in a
@@ -121,9 +124,10 @@ const block = (h, cls) => { const i = h.indexOf('class="' + cls); if (i < 0) ret
       check('live H8 Playing now: your and their players on the pitch, each once with live points; If it ended now once, a link to the Gameweek screen', pn.length === m.tl.playing.length + m.tr.playing.length && n(home, /class="md-pnc /g) === pn.length && pn.every(o => n(home, new RegExp('class="md-pnc (you|them)" data-open="player:' + o.x.code + '"', 'g')) === 1) && countT(home, /If it ended now/g) === 1 && /<a class="md-ien" href="#\/matchday\/gameweek">/.test(home), pn.length + ' on');
     }
 
-    /* ----- Matchup: pitch (yours, theirs), list ----- */
+    /* ----- Matchup: head to head (the default), pitch (yours, theirs) ----- */
+    check(st + ' M0 the page opens on Head to head; the switch reads Head to head | Pitch, and the you or them switch belongs to the pitch', mods.matchup.ST.view === 'h2h' && (() => { const h = mods.matchup.render([String(i)]); return /data-md-view="h2h" aria-selected="true"[^>]*>Head to head<\/button><button type="button" role="tab" data-md-view="pitch" aria-selected="false">Pitch</.test(h) && !/data-md-side=/.test(h) && !/data-md-view="list"/.test(h) && h.includes('class="md-hh"') && !h.includes('class="md-pitch"'); })());
     const ST = mods.matchup.ST; ST.open.clear();
-    const views = [['pitch', 'L'], ['pitch', 'R'], ['list', 'L']];
+    const views = [['h2h', 'L'], ['pitch', 'L'], ['pitch', 'R']];
     for (const [view, side] of views) {
       ST.view = view; ST.at = i; ST.side = side;
       const h = mods.matchup.render([String(i)]), t = text(h), tag = st + ' ' + view + (view === 'pitch' ? ' ' + side : '');
@@ -148,35 +152,70 @@ const block = (h, cls) => { const i = h.indexOf('class="' + cls); if (i < 0) ret
           check(tag + ' M8 live chips: FT for a finished match, the minute for one in play, event marks drawn as SVG', done.every(o => /<b>FT<\/b>/.test(o.c.html)) && on2.every(o => /class="md-sl lv">[^]*<span class="md-sl-t"><b>\d+’<\/b>/.test(o.c.html)) && chips.every(o => { const ev = M.events(o.x); return !ev || !(ev.g || ev.a || ev.cs || ev.b) || /<svg class="k-e /.test(o.c.html); }), done.length + ' finished, ' + on2.length + ' on');
         }
       } else {
-        const listH = block(h, 'md-list'), all = m.tl.players.concat(m.tr.players);
-        check(tag + ' M6 the List: both XIs side by side, every starter once', all.every(x => n(listH, new RegExp('data-open="player:' + x.code + '"', 'g')) === 1) && n(listH, /class="k-pc( r)?" data-open/g) === all.length);
-        const cells = listH.split('<div class="k-pc').slice(1);
-        const cellOf = x => cells.find(c => c.includes('data-open="player:' + x.code + '"')) || '';
-        check(tag + ' M7 every List row carries the RoleTag playerRole gives (exceptions only: a starter carries none) and the last-five chips of playerForm(code, 5)', all.every(x => { const r = F.playerRole(x.code), f = F.playerForm(x.code, 5), c = cellOf(x); return (!r || (r.key === 'starter' ? !c.includes('class="k-rt ') : c.includes('">' + K.roleWord(r) + '</span>'))) && (!f.gws.length || c.includes('aria-label="Last ' + f.gws.length + ': ' + f.gws.map(g => g.played ? g.pts : 'did not play').join(', ') + '"')); }));
+        const hh = h.slice(h.indexOf('class="md-hh"'), h.indexOf('<div class="md-bench"')), all = m.tl.players.concat(m.tr.players), MU = mods.matchup;
+        const sideRe = /<div class="k-hh-s( r)?( none)?"[^]*?(?=<span class="k-hh-p">|<\/div><div class="k-hh|<\/div><\/div>$|<\/div><div class="k-hh-h")/g;
+        check(tag + ' M6 Head to head: every starter once on his own side (yours on the left), nobody from a bench', all.every(x => n(hh, new RegExp('data-open="player:' + x.code + '"', 'g')) === 1) && n(hh, /class="k-hh-s( r)?" data-open/g) === all.length && m.tl.players.every(x => hh.includes('class="k-hh-s" data-open="player:' + x.code + '"')) && m.tr.players.every(x => hh.includes('class="k-hh-s r" data-open="player:' + x.code + '"')) && !m.tl.bench.concat(m.tr.bench).some(p => hh.includes('data-open="player:' + p.Code + '"')), String(n(hh, /class="k-hh-s( r)?" data-open/g)));
+        /* the rows, read back from the page: [{ pos, l, r }] with a code or '' (a blank slot) */
+        const rows = hh.split('<div class="k-hh">').slice(1).map(r => { const cut = r.indexOf('<span class="k-hh-p">'), code = t2 => (/class="k-hh-s none/.test(t2) ? '' : (/data-open="player:(\d+)"/.exec(t2) || [])[1]); return { html: r, pos: (/<span class="k-hh-p"><b>([^<]+)<\/b>/.exec(r) || [])[1], l: code(r.slice(0, cut)), r: code(r.slice(cut)), lh: r.slice(0, cut), rh: r.slice(cut) }; });
+        const POSN = [['GKP', 'GK'], ['DEF', 'DEF'], ['MID', 'MID'], ['FWD', 'FWD']];
+        const want = POSN.flatMap(([pos, lab]) => MU.pairs(m, pos).map(o => ({ pos: lab, l: o.l ? o.l.code : '', r: o.r ? o.r.code : '' })));
+        const cnt = (T, pos) => T.players.filter(x => x.pos === pos).length;
+        const blanksWant = POSN.reduce((a, [pos]) => a + Math.abs(cnt(m.tl, pos) - cnt(m.tr, pos)), 0);
+        check(tag + ' M7b a blank sits where that side\'s card sits: the card slot outermost on both sides', !/<div class="k-hh-s none r"><span class="k-hh-c">/.test(hh) && !/<div class="k-hh-s none"><span class="k-hh-i">/.test(hh));
+        check(tag + ' M7 a position spine, GK then DEF, MID, FWD: one row per slot, as many rows a line as the side with more players there, the other side\'s slot blank (' + m.tl.form + ' v ' + m.tr.form + ', ' + blanksWant + ' blank)', rows.length === POSN.reduce((a, [pos]) => a + Math.max(cnt(m.tl, pos), cnt(m.tr, pos)), 0) && JSON.stringify(rows.map(r => ({ pos: r.pos, l: r.l, r: r.r }))) === JSON.stringify(want) && n(hh, /class="k-hh-s none( r)?"/g) === blanksWant && n(hh, /<i class="k-hh-e"><\/i>/g) === blanksWant && rows.filter(r => !r.l || !r.r).every(r => !/class="n k-hh-f/.test(r.l ? r.rh : r.lh)), rows.map(r => r.pos).join(' '));
+        const order = l => l.every((x, k) => !k || (l[k - 1].proj === null ? -1 : l[k - 1].proj) >= (x.proj === null ? -1 : x.proj));
+        check(tag + ' M7a pairing: within a line each side runs by its projection, best first (the frozen pre-match figure, never the live points)', POSN.every(([pos]) => { const ps = MU.pairs(m, pos); return order(ps.map(o => o.l).filter(Boolean)) && order(ps.map(o => o.r).filter(Boolean)); }) && /b\.proj === null \? -1 : b\.proj/.test(SRC.matchup) && !/byProj[^\n]*(pts|final)/.test(SRC.matchup));
+        const sideOf = x => { const r = rows.find(q => q.l === x.code || q.r === x.code); return r ? (r.l === x.code ? r.lh : r.rh) : ''; };
+        const figOf = x => (/<b class="n k-hh-f (pj|lv|bk)">([^<]*)<\/b>/.exec(sideOf(x)) || []).slice(1);
+        check(tag + ' M7b the figure beside each card is the engine\'s: the projection to one decimal before his match (quiet), his points once it starts (live, then banked)', all.every(x => { const f = figOf(x), b = M.bubble(x); return f[0] === b.cls && f[1] === b.txt && (x.started ? f[1] === M.int(x.pts) && f[0] === (x.finished ? 'bk' : 'lv') : f[0] === 'pj' && (x.blank || x.proj === null ? f[1] === '-' : f[1] === f1(A.g('epOf')(x.code)))); }), all.slice(0, 4).map(x => x.p.Player + ' ' + figOf(x).join(' ')).join(', '));
+        check(tag + ' M7c the cards are the small Plates without the bubble: no bubble anywhere in Head to head or the bench, each card with its face, name and club line', !/class="pts|class="pb /.test(hh + block(h, 'md-bench')) && n(hh, /<span class="plate mini" style="width:58px"><button class="fc mini /g) === all.length && all.every(x => /<span class="face">/.test(sideOf(x)) && sideOf(x).includes('<span class="nm') && /<span class="meta">/.test(sideOf(x))));
+        const oc = x => (x.club === x.fx.Home ? x.fx.Away : x.fx.Home);
+        check(tag + ' M7d under the figure: the opponent with his club badge and home or away; a role exception until his match starts (a starter carries none)', all.filter(x => !x.blank).every(x => { const c = sideOf(x), r = F.playerRole(x.code); return c.includes('class="sk-cb') && c.includes('<em>' + oc(x) + '</em>') && c.includes('<b>' + M.oppOf(x) + '</b>') && (x.started || !r || (r.key === 'starter' ? !c.includes('class="k-rt ') : c.includes('">' + K.roleWord(r) + '</span>'))) && (!x.started || !c.includes('class="k-rt ')); }));
+        if (st === 'live') {
+          const done = all.filter(x => x.finished), on2 = all.filter(x => x.live && x.st === 'live');
+          check('live h2h M8 the minute for a match in play, FT for a finished one, the event marks as SVG; a player yet to start has neither', done.length > 0 && on2.length > 0 && done.every(x => /<span class="k-hh-t"><b>FT<\/b>/.test(sideOf(x))) && on2.every(x => new RegExp('<span class="k-hh-t lv"><b>' + (x.minute !== null ? x.minute : x.mins) + '’</b>').test(sideOf(x))) && all.every(x => { const ev = M.events(x); return !ev || !(ev.g || ev.a || ev.cs || ev.b) || /<svg class="k-e /.test(sideOf(x)); }) && all.filter(x => !x.started).every(x => !/class="k-hh-t/.test(sideOf(x))), done.length + ' finished, ' + on2.length + ' on');
+        }
+        /* the subtotal above each line of more than one row: the sum of that line's rows, each side */
+        const heads = hh.split('<div class="k-hh-h">').slice(1).map(x => x.slice(0, x.indexOf('</div>')));
+        const headOf = name => { const hd = heads.find(x => x.includes('<span class="k-hh-hn">' + name + '</span>')) || ''; return (hd.match(/<b class="n[^"]*">([^<]*)<\/b>/g) || []).map(x => x.replace(/<[^>]+>/g, '')); };
+        const NAME = { GKP: 'Goalkeeper', DEF: 'Defence', MID: 'Midfield', FWD: 'Forwards' }, pre2 = st === 'pre';
+        const sum = (T, pos) => T.players.filter(x => x.pos === pos).reduce((a, x) => a + (pre2 ? (x.proj === null ? 0 : x.proj) : (x.started ? x.pts : 0)), 0);
+        const subOk = POSN.map(([pos]) => { const got = headOf(NAME[pos]); return Math.max(cnt(m.tl, pos), cnt(m.tr, pos)) < 2 ? got.length === 0 : got.length === 2 && got[0] === (pre2 ? f1(sum(m.tl, pos)) : M.int(sum(m.tl, pos))) && got[1] === (pre2 ? f1(sum(m.tr, pos)) : M.int(sum(m.tr, pos))); });
+        check(tag + ' M8a a subtotal over each line: the sum of its rows, a side (' + (pre2 ? 'projections' : 'points so far') + '); a line of one row carries none', heads.length === 4 && subOk.every(Boolean), POSN.map(([pos]) => NAME[pos] + ' ' + headOf(NAME[pos]).join(' v ')).join(', '));
+        if (!pre2) check('live h2h M8b the lines\' points add up to the score in the header, each side', POSN.reduce((a, [pos]) => a + sum(m.tl, pos), 0) === m.sl && POSN.reduce((a, [pos]) => a + sum(m.tr, pos), 0) === m.sr, m.sl + '-' + m.sr);
+        const links = rows.filter(r => /class="k-hh-l"/.test(r.html)), linkWant = want.filter(w => { const a = all.find(x => x.code === w.l), b = all.find(x => x.code === w.r); return MU.sameMatch(a, b); });
+        check(tag + ' M8c the link mark on the spine: only where the two players of a row meet in one Premier League match (' + linkWant.length + ')', links.length === linkWant.length && links.every(r => linkWant.some(w => w.l === r.l && w.r === r.r) && r.html.includes('title="Same match: a goal for one can cost the other"')));
       }
       const inf = block(h, 'md-if'), a = F.inForm(m.tl.xi.map(p => p.Code), { n: 5, limit: 3 }), b = F.inForm(m.tr.xi.map(p => p.Code), { n: 5, limit: 3 });
       const order = (h.match(/data-open="player:(\d+)"/g) || []);
       const infCodes = (inf.match(/data-open="player:(\d+)"/g) || []).map(s => s.replace(/\D/g, ''));
-      check(tag + ' M9 In form, below the fixtures: the top three of each side by points in their last five (inForm), each with RoleTag, chips and total', h.indexOf('class="md-fxl"') > 0 && h.indexOf('class="md-fxl"') < h.indexOf('class="md-if"') && infCodes.join() === a.map((o, k) => [o.code, b[k] && b[k].code]).flat().filter(Boolean).join() && a.concat(b).every(o => inf.includes('<b class="n">' + o.pts + '</b>')) && n(inf, /class="k-rt /g) === a.concat(b).filter(o => { const r = F.playerRole(o.code); return r && r.key !== 'starter'; }).length && n(inf, /class="k-fc sm"/g) === a.length + b.length, a.concat(b).map(o => o.name + ' ' + o.pts).join(', '));
-      const bench = block(h, 'md-bench'), bn = m.tl.bench.concat(m.tr.bench);
-      check(tag + ' M10 the bench: every bench player once, with RoleTag and chips; the fixtures block pairs players by Premier League match', bn.every(p => n(bench, new RegExp('data-open="player:' + p.Code + '"', 'g')) === 1) && n(h, /class="md-fxb"/g) === mods.matchup.sharedFixtures(m).length && n(bench, /class="k-rt /g) === bn.filter(p => { const r = F.playerRole(p.Code); return r && r.key !== 'starter'; }).length);
+      check(tag + ' M9 In form, below the bench: the top three of each side by points in their last five (inForm), each with RoleTag, chips and total; no separate Fixtures section', h.indexOf('class="md-bench"') > 0 && h.indexOf('class="md-bench"') < h.indexOf('class="md-if"') && !/md-fxl|md-fxb|>Fixtures</.test(h) && infCodes.join() === a.map((o, k) => [o.code, b[k] && b[k].code]).flat().filter(Boolean).join() && a.concat(b).every(o => inf.includes('<b class="n">' + o.pts + '</b>')) && n(inf, /class="k-rt /g) === a.concat(b).filter(o => { const r = F.playerRole(o.code); return r && r.key !== 'starter'; }).length && n(inf, /class="k-fc sm"/g) === a.length + b.length, a.concat(b).map(o => o.name + ' ' + o.pts).join(', '));
+      const bench = h.slice(h.indexOf('class="md-bench"'), h.indexOf('<div class="k-sec"', h.indexOf('class="md-bench"'))), bn = m.tl.bench.concat(m.tr.bench);
+      { const MU = mods.matchup, SL = MU.benchSlots(m.tl), SR = MU.benchSlots(m.tr), base = T => A.g('benchOf')(T.t);
+        const brow = bench.split('<div class="k-hh bn">').slice(1).map(r => { const cut = r.indexOf('<span class="k-hh-p">'), code = t2 => (/data-open="player:(\d+)"/.exec(t2) || [])[1] || ''; return { pos: (/<span class="k-hh-p"><b>([^<]+)<\/b>/.exec(r) || [])[1], l: code(r.slice(0, cut)), r: code(r.slice(cut)) }; });
+        const wantB = [{ pos: 'GK', l: SL.gk ? SL.gk.x.code : '', r: SR.gk ? SR.gk.x.code : '' }].concat(Array.from({ length: Math.max(SL.out.length, SR.out.length) }, (_, k) => ({ pos: String(k + 1), l: SL.out[k] ? SL.out[k].x.code : '', r: SR.out[k] ? SR.out[k].x.code : '' })));
+        /* sub order: FPL's bench order, a sub who came on (or likely will) replaced in his slot by the starter going off */
+        const inOrder = (T, SLT) => { const b = base(T), o = [SLT.gk].concat(SLT.out).filter(Boolean); const exp = b.filter(p => p.Pos === 'GKP').slice(0, 1).concat(b.filter((p, k2) => !(p.Pos === 'GKP' && b.findIndex(q => q.Pos === 'GKP') === k2))); return exp.length === o.length && exp.every((p, k2) => { const s2 = T.subs.find(q => String(q.inn.Code) === String(p.Code)); return o[k2].x.code === String((s2 ? s2.out : p).Code); }); };
+        check(tag + ' M10 the bench under the XI in the same rows: every bench player once, the goalkeeper then the subs in order on a spine of GK, 1, 2, 3, the cards without a bubble, the figure the engine\'s', bn.every(p => n(bench, new RegExp('data-open="player:' + p.Code + '"', 'g')) === 1) && JSON.stringify(brow) === JSON.stringify(wantB) && inOrder(m.tl, SL) && inOrder(m.tr, SR) && brow.map(r => r.pos).join() === ['GK'].concat(wantB.slice(1).map((_, k) => String(k + 1))).join() && !/class="pts/.test(bench) && bn.every(p => { const x = M.pl(p), b = M.bubble(x); return bench.includes('<b class="n k-hh-f ' + b.cls + '">' + b.txt + '</b>'); }) && !/>Bench<\/h2>/.test(h), brow.map(r => r.pos + ':' + r.l + '/' + r.r).join(' '));
+        check(tag + ' M10a the auto-sub lines stay under the bench: one for every sub', n(bench, /class="md-asr( lk)?"/g) === m.tl.subs.length + m.tr.subs.length && m.tl.subs.concat(m.tr.subs).every(s2 => bench.includes('<b>' + mods.ui.esc(s2.inn.Player) + '</b> ' + (s2.kind === 'locked' ? 'on' : 'likely on') + ' for ' + mods.ui.esc(s2.out.Player))), String(m.tl.subs.length + m.tr.subs.length)); }
       check(tag + ' M11 the series once, under Head to head', countT(h, /leads the series|The series is level|First ever meeting/g) === 1 && h.indexOf('Head to head') < h.indexOf('leads the series'));
     }
     /* the folded numbers: what the header's figures are made of, and the bonus the review could not trace */
-    ST.view = 'pitch'; ST.side = 'L'; ST.open.add('why');
+    ST.view = 'pitch'; ST.side = 'L'; ST.open.add('why');   /* the page has been drawn in Head to head and both pitches by now: Pitch is reachable */
     const open = mods.matchup.render([String(i)]), stats = open.slice(open.indexOf('class="md-stats'));
     if (st === 'pre') check('pre M12 "Why ' + Math.max(m.win.l, m.win.r) + '%" opens to the projection by line and by source; the totals stay in the header', countT(open, new RegExp('Why ' + Math.max(m.win.l, m.win.r) + '%', 'g')) === 1 && /Projected points by line/.test(stats) && /Projected points from/.test(stats) && count(open, pjPair) === 1 && n(stats, /class="k-cr"/g) === 15);
     else {
       const val = lab => { const r = new RegExp('<div class="k-cr"><b class="n[^"]*">([\\d.]+)</b><div class="k-cr-m"><span>' + esc(lab) + '</span>[^]*?<b class="n[^"]*">([\\d.]+)</b></div>').exec(stats); return r ? [+r[1], +r[2]] : null; };
       const pb = val('Points before bonus'), bo = val('Bonus') || val('Bonus, provisional');
       check('live M12 Match stats traces the header: points before bonus plus bonus is the score, each side (the review\'s 18 v 17)', !!pb && !!bo && pb[0] + bo[0] === m.sl && pb[1] + bo[1] === m.sr && /xP so far/.test(stats), JSON.stringify({ pb, bo, score: [m.sl, m.sr] }));
-      check('live M13 Still to come: the points to come once a side on the bars, then the biggest still to kick off as player rows', n(open, /class="md-sb /g) === 2 && [m.tl.split.rem, m.tr.split.rem].every(v => open.includes('<b class="n">+' + f1(Math.max(0, v)) + '</b>')) && n(block(open, 'md-tc'), /class="k-pr"/g) === Math.min(3, m.tl.toPlay.concat(m.tr.toPlay).filter(x => !x.blank).length));
+      check('live M13 Still to come: the points to come once a side on the bars; no player rows and no bubbles there (the Head to head rows carry the players)', n(open, /class="md-sb /g) === 2 && [m.tl.split.rem, m.tr.split.rem].every(v => open.includes('<b class="n">+' + f1(Math.max(0, v)) + '</b>')) && n(block(open, 'md-tc'), /class="k-pr"/g) === 0);
     }
     ST.open.clear();
     /* a matchup you are not in: the home side first, the bar by favourite */
     const o = others[0]; ST.at = -1;
-    const oh = mods.matchup.render([String(o.i)]);
-    check(st + ' M14 a matchup without you: the home side on the left and on the pitch first, the bar favourite v other, no accent edge', o.L === o.f.Home && ST.side === 'L' && /<header class="k-mh" id="md-mh">/.test(oh) && /class="k-wb" aria-hidden="true"><i class="(hi|lo)"/.test(oh) && !/class="(you|them)"/.test(oh) && block(oh, 'md-pitch').includes('data-open="player:' + o.tl.players[0].code + '"'));
+    const oh = mods.matchup.render([String(o.i)]); ST.view = 'h2h';
+    const ohh = mods.matchup.render([String(o.i)]);
+    check(st + ' M14 a matchup without you: the home side on the left and on the pitch first, the bar favourite v other, no accent edge', o.L === o.f.Home && ST.side === 'L' && /<header class="k-mh" id="md-mh">/.test(oh) && /class="k-wb" aria-hidden="true"><i class="(hi|lo)"/.test(oh) && !/class="(you|them)"/.test(oh) && block(oh, 'md-pitch').includes('data-open="player:' + o.tl.players[0].code + '"') && o.tl.players.every(x => ohh.includes('class="k-hh-s" data-open="player:' + x.code + '"')));
 
     /* ----- the Gameweek screen ----- */
     const gw = mods.gameweek.render([]), rows = gw.match(/<a class="k-mr[^]*?<\/a>/g) || [];
@@ -219,7 +258,7 @@ const block = (h, cls) => { const i = h.indexOf('class="' + cls); if (i < 0) ret
   for (const [st, word] of [['locked', 'LOCKED'], ['prov', 'PROVISIONAL'], ['final', 'FINAL']]) {
     const state = S[st](TABS), A = await boot(state), { mods, D } = A, M = mods.model, P = mods.matchday.default, i = M.youIndex(), m = M.mx(i);
     const pages = [P.render('home', []), P.render('matchup', [String(i)]), P.render('gameweek', [])];
-    mods.matchup.ST.view = 'list'; pages.push(P.render('matchup', [String(i)])); mods.matchup.ST.view = 'pitch';
+    mods.matchup.ST.view = 'pitch'; pages.push(P.render('matchup', [String(i)])); mods.matchup.ST.view = 'h2h';
     check(st + ' S1 the three screens draw, the pill says ' + word + ' and nothing else on the page does', pages.every(h => !/class="err"/.test(h) && n(h, new RegExp('>(GW' + D.gw + ' )?' + word + '<', 'g')) === 1 && n(text(h), new RegExp(word, 'gi')) === 1 + (st === 'prov' ? n(text(h), /Provisional until FPL confirms|Bonus, provisional/g) : 0)), m.ph + ' ' + pages.map(h => n(text(h), new RegExp(word, 'gi'))).join(','));
     if (st === 'locked') check('locked S2 the projection and the win chance stay in the header; no To do, no live blocks', m.ph === 'locked' && count(pages[1], M.f1(m.tl.proj) + '-' + M.f1(m.tr.proj)) === 1 && n(noPin(pages[1]), /class="k-mh-w"/g) === 1 && !/To do|Playing now|If it ended now/.test(text(pages[0])));
     else check(st + ' S2 full time: the score once in the header with the loser quiet, no win chance, no players to play; a FormStrip a team on Home', m.final && count((pages[1].match(/<header class="k-mh[^]*?<\/header>/) || [''])[0], m.sl + '-' + m.sr) === 1 && (m.sl === m.sr || /class="lo"/.test(pages[1])) && !/class="k-wb"/.test(noPin(pages[1]).split('Head to head')[0]) && !/to play/.test(text(pages[1])) && strips(pages[0]) === Object.keys(A.g('TEAMS')).length, m.sl + '-' + m.sr);
