@@ -38,9 +38,14 @@
 /* Parker, 4 Dec 2026: the W and L should look clean, not bold. Solid circles in a deep green, red and slate with a
    white letter at a medium weight (white reads 5:1 or more on each fill); the latest result is simply the last one */
 .k-fs-c{gap:3px}
-.k-fs i{display:flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:50%;font:600 11px/1 var(--f-ui);font-style:normal;color:var(--res-tx)}
-.k-fs i.w{background:var(--res-w)} .k-fs i.l{background:var(--res-l)} .k-fs i.d{background:var(--res-d)}
+.k-fs i,.k-rd{display:flex;align-items:center;justify-content:center;flex:none;width:17px;height:17px;border-radius:50%;font:600 11px/1 var(--f-ui);font-style:normal;color:var(--res-tx)}
+.k-fs i.w,.k-rd.w{background:var(--res-w)} .k-fs i.l,.k-rd.l{background:var(--res-l)} .k-fs i.d,.k-rd.d{background:var(--res-d)}
 .k-fs i.e{box-shadow:inset 0 0 0 1px var(--top)}
+/* the one form indicator everywhere (the consistency pass, 5 Dec 2026): the same circles in the League table's rows at
+   15 px (the letter stays 11 px), and one result on its own (resultDot: a results list, a match log) */
+.k-fs.sm .k-fs-c{gap:2px}
+.k-fs.sm i{width:15px;height:15px}
+.k-rd{display:inline-flex}
 
 /* ---------- WinBar ---------- */
 .k-wb{display:flex;flex:1;min-width:0;height:6px;border-radius:3px;overflow:hidden;gap:2px}
@@ -68,7 +73,9 @@ a.k-mr:active{background:var(--raised)}
 .k-mr-s,.k-mh-s{display:flex;flex-direction:column;align-items:center;gap:3px}
 .k-mh-s em{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;line-height:1;color:var(--tx3)}
 .k-mr-s b{font-size:28px;font-weight:700;line-height:1;white-space:nowrap}
-.k-mr-s b.dec{font-size:22px}
+/* a projection never looks like a score (Parker, 5 Dec 2026): smaller, lighter and the quiet --tx3, which reads 7:1 as a
+   figure on every surface a projection sits on in Matchnight (the page 9.4, a card 8.5, your tint 7.4); the label stays */
+.k-mr-s b.pj{font-size:21px;font-weight:600;color:var(--tx3)}
 .k-mr-s b i,.k-mh-s b i,.k-pin-s i{font-style:normal;color:var(--tx4);padding:0 3px}
 .k-mr .lo,.k-mh .lo,.k-pin .lo{color:var(--num2)}
 .k-vs{font:600 13px/1 var(--f-ui);color:var(--tx3)}
@@ -79,17 +86,32 @@ a.k-mr:active{background:var(--raised)}
 .k-mr-l,.k-mh-l{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:12px;line-height:1.2;color:var(--tx3)}
 .k-lv{white-space:nowrap}
 .k-lv b{font-size:14px;font-weight:700;color:var(--tx)}
+.k-lv b.pj{font-weight:600;color:var(--tx3)}
 .k-lv u{text-decoration:none;color:var(--tx4);margin:0 4px}
+/* the compact row (Home's other matchups, about 60 px): crest, first name and the score on one line, each side's five
+   results under it with the projection's label and a thin win bar between them; a derby's name a small caps line above */
+.k-mr.cp{padding:7px 12px}
+.k-mr.cp + .k-mr.cp{margin-top:6px}
+.k-mr.cp .k-mr-k{margin-bottom:4px;line-height:1.2}
+.k-mr.cp .k-mr-t{gap:7px}
+.k-mr.cp .k-mr-t > b{font-size:15px;font-weight:600}
+.k-mr.cp .k-mr-s b{font-size:22px}
+.k-mr.cp .k-mr-s b.pj{font-size:19px}
+.k-mr.cp .k-mr-f{margin-top:5px;gap:8px}
+.k-mr-m{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.k-mr-m .k-wb{flex:none;width:100%}
 
 /* ---------- MatchupHeader ---------- */
-.k-mh{display:block;position:relative;margin:0 var(--gutter);padding:10px 14px 12px;background:var(--card);border:1px solid var(--top);border-radius:var(--r-l);color:var(--tx)}
+.k-mh{display:block;position:relative;margin:0 var(--gutter);padding:9px 14px 10px;background:var(--card);border:1px solid var(--top);border-radius:var(--r-l);color:var(--tx)}
 .k-mh.mine{box-shadow:inset 3px 0 0 var(--acc)}
 a.k-mh:active{background:var(--raised)}
-.k-mh-k{display:flex;align-items:center;gap:8px;min-height:16px;margin-bottom:8px}
-.k-mh-k.pg{min-height:28px;margin-bottom:6px}
-.k-mh-kt{min-width:0;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--tx3)}
+.k-mh-k{display:flex;align-items:center;gap:8px;min-height:16px;margin-bottom:6px}
+.k-mh-k.pg{min-height:26px;margin-bottom:2px}
+/* the eyebrow: the derby and the all-time series ("Ravi leads 5-4"); two short lines beside the arrows when it is long */
+.k-mh-kt{min-width:0;font-size:11px;font-weight:800;line-height:1.2;letter-spacing:.09em;text-transform:uppercase;color:var(--tx3)}
+.k-mh-kt .k-nw{white-space:nowrap}
 .k-mh-nav{margin-left:auto;display:inline-flex;align-items:center;gap:8px;font:600 13px/1 var(--f-num);color:var(--num2);white-space:nowrap}
-.k-mh-a{display:flex;align-items:center;justify-content:center;width:30px;height:28px;border-radius:8px;background:var(--raised);color:var(--tx);position:relative}
+.k-mh-a{display:flex;align-items:center;justify-content:center;width:30px;height:26px;border-radius:8px;background:var(--raised);color:var(--tx);position:relative}
 .k-mh-a::after{content:'';position:absolute;inset:-8px -4px}
 .k-mh-a.off{color:var(--tx4);pointer-events:none}
 .k-mh-as{margin-left:auto;font-size:12px;color:var(--tx3);white-space:nowrap}
@@ -97,38 +119,40 @@ a.k-mh:active{background:var(--raised)}
 .k-mh-t{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
 div.k-mh-t{cursor:pointer}
 .k-mh-t.r{align-items:flex-end;text-align:right}
-.k-mh-c{display:flex;align-items:center;gap:8px;min-width:0}
+.k-mh-c{display:flex;align-items:center;gap:8px;min-width:0;max-width:100%}
 .k-mh-t.r .k-mh-c{flex-direction:row-reverse}
-.k-mh-t > b{margin-top:6px;font-size:17px;font-weight:800;line-height:1.15;overflow-wrap:normal;word-break:keep-all}
-.k-mh-t .k-fs{margin-top:8px}
+.k-mh-c .sub{font-size:13px;font-weight:500;white-space:nowrap}
+/* a team name takes two lines at most: the page steps a longer one down (src/pages/matchday.js, fitNames), never cuts it */
+.k-mh-t > b{margin-top:4px;font-size:17px;font-weight:800;line-height:1.12;overflow-wrap:normal;word-break:keep-all}
+.k-mh-t .k-fs{margin-top:5px}
 .k-mh-s b{font-size:46px;font-weight:700;line-height:.95;white-space:nowrap}
-.k-mh-s b.dec{font-size:32px;line-height:1}
-.k-mh-w{display:flex;align-items:center;gap:10px;margin-top:12px}
+.k-mh-s b.pj{font-size:30px;font-weight:600;line-height:1;color:var(--tx3)}
+.k-mh-w{display:flex;align-items:center;gap:10px;margin-top:8px}
 .k-mh-w b{font:700 16px/1 var(--f-num);color:var(--num2);min-width:34px}
+.k-mh-l{margin-top:5px}
 .k-mh-w b:last-child{text-align:right}
-.k-mh-d{display:block;margin-top:5px;text-align:center;font-size:11px;line-height:1;color:var(--tx3)}
+.k-mh-d{display:block;margin-top:4px;text-align:center;font-size:11px;line-height:1;color:var(--tx3)}
 .k-mh-d .n{font-size:12px;color:var(--num2)}
-/* the header's stand-in once it has scrolled away: 56 px, pinned to the top */
+/* the header's stand-in once it has scrolled away: 56 px, pinned to the top. Solid whenever it shows and absent
+   otherwise (the review of 5 Dec 2026: it faded in see-through over the view switch); it slides in, never fades */
 .k-pin{position:sticky;top:0;z-index:18;height:0}
-.k-pin-in{position:absolute;left:0;right:0;top:0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;height:calc(56px + var(--safe-t));padding:var(--safe-t) 14px 3px;
-  background:var(--bar);border-bottom:1px solid var(--top);opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .18s,transform .18s}
-.k-pin.on .k-pin-in{opacity:1;transform:none}
+.k-pin-in{position:absolute;left:0;right:0;top:0;display:none;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;height:calc(56px + var(--safe-t));padding:var(--safe-t) 14px 3px;
+  background:var(--bar);border-bottom:1px solid var(--top);pointer-events:none}
+.k-pin.on .k-pin-in{display:grid;animation:k-pin-in .16s ease-out}
+.k-pin.on.now .k-pin-in{animation:none}
+@keyframes k-pin-in{from{transform:translateY(-100%)}to{transform:none}}
 .k-pin-t{display:flex;align-items:center;gap:8px;min-width:0}
 .k-pin-t.r{flex-direction:row-reverse;text-align:right}
 .k-pin-t b{display:block;font-size:13px;font-weight:800;line-height:1.2}
 .k-pin-t em{display:block;font-style:normal;font-size:11px;line-height:1.2;color:var(--tx3)}
 .k-pin-t em .n{color:var(--num2)}
 .k-pin-s{font-size:26px;font-weight:700;line-height:1;white-space:nowrap}
-.k-pin-s.dec{font-size:21px}
+.k-pin-s.pj{font-size:20px;font-weight:600;color:var(--tx3)}
 .k-pin .k-wb{position:absolute;left:0;right:0;bottom:0;border-radius:0;gap:0}
 
-/* ---------- RoleTag ---------- */
-.k-rt{display:inline-flex;align-items:center;flex:none;padding:3px 5px;border-radius:4px;font:700 11px/1 var(--f-ui);letter-spacing:.05em;white-space:nowrap}
-.k-rt.st{padding:3px 0;font-weight:700;color:var(--tx3)}
-.k-rt.ro{color:var(--doubt);box-shadow:inset 0 0 0 1px var(--doubt)}
-.k-rt.fr{color:var(--tx2);box-shadow:inset 0 0 0 1px var(--tx4)}
-.k-rt.db{background:var(--doubt);color:var(--base)}
-.k-rt.out{background:var(--loss);color:var(--base)}
+/* ---------- RoleTag: the app's one chip (.chip, 02-components.css) in its tones: FRINGE neutral, ROTATION and DOUBT
+   warn, OUT bad. STARTER, shown only where a row asks for it, is the quiet word without a chip ---------- */
+.k-rt.st{display:inline-flex;align-items:center;flex:none;height:18px;font:700 11px/1 var(--f-ui);letter-spacing:.05em;white-space:nowrap;color:var(--tx3)}
 
 /* ---------- FormChips: points in each of the last five gameweeks ---------- */
 .k-fc{display:inline-flex;gap:3px;flex:none}
@@ -145,9 +169,12 @@ div.k-mh-t{cursor:pointer}
 .k-e.g .bl{fill:var(--tx)} .k-e.g .pt{fill:var(--base)} .k-e.g .sm{fill:none;stroke:var(--base);stroke-width:1;stroke-linecap:round}
 .k-e.g + .k-e.g{margin-left:-3px} .k-e.g + .k-e.g .bl{stroke:var(--base);stroke-width:1.6}
 .k-e.a path{fill:var(--tx)}
-.k-e.cs path{fill:var(--win)}
-.k-e.hold path{fill:none;stroke:var(--win);stroke-width:1.5}
-.k-e.b path{fill:var(--tx)}
+/* the clean sheet and the bonus: short words in a 12 px box, solid like the ball (green once kept, outlined while it
+   holds, a light box for the bonus), dark figures on a fill */
+.k-et{display:inline-flex;align-items:center;justify-content:center;height:12px;padding:0 2px;border-radius:3px;font:700 11px/1 var(--f-num);font-style:normal;letter-spacing:.03em;white-space:nowrap}
+.k-et.cs{background:var(--win);color:var(--base)}
+.k-et.hold{box-shadow:inset 0 0 0 1px var(--win);color:var(--win)}
+.k-et.b{background:var(--tx2);color:var(--base)}
 .k-e.yc rect{fill:var(--doubt)} .k-e.rc rect{fill:var(--loss)}
 .k-ev em{margin:0 1px 0 -1px;font:700 11px/1 var(--f-num);font-style:normal;color:var(--tx)}
 
@@ -211,7 +238,10 @@ div.k-mh-t{cursor:pointer}
 .k-pg-c{font-size:17px;font-weight:800;line-height:1.2;text-align:center}
 
 /* ---------- Head to head rows: card, figure, the position spine, figure, card ---------- */
-.k-hh,.k-hh-h{--k-hh-w:58px;display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);align-items:center;gap:0 4px;padding:0 var(--gutter)}
+/* the spine: in the XI it carries only the same-match link (the line's head names the position), so it is narrow and the
+   width goes to the two sides; on the bench it carries the sub order (GK, 1, 2, 3) */
+.k-hh,.k-hh-h{--k-hh-w:58px;--k-hh-sp:14px;display:grid;grid-template-columns:minmax(0,1fr) var(--k-hh-sp) minmax(0,1fr);align-items:center;gap:0 4px;padding:0 var(--gutter)}
+.k-hh.bn{--k-hh-sp:34px}
 .k-hh{padding-top:4px;padding-bottom:4px}
 .k-hh-s{display:flex;align-items:center;gap:4px;min-width:0;cursor:pointer}
 .k-hh-s.none{cursor:default}
@@ -219,9 +249,11 @@ div.k-mh-t{cursor:pointer}
 .k-hh-c .plate{width:100%!important}
 .k-hh-e{display:block;aspect-ratio:150/210;border-radius:7px;box-shadow:inset 0 0 0 1px var(--top)}
 .k-hh-i{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
-.k-hh-f{font-size:24px;font-weight:700;line-height:1;color:var(--tx)}
-.k-hh-f.pj{font-size:21px;font-weight:500;color:var(--num2)}
+/* banked and live: white and bold; a projection: smaller, lighter, --tx3 (7:1 on the page in every palette), in the same
+   24 px line so the lines under the figures stay level across a row */
+.k-hh-f{display:block;font-size:24px;font-weight:700;line-height:24px;color:var(--tx)}
 .k-hh.bn .k-hh-f{font-size:21px;font-weight:600;color:var(--num2)}
+.k-hh-f.pj,.k-hh.bn .k-hh-f.pj{font-size:17px;font-weight:500;color:var(--tx3)}
 .k-hh-o{display:inline-flex;align-items:center;gap:4px;font-size:11px;line-height:1.2;color:var(--tx2);white-space:nowrap}
 .k-hh-o b{font-weight:700}
 .k-hh-t{display:inline-flex;align-items:center;gap:4px;min-height:12px;font-size:11px;line-height:1.1;color:var(--tx3);white-space:nowrap}
@@ -235,21 +267,30 @@ div.k-mh-t{cursor:pointer}
 .k-hh-h:first-child{margin-top:0;border-top:0}
 .k-hh-hs{display:flex;align-items:baseline;gap:4px;min-width:0}
 .k-hh-hn{flex:none;width:var(--k-hh-w);min-width:0;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap;color:var(--tx3)}
-.k-hh-hs b{flex:1;min-width:0;font-size:17px;font-weight:600;line-height:1;text-align:center;color:var(--num2)}
-.k-hh-hs b.lead{font-weight:700;color:var(--tx)}
+.k-hh-hs > b,.k-hh-hf{flex:1;min-width:0}
+.k-hh-hf{display:flex;align-items:baseline;justify-content:center;gap:3px;white-space:nowrap}
+.k-hh-hf b{font-size:17px;font-weight:600;line-height:1;color:var(--num2)}
+.k-hh-hf b.lead{font-weight:700;color:var(--tx)}
+/* a line's projected subtotal before kick-off, and the projections still to come after the points so far (live) */
+.k-hh-hf b.pj{font-size:15px;font-weight:500;color:var(--tx3)} .k-hh-hf b.pj.lead{font-weight:600;color:var(--num2)}
+.k-hh-hf em{font:500 13px/1 var(--f-num);font-style:normal;color:var(--tx3)}
 .k-hh-v{font-size:11px;font-weight:700;text-align:center;color:var(--tx3)}
 
 /* ---------- narrow phones ---------- */
 @media (max-width:374px){
-  .k-hh,.k-hh-h{--k-hh-w:56px;grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr);gap:0 3px}
+  .k-hh,.k-hh-h{--k-hh-w:56px;gap:0 3px}
+  .k-hh.bn{--k-hh-sp:32px}
   .k-hh-s{gap:3px}
   .k-hh-hn{letter-spacing:.05em}
   .k-mr{padding:12px 10px}
+  .k-mr.cp{padding:7px 10px}
   .k-mr-s b{font-size:25px}
-  .k-mr-s b.dec{font-size:20px}
+  .k-mr-s b.pj{font-size:19px}
+  .k-mr.cp .k-mr-s b{font-size:21px}
+  .k-mr.cp .k-mr-s b.pj{font-size:18px}
   .k-mh{padding-left:12px;padding-right:12px}
   .k-mh-s b{font-size:40px}
-  .k-mh-s b.dec{font-size:28px}
+  .k-mh-s b.pj{font-size:27px}
   .k-pp{padding-left:10px;padding-right:10px;gap:6px}
   .k-pp-m{grid-template-columns:34px 34px;gap:2px}
   .k-fc.sm i{width:18px}
