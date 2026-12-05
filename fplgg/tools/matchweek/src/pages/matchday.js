@@ -13,7 +13,50 @@ import { warm as warmFeed } from '../feed/index.js';
 const SUBS = [{ id: 'home', label: 'Home' }, { id: 'matchup', label: 'Matchup' }, { id: 'gameweek', label: 'Gameweek' }];
 const ROOT = '#/matchday/home';
 
-let TIMER = 0, OBS = null;
+let TIMER = 0, PIN = null;
+/* the Matchup header's pinned bar: on once the header has gone under it, off otherwise. Read on every scroll (a scroll
+   event runs before the frame is painted, so neither a jump to the top nor a screenshot catches the bar in the wrong
+   state, the review of 5 Dec 2026), on a resize and when the page is drawn. The view switch under it is marked stuck
+   with it. Capture on the document hears the window and the body (the page behind a sheet scrolls the body). */
+function unpin() { if (PIN) { document.removeEventListener('scroll', PIN, true); removeEventListener('resize', PIN); PIN = null; } }
+const barH = ctl => (ctl && parseFloat(getComputedStyle(ctl).top)) || 56;   /* the bar's height: 56 px and the notch */
+function pinWatch(head, pin, ctl) {
+  unpin();
+  if (!head || !pin) return;
+  let first = true;
+  const f = () => {
+    if (!head.isConnected) { unpin(); return; }
+    const on = head.getBoundingClientRect().bottom <= barH(ctl) + 0.5;
+    if (pin.classList.contains('on') !== on || first) {
+      /* drawn again while scrolled (a refresh, a switch of view): the bar is there at once, no slide */
+      pin.classList.toggle('now', first && on); pin.classList.toggle('on', on);
+      if (ctl) ctl.classList.toggle('stuck', on);
+    }
+    first = false;
+  };
+  PIN = f;
+  document.addEventListener('scroll', f, { passive: true, capture: true });
+  addEventListener('resize', f, { passive: true });
+  f(); requestAnimationFrame(f);
+}
+/* switching the view while scrolled down starts the new view right under the stuck switch */
+function toViewTop() {
+  const head = document.querySelector('.md #md-mh'), ctl = document.querySelector('.md .md-ctl');
+  if (!head || !ctl) return;
+  const y = Math.round(head.getBoundingClientRect().bottom + scrollY - barH(ctl));
+  if (scrollY > y) scrollTo(0, y);
+}
+/* a team name in the Matchup header takes two lines at most: a longer one steps down a pixel at a time (never cut) */
+function fitNames(md) {
+  md.querySelectorAll('.k-mh-t > b').forEach(b => {
+    b.style.fontSize = '';
+    for (let px = parseFloat(getComputedStyle(b).fontSize); px > 13; px--) {
+      const lh = parseFloat(getComputedStyle(b).lineHeight) || px * 1.12;
+      if (b.getBoundingClientRect().height <= 2 * lh + 1 && b.scrollWidth <= b.clientWidth + 1) break;
+      b.style.fontSize = (px - 1) + 'px';
+    }
+  });
+}
 /* the state pill's countdown moves while the page is open */
 function tick() {
   const els = document.querySelectorAll('.md [data-k-pill]');
@@ -52,13 +95,13 @@ export default {
       const nav = e.target.closest('[data-k-nav]');
       if (nav) { e.preventDefault(); hop(nav.getAttribute('href')); return; }
       const v = e.target.closest('[data-md-view]');
-      if (v) { Matchup.ST.view = v.getAttribute('data-md-view'); window.MW.render({ keepScroll: true }); return; }
+      if (v) { Matchup.ST.view = v.getAttribute('data-md-view'); window.MW.render({ keepScroll: true }); toViewTop(); return; }
       const s = e.target.closest('[data-md-side]');
-      if (s) { Matchup.ST.side = s.getAttribute('data-md-side'); window.MW.render({ keepScroll: true }); return; }
+      if (s) { Matchup.ST.side = s.getAttribute('data-md-side'); window.MW.render({ keepScroll: true }); toViewTop(); return; }
       const f = e.target.closest('[data-md-fold]');
       if (f) { const k = f.getAttribute('data-md-fold'); Matchup.ST.open.has(k) ? Matchup.ST.open.delete(k) : Matchup.ST.open.add(k); window.MW.render({ keepScroll: true }); return; }
       const a = e.target.closest('[data-md-plall]');
-      if (a) { Gameweek.PLS.all = !Gameweek.PLS.all; if (!Gameweek.PLS.all) Gameweek.PLS.open.clear(); window.MW.render({ keepScroll: true }); return; }
+      if (a) { Gameweek.PLS.all = a.getAttribute('data-md-plall') === 'all'; Gameweek.PLS.open.clear(); window.MW.render({ keepScroll: true }); return; }
       const p = e.target.closest('[data-md-pl]');
       if (p) { const k = p.getAttribute('data-md-pl'); if (Gameweek.PLS.all) { Gameweek.PLS.all = false; Gameweek.PLS.open.clear(); } Gameweek.PLS.open.has(k) ? Gameweek.PLS.open.delete(k) : Gameweek.PLS.open.add(k); window.MW.render({ keepScroll: true }); return; }
     });
@@ -71,7 +114,9 @@ export default {
     });
     /* the matchup header: a sideways swipe goes to the next or the previous matchup, and its 56 px stand-in appears
        once it has scrolled away */
-    if (OBS) { OBS.disconnect(); OBS = null; }
+    unpin();
+    fitNames(md);
+    if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(() => { if (md.isConnected) fitNames(md); });
     const head = md.querySelector('#md-mh'), pin = md.querySelector('.k-pin');
     if (head && sub === 'matchup') {
       let x0 = null, y0 = 0;
@@ -83,10 +128,7 @@ export default {
         const a = head.querySelector('[data-k-nav="' + (dx < 0 ? 'next' : 'prev') + '"]');
         if (a) hop(a.getAttribute('href'));
       }, { passive: true });
-      if (pin && 'IntersectionObserver' in window) {
-        OBS = new IntersectionObserver(ents => ents.forEach(en => pin.classList.toggle('on', !en.isIntersecting && en.boundingClientRect.top < 0)), { rootMargin: '-56px 0px 0px 0px', threshold: 0 });
-        OBS.observe(head);
-      }
+      pinWatch(head, pin, md.querySelector('.md-ctl'));
     }
     if (!TIMER && md.querySelector('[data-k-pill]')) TIMER = setInterval(tick, 30e3);
   },
