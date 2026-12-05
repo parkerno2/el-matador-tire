@@ -117,7 +117,7 @@ export function openSheet(kind, arg, opt = {}) {
 function dropTop() {
   const e = STACK.pop(); if (!e) return;
   e.scrim.classList.remove('in'); e.sh.classList.remove('in');
-  setTimeout(() => { e.scrim.remove(); e.sh.remove(); }, 300);
+  setTimeout(() => { e.scrim.remove(); e.sh.remove(); }, 240);
   if (!STACK.length) { unlockPage(); app.inert = false; } else STACK[STACK.length - 1].sh.inert = false;
   try { e.opener && e.opener.isConnected && e.opener.focus({ preventScroll: true }); } catch (er) { }
   const S = SHEETS[e.kind]; S && S.unmount && S.unmount(e.sh);
@@ -150,11 +150,46 @@ addEventListener('popstate', () => {
   if (STACK.length) dropTop();   /* a route change also fires hashchange, which renders once */
 });
 addEventListener('keydown', e => { if (e.key === 'Escape' && STACK.length) history.back(); });
+/* swipe down to close (Parker, 5 Dec 2026: "swiping down off a team is not super snappy"). From the top of a sheet the
+   finger moves the whole sheet, one to one, and the scrim fades with it; the sheet never rubber-bands inside itself
+   (overscroll-behavior-y none, 02-components.css). Let go past 90 px, or flick down faster than 0.45 px a millisecond,
+   and it slides out from where it is in 180 ms; otherwise it springs back. A drag that starts upward is a scroll. */
+const SWIPE = { far: 90, flick: 0.45, out: 180, back: 200 };
 function swipeToClose(sh) {
-  let y0 = null, dy = 0;
-  sh.addEventListener('touchstart', e => { if (sh.scrollTop <= 0) { y0 = e.touches[0].clientY; dy = 0; } else y0 = null; }, { passive: true });
-  sh.addEventListener('touchmove', e => { if (y0 === null) return; dy = e.touches[0].clientY - y0; if (dy > 0) { sh.style.transition = 'none'; sh.style.transform = 'translateY(' + dy + 'px)'; } }, { passive: true });
-  sh.addEventListener('touchend', () => { if (y0 === null) return; sh.style.transition = ''; if (dy > 110) history.back(); else sh.style.transform = ''; y0 = null; });
+  let y0 = null, dy = 0, on = false, pts = [];
+  const scrim = () => { const e = STACK.find(x => x.sh === sh); return e && e.scrim; };
+  sh.addEventListener('touchstart', e => {
+    if (sh.scrollTop > 0 || e.touches.length > 1) { y0 = null; return; }
+    y0 = e.touches[0].clientY; dy = 0; on = false; pts = [[performance.now(), y0]];
+  }, { passive: true });
+  sh.addEventListener('touchmove', e => {
+    if (y0 === null) return;
+    const y = e.touches[0].clientY, t = performance.now();
+    dy = y - y0;
+    if (!on) { if (dy < -2 || sh.scrollTop > 0) { y0 = null; return; } if (dy < 4) return; on = true; sh.style.transition = 'none'; }
+    pts.push([t, y]); if (pts.length > 12) pts.shift();
+    const d = Math.max(0, dy);
+    sh.style.transform = 'translate3d(0,' + d + 'px,0)';
+    const s = scrim(); if (s) { s.style.transition = 'none'; s.style.opacity = String(Math.max(0, 1 - d / Math.max(1, sh.offsetHeight))); }
+  }, { passive: true });
+  const end = () => {
+    if (y0 === null) return; y0 = null;
+    if (!on) return; on = false;
+    /* the speed over the last 100 ms of the drag (px a millisecond, down positive) */
+    const now = performance.now(), last = pts[pts.length - 1], first = pts.find(p => now - p[0] <= 100) || last, v = last && last[0] > first[0] ? (last[1] - first[1]) / (last[0] - first[0]) : 0;
+    const s = scrim();
+    if (dy > SWIPE.far || (v > SWIPE.flick && dy > 24)) {
+      sh.style.transition = 'transform ' + SWIPE.out + 'ms cubic-bezier(.3,.6,.4,1)'; sh.style.transform = 'translate3d(0,100%,0)';
+      if (s) { s.style.transition = 'opacity ' + SWIPE.out + 'ms linear'; s.style.opacity = '0'; }
+      history.back();
+    } else {
+      sh.style.transition = 'transform ' + SWIPE.back + 'ms cubic-bezier(.2,.8,.2,1)'; sh.style.transform = '';
+      if (s) { s.style.transition = ''; s.style.opacity = ''; }
+      setTimeout(() => { if (!on) sh.style.transition = ''; }, SWIPE.back + 20);
+    }
+  };
+  sh.addEventListener('touchend', end);
+  sh.addEventListener('touchcancel', end);
 }
 
 /* ---------- global taps ---------- */
@@ -165,7 +200,7 @@ document.addEventListener('click', e => {
     e.preventDefault();
     const v = o.getAttribute('data-open'), i = v.indexOf(':');
     const kind = i < 0 ? v : v.slice(0, i), arg = i < 0 ? '' : v.slice(i + 1);
-    if (o.closest('.sheet') && SHEETS[kind] && SHEETS[kind].replace) { history.back(); setTimeout(() => openSheet(kind, arg), 320); return; }
+    if (o.closest('.sheet') && SHEETS[kind] && SHEETS[kind].replace) { history.back(); setTimeout(() => openSheet(kind, arg), 230); return; }
     openSheet(kind, arg); return;
   }
   const g = e.target.closest('[data-go]');
