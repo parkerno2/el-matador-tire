@@ -24,7 +24,9 @@ const KINDS = ['preview', 'recap'];
 
 /* ---------- what runs inside the page (serialised by Playwright, so no closures over this file) ---------- */
 const PAGE = {
-  ready: () => !!(window.MW && window.MW.facts && typeof D !== 'undefined' && D.ro && D.ro.length > 0),
+  /* loaded means loadData has finished (LOADED_AT is set after the series table, the profiles and the Social tab), not
+     only that the Rosters are in: on GW14's eve the facts were computed in between, with the series of this season missing */
+  ready: () => !!(window.MW && window.MW.facts && typeof D !== 'undefined' && D.ro && D.ro.length > 0 && typeof LOADED_AT !== 'undefined' && LOADED_AT > 0),
   state: () => {
     const dl = typeof gwDeadline === 'function' ? gwDeadline(D.gw) : null;
     const src = ((document.querySelector('script[src*="app.js?v="]') || {}).src || '');
