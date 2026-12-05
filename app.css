@@ -251,6 +251,9 @@ input,textarea,select{font-size:16px}
 /* the small Plate (UI.plateMini): no overall rating; the bubble stays, the face sits a little higher, the tag moves off
    the bubble's corner */
 .fc.mini .face{top:4%;height:63%}
+/* the full card's bubble a touch further right, clear of the TOTW tag and the face (Parker, 5 Dec 2026, iPhone: "move the
+   bubbles a tiny bit to the right"); the generated plate CSS has it at 7.5% */
+.fc .pts{right:3%}
 /* the bubble sits out on the corner (Parker: on the small Plate the full card's inset reads too far in) */
 .fc.mini .pts{top:1%;right:-1.5%}
 .fc.mini .tag{left:12%;transform:none}
@@ -370,8 +373,8 @@ input,textarea,select{font-size:16px}
    scrolling panel only in part, the page behind showing through where the rest should be. For the same reason nothing
    inside a sheet uses backdrop-filter (the close button, the search bar, the owner pill): a blur inside a transformed
    scroller is painted late or not at all on iOS. The page behind is locked by src/sheets/lock.js. */
-.sheet{position:fixed;left:0;right:0;bottom:0;z-index:61;max-height:calc(100vh - 28px - var(--safe-t));max-height:calc(100dvh - 28px - var(--safe-t));overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;
-  background:var(--base);border-radius:22px 22px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.5);transform:translate3d(0,100%,0);transition:transform .28s cubic-bezier(.2,.8,.2,1);padding-bottom:calc(24px + var(--safe-b));will-change:transform}
+.sheet{position:fixed;left:0;right:0;bottom:0;z-index:61;max-height:calc(100vh - 28px - var(--safe-t));max-height:calc(100dvh - 28px - var(--safe-t));overflow-y:auto;overscroll-behavior:contain;overscroll-behavior-y:none;-webkit-overflow-scrolling:touch;
+  background:var(--base);border-radius:22px 22px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.5);transform:translate3d(0,100%,0);transition:transform .22s cubic-bezier(.2,.8,.2,1);padding-bottom:calc(24px + var(--safe-b));will-change:transform}
 .sheet.in{transform:translate3d(0,0,0)}
 .sheet .grab{position:sticky;top:0;z-index:5;display:flex;justify-content:center;padding:8px 0 4px;pointer-events:none}
 .sheet .grab i{width:40px;height:5px;border-radius:3px;background:rgba(255,255,255,.3)}
