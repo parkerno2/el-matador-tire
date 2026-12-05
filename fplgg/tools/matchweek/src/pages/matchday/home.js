@@ -63,10 +63,11 @@ function articleCard(x) {
   const a = x.a, k = x.k;
   return '<a class="md-hl" href="' + esc(a.href) + '"><span class="md-hl-i">' + UI.icon('clip', 15, 'currentColor', 2) + '</span><b>GW' + a.gw + ' ' + k + '</b><span class="sub">' + esc(a.title) + '</span></a>';
 }
-/* variety: the newest post from each league voice first. Jive stays on My team and in Messages. */
+/* variety: the newest post from each league voice first. Jive stays on My team and in Messages; this gameweek's show
+   post stays out too, since the show has its own row just above. */
 function railPosts(n) {
   let posts = [];
-  try { posts = (buildPosts() || []).filter(p => p.voice !== 'jive'); } catch (e) { console.error(e); }
+  try { posts = (buildPosts() || []).filter(p => p.voice !== 'jive' && p.id !== 'show:' + D.gw); } catch (e) { console.error(e); }
   const pick = [], used = new Set();
   posts.forEach(p => { if (pick.length < n && !used.has(p.voice)) { pick.push(p); used.add(p.voice); } });
   for (const p of posts) { if (pick.length >= n) break; if (!pick.includes(p)) pick.push(p); }
@@ -86,9 +87,10 @@ function latest() {
 }
 
 /* ---------- the Gameweek Show: Malcolm's narrated preview, full screen ----------
-   Parker, 8 Oct 2026: it was hard to find. The card sits at the top of Matchday from the moment the script exists until
-   the deadline; after the deadline a replay row stays until the gameweek is over (showSlot). Until every line is voiced
-   there is no card (Parker, 9 Oct 2026); the commissioner sees one line in its place. */
+   One row under the matchups (Parker, 5 Dec 2026: "move Malcolm Tyre out of the way"; it had been a big card at the top
+   since 8 Oct, when it was hard to find, and it pushed your matchup down). The Feed still pins it. The row shows from the
+   moment the script is voiced until the deadline, then as a replay until the gameweek is over (showSlot). Until every line
+   is voiced there is no row (Parker, 9 Oct 2026); the commissioner sees one line in its place. */
 export function showCard() {
   let s = null; try { s = shows().find(x => x.gw === D.gw); } catch (e) { }
   const slot = showSlot(s, D);
@@ -96,29 +98,24 @@ export function showCard() {
   if (slot === 'replay') {
     return '<button class="md-show md-show-re" data-fx="show:' + s.gw + '" aria-label="Replay the Gameweek ' + s.gw + ' show"><span class="md-show-av">' + pic('malcolm', 38) + '</span><span class="md-show-t"><b>Replay the Gameweek ' + s.gw + ' Show</b><span class="sub">Malcolm Tyre’s preview of all ' + s.j.chapters.length + ' matchups · ' + mmss(s.dur) + '</span></span><span class="md-show-p">' + UI.icon('play', 16) + '</span></button>';
   }
-  const dl = M.deadline(), soon = dl && dl > new Date();
-  return '<button class="md-showc" data-fx="show:' + s.gw + '" aria-label="Watch the Gameweek ' + s.gw + ' show">'
-    + '<span class="md-showc-top"><span class="md-showc-av">' + pic('malcolm', 44) + '</span><span class="md-showc-k">The Gameweek Show</span><span class="md-showc-t n">' + mmss(s.dur) + '</span></span>'
-    + '<span class="md-showc-ttl f-cond">Gameweek ' + s.gw + '</span>'
-    + '<span class="md-showc-sub">Malcolm Tyre on all ' + s.j.chapters.length + ' matchups' + (soon ? ' · before the deadline ' + esc(M.tWd(dl)) : '') + '</span>'
-    + '<span class="md-showc-ch">' + s.j.chapters.map(c => '<span class="md-showc-c">' + UI.crest(c.home, 20) + '<b>' + esc(FIRSTOF(c.home)) + '</b><i>v</i><b>' + esc(FIRSTOF(c.away)) + '</b>' + UI.crest(c.away, 20) + '</span>').join('') + '</span>'
-    + '<span class="md-showc-ft"><span class="md-showc-play">' + UI.icon('play', 18) + '</span><span class="md-showc-by">Watch the show</span></span></button>';
+  return '<button class="md-show" data-fx="show:' + s.gw + '" aria-label="Watch the Gameweek ' + s.gw + ' show"><span class="md-show-av">' + pic('malcolm', 38) + '</span><span class="md-show-t"><b>The Gameweek ' + s.gw + ' Show</b><span class="sub">Malcolm Tyre on all ' + s.j.chapters.length + ' matchups · ' + mmss(s.dur) + '</span></span><span class="md-show-p">' + UI.icon('play', 16) + '</span></button>';
 }
+const showRow = () => { const h = showCard(); return h ? '<div class="md-shw">' + h + '</div>' : ''; };
 
 /* ---------- the page body ---------- */
 export function render() {
   const fx = M.gwFx();
-  if (!fx.length) return showCard() + UI.empty('No matchups this gameweek', 'The fixtures for Gameweek ' + D.gw + ' aren’t in the sheet yet.') + latest();
+  if (!fx.length) return UI.empty('No matchups this gameweek', 'The fixtures for Gameweek ' + D.gw + ' aren’t in the sheet yet.') + showRow() + latest();
   const yi = M.youIndex(), featured = yi < 0;
   const hi = featured ? M.featuredIndex() : yi;
   const hm = M.mx(hi), d = M.rowData(hm);
   const others = fx.map((f, i) => i).filter(i => i !== hi).map(M.mx);
-  return showCard()
-    + (featured ? '<button class="md-pick" data-open="menu">' + UI.icon('team', 16, 'currentColor') + '<span><b>Pick your team</b> to make this page yours</span>' + UI.icon('chev', 14, 'currentColor', 2.2) + '</button>' : '')
+  return (featured ? '<button class="md-pick" data-open="menu">' + UI.icon('team', 16, 'currentColor') + '<span><b>Pick your team</b> to make this page yours</span>' + UI.icon('chev', 14, 'currentColor', 2.2) + '</button>' : '')
     + '<div class="md-you">' + K.matchupHeader(Object.assign(d, { kicker: [hm.derby, M.seriesLine(hm)].filter(Boolean).join(' · ') }), { card: true, id: 'md-hero' }) + '</div>'
     + playingBlock(hm) + ifEndedLine(hm)
     + todoBlock(hm)
     + K.section(featured ? 'Matchups' : 'Other matchups', { link: { label: 'Gameweek ' + D.gw, href: '#/matchday/gameweek' } })
     + '<div class="md-rows">' + others.map(m => K.matchupRow(M.rowData(m))).join('') + '</div>'
+    + showRow()
     + latest();
 }
