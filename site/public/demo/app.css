@@ -86,7 +86,10 @@
   --sh-1:0 1px 2px rgba(0,0,0,.3);
   --sh-2:0 10px 28px rgba(0,0,0,.38);
   --gutter:12px;
-  --nav-h:70px;
+  --nav-h:60px;
+  /* the bottom bar sits closer to the home indicator than the full inset (Dec, 5 Dec 2026, iPhone: "too much dead space
+     on the bottom"); the indicator itself keeps 22 px or more */
+  --safe-b-nav:max(calc(var(--safe-b) - 12px),6px);
   --safe-b:env(safe-area-inset-bottom,0px);
   --safe-t:env(safe-area-inset-top,0px);
   color-scheme:dark;
@@ -133,7 +136,7 @@ input,textarea,select{font-size:16px}
 #app{min-height:100vh;min-height:100dvh;padding-bottom:calc(var(--nav-h) + var(--safe-b) + 24px)}
 
 /* app bar: the page's one top row, the title then the state pill, search and your crest (11 Oct 2026) */
-.abar{position:relative;z-index:3;display:flex;align-items:center;gap:8px;padding:calc(10px + var(--safe-t)) 16px 8px;min-height:calc(58px + var(--safe-t))}
+.abar{position:relative;z-index:3;display:flex;align-items:center;gap:8px;padding:calc(16px + var(--safe-t)) 16px 8px;min-height:calc(64px + var(--safe-t))}   /* room under the status bar (Dec, 5 Dec 2026: "cramped up top") */
 .abar .pt{display:flex;align-items:center;gap:8px;min-width:0;flex:0 1 auto}
 .abar .pt .cr{flex:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.3))}
 .abar .pt-t{margin:0;font-size:26px;font-weight:800;letter-spacing:-.01em;line-height:1.1;color:var(--tx);white-space:nowrap}
@@ -349,7 +352,7 @@ input,textarea,select{font-size:16px}
 /* bottom bar: fixed to the bottom of the screen, its height the bar plus the home indicator's inset (--safe-b), so it
    never depends on the viewport's height. It stays put because the page cannot rubber-band (html, 01-tokens.css), a
    short page no longer scrolls (#app above) and a redraw that moved nothing scrolls nothing (src/sheets/lock.js). */
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:40;height:calc(var(--nav-h) + var(--safe-b));padding:8px 6px var(--safe-b);display:flex;justify-content:space-around;align-items:flex-start;
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:40;height:calc(var(--nav-h) + var(--safe-b-nav));padding:6px 6px var(--safe-b-nav);display:flex;justify-content:space-around;align-items:flex-start;
   background:rgba(18,13,24,.92);-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);border-top:1px solid var(--hair)}
 .nav a{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--tx3);width:80px;min-height:52px}
 .nav em{display:flex;align-items:center;justify-content:center;width:56px;height:30px;border-radius:15px;transition:background .2s}
@@ -580,7 +583,7 @@ html[data-pal] .gs-form .d{background:var(--line)}
 .k-sec-s{margin-left:auto;font-size:12px;color:var(--tx3);text-align:right}
 
 /* ---------- AppBar and StatePill ---------- */
-.k-bar .abar{min-height:calc(48px + var(--safe-t));padding:calc(6px + var(--safe-t)) 12px 6px 16px;gap:8px}
+.k-bar .abar{min-height:calc(58px + var(--safe-t));padding:calc(16px + var(--safe-t)) 12px 6px 16px;gap:8px}
 .k-bar .abar .pt{gap:2px}
 .k-bar .abar .pt-t{font-size:22px}
 .k-back{display:flex;align-items:center;justify-content:center;width:32px;height:36px;margin-left:-10px;color:var(--tx);position:relative}
@@ -774,8 +777,40 @@ div.k-mh-t{cursor:pointer}
 .k-pg-a svg{color:var(--tx3)}
 .k-pg-c{font-size:17px;font-weight:800;line-height:1.2;text-align:center}
 
+/* ---------- Head to head rows: card, figure, the position spine, figure, card ---------- */
+.k-hh,.k-hh-h{--k-hh-w:58px;display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);align-items:center;gap:0 4px;padding:0 var(--gutter)}
+.k-hh{padding-top:4px;padding-bottom:4px}
+.k-hh-s{display:flex;align-items:center;gap:4px;min-width:0;cursor:pointer}
+.k-hh-s.none{cursor:default}
+.k-hh-c{flex:none;width:var(--k-hh-w)}
+.k-hh-c .plate{width:100%!important}
+.k-hh-e{display:block;aspect-ratio:150/210;border-radius:7px;box-shadow:inset 0 0 0 1px var(--top)}
+.k-hh-i{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
+.k-hh-f{font-size:24px;font-weight:700;line-height:1;color:var(--tx)}
+.k-hh-f.Tom{font-size:21px;font-weight:500;color:var(--num2)}
+.k-hh.bn .k-hh-f{font-size:21px;font-weight:600;color:var(--num2)}
+.k-hh-o{display:inline-flex;align-items:center;gap:4px;font-size:11px;line-height:1.2;color:var(--tx2);white-space:nowrap}
+.k-hh-o b{font-weight:700}
+.k-hh-t{display:inline-flex;align-items:center;gap:4px;min-height:12px;font-size:11px;line-height:1.1;color:var(--tx3);white-space:nowrap}
+.k-hh-t b{font-weight:800}
+.k-hh-t.lv b{color:var(--live)}
+.k-hh-i .k-rt,.k-hh-i .chip{font-size:11px;padding:2px 4px;letter-spacing:.02em;line-height:1.1}
+.k-hh-p{display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--tx3)}
+.k-hh-p b{display:block;width:100%;padding:5px 0;border-radius:6px;background:var(--raised);font:800 11px/1 var(--f-ui);letter-spacing:.04em;text-align:center;color:var(--tx2)}
+.k-hh-l{display:flex}
+.k-hh-h{min-height:30px;margin-top:6px;border-top:1px solid var(--hair);padding-top:6px;padding-bottom:2px}
+.k-hh-h:first-child{margin-top:0;border-top:0}
+.k-hh-hs{display:flex;align-items:baseline;gap:4px;min-width:0}
+.k-hh-hn{flex:none;width:var(--k-hh-w);min-width:0;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap;color:var(--tx3)}
+.k-hh-hs b{flex:1;min-width:0;font-size:17px;font-weight:600;line-height:1;text-align:center;color:var(--num2)}
+.k-hh-hs b.lead{font-weight:700;color:var(--tx)}
+.k-hh-v{font-size:11px;font-weight:700;text-align:center;color:var(--tx3)}
+
 /* ---------- narrow phones ---------- */
 @media (max-width:374px){
+  .k-hh,.k-hh-h{--k-hh-w:56px;grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr);gap:0 3px}
+  .k-hh-s{gap:3px}
+  .k-hh-hn{letter-spacing:.05em}
   .k-mr{padding:12px 10px}
   .k-mr-s b{font-size:25px}
   .k-mr-s b.dec{font-size:20px}
@@ -878,18 +913,16 @@ body[data-page="matchday"] .demo-tag span{display:none}
 .pb.haul{background:var(--gold);color:var(--base)}
 .pb.lv.haul{box-shadow:0 0 0 2px var(--live),0 1px 4px var(--md-shade)}
 
-/* ---------- Matchup: the List, the fixtures, in form, the bench (two-sided rows) ---------- */
-.md-list .md-lg{padding:14px 14px 6px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--tx3)}
-.md-list .md-lg + .k-pp,.md-if .k-pp:first-child,.md-bench .k-pp:first-child{border-top:0}
-.md-fxb{border-top:1px solid var(--hair)}
-.md-fxb:first-child{border-top:0}
-.md-fxb .k-fx{padding-top:10px;padding-bottom:2px;min-height:36px}
-.md-fxb .k-pp{border-top:0;padding-top:6px;padding-bottom:8px}
+/* ---------- Matchup: Head to head and the bench (the kit's h2h rows), in form (two-sided rows) ---------- */
+.md-hh{padding-top:2px}
+.md-bench{margin-top:6px}
+.md-bench .k-hh-h{border-top:1px solid var(--hair)}
+.md-if .k-pp:first-child{border-top:0}
 .md-ift{display:flex;flex-direction:column;align-items:center}
 .md-ift b{font-size:22px;font-weight:700;line-height:1}
 .md-ift em{font-style:normal;font-size:11px;line-height:1.2;color:var(--tx3)}
 /* auto-subs */
-.md-asl{display:flex;flex-direction:column;gap:8px;padding:10px 16px 2px;border-top:1px solid var(--hair)}
+.md-asl{display:flex;flex-direction:column;gap:8px;margin-top:8px;padding:10px 16px 2px;border-top:1px solid var(--hair)}
 .md-asr{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.4}
 .md-asr .sub{display:inline;font-size:12px}
 .md-asi{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;background:var(--win);display:flex;align-items:center;justify-content:center}
@@ -3096,6 +3129,10 @@ html.gs-on{overflow:hidden}
 .ps-own.fa{padding:7px 12px;background:rgba(122,149,255,.16);border-color:rgba(122,149,255,.45);color:var(--b300)}
 .ps-plate{position:relative;display:flex;justify-content:center;margin-top:10px}
 .ps-plate .plate .fc:hover{transform:none}
+/* no filter on the card's club badge and flag inside a sheet: iOS paints a filtered image inside the transformed scroller late
+   or not at all (Dec, 5 Dec 2026: Muniz's card lost its badge and flag after a scroll), the same reason nothing in a
+   sheet uses backdrop-filter (02-components.css) */
+.sheet .fc .meta img,.sheet .fc .meta svg{filter:none}
 .ps-id{position:relative;z-index:2;margin-top:-42px;padding:0 16px;text-align:center}
 .ps-name{margin:0;line-height:.95;text-wrap:balance}
 .ps-web{margin-top:4px}
