@@ -1,6 +1,6 @@
 /* My team · Squad: all fifteen with status, rating and form, plus the squad health summary. */
 import * as UI from '../../ui.js';
-import { esc, memo, f1, sgn, chips, ppg, seasonPts, seasonMins, lastSum, POSN, words, chanceOf } from './bits.js';
+import { esc, memo, f1, sgn, chips, ppg, seasonPts, seasonMins, lastSum, POSN, chanceOf } from './bits.js';
 
 export const SORT = { squad: 'lineup' };
 try { const v = localStorage.getItem('emt-tm-ssort'); if (['lineup', 'pts', 'form', 'ovr'].includes(v)) SORT.squad = v; } catch (e) { }
@@ -49,7 +49,8 @@ function sqRow(p, bench) {
     + '<span class="sub">' + POSN[p.Pos] + ' · ' + esc(p.Club) + ' · <span class="n">' + m + '</span> min</span>'
     + '<div class="tm-sc">' + chips(p, 5, 1) + '</div></div>'
     /* two numbers, each labelled (11 Oct 2026: the rating and the points sat side by side in the same big type): the
-       rating small in its box, OVR always under it with the form arrow; the points big, marked pts */
+       rating small and quiet, OVR always under it with the form arrow, no box (5 Dec 2026: the boxed rating still
+       competed with the points); the points big, marked pts */
     + '<div class="tm-ovr"><b class="n">' + o + '</b><span class="k">OVR' + (fd ? ' <i class="' + (fd > 0 ? 'win-c' : 'loss-c') + '">' + (fd > 0 ? '▲' : '▼') + Math.abs(fd) + '</i>' : '') + '</span></div>'
     + '<div class="tm-spt"><b class="n">' + seasonPts(p) + '<small>pts</small></b>' + (a ? '<span class="sub"><span class="n">' + f1(a) + '</span> a game</span>' : '<span class="sub">no games</span>') + '</div>'
     + '</div>';
@@ -76,6 +77,6 @@ export function squadPage(team) {
   }
   const n = all.length;
   return healthBlock(team)
-    + UI.sh('Squad', { aside: words(n).replace(/^./, c => c.toUpperCase()) + ' players' })
+    + UI.sh('Squad', { aside: n + ' players' })
     + seg + rows;
 }

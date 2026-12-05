@@ -59,8 +59,8 @@ function txRow(t, mine) {
   return '<div class="row tm-tx' + (mine ? ' mine' : '') + (R.ok || R.pend ? '' : ' no') + '"' + (tm ? ' data-open="manager:' + esc(tm) + '"' : '') + '>'
     + (tm ? UI.crest(tm, 24) : '<span class="tm-txc"></span>')
     + '<div class="tm-txm"><b class="ell">' + esc(tm ? UI.short(tm) : t.Team || '') + (mine ? ' <span class="chip free">YOU</span>' : '') + '</b>'
-    + '<span class="sub">' + esc(t.Type || 'Move') + ' · <span class="' + (R.ok ? 'win-c' : R.pend ? 'doubt-c' : 'loss-c') + '">' + esc(R.main) + '</span>' + (R.why ? ' (' + esc(R.why) + ')' : '') + '</span></div>'
-    + '<div class="tm-txio"><span class="in"><i aria-label="In">IN</i>' + esc(t.In || '-') + '</span><span class="out"><i aria-label="Out">OUT</i>' + esc(t.Out || '-') + '</span></div>'
+    + '<span class="sub">' + esc(t.Type || 'Move') + (R.ok ? '' : ' · <span class="' + (R.pend ? 'doubt-c' : 'loss-c') + '">' + esc(R.main) + '</span>' + (R.why ? ' (' + esc(R.why) + ')' : '')) + '</span></div>'   /* accepted is the normal case: only a pending or refused move says its result */
+    + '<div class="tm-txio"><span class="in"><i class="chip good" aria-label="In">IN</i>' + esc(t.In || '-') + '</span><span class="out"><i class="chip bad" aria-label="Out">OUT</i>' + esc(t.Out || '-') + '</span></div>'
     + '</div>';
 }
 function activity(team) {

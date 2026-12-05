@@ -1,5 +1,6 @@
 /* My team · Season: summary, results by gameweek, points v expected, luck (two parts), table position, star man, season numbers. */
 import * as UI from '../../ui.js';
+import { resultDot } from '../../kit.js';   /* a result is the FormStrip's circle (the consistency pass, 5 Dec 2026) */
 import { esc, memo, f1, sgn, ord, results, stRow, mgrName, plrRow, luck, sched, asOf } from './bits.js';
 
 export const SEL = { gw: null };
@@ -27,9 +28,9 @@ function resultsBlock(team, R) {
     const lv = r.live && !D.provOver;   /* at provisional full time the result stands, marked provisional */
     if (!lv) T[r.res.toLowerCase()]++;
     T.pf += r.my; T.pa += r.their;
-    const chip = lv ? '<span class="fm lv">LIVE</span>' : '<span class="fm ' + r.res.toLowerCase() + (r.live ? ' prov' : '') + '"' + (r.live ? ' title="Provisional until FPL confirms"' : '') + '>' + r.res + '</span>';
+    const chip = lv ? '<span class="chip live">LIVE</span>' : resultDot(r.res);   /* provisional: the asterisk on the position says it */
     return '<button class="row tap tm-rr" data-open="manager:' + esc(r.opp) + '">'
-      + '<span class="tm-rg n">GW' + r.g + '</span>' + chip
+      + '<span class="tm-rg n">GW' + r.g + '</span><span class="tm-rk">' + chip + '</span>'
       + '<span class="tm-rs n">' + r.my + '<i>-</i>' + r.their + '</span>'
       + UI.crest(r.opp, 24)
       + '<span class="tm-ro"><b>' + (r.home ? 'v ' : 'at ') + '<span class="tm-full">' + esc(r.opp) + '</span><span class="tm-short">' + esc(UI.short(r.opp)) + '</span></b>' + (r.nm ? '<span class="sub ell">' + esc(r.nm) + '</span>' : '') + '</span>'

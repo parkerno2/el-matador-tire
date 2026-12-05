@@ -1,5 +1,6 @@
 /* My team: the club header (Overview) and the compact club-coloured header (sub-pages). */
 import * as UI from '../../ui.js';
+import * as K from '../../kit.js';   /* the form is the kit's FormStrip, the app's one form indicator (5 Dec 2026) */
 import { esc, frame, record, stRow, results, mgrName, simCached, ord, rgba } from './bits.js';
 
 /* this season's finished results only (formOf pads early weeks with last season's tail) */
@@ -39,7 +40,7 @@ export function clubHead(team) {
     + '</a>'
     + '<div class="tm-formrow"><span class="k">Form</span>'
     + (form.length
-      ? '<span class="tm-fms">' + form.map((r, i) => '<span class="fm ' + r.res.toLowerCase() + (i === form.length - 1 ? ' last' : '') + (r.live ? ' prov' : '') + '" title="GW' + r.g + ': ' + esc(lastLine(r)) + '">' + r.res + '</span>').join('') + '</span>'
+      ? K.formStrip(team, { pos: false })
         + '<span class="tm-lastres">' + esc(lastLine(last)) + '</span>'
       : '<span class="tm-lastres first">No results yet. GW' + D.gw + ' is the first.</span>')
     + '</div>';
