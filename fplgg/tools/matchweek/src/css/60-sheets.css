@@ -39,6 +39,10 @@
 .ps-own.fa{padding:7px 12px;background:rgba(122,149,255,.16);border-color:rgba(122,149,255,.45);color:var(--b300)}
 .ps-plate{position:relative;display:flex;justify-content:center;margin-top:10px}
 .ps-plate .plate .fc:hover{transform:none}
+/* no filter on the card's club badge and flag inside a sheet: iOS paints a filtered image inside the transformed scroller late
+   or not at all (Parker, 5 Dec 2026: Muniz's card lost its badge and flag after a scroll), the same reason nothing in a
+   sheet uses backdrop-filter (02-components.css) */
+.sheet .fc .meta img,.sheet .fc .meta svg{filter:none}
 .ps-id{position:relative;z-index:2;margin-top:-42px;padding:0 16px;text-align:center}
 .ps-name{margin:0;line-height:.95;text-wrap:balance}
 .ps-web{margin-top:4px}
