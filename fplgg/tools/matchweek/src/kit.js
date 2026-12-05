@@ -211,10 +211,13 @@ export function formChips(code, opt = {}) {
   return '<span class="k-fc' + (opt.sm ? ' sm' : '') + '" role="img" aria-label="' + esc('Last ' + f.gws.length + ': ' + f.gws.map(g => g.played ? g.pts : 'did not play').join(', ')) + '">' + chips.join('') + '</span>';
 }
 
-/* ---------- event marks ---------- */
+/* ---------- event marks ----------
+   The goal is a ball and the assist a boot, the look every football app shares (Parker, 5 Dec 2026: "a bit confused at
+   first ... make it look more like FotMob but same size"); two or three of one kind repeat the mark, four or more show
+   it once with the count. Drawn here, not taken from any app. */
 const EV = {
-  g: '<svg class="k-e g" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><circle cx="6" cy="6" r="5.5"/><path d="M6 3.2 8.6 5.1 7.6 8.1H4.4L3.4 5.1Z"/></svg>',
-  a: '<svg class="k-e a" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M1.5 1.8h3.4v3.5l4.9 1.5c.9.3 1.5 1.1 1.5 2v1.4H1.5Z"/></svg>',
+  g: '<svg class="k-e g" width="12" height="12" viewBox="0 0 24 24" aria-hidden="true"><circle class="bl" cx="12" cy="12" r="11"/><path class="pt" d="M12 8.3 15.52 10.86 14.17 14.99H9.83L8.48 10.86ZM12 3.4 14.78 2.29 14.66 1.33A11 11 0 0 0 9.34 1.33L9.22 2.29ZM20.18 9.34 22.09 11.65 22.97 11.23A11 11 0 0 0 21.33 6.17L20.37 6.35ZM17.05 18.96 15.45 21.49 16.12 22.2A11 11 0 0 0 20.43 19.07L19.96 18.22ZM6.95 18.96 4.04 18.22 3.57 19.07A11 11 0 0 0 7.88 22.2L8.55 21.49ZM3.82 9.34 3.63 6.35 2.67 6.17A11 11 0 0 0 1.03 11.23L1.91 11.65Z"/><path class="sm" d="M12 8.3V3.4M15.52 10.86 20.18 9.34M14.17 14.99 17.05 18.96M9.83 14.99 6.95 18.96M8.48 10.86 3.82 9.34"/></svg>',
+  a: '<svg class="k-e a" width="14" height="9" viewBox="1 4.6 23 14.8" aria-hidden="true"><path d="M2.2 7C3.6 6.2 6 5.8 8.2 6.2 9.4 7.8 11.2 8.8 13.4 9.4 16.6 10.2 19.8 10.6 21.6 11.6 22.9 12.3 23.4 13.4 23.2 14.8L23 15.8H1.6C1.3 12.6 1.4 9.4 2.2 7ZM2.8 15.8H5.8L5.4 18.2H3.2ZM10.8 15.8H13.8L13.4 18.2H11.2ZM18.2 15.8H21.2L20.8 18.2H18.6Z"/></svg>',
   cs: '<svg class="k-e cs" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .8 10.6 2.4v3.4c0 2.7-1.9 4.5-4.6 5.4C3.3 10.3 1.4 8.5 1.4 5.8V2.4Z"/></svg>',
   hold: '<svg class="k-e hold" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 1.6 9.8 2.9v2.9c0 2.2-1.5 3.7-3.8 4.5C3.7 9.5 2.2 8 2.2 5.8V2.9Z"/></svg>',
   b: '<svg class="k-e b" width="12" height="12" viewBox="0 0 12 12" aria-hidden="true"><path d="M6 .7 7.6 4l3.7.4-2.8 2.5.8 3.6L6 8.7l-3.3 1.8.8-3.6L.7 4.4 4.4 4Z"/></svg>',
@@ -224,7 +227,7 @@ const EV = {
 export function eventMarks(ev) {
   if (!ev) return '';
   const out = [], say = [];
-  const add = (k, n, one, many) => { if (!(n > 0)) return; out.push(EV[k] + (n > 1 ? '<em class="n">' + n + '</em>' : '')); say.push(n > 1 ? n + ' ' + many : one); };
+  const add = (k, n, one, many) => { if (!(n > 0)) return; out.push(n > 3 ? EV[k] + '<em class="n">' + n + '</em>' : EV[k].repeat(n)); say.push(n > 1 ? n + ' ' + many : one); };
   add('g', ev.g, 'goal', 'goals'); add('a', ev.a, 'assist', 'assists');
   if (ev.cs) { out.push(EV.cs); say.push('clean sheet'); } else if (ev.hold) { out.push(EV.hold); say.push('clean sheet so far'); }
   if (ev.b > 0) { out.push(EV.b + '<em class="n">' + ev.b + '</em>'); say.push(ev.b + ' bonus'); }
