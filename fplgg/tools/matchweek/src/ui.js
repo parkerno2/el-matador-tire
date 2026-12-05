@@ -247,7 +247,8 @@ export function plateBubble(b) {
 /* the small Plate (Parker, 8 Oct 2026): the same card without the overall rating; the face, the name, club and nation, and
    the bubble top right as always (plateNum, or opt.bubble from the caller). Its status is the one badge (plateStatus:
    opt.mark, or the SUBMARK the caller set, team/bits.js plateMarked; opt.title, opt.flag as there). For the Lineup pitch
-   and bench, the matchup screen and the Gameweek Show's XI. opt.noOpen leaves the player sheet closed (the show) */
+   and bench, the matchup screen and the Gameweek Show's XI. opt.noOpen leaves the player sheet closed (the show). opt.noBubble leaves the bubble off and
+   changes nothing else about the card (the Matchup page's Head to head rows, where the figure sits beside the card) */
 export function plateMini(p, w = 70, opt = {}) {
   if (!p) return '';
   if (!p.Nation && typeof NAT_FIX !== 'undefined' && NAT_FIX[String(p.Code)]) p.Nation = NAT_FIX[String(p.Code)];
@@ -256,7 +257,7 @@ export function plateMini(p, w = 70, opt = {}) {
   return '<span class="plate mini" style="width:' + w + 'px"' + (opt.noOpen ? '' : ' data-open="player:' + esc(p.Code) + '"') + '>'
     + '<button class="fc mini ' + t + (st && st.dim ? ' dim' : '') + '" aria-label="' + esc(p.Player) + (st ? ', ' + esc(st.t) : '') + '">' + cardBg(t)
     + statusBadge(st)
-    + plateBubble(opt.bubble || plateNum(p))
+    + (opt.noBubble ? '' : plateBubble(opt.bubble || plateNum(p)))
     + '<span class="face">' + faceImgHTML(p) + '</span>'
     + '<span class="nm' + (String(p.Player || '').length >= 15 ? ' xl' : String(p.Player || '').length >= 12 ? ' l' : '') + '">' + esc(p.Player) + '</span>'
     + '<span class="meta">' + badgeImg(p.Club, 0) + '<span class="sep"></span>' + flagImg(p.Nation, 0) + '</span>'
