@@ -1,4 +1,4 @@
-/* Matchweek · El Matador Tire — service worker (build 20261205050921)
+/* Matchweek · El Matador Tire — service worker (build 20261205062525)
  * The app shell, scripts and styles are network-first so a deploy shows up on the next open;
  * the cache is the offline fallback. Images and fonts live in their own cache that survives deploys:
  * faces and icons are served from it at once and refreshed in the background, the app's own flags (icons/flags/),
@@ -6,7 +6,7 @@
  * A picture from another site arrives opaque, so a failed one (a 403 or 404) cannot be told from a good one here:
  * the page says which picture failed to draw (message img-bad) and the copy is dropped, so a miss is never kept
  * for good (4 Dec 2026, a player photo that stayed blank). emt-img-v2 starts every phone from a clean image cache. */
-const VERSION = 'emt-v21-20261205050921';
+const VERSION = 'emt-v21-20261205062525';
 const IMG = 'emt-img-v2';
 const CORE = ['./', './index.html', './app.js', './app.css', './core.js', './manifest.webmanifest', './icons/icon-192.png', './icons/icon-512.png', './icons/icon-180.png'];
 self.addEventListener('install', e => {

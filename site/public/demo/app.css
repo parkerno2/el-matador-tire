@@ -78,6 +78,8 @@
   /* a result as a filled circle (the form strip): deep fills that a white letter reads 5:1 on */
   --res-w:#15803D; --res-l:#C8333C; --res-d:#55628A; --res-tx:#FFFFFF;
   --bar-you:#9AB0FF; --bar-them:#D3CADF; --bar-hi:#D3CADF; --bar-lo:#A398B2;
+  /* your matchup's own surface, a shade off --card (Dec, 5 Dec 2026: "make your matchup a slightly different tint") */
+  --mine-bg:color-mix(in srgb,var(--you) 9%,var(--card)); --mine-line:color-mix(in srgb,var(--you) 30%,var(--card));
   /* type */
   --f-ui:'Archivo',system-ui,-apple-system,sans-serif;
   --f-num:'Barlow Condensed','Archivo',sans-serif;
@@ -464,6 +466,7 @@ html[data-pal="matchnight"]{
   --bar-you:#F2F5FA; --bar-them:#6F82B5; --bar-hi:#C9D4F0; --bar-lo:#56679A;
   --pal-hi:#C9D4F0; --pal-lo:#56679A; --lc-rim:#FFFFFF; --pal-scrim:6,16,42;
   --acc-ct:#06102A; --acc-ct-tx:#FFFFFF;
+  --mine-bg:#10245A; --mine-line:#2C4889;
   --res-w:#15803D; --res-l:#C8333C; --res-d:#55628A; --res-tx:#FFFFFF;
 }
 
@@ -628,6 +631,9 @@ html[data-pal] .gs-form .d{background:var(--line)}
 .k-mr{display:block;position:relative;padding:12px 14px;background:var(--card);border:1px solid var(--top);border-radius:14px;color:var(--tx)}
 .k-mr + .k-mr{margin-top:8px}
 .k-mr.mine{box-shadow:inset 3px 0 0 var(--acc)}
+/* your matchup in its own tint wherever it shows: Home's card, its row on the Gameweek screen, the Matchup page's header */
+.k-mr.mine,.k-mh.mine{background:var(--mine-bg);border-color:var(--mine-line)}
+a.k-mr.mine:active,a.k-mh.mine:active{background:var(--top)}
 a.k-mr:active{background:var(--raised)}
 .k-mr-k{display:block;margin-bottom:8px;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--tx3)}
 .k-mr-g{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px}
@@ -847,6 +853,10 @@ body[data-page="matchday"] .demo-tag span{display:none}
 .md-pick b{color:var(--tx)}
 .md-pick svg:last-child{margin-left:auto;color:var(--tx3)}
 .md-you{padding-top:2px}
+/* the Gameweek Show, one row under the matchups (Dec, 5 Dec 2026: "move Malcolm Tyre out of the way") */
+.md-shw{padding:12px var(--gutter) 0}
+.md-shw .md-show{margin:0}
+.md-shw .show-note{margin:0}
 .md-todo .k-pr .sub{display:block}
 /* live: who is on the pitch, a strip that scrolls sideways */
 .md-pn{display:flex;gap:8px;padding:0 var(--gutter) 2px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
