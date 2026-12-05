@@ -45,9 +45,9 @@ check('the router follows a page\'s aliases before it checks the sub-page', /let
 check('Matchday keeps the old PL address (the Gameweek screen since the redesign of 4 Dec 2026), League says Table', /alias: \{ overview: 'home', all: 'gameweek', pl: 'gameweek', week: 'gameweek' \}/.test(MD) && /\{ id: 'overview', label: 'Table' \}/.test(LG));
 
 console.log('--- 4. the Squad list labels its numbers');
-check('the rating sits small in its box with OVR always under it (and the form arrow); the points carry pts',
+check('the rating sits small and quiet with OVR always under it (and the form arrow), no box since 5 Dec 2026; the points carry pts',
   /'<div class="tm-ovr"><b class="n">' \+ o \+ '<\/b><span class="k">OVR'/.test(SQUAD) && /seasonPts\(p\) \+ '<small>pts<\/small><\/b>'/.test(SQUAD)
-  && /\.tm-ovr\{[^}]*background:var\(--raised\)/.test(TEAMCSS) && /\.tm-ovr b\{font-size:15px/.test(TEAMCSS));
+  && !/\.tm-ovr\{[^}]*background/.test(TEAMCSS) && /\.tm-ovr b\{font-size:15px;line-height:1;font-weight:600;color:var\(--num2\)\}/.test(TEAMCSS));
 
 console.log('--- 5. explainer copy gone, data states kept');
 check('The Gameweek screen: no "Predicted until the deadline" line; the provisional line stays', !/Predicted until the deadline/.test(GWK) && /Provisional until FPL confirms/.test(GWK));
@@ -68,8 +68,8 @@ check('a neutral card, white text, a purple Press button; lime only in Archizio\
 
 console.log('--- 9. the chip under the pitch cards (4 Dec 2026), the cards the size of 12 Oct 2026');
 const MU = rd('src/pages/matchday/matchup.js'), MDCSS = rd('src/css/20-matchday.css');
-check('the chip under a card (the redesign of 4 Dec 2026 brings FT back, with the event marks): the opponent with his badge on top; FT and the marks once his match is over, the minute and the marks while it is on; screen readers hear full time',
-  /if \(x\.finished\) return \{ html: '<span class="md-sl ft">' \+ top \+ '<span class="md-sl-t"><b>FT<\/b>' \+ marks/.test(MU) && /say: opp \+ ', full time'/.test(MU) && /<span class="md-sl' \+ \(st\.live \? ' lv' : ''\) \+ '">' \+ top \+ '<span class="md-sl-t"><b>' \+ nb\(st\.t\) \+ '<\/b>' \+ marks/.test(MU));
+check('the chip under a card (5 Dec 2026, one line: no FT, the card\'s own badge says the match is over): the opponent with his badge and h or a before and after his match, the minute in their place while it is on; screen readers still hear full time; the event marks on a line of their own under the chip',
+  /if \(x\.finished\) return \{ html: '<span class="md-sl ft"><span class="md-sl-o">' \+ badge \+ code \+ ha \+ '<\/span><\/span>'/.test(MU) && /say: opp \+ ', full time'/.test(MU) && /<span class="md-sl-t"><b class="n">' \+ nb\(st\.t\) \+ '<\/b><\/span>/.test(MU) && !/<b>FT<\/b>/.test(MU) && /'<span class="md-ev">' \+ c\.marks \+ '<\/span>'/.test(MU));
 check('the pitch cards are 72 px where a row has room and shrink evenly to fit five across (66 px on a 360 px phone)',
   /\.md-tk\{flex:0 1 72px;/.test(MDCSS) && /\.md-row\{[^}]*gap:4px/.test(MDCSS) && /\.md-tk\{flex-basis:66px\}/.test(MDCSS));
 

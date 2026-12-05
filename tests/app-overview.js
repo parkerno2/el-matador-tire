@@ -55,6 +55,8 @@ function engine(opt = {}) {
     formOf: t => 'WLWWL', buildH2H() { }, derbyRows: () => [], SEED: {}, luckAgg: () => ({}), schedLuck: () => ({}), xiPtsMap: () => ({}), mgrSeries: () => [], benchByGw: () => ({}), squadOf: () => [], ovrOf: () => 0, hpWin: () => 0.5,
   };
   ctx.effPtsOf = (f, t) => { const raw = ctx.num(f.Home === t ? f['Home pts'] : f['Away pts']); if (ctx.num(f.GW) === ctx.D.gw && !ctx.fin(f.Finished) && ctx.D.dlPassed) return Math.max(raw, ctx.LIVE[t] || 0); return raw; };
+  /* the kit's FormStrip at the table's size (src/kit.js formStrip with pos false, sm true), from the same letters */
+  ctx.K = { formStrip: (t, o) => '<span class="k-fs' + (o && o.sm ? ' sm' : '') + '" role="img" aria-label="last 5: ' + ctx.formOf(t).split('').join(' ') + '"><span class="k-fs-c">' + ctx.formOf(t).split('').map(c => '<i class="' + c.toLowerCase() + '">' + c + '</i>').join('') + '</span></span>' };
   ctx.UI = {
     esc: s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
     short: t => SHORTOF[t] || t, first: t => FIRST[t] || t, you: () => names[4], tc: () => '#7A95FF', crest: (t, px) => '<i class="cr" data-t="' + t + '"></i>', waitN: () => '..', icon: () => '', SHAPES: { shield: '' },
@@ -76,8 +78,8 @@ console.log('--- T the table');
   const pf = rs.map(r => [/<span class="tn">([^<]+)<\/span>/.exec(r)[1], +/<span class="pf n">(\d+)<\/span>/.exec(r)[1], /<span class="rec n">([^<]+)<\/span>/.exec(r)[1], +/<span class="pts n">(\d+)<\/span>/.exec(r)[1]]);
   check('T3 PF on every row equals the Standings tab\'s Pts For, the record W-D-L with hyphens, Pts the League Pts', pf.every(([t, p, rec, pts]) => { const s = st.find(x => x.Team === t); return p === +s['Pts For'] && rec === s.W + '-' + s.D + '-' + s.L && pts === +s['League Pts']; }), JSON.stringify(pf));
   const l2 = rs.map(r => /<span class="l2">([^]*?)<\/span><\/span>/.exec(r)[1]);
-  check('T4 the line under the name is the first name (or You) and the form dots, nothing else', l2.every(x => /^(<b class="me">You<\/b>|<span class="mg">[A-Za-z]+<\/span>)<span class="fdots"/.test(x) && !/\d|for|\$|pz/.test(txt(x))) && l2.filter(x => /You/.test(x)).length === 1, l2[0]);
-  check('T5 form dots on every row, five each, in the w, l, d and e classes only', rs.every(r => count(r, /<span class="fdots"/g) === 1 && count(r, /<i class="[wlde]"><\/i>/g) === 5));
+  check('T4 the line under the name is the first name (or You) and the form, nothing else', l2.every(x => /^(<b class="me">You<\/b>|<span class="mg">[A-Za-z]+<\/span>)<span class="k-fs sm"/.test(x) && !/\d|for|\$|pz/.test(txt(x))) && l2.filter(x => /You/.test(x)).length === 1, l2[0]);
+  check('T5 the form on every row is the kit\'s FormStrip at the table size (the consistency pass, 5 Dec 2026): five circles, each its letter', rs.every(r => count(r, /<span class="k-fs sm"/g) === 1 && count(r, /<i class="[wld]">[WLD]<\/i>|<i class="e"><\/i>/g) === 5) && /return K\.formStrip\(team, \{ pos: false, sm: true \}\);/.test(OVER) && !/fdots/.test(OVER));
   check('T6 one plain line under 3rd with no text, and no prize class on any row', count(h, /<div class="lg-zone" aria-hidden="true"><\/div>/g) === 1 && rs.indexOf(rs[3]) === 3 && h.indexOf('lg-zone') > h.indexOf(rs[2]) && h.indexOf('lg-zone') < h.indexOf(rs[3]) && !/lg-tr prize| prize"/.test(h));
   check('T7 the footnote is the data state (the table moves when the live gameweek is over) and nothing else', /<p>The table moves when GW6 is over\.<\/p>/.test(h) && count(h, /<p>/g) === 1);
   check('T8 no em or en dash in the table, the no-change marker included', !/[–—]/.test(h));
@@ -142,7 +144,7 @@ check('C1 data.js ranks the race by points with the projection breaking ties, an
 check('C2 overview.js has no prize amount, no prize band text and no cash tag', !/PRIZE|lg-cash|Prize places above|money\(FINAL\) \+ ' at GW38'/.test(OVER.slice(0, OVER.indexOf('block 3'))));
 check('C3 the CSS lays the table out in seven columns at every width, the zone a line with no text, no prize bar', count(CSS, /\.lg-th,\.lg-tr\{[^}]*grid-template-columns:\d+px \d+px minmax\(0,1fr\) \d+px \d+px \d+px \d+px/g) === 2 && /\.lg-zone\{height:0;border-top:1px solid/.test(CSS) && !/\.lg-tr\.prize/.test(CSS) && !/\.lg-cash\{/.test(CSS));
 check('C4 the CSS keeps a team name whole: two lines allowed, no ellipsis', /\.lg-tr \.tn\{display:-webkit-box;-webkit-line-clamp:2/.test(CSS) && !/\.lg-tr \.tn\{[^}]*text-overflow:ellipsis/.test(CSS));
-check('C5 the form dots use the status colours (win, loss) and the neutral draw', /\.fdots \.w\{background:var\(--win\)\} \.fdots \.d\{background:var\(--tx3\)\} \.fdots \.l\{background:var\(--loss\)\}/.test(rd('src/css/02-components.css')));
+check('C5 the table\'s form circles are the FormStrip\'s fixed fills at 15 px (the old 6 px dots are gone)', /\.k-fs i\.w,\.k-rd\.w\{background:var\(--res-w\)\}/.test(rd('src/css/15-kit.css')) && /\.k-fs\.sm i\{width:15px;height:15px\}/.test(rd('src/css/15-kit.css')) && !/\.fdots/.test(rd('src/css/02-components.css') + CSS));
 check('C6 the browser check exists (fplgg/tools/preview/check-overview.js) and is not a suite the gate runs', fs.existsSync(ROOT + 'fplgg/tools/preview/check-overview.js') && !fs.existsSync(ROOT + 'tests/check-overview.js'));
 
 console.log(fails ? fails + ' FAILED' : 'ALL PASS');

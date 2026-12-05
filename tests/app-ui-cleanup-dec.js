@@ -73,7 +73,7 @@ const vh = RULES.filter(([, b]) => /:\s*[^;]*\b100vh\b/.test(b)).filter(([, b]) 
 check('every height written in vh has its dvh twin (the page, the boot screen, the sheets)', vh.length === 0, vh.join(' | '));
 check('ancestors of the bar never transform, filter or contain it (a fixed bar would hang off them, not off the screen)', !/transform|filter|contain\s*:|will-change/.test(rule('#app')) && !RULES.some(([s, b]) => /^(html|body)$/.test(s) && /transform|filter\s*:|contain\s*:/.test(b)));
 const scrollL = SRCJS.map(([f, s]) => [f, [...s.matchAll(/addEventListener\('scroll',[^\n]*/g)].map(m => m[0])]).filter(x => x[1].length);
-check('no scroll listener shows, hides or moves the bar (the four there are: the saved position, the Feed\'s carousel dots, the Results grid, the Players table)', scrollL.length === 4 && scrollL.every(([, l]) => l.every(x => !/\.nav|classList\.(add|remove|toggle)\('(hide|up|down)/.test(x))) && !SRCJS.some(([f, s]) => f !== path.join('src', 'ui.js') && /querySelector\('\.nav'\)/.test(s)), scrollL.map(x => x[0]).join(' '));
+check('no scroll listener shows, hides or moves the bar (the five there are: the saved position, the Feed\'s carousel dots, the Results grid, the Players table, the Matchup header\'s pinned bar)', scrollL.length === 5 && scrollL.every(([, l]) => l.every(x => !/\.nav|classList\.(add|remove|toggle)\('(hide|up|down)/.test(x))) && !SRCJS.some(([f, s]) => f !== path.join('src', 'ui.js') && /querySelector\('\.nav'\)/.test(s)), scrollL.map(x => x[0]).join(' '));
 {
   /* setPageY in a fake window: a redraw that left the page where it was must not call scrollTo */
   const w = { scrollY: 640, calls: [] };
