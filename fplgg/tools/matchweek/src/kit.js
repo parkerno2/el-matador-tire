@@ -56,6 +56,20 @@
    playerCell(p, opt)               One player as half of a two-sided row: name and RoleTag, a sub line, FormChips.
      opt.side 'r' mirrors it        opt.sub   opt.marks   opt.extra (HTML after the RoleTag: a sub chip)
    pairRow(left, mid, right, opt)   A two-sided row: a cell, the two figures, a cell. mid = [htmlL, htmlR].
+   h2hRow(d)                        One slot of a head to head: a card and its figure, the position on the spine, the
+     figure and the card of the other side (the Matchup page's Head to head view and its bench).
+     d = { pos, l, r, link, cls }
+       pos    the spine's label: GK, DEF, MID, FWD, or 1, 2, 3 on a bench
+       l, r   a side, or null for a blank slot (the other side has more players there): a quiet outline, no figure
+              { code, label (the aria-label), card (HTML: the card, UI.plateMini with noBubble),
+                fig: { txt, kind: 'pj' a projection, quiet | 'lv' live points | 'bk' final points },
+                opp: { club, text } the opponent as "SUN (H)" with the club's badge, or none: 'No match',
+                when: { t, live } the minute or FT, marks (HTML: eventMarks), tag (HTML: a RoleTag or a chip) }
+       link   a title: the two players are in the same Premier League match on opposite sides (a link mark on the spine)
+       cls    'bn' for a bench row (the figures quiet: they do not count)
+   h2hHead(label, a, b)             The slim row above a group of h2hRows: the line's name on the left, each side's
+     subtotal over its column of figures, "v" on the spine. a, b: text (the larger is drawn brighter), or null for a
+     head without figures (the bench).
    fixtureRow(fx, opt)              One Premier League fixture on one line: "CHE v LIV" with the kick-off, or the score
      and the minute. fx = { home, away, ko (text), score: [h, a] or null, state: '' | 'live' | 'ft', minute }
      opt.attrs (HTML attributes: a button's data-*)   opt.end (HTML at the right end)   opt.tag
@@ -237,6 +251,28 @@ export function playerCell(p, opt = {}) {
 }
 export function pairRow(left, mid, right, opt = {}) {
   return '<div class="k-pp' + (opt.cls ? ' ' + opt.cls : '') + '">' + left + '<div class="k-pp-m">' + (mid && mid[0] || '<span></span>') + (mid && mid[1] || '<span></span>') + '</div>' + right + '</div>';
+}
+
+/* ---------- Head to head rows ---------- */
+const LINK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1l-1.2 1.2"/><path d="M14 10a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1l1.2-1.2"/></svg>';
+function h2hSide(s, r) {
+  if (!s) { const c = '<span class="k-hh-c"><i class="k-hh-e"></i></span>', i = '<span class="k-hh-i"></span>'; return '<div class="k-hh-s none' + (r ? ' r' : '') + '">' + (r ? i + c : c + i) + '</div>'; }   /* the blank sits where that side's card sits */
+  const f = s.fig || { txt: '-', kind: 'pj' };
+  const info = '<span class="k-hh-i"><b class="n k-hh-f ' + esc(f.kind) + '">' + esc(f.txt) + '</b>'
+    + (s.opp ? '<span class="k-hh-o">' + clubBadge(s.opp.club, 14) + '<b>' + esc(s.opp.text) + '</b></span>' : s.none ? '<span class="k-hh-o">' + esc(s.none) + '</span>' : '')
+    + (s.when || s.marks ? '<span class="k-hh-t' + (s.when && s.when.live ? ' lv' : '') + '">' + (s.when ? '<b>' + esc(s.when.t) + '</b>' : '') + (s.marks || '') + '</span>' : '')
+    + (s.tag || '') + '</span>';
+  const card = '<span class="k-hh-c">' + s.card + '</span>';
+  return '<div class="k-hh-s' + (r ? ' r' : '') + '" data-open="player:' + esc(s.code) + '" role="button" tabindex="0" aria-label="' + esc(s.label || '') + '">' + (r ? info + card : card + info) + '</div>';
+}
+export function h2hRow(d) {
+  return '<div class="k-hh' + (d.cls ? ' ' + d.cls : '') + '">' + h2hSide(d.l) + '<span class="k-hh-p"><b>' + esc(d.pos) + '</b>'
+    + (d.link ? '<i class="k-hh-l" role="img" title="' + esc(d.link) + '" aria-label="' + esc(d.link) + '">' + LINK + '</i>' : '') + '</span>' + h2hSide(d.r, 1) + '</div>';
+}
+export function h2hHead(label, a, b) {
+  const has = a != null && b != null, x = parseFloat(a), y = parseFloat(b);
+  const fig = (v, lead) => (has ? '<b class="n' + (lead ? ' lead' : '') + '">' + esc(v) + '</b>' : '<b></b>');
+  return '<div class="k-hh-h"><span class="k-hh-hs"><span class="k-hh-hn">' + esc(label) + '</span>' + fig(a, x >= y) + '</span><span class="k-hh-v">' + (has ? 'v' : '') + '</span><span class="k-hh-hs r">' + fig(b, y >= x) + '<span class="k-hh-hn"></span></span></div>';
 }
 
 /* ---------- FixtureRow ---------- */

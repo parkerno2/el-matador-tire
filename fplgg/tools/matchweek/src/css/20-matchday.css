@@ -89,18 +89,16 @@ body[data-page="matchday"] .demo-tag span{display:none}
 .pb.haul{background:var(--gold);color:var(--base)}
 .pb.lv.haul{box-shadow:0 0 0 2px var(--live),0 1px 4px var(--md-shade)}
 
-/* ---------- Matchup: the List, the fixtures, in form, the bench (two-sided rows) ---------- */
-.md-list .md-lg{padding:14px 14px 6px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--tx3)}
-.md-list .md-lg + .k-pp,.md-if .k-pp:first-child,.md-bench .k-pp:first-child{border-top:0}
-.md-fxb{border-top:1px solid var(--hair)}
-.md-fxb:first-child{border-top:0}
-.md-fxb .k-fx{padding-top:10px;padding-bottom:2px;min-height:36px}
-.md-fxb .k-pp{border-top:0;padding-top:6px;padding-bottom:8px}
+/* ---------- Matchup: Head to head and the bench (the kit's h2h rows), in form (two-sided rows) ---------- */
+.md-hh{padding-top:2px}
+.md-bench{margin-top:6px}
+.md-bench .k-hh-h{border-top:1px solid var(--hair)}
+.md-if .k-pp:first-child{border-top:0}
 .md-ift{display:flex;flex-direction:column;align-items:center}
 .md-ift b{font-size:22px;font-weight:700;line-height:1}
 .md-ift em{font-style:normal;font-size:11px;line-height:1.2;color:var(--tx3)}
 /* auto-subs */
-.md-asl{display:flex;flex-direction:column;gap:8px;padding:10px 16px 2px;border-top:1px solid var(--hair)}
+.md-asl{display:flex;flex-direction:column;gap:8px;margin-top:8px;padding:10px 16px 2px;border-top:1px solid var(--hair)}
 .md-asr{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.4}
 .md-asr .sub{display:inline;font-size:12px}
 .md-asi{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;background:var(--win);display:flex;align-items:center;justify-content:center}

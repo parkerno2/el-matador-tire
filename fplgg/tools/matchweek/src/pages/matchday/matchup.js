@@ -1,27 +1,26 @@
 /* matchday/matchup.js: one matchup on one page (the redesign of 4 Dec 2026). The header is the one home of the
    projected score, the live score, the win chance (with the draw) and the players to play; it stays pinned as a 56 px
-   bar while the page scrolls. Under it: Pitch (one XI at a time, yours first) or List (both XIs side by side), the
-   shared fixtures, who is in form, the benches with the auto-subs, the head to head, and the numbers behind the
-   projection or the score. Every component is the kit's (src/kit.js); every number is the engine's (./model.js). */
+   bar while the page scrolls. Under it: Head to head (both XIs on a position spine, card against card, the default)
+   or Pitch (one XI at a time, yours first), the benches with the auto-subs, what is still to come, who is in form,
+   the series, and the numbers behind the projection or the score. Every component is the kit's (src/kit.js); every number is the engine's (./model.js). */
 import * as UI from '../../ui.js';
 import * as K from '../../kit.js';
 import * as M from './model.js';
 import { inForm } from '../../data/form.js';
 
 const esc = UI.esc;
-/* view: pitch | list. side: L (you, or the home side) | R. open: the folded sections that are open. at: the matchup
+/* view: h2h (both XIs on the position spine, the default) | pitch (one XI at a time). side: L (you, or the home side) | R. open: the folded sections that are open. at: the matchup
    the side belongs to (another matchup starts on its left side again) */
-export const ST = { view: 'pitch', side: 'L', open: new Set(), at: -1 };
+export const ST = { view: 'h2h', side: 'L', open: new Set(), at: -1 };
 const POS = [['FWD', 'Forwards'], ['MID', 'Midfield'], ['DEF', 'Defence'], ['GKP', 'Goalkeeper']];
-const POSL = { GKP: 'Goalkeepers', DEF: 'Defenders', MID: 'Midfielders', FWD: 'Forwards' };
 const nb = s => esc(s).replace(/ /g, ' ');
 
 /* ---------- the chip under a pitch card ----------
    Parker, 4 Dec 2026: the opponent with his badge is what sits under a card, not the role or the kick-off. Before his
    match: the opponent club's badge and code with home or away ("[badge] SUN (H)"). Once it starts, a second line: the
-   minute (or FT) and the event marks. Roles (Rotation, Fringe, Doubt, Out) live in the List view, the bench and To do;
-   the card's own status badge still flags a doubt or an injury on the pitch. Kick-off times live in the List view and
-   Fixtures. */
+   minute (or FT) and the event marks. Roles (Rotation, Fringe, Doubt, Out) live in the Head to head view, the bench and
+   To do; the card's own status badge still flags a doubt or an injury on the pitch. Kick-off times live on the
+   Gameweek screen. */
 const oppClub = x => { const f = x && x.fx; return !f ? '' : x.club === f.Home ? f.Away : f.Home; };
 export function chip(x) {
   if (!x) return { html: '', say: '' };
@@ -63,47 +62,65 @@ function pitch(m, T) {
     + '<div class="md-half">' + rows + '</div></div></div>';
 }
 
-/* ---------- two-sided rows: the List, the fixtures, the bench ---------- */
-function cell(x, T, side, opt = {}) {
-  if (!x) return K.playerCell(null, { side });
-  const st = M.statusLine(x, true), sub = T.subs.find(s => String(s.inn.Code) === x.code);
-  const extra = (sub ? UI.subChip(sub.kind === 'locked' ? 'in' : 'inl') : '') + (st.dnp ? '<span class="chip out">DID NOT PLAY</span>' : '') + (opt.extra || '');
-  const where = opt.noFx || x.blank ? '' : nb(M.oppOf(x));
-  const when = x.blank ? 'No match' : opt.noFx && !x.started ? '' : '<span class="' + (st.live ? 'live-c' : '') + '">' + nb(st.t) + '</span>';
-  return K.playerCell(x.p, { side, extra, sub: [where, when].filter(Boolean).join(' '), marks: K.eventMarks(M.events(x)) });
+/* ---------- Head to head: both XIs on a position spine (Parker, 5 Dec 2026: "like ESPN Fantasy: GK, DEF, DEF, DEF
+   in the middle"; "keep the card designs on the left and right"; "projected or final points, no bubbles") ----------
+   One row per slot, yours on the left. Each side is the gold card as it is (UI.plateMini, the bubble left off) and,
+   between the card and the spine, his figure as plain type: the projection before his match (quiet), his points while
+   it is on and after (white, bold). Under the figure the opponent with his badge, then the minute or FT with the
+   event marks; a role exception sits there until his match starts. Within a position each side is ordered by its
+   projection, best first, and stays in that order through the gameweek (the rows do not jump with live points). A
+   position has as many rows as the side with more players there; the other side's slot is left blank. */
+export const HH_W = 58;   /* the card's width in a row (15-kit.css --k-hh-w; 56 on a narrow phone) */
+const HH_POS = [['GKP', 'GK', 'Goalkeeper'], ['DEF', 'DEF', 'Defence'], ['MID', 'MID', 'Midfield'], ['FWD', 'FWD', 'Forwards']];
+const SAME_MATCH = 'Same match: a goal for one can cost the other';
+export const byProj = l => l.slice().sort((a, b) => (b.proj === null ? -1 : b.proj) - (a.proj === null ? -1 : a.proj) || String(a.code).localeCompare(String(b.code)));
+/* the two sides of a position, paired best with best: [{ l, r }], a missing side undefined */
+export function pairs(m, pos) {
+  const a = byProj(m.tl.players.filter(x => x.pos === pos)), b = byProj(m.tr.players.filter(x => x.pos === pos)), out = [];
+  for (let i = 0; i < Math.max(a.length, b.length); i++) out.push({ l: a[i], r: b[i] });
+  return out;
 }
-const bub = x => (x ? K.bubble(Object.assign({}, M.bubble(x))) : '');
-function pairRows(m, pos) {
-  const sort = l => l.slice().sort((a, b) => b.final - a.final);
-  const a = sort(m.tl.players.filter(x => x.pos === pos)), b = sort(m.tr.players.filter(x => x.pos === pos));
-  const n = Math.max(a.length, b.length), out = [];
-  for (let i = 0; i < n; i++) out.push(K.pairRow(cell(a[i], m.tl), [bub(a[i]), bub(b[i])], cell(b[i], m.tr, 'r')));
-  return out.join('');
+/* a line's subtotal: the projections before a ball is kicked, the points after (a player yet to start has none) */
+export function lineSum(m, list) {
+  const pre = m.ph === 'pre' || m.ph === 'locked';
+  if (pre) return M.hasProj() ? M.f1(list.reduce((s, x) => s + (x && x.proj !== null ? x.proj : 0), 0)) : null;
+  return M.int(list.reduce((s, x) => s + (x && x.started ? x.pts : 0), 0));
 }
-function list(m) {
-  return '<div class="md-list">' + ['GKP', 'DEF', 'MID', 'FWD'].map(pos => '<div class="md-lg">' + POSL[pos] + '</div>' + pairRows(m, pos)).join('') + '</div>';
+export const sameMatch = (a, b) => !!(a && b && a.fx && a.fx === b.fx && a.club !== b.club);
+/* one side of a row. opt.mark: the sub mark his card wears (in, inl on the pitch; out, outl on the bench) */
+function hhSide(x, opt = {}) {
+  if (!x) return null;
+  const st = M.statusLine(x, true), b = M.bubble(x), mark = opt.mark || '', title = opt.title || '';
+  const badge = UI.plateStatus(x.p, mark, { title, flag: !x.started, dnp: !!st.dnp });
+  const opp = x.blank ? null : { club: oppClub(x), text: M.oppOf(x) };
+  const begun = x.started && x.st !== 'pre';
+  /* once the whole matchup is over FT goes without saying (the pill says FINAL): the marks stand alone */
+  const when = !begun || (x.finished && opt.over) ? null : x.finished ? { t: 'FT', live: false } : { t: st.t, live: st.live };
+  const tag = st.dnp ? '<span class="chip out">DID NOT PLAY</span>' : !x.started ? K.roleTag(x.code, { exceptions: true }) : '';
+  const label = x.p.Player + ', ' + (b.cls === 'pj' ? 'projected ' + b.txt : b.txt + ' points') + (badge ? ', ' + badge.t : '') + (opp ? ', ' + opp.text : ', no match') + (x.finished ? ', full time' : when ? ', ' + when.t : '');
+  return { code: x.code, label, fig: { txt: b.txt, kind: b.cls }, opp, none: x.blank ? 'No match' : '', when, marks: begun ? K.eventMarks(M.events(x)) : '', tag,
+    card: UI.plateMini(x.p, HH_W, { noOpen: true, noBubble: true, mark, title, flag: !x.started, dnp: !!st.dnp }) };
+}
+function hhStarter(x, T, over) {
+  if (!x) return null;
+  const sub = T.subs.find(s => String(s.inn.Code) === x.code);
+  return hhSide(x, sub ? { over, mark: sub.kind === 'locked' ? 'in' : 'inl', title: (sub.kind === 'locked' ? 'On for ' : 'Likely on for ') + sub.out.Player } : { over });
+}
+function headToHead(m) {
+  return '<div class="md-hh">' + HH_POS.map(([pos, code, name]) => {
+    const ps = pairs(m, pos);
+    if (!ps.length) return '';
+    /* a line of one row a side (the goalkeepers) has no subtotal: it would repeat the row's own figures */
+    const one = ps.length < 2;
+    return K.h2hHead(name, one ? null : lineSum(m, ps.map(o => o.l)), one ? null : lineSum(m, ps.map(o => o.r)))
+      + ps.map(o => K.h2hRow({ pos: code, l: hhStarter(o.l, m.tl, m.final), r: hhStarter(o.r, m.tr, m.final), link: sameMatch(o.l, o.r) ? SAME_MATCH : '' })).join('');
+  }).join('') + '</div>';
 }
 
-/* ---------- fixtures: the Premier League matches both sides have a starter in ---------- */
-export function sharedFixtures(m) {
-  const inFx = (T, f) => T.players.filter(x => x.fxs.includes(f)).sort((a, b) => b.final - a.final);
-  return M.gwCf().map(f => ({ f, l: inFx(m.tl, f), r: inFx(m.tr, f) })).filter(o => o.l.length && o.r.length);
-}
 export function fxData(f, timeOnly) {
   const done = fin(f.Finished), live = M.liveFx(f), sc = M.hasScore(f) && (done || live);
   return { home: f.Home, away: f.Away, ko: timeOnly ? M.tTime(M.koOf(f)) : M.tKo(M.koOf(f)), score: sc ? [num(f['Home goals']), num(f['Away goals'])] : null, state: done ? 'ft' : live ? 'live' : '', minute: live ? Math.round(num(f.Mins)) : null };
 }
-function fixtures(m) {
-  const sh = sharedFixtures(m), all = M.gwCf().length;
-  if (!sh.length) return '';
-  return K.section('Fixtures', { link: { label: 'All ' + all, href: '#/matchday/gameweek' } })
-    + '<div class="md-fxl">' + sh.map(o => {
-      const n = Math.max(o.l.length, o.r.length), rows = [];
-      for (let i = 0; i < n; i++) rows.push(K.pairRow(cell(o.l[i], m.tl, '', { noFx: true }), [bub(o.l[i]), bub(o.r[i])], cell(o.r[i], m.tr, 'r', { noFx: true })));
-      return '<div class="md-fxb">' + K.fixtureRow(fxData(o.f)) + rows.join('') + '</div>';
-    }).join('') + '</div>';
-}
-
 /* ---------- in form: the top three of each XI by points over their last five gameweeks ---------- */
 export const inFormOf = T => inForm(T.xi.map(p => p.Code), { n: K.FORM_N, limit: 3 });
 function inFormBlock(m) {
@@ -116,7 +133,7 @@ function inFormBlock(m) {
   return K.section('In form') + '<div class="md-if">' + rows.join('') + '</div>';
 }
 
-/* ---------- still to come (live): banked and to come, then the biggest still to kick off ---------- */
+/* ---------- still to come (live): banked and to come a side (the players still to play are the Head to head rows above) ---------- */
 function toCome(m) {
   if (m.ph !== 'live') return '';
   const A = m.tl.split, B = m.tr.split, max = Math.max(A.banked + A.rem, B.banked + B.rem, 1);
@@ -124,9 +141,6 @@ function toCome(m) {
   const kL = m.mine ? 'you' : 'hi', kR = m.mine ? 'them' : 'lo';
   let h = '<div class="md-sbg"><span>' + esc(FIRSTOF(m.L)) + '</span>' + bar(A, kL) + '<b class="n">+' + M.f1(Math.max(0, A.rem)) + '</b>'
     + '<span>' + esc(FIRSTOF(m.R)) + '</span>' + bar(B, kR) + '<b class="n">+' + M.f1(Math.max(0, B.rem)) + '</b></div>';
-  const big = m.tl.players.map(x => ({ x, t: m.L })).concat(m.tr.players.map(x => ({ x, t: m.R })))
-    .filter(o => !o.x.started && !o.x.blank).sort((a, b) => b.x.final - a.x.final).slice(0, 3);
-  h += big.map(o => K.playerRow(o.x.p, { lead: UI.crest(o.t, 16), sub: nb(M.oppOf(o.x)) + ' ' + nb(M.tKo(o.x.ko)), bubble: M.bubble(o.x) })).join('');
   return K.section('Still to come') + '<div class="md-tc">' + h + '</div>';
 }
 
@@ -140,15 +154,23 @@ export function subLines(T, kind) {
 export function dnpLines(T) {
   return T.players.filter(x => x.finished && !(x.mins > 0)).map(x => '<div class="md-asr no"><span class="md-asi"><b>!</b></span><span><b>' + esc(x.p.Player) + '</b> did not play <span class="sub">(' + esc(M.fxLabel(x.fx)) + ' finished, no cover on the bench)</span></span></div>').join('');
 }
+/* the bench in its slots: the goalkeeper, then the outfield subs in FPL's order. A sub who has come on (or is likely
+   to) has left his slot to the starter he replaced, who sits there with the off mark on his card */
+export function benchSlots(T) {
+  const slots = benchOf(T.t).map(b => {
+    const s = T.subs.find(o => String(o.inn.Code) === String(b.Code));
+    return s ? { x: M.pl(s.out), mark: s.kind === 'locked' ? 'out' : 'outl', title: (s.kind === 'locked' ? 'Off for ' : 'Likely off for ') + s.inn.Player } : { x: M.pl(b) };
+  }).filter(o => o.x);
+  const gk = slots.find(o => o.x.pos === 'GKP') || null;
+  return { gk, out: slots.filter(o => o !== gk) };
+}
 function benches(m) {
-  const col = T => {
-    const outL = new Set(T.subs.filter(s => s.kind === 'locked').map(s => String(s.out.Code))), outK = new Set(T.subs.filter(s => s.kind === 'likely').map(s => String(s.out.Code)));
-    return T.bench.map(p => ({ x: M.pl(p), extra: outL.has(String(p.Code)) ? UI.subChip('out') : outK.has(String(p.Code)) ? UI.subChip('outl') : '' }));
-  };
-  const a = col(m.tl), b = col(m.tr), n = Math.max(a.length, b.length), rows = [];
-  for (let i = 0; i < n; i++) rows.push(K.pairRow(a[i] ? cell(a[i].x, m.tl, '', { extra: a[i].extra, noFx: true }) : K.playerCell(null, {}), [a[i] ? bub(a[i].x) : '', b[i] ? bub(b[i].x) : ''], b[i] ? cell(b[i].x, m.tr, 'r', { extra: b[i].extra, noFx: true }) : K.playerCell(null, { side: 'r' })));
+  const a = benchSlots(m.tl), b = benchSlots(m.tr), rows = [];
+  const side = o => (o ? hhSide(o.x, Object.assign({ over: m.final }, o)) : null);
+  if (a.gk || b.gk) rows.push(K.h2hRow({ pos: 'GK', l: side(a.gk), r: side(b.gk), cls: 'bn' }));
+  for (let i = 0; i < Math.max(a.out.length, b.out.length); i++) rows.push(K.h2hRow({ pos: String(i + 1), l: side(a.out[i]), r: side(b.out[i]), cls: 'bn' }));
   const notes = subLines(m.tl, 'locked') + subLines(m.tr, 'locked') + subLines(m.tl, 'likely') + subLines(m.tr, 'likely') + dnpLines(m.tl) + dnpLines(m.tr);
-  return K.section('Bench') + '<div class="md-bench">' + (n ? rows.join('') : '<div class="md-none sub">No bench</div>') + (notes ? '<div class="md-asl">' + notes + '</div>' : '') + '</div>';
+  return '<div class="md-bench">' + K.h2hHead('Bench', null, null) + (rows.length ? rows.join('') : '<div class="md-none sub">No bench</div>') + (notes ? '<div class="md-asl">' + notes + '</div>' : '') + '</div>';
 }
 
 /* ---------- head to head: the series, the last three meetings, the next one ---------- */
@@ -233,9 +255,10 @@ export function render(args) {
   const href = k => '#/matchday/matchup/' + ((k + n) % n);
   const head = K.matchupHeader(d, { id: 'md-mh', nav: n > 1 ? { i, n, prev: href(i - 1), next: href(i + 1) } : null }) + K.pinBar(d);
   const T = ST.side === 'R' ? m.tr : m.tl;
-  const controls = '<div class="md-ctl">' + K.seg([{ id: 'pitch', label: 'Pitch', on: ST.view !== 'list' }, { id: 'list', label: 'List', on: ST.view === 'list' }], { attr: 'md-view', label: 'View' })
-    + (ST.view === 'list' ? '' : K.seg([{ id: 'L', label: FIRSTOF(m.L), lead: UI.crest(m.L, 16), on: ST.side !== 'R' }, { id: 'R', label: FIRSTOF(m.R), lead: UI.crest(m.R, 16), on: ST.side === 'R' }], { attr: 'md-side', label: 'Team', cls: 'md-sides' })) + '</div>';
+  const pitchOn = ST.view === 'pitch';
+  const controls = '<div class="md-ctl">' + K.seg([{ id: 'h2h', label: 'Head to head', on: !pitchOn }, { id: 'pitch', label: 'Pitch', on: pitchOn }], { attr: 'md-view', label: 'View' })
+    + (!pitchOn ? '' : K.seg([{ id: 'L', label: FIRSTOF(m.L), lead: UI.crest(m.L, 16), on: ST.side !== 'R' }, { id: 'R', label: FIRSTOF(m.R), lead: UI.crest(m.R, 16), on: ST.side === 'R' }], { attr: 'md-side', label: 'Team', cls: 'md-sides' })) + '</div>';
   return head + controls
-    + (ST.view === 'list' ? list(m) : pitch(m, T))
-    + toCome(m) + fixtures(m) + inFormBlock(m) + benches(m) + h2h(m) + why(m);
+    + (pitchOn ? pitch(m, T) : headToHead(m)) + benches(m)
+    + toCome(m) + inFormBlock(m) + h2h(m) + why(m);
 }

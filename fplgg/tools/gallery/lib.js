@@ -29,11 +29,11 @@ function dashKind(text) {
 }
 
 /* ---------- the duplicate rule ---------- */
-/* the surfaces that show a team's XI and bench: the Matchup pitch, list and bench, My team > Lineup's pitch, bench and
+/* the surfaces that show a team's XI and bench: the Matchup pitch, head to head and bench, My team > Lineup's pitch, bench and
    list, the manager sheet's pitch and bench. A highlight strip (the Matchup's decisive players, the manager sheet's top
    scorer) may repeat a player and is not one of them. Within one screen a player code appears at most once across them
    (BUGS.md #37: Tzolis in the XI and on the bench at once). */
-const TEAM_VIEW_SEL = '.md-pitch, .md-bench, .md-list, .tm-pitch, .tm-bench, .tm-list, .ms-pitch, .ms-bench';
+const TEAM_VIEW_SEL = '.md-pitch, .md-bench, .md-hh, .tm-pitch, .tm-bench, .tm-list, .ms-pitch, .ms-bench';
 /* codes: [{ code, where }] as collected on a screen → [{ code, where: [..] }] for each code seen more than once */
 function duplicates(codes) {
   const seen = new Map();

@@ -4,7 +4,7 @@
 #app{min-height:100vh;min-height:100dvh;padding-bottom:calc(var(--nav-h) + var(--safe-b) + 24px)}
 
 /* app bar: the page's one top row, the title then the state pill, search and your crest (11 Oct 2026) */
-.abar{position:relative;z-index:3;display:flex;align-items:center;gap:8px;padding:calc(10px + var(--safe-t)) 16px 8px;min-height:calc(58px + var(--safe-t))}
+.abar{position:relative;z-index:3;display:flex;align-items:center;gap:8px;padding:calc(16px + var(--safe-t)) 16px 8px;min-height:calc(64px + var(--safe-t))}   /* room under the status bar (Parker, 5 Dec 2026: "cramped up top") */
 .abar .pt{display:flex;align-items:center;gap:8px;min-width:0;flex:0 1 auto}
 .abar .pt .cr{flex:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.3))}
 .abar .pt-t{margin:0;font-size:26px;font-weight:800;letter-spacing:-.01em;line-height:1.1;color:var(--tx);white-space:nowrap}
@@ -220,7 +220,7 @@
 /* bottom bar: fixed to the bottom of the screen, its height the bar plus the home indicator's inset (--safe-b), so it
    never depends on the viewport's height. It stays put because the page cannot rubber-band (html, 01-tokens.css), a
    short page no longer scrolls (#app above) and a redraw that moved nothing scrolls nothing (src/sheets/lock.js). */
-.nav{position:fixed;left:0;right:0;bottom:0;z-index:40;height:calc(var(--nav-h) + var(--safe-b));padding:8px 6px var(--safe-b);display:flex;justify-content:space-around;align-items:flex-start;
+.nav{position:fixed;left:0;right:0;bottom:0;z-index:40;height:calc(var(--nav-h) + var(--safe-b-nav));padding:6px 6px var(--safe-b-nav);display:flex;justify-content:space-around;align-items:flex-start;
   background:rgba(18,13,24,.92);-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);border-top:1px solid var(--hair)}
 .nav a{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--tx3);width:80px;min-height:52px}
 .nav em{display:flex;align-items:center;justify-content:center;width:56px;height:30px;border-radius:15px;transition:background .2s}
