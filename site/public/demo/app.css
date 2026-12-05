@@ -304,7 +304,9 @@ input,textarea,select{font-size:16px}
    and keeps its backings, so the name reads 4.5:1 and the figures 7:1 on every tier */
 .fc.dim{opacity:1;--tx:#F3EFE6;--sub:#D9D2C2;--up:#5FE09A;--dn:#FFA3A5;--rtb:rgba(8,6,12,.62);--bub:#2A2230;--bubn:#fff;--bubp:#15111D;--bubpl:rgba(255,255,255,.6);--bubpt:#fff;--nf:rgba(8,6,12,.55);--nfl:rgba(255,255,255,.4)}
 .fc.dim::after{content:'';position:absolute;inset:0;z-index:1;border-radius:7%;background:rgba(10,8,14,.6);pointer-events:none}
-.fc .pts.haul b,.fc.mini .pts.haul b{color:#FFDC6B}
+/* a haul's figure: #FFE896 reads 7:1 on the bubble and on the pitch that shows at the small card's corner bubble's
+   rounded edge (the CI audit on 5 Dec 2026, live: #FFDC6B read 6.6:1 against #40501B there) */
+.fc .pts.haul b,.fc.mini .pts.haul b{color:#FFE896}
 
 /* bars */
 .wbar{display:flex;height:8px;border-radius:4px;overflow:hidden;gap:2px}
@@ -719,7 +721,8 @@ div.k-mh-t{cursor:pointer}
 /* ---------- event marks ---------- */
 .k-ev{display:inline-flex;align-items:center;gap:2px;flex:none}
 .k-e{display:block;flex:none}
-.k-e.g circle{fill:var(--tx)} .k-e.g path{fill:var(--base)}
+.k-e.g .bl{fill:var(--tx)} .k-e.g .pt{fill:var(--base)} .k-e.g .sm{fill:none;stroke:var(--base);stroke-width:1;stroke-linecap:round}
+.k-e.g + .k-e.g{margin-left:-3px} .k-e.g + .k-e.g .bl{stroke:var(--base);stroke-width:1.6}
 .k-e.a path{fill:var(--tx)}
 .k-e.cs path{fill:var(--win)}
 .k-e.hold path{fill:none;stroke:var(--win);stroke-width:1.5}
