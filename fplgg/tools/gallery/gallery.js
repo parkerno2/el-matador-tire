@@ -202,8 +202,8 @@ function collectSrc(rootSel) {
             await scan('matchup ' + (i + 1) + ' pitch (' + fx[i] + ')');
             if (i === 0) {
               await tap('[data-md-side="R"]'); await scan('matchup 1 pitch, the other side'); await tap('[data-md-side="L"]');
-              await tap('[data-md-view="list"]'); await scan('matchup 1 list');
-              await tap('[data-md-fold="why"]'); await scan('matchup 1 list, the numbers open'); await tap('[data-md-fold="why"]'); await tap('[data-md-view="pitch"]');
+              await tap('[data-md-view="h2h"]'); await scan('matchup 1 head to head');
+              await tap('[data-md-fold="why"]'); await scan('matchup 1 head to head, the numbers open'); await tap('[data-md-fold="why"]'); await tap('[data-md-view="pitch"]');
             }
           }
           await go('#/matchday/gameweek'); await scan('matchday gameweek');
