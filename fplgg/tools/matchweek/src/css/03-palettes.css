@@ -57,6 +57,7 @@ html[data-pal="matchnight"]{
   --bar-you:#F2F5FA; --bar-them:#6F82B5; --bar-hi:#C9D4F0; --bar-lo:#56679A;
   --pal-hi:#C9D4F0; --pal-lo:#56679A; --lc-rim:#FFFFFF; --pal-scrim:6,16,42;
   --acc-ct:#06102A; --acc-ct-tx:#FFFFFF;
+  --mine-bg:#10245A; --mine-line:#2C4889;
   --res-w:#15803D; --res-l:#C8333C; --res-d:#55628A; --res-tx:#FFFFFF;
 }
 

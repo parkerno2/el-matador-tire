@@ -54,6 +54,9 @@
 .k-mr{display:block;position:relative;padding:12px 14px;background:var(--card);border:1px solid var(--top);border-radius:14px;color:var(--tx)}
 .k-mr + .k-mr{margin-top:8px}
 .k-mr.mine{box-shadow:inset 3px 0 0 var(--acc)}
+/* your matchup in its own tint wherever it shows: Home's card, its row on the Gameweek screen, the Matchup page's header */
+.k-mr.mine,.k-mh.mine{background:var(--mine-bg);border-color:var(--mine-line)}
+a.k-mr.mine:active,a.k-mh.mine:active{background:var(--top)}
 a.k-mr:active{background:var(--raised)}
 .k-mr-k{display:block;margin-bottom:8px;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--tx3)}
 .k-mr-g{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px}
