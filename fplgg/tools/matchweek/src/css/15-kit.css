@@ -142,7 +142,8 @@ div.k-mh-t{cursor:pointer}
 /* ---------- event marks ---------- */
 .k-ev{display:inline-flex;align-items:center;gap:2px;flex:none}
 .k-e{display:block;flex:none}
-.k-e.g circle{fill:var(--tx)} .k-e.g path{fill:var(--base)}
+.k-e.g .bl{fill:var(--tx)} .k-e.g .pt{fill:var(--base)} .k-e.g .sm{fill:none;stroke:var(--base);stroke-width:1;stroke-linecap:round}
+.k-e.g + .k-e.g{margin-left:-3px} .k-e.g + .k-e.g .bl{stroke:var(--base);stroke-width:1.6}
 .k-e.a path{fill:var(--tx)}
 .k-e.cs path{fill:var(--win)}
 .k-e.hold path{fill:none;stroke:var(--win);stroke-width:1.5}
