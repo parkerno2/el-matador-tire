@@ -61,24 +61,30 @@ const when = t => { const d = dt(String(t['When (UTC)'] || '').replace(/^'/, '')
 const head = (team, me) => TEAMS[team]
   ? '<span class="who" data-open="manager:' + esc(team) + '" role="button" tabindex="0" aria-label="' + esc(team + ', open the team') + '">' + UI.crest(team, 22) + '<b' + (team === me ? ' class="me"' : '') + '>' + esc(UI.short(team)) + '</b></span>'
   : '<span class="who"><b>' + esc(team || '') + '</b></span>';
+/* the type, the result and the day; the result only when it is news (the consistency pass, 5 Dec 2026: "Accepted" was
+   printed on every move): pending in amber, refused in red, accepted says nothing */
 function state(t, bare) {
   const R = result(t.Result), d = when(t);
-  return '<span class="sub">' + (bare ? '' : esc(isTrade(t) ? 'Trade' : t.Type || 'Move') + ' · ') + '<span class="' + (R.ok ? 'win-c' : R.pend ? 'doubt-c' : 'loss-c') + '">' + esc(R.main) + '</span>' + (R.why ? ' (' + esc(R.why) + ')' : '') + (d ? ' · ' + esc(d) : '') + '</span>';
+  const parts = [];
+  if (!bare) parts.push(esc(isTrade(t) ? 'Trade' : t.Type || 'Move'));
+  if (!R.ok) parts.push('<span class="' + (R.pend ? 'doubt-c' : 'loss-c') + '">' + esc(R.main) + '</span>' + (R.why ? ' (' + esc(R.why) + ')' : ''));
+  if (d) parts.push(esc(d));
+  return '<span class="sub">' + parts.join(' · ') + '</span>';
 }
 export function moveRow(t, me) {
   const R = result(t.Result), a = t.Team, cls = 'lg-mv' + (R.ok || R.pend ? '' : ' no') + (a === me ? ' you' : '');
   if (!isTrade(t)) {
     return '<div class="' + cls + '"><div class="hd">' + head(a, me) + state(t) + '</div>'
-      + '<div class="io"><span class="in"><i>IN</i>' + list(names(t.In), R.ok ? a : '') + '</span><span class="out"><i>OUT</i>' + list(names(t.Out), a) + '</span></div></div>';
+      + '<div class="io"><span class="in"><i class="chip good">IN</i>' + list(names(t.In), R.ok ? a : '') + '</span><span class="out"><i class="chip bad">OUT</i>' + list(names(t.Out), a) + '</span></div></div>';
   }
   const b = tradeOther(t), ins = names(t.In), outs = names(t.Out);
   const mine = a === me || b === me;
   /* each side, what it received: the proposer the In players, the other club the Out players */
   if (b) return '<div class="' + cls + ' tr' + (mine && a !== me ? ' you' : '') + '"><div class="hd"><span class="who"><b>Trade</b></span>' + state(t, 1) + '</div>'
-    + '<div class="side">' + head(a, me) + '<span class="in"><i>IN</i>' + list(ins, R.ok ? a : b) + '</span></div>'
-    + '<div class="side">' + head(b, me) + '<span class="in"><i>IN</i>' + list(outs, R.ok ? b : a) + '</span></div></div>';
+    + '<div class="side">' + head(a, me) + '<span class="in"><i class="chip good">IN</i>' + list(ins, R.ok ? a : b) + '</span></div>'
+    + '<div class="side">' + head(b, me) + '<span class="in"><i class="chip good">IN</i>' + list(outs, R.ok ? b : a) + '</span></div></div>';
   return '<div class="' + cls + ' tr"><div class="hd">' + head(a, me) + state(t) + '</div>'
-    + '<div class="io"><span class="in"><i>IN</i>' + list(ins, R.ok ? a : '') + '</span><span class="out"><i>OUT</i>' + list(outs, a) + '</span></div></div>';
+    + '<div class="io"><span class="in"><i class="chip good">IN</i>' + list(ins, R.ok ? a : '') + '</span><span class="out"><i class="chip bad">OUT</i>' + list(outs, a) + '</span></div></div>';
 }
 function movesLog() {
   const tx = moveRows(), me = UI.you();
