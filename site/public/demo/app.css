@@ -202,22 +202,28 @@ input,textarea,select{font-size:16px}
 .cta .ch{color:var(--b300)}
 .divider{height:1px;background:var(--hair);margin:0 14px}
 
-/* chips and tags */
-.chip{display:inline-flex;align-items:center;gap:4px;font-size:11px;font-weight:800;letter-spacing:.04em;padding:2px 6px;border-radius:5px;line-height:1.35;white-space:nowrap}
-.chip.doubt{background:var(--doubt);color:var(--base)}
-.chip.out{background:var(--loss);color:var(--base)}
-.chip.on{background:var(--win);color:var(--base)}
-.chip.free{background:var(--b300);color:var(--base)}
-.chip.mute{background:var(--top);color:var(--tx2)}
-.chip.gold{background:var(--gold-bg);color:var(--gold)}
-.chip.live{background:var(--live);color:var(--base)}
+/* chips and tags: one chip for every status chip and tag in the app (the consistency pass, 5 Dec 2026). One size and
+   shape (18 px tall, 11 px caps at 700, a 4 px radius, 6 px each side) and three tones: neutral, a light tint of the
+   text colour with the second text colour on it (FREE, BENCH, FRINGE, TO DO, YOU, PROVISIONAL); warn, amber on its own
+   tint (a doubt's chance, ROTATION, LIKELY SUB); bad, red on its own tint (OUT, SUSPENDED, DID NOT PLAY, SUBBED OFF).
+   IN and SUB ON keep the green tint at the same size. The words are the tone's colour on a 14% tint of it, so a chip
+   is never the loudest thing on its row and reads 7:1 on a card (a chance is a number) and 4.5:1 on every surface up
+   to --top. The tint is a layer over the surface; a chip over a picture sets --chip-under to a solid surface. Centred to
+   the quarter pixel (measured at 4x): the letter-spacing after the last letter comes off the right padding, and half a
+   pixel on top lowers the caps to the middle (they sat 0.25 to 0.5 px high). */
+.chip{--chip-bg:color-mix(in srgb,var(--tx) 12%,transparent);--chip-tx:var(--tx2);--chip-under:transparent;
+  display:inline-flex;align-items:center;justify-content:center;gap:4px;flex:none;box-sizing:border-box;height:18px;padding:.5px calc(6px - .05em) 0 6px;border-radius:4px;
+  background:linear-gradient(var(--chip-bg),var(--chip-bg)) var(--chip-under);color:var(--chip-tx);
+  font:700 11px/1 var(--f-ui);font-style:normal;letter-spacing:.05em;text-transform:uppercase;white-space:nowrap}
+.chip.doubt,.chip.warn{--chip-bg:color-mix(in srgb,var(--doubt) 14%,transparent);--chip-tx:var(--doubt)}
+.chip.out,.chip.bad{--chip-bg:color-mix(in srgb,var(--loss) 14%,transparent);--chip-tx:var(--loss)}
+.chip.on,.chip.good,.chip.live{--chip-bg:color-mix(in srgb,var(--win) 14%,transparent);--chip-tx:var(--win)}
 .live-dot{display:inline-flex;align-items:center;gap:5px;font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--live)}
 .live-dot i{width:7px;height:7px;border-radius:50%;background:var(--live);display:block;animation:pulse 1.6s infinite}
+/* the Results grid's legend (League > Results): its letters as the grid's cells draw them. A team's form and a result
+   anywhere else are the kit's FormStrip and its circles (15-kit.css) */
 .fm{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;font:800 11px/1 var(--f-ui);color:var(--base)}
 .fm.w{background:var(--win)} .fm.d{background:var(--tx3)} .fm.l{background:var(--loss)}
-.fdots{display:inline-flex;gap:2px;align-items:center}
-.fdots i{width:6px;height:6px;border-radius:1.5px;display:block}
-.fdots .w{background:var(--win)} .fdots .d{background:var(--tx3)} .fdots .l{background:var(--loss)}
 
 /* fixture difficulty (FPL's 1-5): one palette for every grid and chip */
 .fd-e{--fdb:color-mix(in srgb,var(--win) 26%,var(--card));--fdt:color-mix(in srgb,var(--win) 35%,#fff)}
@@ -499,13 +505,24 @@ html[data-pal] .vn-play.on{background:var(--acc-tx);color:var(--acc)}
 html[data-pal] .mini-play svg{fill:var(--acc-tx)}
 html[data-pal] :focus-visible{outline-color:var(--tx)}
 
-/* "you" is a tag and a team-colour edge, never a colour of its own: the highlighted rows sit on the raised surface */
+/* "you" is a tag and the white edge, never a colour of its own: the highlighted rows sit on the raised surface. Your
+   row in the League table takes the same 3 px white stripe as your matchup, your moves and your picks (the consistency
+   pass, 5 Dec 2026; it wore your team colour) */
 html[data-pal] .lg-tr.you,html[data-pal] .at-tr.you{background:var(--raised)}
-html[data-pal] .lg-tr.you::before{width:3px;background:var(--tc,var(--tx))}
+html[data-pal] .lg-tr.you::before{width:3px;background:var(--you)}
 html[data-pal] .lg-mr.you,html[data-pal] .lg-lk.you{background:var(--raised)}
 html[data-pal] .lg-mt.you{border-color:var(--tx3)}
 html[data-pal] .ps-ml.cur,html[data-pal] .ps-fl.cur{background:color-mix(in srgb,var(--tx) 5%,transparent)}
 html[data-pal] .ps-own.fa{background:var(--raised);border-color:var(--line)}
+
+/* League > Players and League > Stats sit on the palette's own navy, like every other League tab (the consistency pass,
+   5 Dec 2026): the near-black stats surfaces of 65-stats.css were made for the old purple look, and their "you" was a
+   light blue (Dec: no light blue anywhere). inherit hands each token back to the palette's value on the root. The
+   player sheet keeps its surfaces (its hero is another pass) and loses only the light blue. */
+html[data-pal] main.lgx-stats,html[data-pal] main.lgx-players{--base:inherit;--bar:inherit;--card:inherit;--raised:inherit;--top:inherit;--hair:inherit;--line:inherit;
+  --tx:inherit;--tx2:inherit;--tx3:inherit;--tx4:inherit;--you:inherit;--num2:inherit}
+html[data-pal] .sheet.sk-player{--you:inherit}
+html[data-pal] main.lgx-stats .lg-mt .star i{color:var(--tx3)}
 
 /* bars: neutral, never a team colour; yours takes the bar accent */
 html[data-pal] .lg-tr .tb i,html[data-pal] .lg-odds .bar i,html[data-pal] .lg-odds .r.Callum .bar i{background:var(--bar-hi)}
@@ -514,7 +531,7 @@ html[data-pal] .lg-mr .lane{--c:var(--bar-hi)}
 html[data-pal] .lg-mr.you .lane{--c:var(--bar-you)}
 html[data-pal] .lg-prog .bar i{background:var(--bar-hi)}
 html[data-pal] .lg-prog .bar i.cur{background:var(--bar-you);opacity:1}
-html[data-pal] .fsb-wl b.n,html[data-pal] .gs-win b.n,html[data-pal] .ms-wbl b.n,html[data-pal] .ms-sc b.n{color:var(--tx)!important}   /* the figure beside a bar is a number: white */
+html[data-pal] .fsb-wl b.n,html[data-pal] .gs-win b.n{color:var(--tx)!important}   /* the figure beside a bar is a number: white */
 
 /* a number is white or the quiet number, a kicker is the quiet label: never the accent */
 html[data-pal] .ps-bd b.xv,html[data-pal] .ps-bd.hd b.xv,html[data-pal] .ps-ml .xp,html[data-pal] .ms-rx{color:var(--num2)}
@@ -617,9 +634,14 @@ html[data-pal] .gs-form .d{background:var(--line)}
 /* Dec, 4 Dec 2026: the W and L should look clean, not bold. Solid circles in a deep green, red and slate with a
    white letter at a medium weight (white reads 5:1 or more on each fill); the latest result is simply the last one */
 .k-fs-c{gap:3px}
-.k-fs i{display:flex;align-items:center;justify-content:center;width:17px;height:17px;border-radius:50%;font:600 11px/1 var(--f-ui);font-style:normal;color:var(--res-tx)}
-.k-fs i.w{background:var(--res-w)} .k-fs i.l{background:var(--res-l)} .k-fs i.d{background:var(--res-d)}
+.k-fs i,.k-rd{display:flex;align-items:center;justify-content:center;flex:none;width:17px;height:17px;border-radius:50%;font:600 11px/1 var(--f-ui);font-style:normal;color:var(--res-tx)}
+.k-fs i.w,.k-rd.w{background:var(--res-w)} .k-fs i.l,.k-rd.l{background:var(--res-l)} .k-fs i.d,.k-rd.d{background:var(--res-d)}
 .k-fs i.e{box-shadow:inset 0 0 0 1px var(--top)}
+/* the one form indicator everywhere (the consistency pass, 5 Dec 2026): the same circles in the League table's rows at
+   15 px (the letter stays 11 px), and one result on its own (resultDot: a results list, a match log) */
+.k-fs.sm .k-fs-c{gap:2px}
+.k-fs.sm i{width:15px;height:15px}
+.k-rd{display:inline-flex}
 
 /* ---------- WinBar ---------- */
 .k-wb{display:flex;flex:1;min-width:0;height:6px;border-radius:3px;overflow:hidden;gap:2px}
@@ -647,7 +669,9 @@ a.k-mr:active{background:var(--raised)}
 .k-mr-s,.k-mh-s{display:flex;flex-direction:column;align-items:center;gap:3px}
 .k-mh-s em{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;line-height:1;color:var(--tx3)}
 .k-mr-s b{font-size:28px;font-weight:700;line-height:1;white-space:nowrap}
-.k-mr-s b.dec{font-size:22px}
+/* a projection never looks like a score (Dec, 5 Dec 2026): smaller, lighter and the quiet --tx3, which reads 7:1 as a
+   figure on every surface a projection sits on in Matchnight (the page 9.4, a card 8.5, your tint 7.4); the label stays */
+.k-mr-s b.Tom{font-size:21px;font-weight:600;color:var(--tx3)}
 .k-mr-s b i,.k-mh-s b i,.k-pin-s i{font-style:normal;color:var(--tx4);padding:0 3px}
 .k-mr .lo,.k-mh .lo,.k-pin .lo{color:var(--num2)}
 .k-vs{font:600 13px/1 var(--f-ui);color:var(--tx3)}
@@ -658,17 +682,32 @@ a.k-mr:active{background:var(--raised)}
 .k-mr-l,.k-mh-l{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:12px;line-height:1.2;color:var(--tx3)}
 .k-lv{white-space:nowrap}
 .k-lv b{font-size:14px;font-weight:700;color:var(--tx)}
+.k-lv b.Tom{font-weight:600;color:var(--tx3)}
 .k-lv u{text-decoration:none;color:var(--tx4);margin:0 4px}
+/* the compact row (Home's other matchups, about 60 px): crest, first name and the score on one line, each side's five
+   results under it with the projection's label and a thin win bar between them; a derby's name a small caps line above */
+.k-mr.cp{padding:7px 12px}
+.k-mr.cp + .k-mr.cp{margin-top:6px}
+.k-mr.cp .k-mr-k{margin-bottom:4px;line-height:1.2}
+.k-mr.cp .k-mr-t{gap:7px}
+.k-mr.cp .k-mr-t > b{font-size:15px;font-weight:600}
+.k-mr.cp .k-mr-s b{font-size:22px}
+.k-mr.cp .k-mr-s b.Tom{font-size:19px}
+.k-mr.cp .k-mr-f{margin-top:5px;gap:8px}
+.k-mr-m{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
+.k-mr-m .k-wb{flex:none;width:100%}
 
 /* ---------- MatchupHeader ---------- */
-.k-mh{display:block;position:relative;margin:0 var(--gutter);padding:10px 14px 12px;background:var(--card);border:1px solid var(--top);border-radius:var(--r-l);color:var(--tx)}
+.k-mh{display:block;position:relative;margin:0 var(--gutter);padding:9px 14px 10px;background:var(--card);border:1px solid var(--top);border-radius:var(--r-l);color:var(--tx)}
 .k-mh.mine{box-shadow:inset 3px 0 0 var(--acc)}
 a.k-mh:active{background:var(--raised)}
-.k-mh-k{display:flex;align-items:center;gap:8px;min-height:16px;margin-bottom:8px}
-.k-mh-k.pg{min-height:28px;margin-bottom:6px}
-.k-mh-kt{min-width:0;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--tx3)}
+.k-mh-k{display:flex;align-items:center;gap:8px;min-height:16px;margin-bottom:6px}
+.k-mh-k.pg{min-height:26px;margin-bottom:2px}
+/* the eyebrow: the derby and the all-time series ("Ravi leads 5-4"); two short lines beside the arrows when it is long */
+.k-mh-kt{min-width:0;font-size:11px;font-weight:800;line-height:1.2;letter-spacing:.09em;text-transform:uppercase;color:var(--tx3)}
+.k-mh-kt .k-nw{white-space:nowrap}
 .k-mh-nav{margin-left:auto;display:inline-flex;align-items:center;gap:8px;font:600 13px/1 var(--f-num);color:var(--num2);white-space:nowrap}
-.k-mh-a{display:flex;align-items:center;justify-content:center;width:30px;height:28px;border-radius:8px;background:var(--raised);color:var(--tx);position:relative}
+.k-mh-a{display:flex;align-items:center;justify-content:center;width:30px;height:26px;border-radius:8px;background:var(--raised);color:var(--tx);position:relative}
 .k-mh-a::after{content:'';position:absolute;inset:-8px -4px}
 .k-mh-a.off{color:var(--tx4);pointer-events:none}
 .k-mh-as{margin-left:auto;font-size:12px;color:var(--tx3);white-space:nowrap}
@@ -676,38 +715,40 @@ a.k-mh:active{background:var(--raised)}
 .k-mh-t{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
 div.k-mh-t{cursor:pointer}
 .k-mh-t.r{align-items:flex-end;text-align:right}
-.k-mh-c{display:flex;align-items:center;gap:8px;min-width:0}
+.k-mh-c{display:flex;align-items:center;gap:8px;min-width:0;max-width:100%}
 .k-mh-t.r .k-mh-c{flex-direction:row-reverse}
-.k-mh-t > b{margin-top:6px;font-size:17px;font-weight:800;line-height:1.15;overflow-wrap:normal;word-break:keep-all}
-.k-mh-t .k-fs{margin-top:8px}
+.k-mh-c .sub{font-size:13px;font-weight:500;white-space:nowrap}
+/* a team name takes two lines at most: the page steps a longer one down (src/pages/matchday.js, fitNames), never cuts it */
+.k-mh-t > b{margin-top:4px;font-size:17px;font-weight:800;line-height:1.12;overflow-wrap:normal;word-break:keep-all}
+.k-mh-t .k-fs{margin-top:5px}
 .k-mh-s b{font-size:46px;font-weight:700;line-height:.95;white-space:nowrap}
-.k-mh-s b.dec{font-size:32px;line-height:1}
-.k-mh-w{display:flex;align-items:center;gap:10px;margin-top:12px}
+.k-mh-s b.Tom{font-size:30px;font-weight:600;line-height:1;color:var(--tx3)}
+.k-mh-w{display:flex;align-items:center;gap:10px;margin-top:8px}
 .k-mh-w b{font:700 16px/1 var(--f-num);color:var(--num2);min-width:34px}
+.k-mh-l{margin-top:5px}
 .k-mh-w b:last-child{text-align:right}
-.k-mh-d{display:block;margin-top:5px;text-align:center;font-size:11px;line-height:1;color:var(--tx3)}
+.k-mh-d{display:block;margin-top:4px;text-align:center;font-size:11px;line-height:1;color:var(--tx3)}
 .k-mh-d .n{font-size:12px;color:var(--num2)}
-/* the header's stand-in once it has scrolled away: 56 px, pinned to the top */
+/* the header's stand-in once it has scrolled away: 56 px, pinned to the top. Solid whenever it shows and absent
+   otherwise (the review of 5 Dec 2026: it faded in see-through over the view switch); it slides in, never fades */
 .k-pin{position:sticky;top:0;z-index:18;height:0}
-.k-pin-in{position:absolute;left:0;right:0;top:0;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;height:calc(56px + var(--safe-t));padding:var(--safe-t) 14px 3px;
-  background:var(--bar);border-bottom:1px solid var(--top);opacity:0;transform:translateY(-6px);pointer-events:none;transition:opacity .18s,transform .18s}
-.k-pin.on .k-pin-in{opacity:1;transform:none}
+.k-pin-in{position:absolute;left:0;right:0;top:0;display:none;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;height:calc(56px + var(--safe-t));padding:var(--safe-t) 14px 3px;
+  background:var(--bar);border-bottom:1px solid var(--top);pointer-events:none}
+.k-pin.on .k-pin-in{display:grid;animation:k-pin-in .16s ease-out}
+.k-pin.on.now .k-pin-in{animation:none}
+@keyframes k-pin-in{from{transform:translateY(-100%)}to{transform:none}}
 .k-pin-t{display:flex;align-items:center;gap:8px;min-width:0}
 .k-pin-t.r{flex-direction:row-reverse;text-align:right}
 .k-pin-t b{display:block;font-size:13px;font-weight:800;line-height:1.2}
 .k-pin-t em{display:block;font-style:normal;font-size:11px;line-height:1.2;color:var(--tx3)}
 .k-pin-t em .n{color:var(--num2)}
 .k-pin-s{font-size:26px;font-weight:700;line-height:1;white-space:nowrap}
-.k-pin-s.dec{font-size:21px}
+.k-pin-s.Tom{font-size:20px;font-weight:600;color:var(--tx3)}
 .k-pin .k-wb{position:absolute;left:0;right:0;bottom:0;border-radius:0;gap:0}
 
-/* ---------- RoleTag ---------- */
-.k-rt{display:inline-flex;align-items:center;flex:none;padding:3px 5px;border-radius:4px;font:700 11px/1 var(--f-ui);letter-spacing:.05em;white-space:nowrap}
-.k-rt.st{padding:3px 0;font-weight:700;color:var(--tx3)}
-.k-rt.ro{color:var(--doubt);box-shadow:inset 0 0 0 1px var(--doubt)}
-.k-rt.fr{color:var(--tx2);box-shadow:inset 0 0 0 1px var(--tx4)}
-.k-rt.db{background:var(--doubt);color:var(--base)}
-.k-rt.out{background:var(--loss);color:var(--base)}
+/* ---------- RoleTag: the app's one chip (.chip, 02-components.css) in its tones: FRINGE neutral, ROTATION and DOUBT
+   warn, OUT bad. STARTER, shown only where a row asks for it, is the quiet word without a chip ---------- */
+.k-rt.st{display:inline-flex;align-items:center;flex:none;height:18px;font:700 11px/1 var(--f-ui);letter-spacing:.05em;white-space:nowrap;color:var(--tx3)}
 
 /* ---------- FormChips: points in each of the last five gameweeks ---------- */
 .k-fc{display:inline-flex;gap:3px;flex:none}
@@ -724,9 +765,12 @@ div.k-mh-t{cursor:pointer}
 .k-e.g .bl{fill:var(--tx)} .k-e.g .pt{fill:var(--base)} .k-e.g .sm{fill:none;stroke:var(--base);stroke-width:1;stroke-linecap:round}
 .k-e.g + .k-e.g{margin-left:-3px} .k-e.g + .k-e.g .bl{stroke:var(--base);stroke-width:1.6}
 .k-e.a path{fill:var(--tx)}
-.k-e.cs path{fill:var(--win)}
-.k-e.hold path{fill:none;stroke:var(--win);stroke-width:1.5}
-.k-e.b path{fill:var(--tx)}
+/* the clean sheet and the bonus: short words in a 12 px box, solid like the ball (green once kept, outlined while it
+   holds, a light box for the bonus), dark figures on a fill */
+.k-et{display:inline-flex;align-items:center;justify-content:center;height:12px;padding:0 2px;border-radius:3px;font:700 11px/1 var(--f-num);font-style:normal;letter-spacing:.03em;white-space:nowrap}
+.k-et.cs{background:var(--win);color:var(--base)}
+.k-et.hold{box-shadow:inset 0 0 0 1px var(--win);color:var(--win)}
+.k-et.b{background:var(--tx2);color:var(--base)}
 .k-e.yc rect{fill:var(--doubt)} .k-e.rc rect{fill:var(--loss)}
 .k-ev em{margin:0 1px 0 -1px;font:700 11px/1 var(--f-num);font-style:normal;color:var(--tx)}
 
@@ -790,7 +834,10 @@ div.k-mh-t{cursor:pointer}
 .k-pg-c{font-size:17px;font-weight:800;line-height:1.2;text-align:center}
 
 /* ---------- Head to head rows: card, figure, the position spine, figure, card ---------- */
-.k-hh,.k-hh-h{--k-hh-w:58px;display:grid;grid-template-columns:minmax(0,1fr) 34px minmax(0,1fr);align-items:center;gap:0 4px;padding:0 var(--gutter)}
+/* the spine: in the XI it carries only the same-match link (the line's head names the position), so it is narrow and the
+   width goes to the two sides; on the bench it carries the sub order (GK, 1, 2, 3) */
+.k-hh,.k-hh-h{--k-hh-w:58px;--k-hh-sp:14px;display:grid;grid-template-columns:minmax(0,1fr) var(--k-hh-sp) minmax(0,1fr);align-items:center;gap:0 4px;padding:0 var(--gutter)}
+.k-hh.bn{--k-hh-sp:34px}
 .k-hh{padding-top:4px;padding-bottom:4px}
 .k-hh-s{display:flex;align-items:center;gap:4px;min-width:0;cursor:pointer}
 .k-hh-s.none{cursor:default}
@@ -798,9 +845,11 @@ div.k-mh-t{cursor:pointer}
 .k-hh-c .plate{width:100%!important}
 .k-hh-e{display:block;aspect-ratio:150/210;border-radius:7px;box-shadow:inset 0 0 0 1px var(--top)}
 .k-hh-i{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
-.k-hh-f{font-size:24px;font-weight:700;line-height:1;color:var(--tx)}
-.k-hh-f.Tom{font-size:21px;font-weight:500;color:var(--num2)}
+/* banked and live: white and bold; a projection: smaller, lighter, --tx3 (7:1 on the page in every palette), in the same
+   24 px line so the lines under the figures stay level across a row */
+.k-hh-f{display:block;font-size:24px;font-weight:700;line-height:24px;color:var(--tx)}
 .k-hh.bn .k-hh-f{font-size:21px;font-weight:600;color:var(--num2)}
+.k-hh-f.Tom,.k-hh.bn .k-hh-f.Tom{font-size:17px;font-weight:500;color:var(--tx3)}
 .k-hh-o{display:inline-flex;align-items:center;gap:4px;font-size:11px;line-height:1.2;color:var(--tx2);white-space:nowrap}
 .k-hh-o b{font-weight:700}
 .k-hh-t{display:inline-flex;align-items:center;gap:4px;min-height:12px;font-size:11px;line-height:1.1;color:var(--tx3);white-space:nowrap}
@@ -814,21 +863,30 @@ div.k-mh-t{cursor:pointer}
 .k-hh-h:first-child{margin-top:0;border-top:0}
 .k-hh-hs{display:flex;align-items:baseline;gap:4px;min-width:0}
 .k-hh-hn{flex:none;width:var(--k-hh-w);min-width:0;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap;color:var(--tx3)}
-.k-hh-hs b{flex:1;min-width:0;font-size:17px;font-weight:600;line-height:1;text-align:center;color:var(--num2)}
-.k-hh-hs b.lead{font-weight:700;color:var(--tx)}
+.k-hh-hs > b,.k-hh-hf{flex:1;min-width:0}
+.k-hh-hf{display:flex;align-items:baseline;justify-content:center;gap:3px;white-space:nowrap}
+.k-hh-hf b{font-size:17px;font-weight:600;line-height:1;color:var(--num2)}
+.k-hh-hf b.lead{font-weight:700;color:var(--tx)}
+/* a line's projected subtotal before kick-off, and the projections still to come after the points so far (live) */
+.k-hh-hf b.Tom{font-size:15px;font-weight:500;color:var(--tx3)} .k-hh-hf b.Tom.lead{font-weight:600;color:var(--num2)}
+.k-hh-hf em{font:500 13px/1 var(--f-num);font-style:normal;color:var(--tx3)}
 .k-hh-v{font-size:11px;font-weight:700;text-align:center;color:var(--tx3)}
 
 /* ---------- narrow phones ---------- */
 @media (max-width:374px){
-  .k-hh,.k-hh-h{--k-hh-w:56px;grid-template-columns:minmax(0,1fr) 32px minmax(0,1fr);gap:0 3px}
+  .k-hh,.k-hh-h{--k-hh-w:56px;gap:0 3px}
+  .k-hh.bn{--k-hh-sp:32px}
   .k-hh-s{gap:3px}
   .k-hh-hn{letter-spacing:.05em}
   .k-mr{padding:12px 10px}
+  .k-mr.cp{padding:7px 10px}
   .k-mr-s b{font-size:25px}
-  .k-mr-s b.dec{font-size:20px}
+  .k-mr-s b.Tom{font-size:19px}
+  .k-mr.cp .k-mr-s b{font-size:21px}
+  .k-mr.cp .k-mr-s b.Tom{font-size:18px}
   .k-mh{padding-left:12px;padding-right:12px}
   .k-mh-s b{font-size:40px}
-  .k-mh-s b.dec{font-size:28px}
+  .k-mh-s b.Tom{font-size:27px}
   .k-pp{padding-left:10px;padding-right:10px;gap:6px}
   .k-pp-m{grid-template-columns:34px 34px;gap:2px}
   .k-fc.sm i{width:18px}
@@ -840,7 +898,7 @@ div.k-mh-t{cursor:pointer}
 /* Matchday's own tokens: the one green pitch and the chip that sits on it */
 .md{
   --md-pitch-a:#1A4029; --md-pitch-b:#1D472D; --md-line:rgba(255,255,255,.2);
-  --md-chip:rgba(7,20,12,.84); --md-chip-tx:#E4EAE6; --md-chip-live:#7CF7B8; --md-shade:rgba(0,0,0,.4);
+  --md-chip:rgba(7,20,12,.84); --md-chip-tx:#E4EAE6; --md-chip-live:#7CF7B8; --md-chip-q:#9FB0A6; --md-shade:rgba(0,0,0,.4);
 }
 .md-end{height:8px}
 /* the demo's label is one short line on Matchday, so the first screen is the app's */
@@ -855,7 +913,13 @@ body[data-page="matchday"] .demo-tag span{display:none}
 .md-pick{display:flex;align-items:center;gap:10px;width:calc(100% - 2 * var(--gutter));margin:0 var(--gutter) 8px;padding:10px 14px;min-height:44px;border-radius:12px;background:var(--raised);font-size:13px;color:var(--tx2);text-align:left}
 .md-pick b{color:var(--tx)}
 .md-pick svg:last-child{margin-left:auto;color:var(--tx3)}
-.md-you{padding-top:2px}
+.md-you{position:relative;padding-top:2px}
+/* live: where you would finish if every score held, a small link in your card's foot, only when it is not where you are */
+.md-you.ft .k-mh{padding-bottom:34px}
+.md-ien{position:absolute;right:calc(var(--gutter) + 14px);bottom:11px;z-index:1;display:inline-flex;align-items:center;white-space:pre;font-size:12px;line-height:16px;color:var(--tx2)}
+.md-ien::after{content:'';position:absolute;inset:-12px -12px -10px}
+.md-ien b{font-size:15px;line-height:16px;color:var(--tx)}
+.md-ien svg{margin-left:3px;color:var(--tx3)}
 /* the Gameweek Show, one row under the matchups (Dec, 5 Dec 2026: "move Malcolm Tyre out of the way") */
 .md-shw{padding:12px var(--gutter) 0}
 .md-shw .md-show{margin:0}
@@ -870,10 +934,6 @@ body[data-page="matchday"] .demo-tag span{display:none}
 .md-pnt{display:flex;flex-direction:column;gap:2px}
 .md-pnt b{font-size:13px;font-weight:700;line-height:1.2;white-space:nowrap}
 .md-pnt .sub{display:flex;align-items:center;gap:4px;font-size:11px;white-space:nowrap}
-.md-ien{display:flex;align-items:center;gap:8px;margin:10px var(--gutter) 0;padding:0 12px 0 14px;min-height:44px;border-radius:12px;background:var(--card);border:1px solid var(--top);font-size:13px;color:var(--tx2)}
-.md-ien b{margin-left:auto;font-size:14px;color:var(--tx)}
-.md-ien b .n{font-size:17px}
-.md-ien svg{color:var(--tx3)}
 /* latest from the feed: one line each */
 .md-hl{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 16px;border-top:1px solid var(--hair);color:var(--tx);cursor:pointer}
 .md-hl:first-child{border-top:0}
@@ -882,7 +942,10 @@ body[data-page="matchday"] .demo-tag span{display:none}
 .md-hl-i{flex:none;display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--raised);color:var(--tx2)}
 
 /* ---------- Matchup: controls ---------- */
-.md-ctl{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:10px var(--gutter) 10px}
+/* the view switch sticks right under the pinned bar (56 px), so the view can change mid-scroll; solid, on the page's own
+   colour, with a rule under it while it is stuck (src/pages/matchday.js sets stuck with the bar) */
+.md-ctl{position:sticky;top:calc(56px + var(--safe-t));z-index:17;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px var(--gutter);background:var(--base)}
+.md-ctl.stuck{box-shadow:0 1px 0 var(--top)}
 .md-sides button{padding:0 10px}
 
 /* ---------- Matchup: the pitch, one XI ---------- */
@@ -909,18 +972,23 @@ body[data-page="matchday"] .demo-tag span{display:none}
 .md-ph{position:relative;width:100%;flex:none}
 .md-ph .plate{width:100%!important}
 .md-tk .fc{filter:drop-shadow(0 2px 6px var(--md-shade))}
-/* the chip under a card: a solid pill on the pitch. The opponent and the kick-off before his match (two short lines
-   when the row is tight), the minute or FT with the event marks after, or the exception that matters more */
-.md-sl{display:inline-flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:0 4px;max-width:calc(100% + 2px);margin:2px -1px 0;padding:2px 5px;border-radius:9px;background:var(--md-chip);color:var(--md-chip-tx);font-size:11px;font-weight:600;line-height:1.2;text-align:center}
-.md-sl b{font-weight:800;white-space:nowrap}
-.md-sl{flex-direction:column}
-.md-sl-o{display:inline-flex;align-items:center;gap:4px;white-space:nowrap}
+/* the chip under a card: a solid pill on the pitch, one line and one height in every state (Dec, 5 Dec 2026): the
+   opponent's badge and code with a quiet h or a, the green minute while he is on, "not on" or "off" (quiet); the event
+   marks on their own line under it (md-ev), in every card of a row once one has any, so a row stays level */
+.md-sl{display:inline-flex;align-items:center;justify-content:center;gap:3px;height:20px;max-width:calc(100% + 4px);margin:2px -2px 0;padding:0 5px;border-radius:10px;background:var(--md-chip);color:var(--md-chip-tx);font-size:11px;font-weight:600;line-height:1;text-align:center;white-space:nowrap}
+.md-sl b{font-weight:800}
+.md-sl-o,.md-sl-t{display:inline-flex;align-items:center;gap:3px}
 .md-sl-o .sk-cb{flex:none}
-.md-sl-t{display:inline-flex;align-items:center;gap:0 4px;white-space:nowrap}
+.md-sl i{font-style:normal;font-weight:500;color:var(--md-chip-q)}
+.md-sl-t b.n{font-size:13px;font-weight:700}
 .md-sl.lv .md-sl-t b{color:var(--md-chip-live)}
-.md-sl > span{white-space:nowrap}
 .md-sl.lv .md-sl-o b{color:var(--md-chip-tx)}
-.md-sl .k-ev{margin-left:1px}
+/* five across, the chips keep apart: a tighter pill */
+.md-row.n5 .md-sl{max-width:calc(100% + 2px);margin:2px -1px 0;padding:0 4px;gap:2px}
+.md-row.n5 .md-sl-o,.md-row.n5 .md-sl-t{gap:2px}
+.md-row.n5 .md-sl-t b.n{font-size:12px}
+.md-ev{display:flex;align-items:center;justify-content:center;height:16px;margin-top:3px}
+.md-ev .k-ev{height:16px;padding:0 4px;border-radius:8px;background:var(--md-chip)}
 .md-sl.ex{font-weight:800;font-stretch:84%;letter-spacing:.03em}
 .md-sl.ex.out{background:var(--loss);color:var(--base)}
 .md-sl.ex.db{background:var(--doubt);color:var(--base)}
@@ -993,16 +1061,19 @@ body[data-page="matchday"] .demo-tag span{display:none}
 .md-mv{display:inline-flex;align-items:center;gap:1px;font:700 12px/1 var(--f-num);color:var(--tx4)}
 .md-mv.up{color:var(--win)} .md-mv.dn{color:var(--loss)} .md-mv.dn svg{transform:rotate(180deg)}
 /* Premier League fixtures */
-.md-all{min-height:40px;padding:0 0 0 12px;font-size:13px;font-weight:700;color:var(--tx)}
+.md-pls button{padding:0 12px}
 .md-day{padding:10px 16px 4px;font-size:12px;font-weight:700;color:var(--tx3)}
 .md-pr{border-top:1px solid var(--hair)}
 .md-pl .md-pr:first-child{border-top:0}
 .md-pr.open > .k-fx > svg{transform:rotate(90deg)}
-.md-plms{display:flex;justify-content:space-between;gap:12px;padding:0 16px 10px;margin-top:-2px}
-.md-plm{display:flex;align-items:flex-start;gap:5px;min-width:0;font-size:12px;line-height:1.35;color:var(--tx2)}
-.md-plm .cr{margin-top:1px}
-.md-plm b{color:var(--tx)}
-.md-plm.op{flex-direction:row-reverse;margin-left:auto;text-align:right}
+/* the league players in a fixture, split by manager and not by club (the review of 5 Dec 2026: a Liverpool player sat
+   under Chelsea): a band of its own under the fixture, yours on the left and your opponent's on the right of a rule,
+   each group led by its manager's crest */
+.md-plms{display:grid;grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr);gap:0 10px;padding:6px 16px 7px;background:var(--bar);border-top:1px solid var(--hair)}
+.md-pld{background:var(--top)}
+.md-plm{display:flex;align-items:flex-start;gap:6px;min-width:0;font-size:12px;font-weight:600;line-height:16px;color:var(--tx2)}
+.md-plm .cr{flex:none}
+.md-plm b{font:700 14px/16px var(--f-num);color:var(--tx)}
 .md-plx{padding-bottom:6px;background:var(--bar)}
 .md-plx .k-pr{padding-top:6px;padding-bottom:6px;min-height:48px}
 
@@ -1043,11 +1114,6 @@ body[data-page="matchday"] .demo-tag span{display:none}
 @keyframes tmw{from{opacity:.35}to{opacity:1}}
 .tm-formrow{position:relative;z-index:1;display:flex;align-items:center;gap:6px 6px;padding:12px 16px 18px;flex-wrap:wrap}
 .tm-formrow .k{color:var(--tc-soft);margin-right:6px}
-.tm-fms{display:inline-flex;gap:6px}
-.tm-fms .fm{width:24px;height:24px;font-size:12px}
-.tm-fms .fm.w.last{box-shadow:0 0 0 2px var(--base),0 0 0 3.5px var(--win)}
-.tm-fms .fm.d.last{box-shadow:0 0 0 2px var(--base),0 0 0 3.5px var(--tx3)}
-.tm-fms .fm.l.last{box-shadow:0 0 0 2px var(--base),0 0 0 3.5px var(--loss)}
 .tm-lastres{margin-left:auto;font-size:12px;color:var(--tc-soft);text-align:right}
 .tm-lastres.first{margin-left:0;text-align:left}
 
@@ -1059,42 +1125,24 @@ body[data-page="matchday"] .demo-tag span{display:none}
 .tm-jw{display:flex;flex-direction:column;min-width:0}
 .tm-jw b{font-size:13px}
 .tm-jw .sub{font-size:11px}
-.tm-count{margin-left:auto;flex:none;font-size:12px;font-weight:700;letter-spacing:.04em;padding:5px 8px;border-radius:6px;background:var(--top);color:var(--tx);white-space:nowrap}
+.tm-count{margin-left:auto}   /* the count is the app's one chip, neutral */
 .tm-td{display:flex;gap:12px;padding:14px;border-top:1px solid var(--hair);align-items:flex-start}
 .tm-td p{margin:0;font-size:14px;line-height:1.42;color:var(--tx)}
 .tm-td p b{font-weight:700}
 .tm-tdb{flex:1;min-width:0}
 .tm-tda{display:inline-flex;align-items:center;margin:0 0 -6px;min-height:40px;font-size:13px;font-weight:700}
 .tm-tdf{position:relative;flex:0 0 66px;display:inline-flex;justify-content:center;padding-bottom:4px}
-.tm-fchip{position:absolute;left:50%;bottom:-3px;transform:translateX(-50%);font-size:11px;box-shadow:0 0 0 2px var(--card)}
+.tm-fchip{position:absolute;left:50%;bottom:-3px;transform:translateX(-50%);--chip-under:var(--card);box-shadow:0 0 0 2px var(--card)}   /* the chip over a face: its tint on a solid card, so the photo never shows through the words */
 .tm-tds{display:inline-flex;flex:0 0 66px;justify-content:center;margin-top:4px}
 .tm-tds .fc-i{margin-left:-12px;box-shadow:0 0 0 2px var(--card)}
 .tm-tds .fc-i:first-child{margin-left:0}
 .tm-todo .foot a{display:inline-block;padding:13px 0;margin:-13px 0;font-weight:700;white-space:nowrap}
 
 /* ---------- This gameweek ---------- */
-.tm-gw{position:relative}
-.tm-gwin{position:relative;padding:14px}
-.tm-gwt{display:flex;align-items:center;gap:8px;min-height:18px}
-.tm-gwt .wide{font-size:11px;letter-spacing:.1em;color:var(--tx2);min-width:0}
-.tm-gwt .sub{margin-left:auto;white-space:nowrap;flex:none}
-.tm-gwr{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;margin-top:12px}
-.tm-side{display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;color:var(--tx);text-align:center}
-.tm-side .cr{margin-bottom:3px}
-.tm-side b{display:block;max-width:100%;font-size:14px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tm-side .sub{white-space:nowrap}
-.tm-side.them{min-height:44px}
-.tm-lab{display:inline-flex;align-items:center;gap:5px}
-.tm-lab .live-dot i{margin:0}
-.tm-score{font-size:38px;font-weight:700;line-height:1;white-space:nowrap;letter-spacing:-.01em}
-.tm-score span{color:var(--tx4);padding:0 5px}
-.tm-wl{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:15px;font-weight:700}
-.tm-wl .wbar{flex:1;height:6px;border-radius:3px}
-.tm-wlc{text-align:center;margin-top:6px}
-.tm-res{display:flex;align-items:center;gap:8px;margin-top:14px;font-size:14px;font-weight:600;flex-wrap:wrap}
-.tm-res .sub{margin-left:auto}
-.tm-xi{position:relative;display:flex;align-items:center;gap:10px;padding:11px 14px;min-height:52px;border-top:1px solid var(--hair);background:rgba(255,255,255,.025);color:var(--tx)}
-.tm-xi:active{background:rgba(255,255,255,.05)}
+/* this gameweek: the kit's matchup card (src/matchcard.js), then your XI's faces as the way to the Lineup */
+.tm-gw .tm-xi{margin-top:8px}
+.tm-xi{position:relative;display:flex;align-items:center;gap:10px;padding:11px 14px;min-height:52px;color:var(--tx)}
+.tm-xi:active{background:var(--raised)}
 .tm-xif{display:flex;align-items:center;min-width:0}
 .tm-xif .fc-i{margin-left:-7px;outline:2px solid var(--card)}
 .tm-xif .fc-i:first-child{margin-left:0}
@@ -1180,9 +1228,9 @@ body[data-page="matchday"] .demo-tag span{display:none}
 .tm-sc{display:flex;align-items:center;gap:8px;margin-top:5px;flex-wrap:wrap}
 .tm-nf{display:inline-flex;align-items:center;gap:5px}
 .tm-nf .sub{font-size:11px}
-.tm-ovr{flex:none;min-width:42px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:5px 6px 4px;border-radius:8px;background:var(--raised);align-self:flex-start}
-.tm-ovr b{font-size:15px;line-height:1;font-weight:700;color:var(--tx)}
-.tm-ovr .k{font:800 11px/1 var(--f-ui);letter-spacing:.04em;color:var(--tx2);white-space:nowrap}
+.tm-ovr{flex:none;min-width:42px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0 0;align-self:flex-start}
+.tm-ovr b{font-size:15px;line-height:1;font-weight:600;color:var(--num2)}
+.tm-ovr .k{font:700 11px/1 var(--f-ui);letter-spacing:.04em;color:var(--tx3);white-space:nowrap}
 .tm-ovr .k i{font-style:normal}
 .tm-spt{flex:none;min-width:48px;display:flex;flex-direction:column;align-items:flex-end;gap:3px;padding-top:2px}
 .tm-spt b{font-size:22px;line-height:1;font-weight:700}
@@ -1236,10 +1284,8 @@ body[data-page="matchday"] .demo-tag span{display:none}
 .tm-txm .sub{line-height:1.3}
 .tm-txio{flex:none;max-width:48%;display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:13px;font-weight:600}
 .tm-txio span{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.tm-txio i{display:inline-block;font:800 11px/1 var(--f-ui);font-style:normal;letter-spacing:.06em;padding:3px 4px;border-radius:4px;margin-right:6px;vertical-align:1px}
-.tm-txio .in i{background:var(--win-bg);color:var(--win)}
+.tm-txio .chip{margin-right:6px}
 .tm-txio .out{color:var(--tx3)}
-.tm-txio .out i{background:var(--loss-bg);color:var(--loss)}
 
 /* ---------- Fixtures ---------- */
 .tm-grid{padding-top:4px}
@@ -1274,7 +1320,7 @@ body[data-page="matchday"] .demo-tag span{display:none}
 .tm-tiles .cm{line-height:1.3}
 .tm-rl .row{width:100%;text-align:left;gap:10px;padding:10px 12px;min-height:54px}
 .tm-rg{width:34px;flex:none;font-size:13px;font-weight:700;color:var(--tx3)}
-.tm .fm.lv{width:auto;padding:0 5px;font-size:11px;letter-spacing:.04em;background:var(--live)}
+.tm-rk{flex:none;display:flex;align-items:center;min-width:40px}   /* the result's circle, or the LIVE chip, in one slot: the scores line up */
 .tm-rs{flex:none;min-width:54px;font-size:18px;font-weight:700}
 .tm-rs i{font-style:normal;color:var(--tx4);padding:0 2px}
 .tm-ro{flex:1;min-width:0;display:flex;flex-direction:column;gap:1px}
@@ -1366,9 +1412,6 @@ body[data-page="matchday"] .demo-tag span{display:none}
   .tm-idt h1{font-size:26px}
   .tm-stt b{font-size:22px}
   .tm-stt>span{font-size:11px}
-  .tm-score{font-size:31px}
-  .tm-score span{padding:0 3px}
-  .tm-side .cr svg{width:34px;height:auto}
   .tm-xi{gap:8px;padding:11px 12px}
   .tm-xif .fc-i{width:22px!important;height:22px!important;margin-left:-9px}
   .tm-xil{font-size:12px}
@@ -1383,7 +1426,6 @@ body[data-page="matchday"] .demo-tag span{display:none}
   .tm-star{gap:12px}
   .tm-starc{width:96px}
 }
-.tm-fms .fm.prov{background-image:repeating-linear-gradient(135deg,rgba(255,255,255,.22) 0 3px,rgba(255,255,255,0) 3px 6px)}
 
 /* quiet numbers (DESIGN.md: 7:1): the slot and bench labels, the gameweek of a row, the chart's axis and columns */
 .tm-lslot,.tm-bl.n,.tm-rg.n,.tm-xax.n,.tm-xg.n,.tm-gh .n,.tm-nmg.n{color:var(--num2)}
@@ -1411,10 +1453,8 @@ body[data-page="matchday"] .demo-tag span{display:none}
 .lgx .k{display:block}
 .lg-more{display:inline-flex;align-items:center;gap:2px;min-height:40px;font-size:13px;font-weight:700;color:var(--b300);white-space:nowrap}
 .lg-more svg{flex:none}
-.lg-tag{display:inline-flex;align-items:center;gap:5px;margin-top:6px;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;padding:3px 7px;border-radius:5px;background:var(--top);color:var(--tx2)}
-.lg-tag.live{background:var(--live-bg);color:var(--live)}
+.lg-tag{margin-top:6px}   /* the app's one chip: Provisional neutral, Live green */
 .lg-tag.live i{width:6px;height:6px;border-radius:50%;background:var(--live);animation:pulse 1.6s infinite}
-.lg-tag.prov{background:var(--raised);color:var(--p100)}
 
 /* the three overview blocks share one big card */
 .lg-hero{position:relative;margin:0 var(--gutter) 18px;border-radius:var(--r-xl);overflow:hidden;background:var(--card);border:1px solid var(--line);box-shadow:var(--sh-2)}
@@ -1450,7 +1490,6 @@ body[data-page="matchday"] .demo-tag span{display:none}
 .lg-tr .tn{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:14px;font-weight:800;line-height:1.2;overflow-wrap:anywhere}
 .lg-tr .l2{display:flex;align-items:center;flex-wrap:wrap;column-gap:5px;row-gap:3px;margin-top:4px;font-size:11px;color:var(--tx3);white-space:nowrap}
 .lg-tr .l2 .me{color:var(--you);font-weight:800}
-.fdots i.e{background:none;box-shadow:inset 0 0 0 1px var(--line)}
 .lg-tr .rec,.lg-tr .pf{font-size:15px;font-weight:600;line-height:1;color:var(--tx2);text-align:center;white-space:nowrap}
 .lg-tr .pts{font-size:24px;font-weight:700;line-height:1;text-align:center}
 .lg-tr .tc{display:flex;flex-direction:column;gap:5px;align-items:flex-end}
@@ -1567,6 +1606,9 @@ body[data-page="matchday"] .demo-tag span{display:none}
 .lg-pool-more{display:flex;justify-content:flex-end;padding:0 14px 4px;border-top:1px solid rgba(255,210,63,.12)}
 .lg-pool-more .lg-more{white-space:normal;text-align:right}
 
+/* a 360 px phone: the form strip under the first name on every row, so the rows stay even (beside it, a first name
+   longer than "Sam" pushed it to a line of its own on that row alone) */
+@media (max-width:374px){.lg-tr .l2 .k-fs{flex-basis:100%}}
 /* narrow phones: the table keeps every column, names may take two lines */
 @media (max-width:359px){
   .lg-th,.lg-tr{grid-template-columns:20px 30px minmax(0,1fr) 34px 28px 24px 32px;gap:4px;padding-left:8px;padding-right:8px}
@@ -1776,6 +1818,7 @@ body[data-page="matchday"] .demo-tag span{display:none}
 .lg-chart .on{fill:none;stroke-width:2.2;stroke-linejoin:round;stroke-linecap:round}
 .lg-chart .dot{stroke:var(--card);stroke-width:2}
 .lg-chart .lvd{fill:var(--card);stroke-width:2}
+.lg-chart .on.lvs{stroke-dasharray:3 4;opacity:.6}   /* the live week's step: not yet a result */
 .lg-chart .ld{fill:none;stroke:var(--tx4);stroke-width:1}
 .lg-chart .el{font:700 11px var(--f-ui);fill:var(--tx2)}
 .lg-chart .cx{stroke:var(--tx3);stroke-width:1;opacity:0}
@@ -1935,9 +1978,7 @@ body[data-page="matchday"] .demo-tag span{display:none}
 .lg-mv .side .who{min-width:96px}
 .lg-mv .in,.lg-mv .out{display:block;min-width:0}
 .lg-mv .side .in{flex:1 1 140px}
-.lg-mv .in > i,.lg-mv .out > i{display:inline-block;font:800 11px/1 var(--f-ui);font-style:normal;letter-spacing:.06em;padding:3px 4px;border-radius:4px;margin-right:6px;vertical-align:1px}
-.lg-mv .in > i{background:var(--win-bg);color:var(--win)}
-.lg-mv .out > i{background:var(--loss-bg);color:var(--loss)}
+.lg-mv .in > .chip,.lg-mv .out > .chip{margin-right:6px}
 .lg-mv .pn{color:var(--tx);overflow-wrap:normal;word-break:keep-all}
 .lg-mv .pn[data-open]{cursor:pointer}
 .lg-mv .out .pn,.lg-mv.no .pn{color:var(--tx3)}
@@ -3121,11 +3162,8 @@ html.gs-on{overflow:hidden}
 .sk-pc.p1{background:var(--loss);color:var(--base)}
 .sk-pc.z{background:transparent;color:var(--tx4);box-shadow:inset 0 0 0 1.5px var(--line)}
 .sk-pc.lv{background:var(--live-bg);color:var(--live);box-shadow:inset 0 0 0 1.5px var(--live)}
-.sk-res{display:inline-flex;align-items:center;gap:3px;font:700 12px/1 var(--f-num);padding:3px 6px;border-radius:4px;white-space:nowrap;letter-spacing:.02em}
-.sk-res.w{background:var(--win-bg);color:#5FE09A}
-.sk-res.l{background:var(--loss-bg);color:#FF8A8D}
-.sk-res.d{background:var(--top);color:var(--tx2)}
-.sk-res.lv{background:var(--live-bg);color:var(--live)}
+.sk-res{display:inline-flex;align-items:center;gap:5px;white-space:nowrap}
+.sk-res > b{font:700 14px/1 var(--f-num);color:var(--tx)}
 .sk-tabs{padding-top:16px}
 .sheet .sk-tabs{top:0}
 .sk-note{margin:10px 16px 0;font-size:12px;line-height:1.45;color:var(--tx3)}
@@ -3184,7 +3222,7 @@ html.gs-on{overflow:hidden}
 .ps-ban{display:flex;align-items:center;gap:10px;margin:14px var(--gutter) 0;padding:11px 12px;border-radius:12px}
 .ps-ban.doubt{background:var(--doubt-bg);border:1px solid color-mix(in oklab,var(--doubt) 32%,var(--doubt-bg))}
 .ps-ban.out{background:var(--loss-bg);border:1px solid color-mix(in oklab,var(--loss) 32%,var(--loss-bg))}
-.ps-ban .chip{font-size:12px;padding:4px 8px;flex:none}
+.ps-ban .chip{--chip-under:var(--base)}   /* the app's one chip, on a dark base so it reads against the banner's own tint */
 .ps-ban .tx{font-size:14px;line-height:1.35;color:#FFE7B0;min-width:0}
 .ps-ban.out .tx{color:#FFD0D2}
 .ps-ban .tx b{color:#fff}
@@ -3372,28 +3410,10 @@ html.gs-on{overflow:hidden}
 .ms-wait{color:rgba(255,255,255,.5)}
 .ms-form{position:relative;display:flex;align-items:center;gap:6px;padding:12px 16px 4px;flex-wrap:wrap}
 .ms-form .k{margin-right:4px;color:rgba(255,255,255,.72)}
-.ms-form .fm.w.last{box-shadow:0 0 0 2px var(--base),0 0 0 3.5px var(--win)}
-.ms-form .fm.l.last{box-shadow:0 0 0 2px var(--base),0 0 0 3.5px var(--loss)}
-.ms-form .fm.d.last{box-shadow:0 0 0 2px var(--base),0 0 0 3.5px var(--tx3)}
 .ms-last{margin-left:auto;color:rgba(255,255,255,.72);white-space:nowrap}
 
-/* next match */
-.ms-nx.tap{cursor:pointer}
-.ms-nxk{display:flex;align-items:center;padding:12px 14px 0}
-.ms-nxk .more{margin-left:auto;font-size:13px;font-weight:600;color:var(--b300)}
-.ms-nxr{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:6px;padding:14px 10px 12px}
-.ms-tm{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;text-align:center}
-.ms-tm b{font-size:14px;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.ms-tm .sub{font-size:11px;white-space:nowrap}
-.ms-op{display:flex;min-height:40px;align-items:center}
-.ms-mid{display:flex;flex-direction:column;align-items:center;gap:6px}
-.ms-sc{display:flex;align-items:center;gap:6px}
-.ms-sc b{font-size:34px;line-height:1}
-.ms-sc i{font:700 28px/1 var(--f-num);font-style:normal;color:var(--tx4)}
-.ms-wb{padding:0 14px 14px}
-.ms-wbl{display:flex;align-items:center;justify-content:space-between;margin-top:6px}
-.ms-wbl b{font-size:16px}
-.ms-wbl .sub{font-size:11px}
+/* this gameweek's matchup: the kit's card (src/matchcard.js), full width like the sheet's other cards */
+.ms-nx .k-mh{margin:0 var(--gutter)}
 
 /* lineup on their pitch */
 .ms-pitch{position:relative;padding:14px 8px 12px;display:flex;flex-direction:column;gap:10px;
@@ -3504,9 +3524,6 @@ html.gs-on{overflow:hidden}
 .ms-tx .gw{width:34px;flex:none;font-size:12px}
 .ms-mv{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
 .ms-mv span{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:600;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
-.ms-mv i{font-style:normal;font:800 11px/1 var(--f-ui);letter-spacing:.06em;padding:2px 4px;border-radius:3px;flex:none}
-.ms-mv .in i{background:var(--win-bg);color:var(--win)}
-.ms-mv .out i{background:var(--loss-bg);color:var(--loss)}
 .ms-mv .out{color:var(--tx3)}
 .ms-tr{display:flex;flex-direction:column;align-items:flex-end;gap:2px;text-align:right;flex:none;max-width:42%}
 .ms-tr b{font-size:12px;font-weight:600}
@@ -3520,7 +3537,6 @@ html.gs-on{overflow:hidden}
   .ms-r.hd{letter-spacing:.04em}
   .ms-lk{grid-template-columns:96px minmax(0,1fr);gap:10px;padding:14px 12px}
   .ms-last{margin-left:0;width:100%}
-  .ms-sc b{font-size:28px}
 }
 
 /* ---------- club identity ---------- */
