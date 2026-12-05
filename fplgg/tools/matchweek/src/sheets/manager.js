@@ -4,6 +4,8 @@ import * as UI from '../ui.js';
 import * as K from './kit.js';
 import { allTime, managerOf, nameOf, f1, f2, pct } from '../alltime.js';
 import { mark } from '../pages/league/alltime.js';
+import { formStrip } from '../kit.js';   /* the one form indicator (the consistency pass, 5 Dec 2026) */
+import { matchCard } from '../matchcard.js';   /* the one matchup card, as Home and My team draw it */
 
 const esc = UI.esc;
 const gwFx = g => (D.fx || []).filter(f => num(f.GW) === g);
@@ -27,8 +29,6 @@ function resultsFull(team) {
   const agg = (K.luck()[team] || { gws: {} }).gws || {};
   return results(team).map(r => Object.assign({}, r, { pos: posAt(r.g)[team], xp: agg[r.g] ? agg[r.g].x : null }));
 }
-/* you are always the blue one, your opponent grey; a game without you reads light grey v dim grey */
-function sides(team, opp) { const me = UI.you(); return team === me ? ['var(--bar-you)', 'var(--bar-them)'] : opp === me ? ['var(--bar-them)', 'var(--bar-you)'] : ['var(--bar-hi)', 'var(--bar-lo)']; }   /* the win bar tokens of 01-tokens.css: today's blue and greys, a palette's own */
 const shortName = t => UI.short(t);
 function titleTxt(team) {
   if (!K.titleReady()) return UI.waitN();
@@ -38,9 +38,8 @@ function titleTxt(team) {
 
 /* ---------- header ---------- */
 function formChips(team) {
-  const done = results(team).filter(r => !r.live || D.provOver).slice(-5);
-  if (!done.length) return '';
-  return done.map((r, i) => '<span class="fm ' + r.res.toLowerCase() + (i === done.length - 1 ? ' last' : '') + '" title="GW' + r.g + ': ' + r.my + '-' + r.their + '">' + r.res + '</span>').join('');
+  const done = results(team).filter(r => !r.live || D.provOver);
+  return done.length ? formStrip(team, { pos: false }) : '';
 }
 function lastLine(team) {
   const rs = results(team), r = rs[rs.length - 1];
@@ -74,37 +73,11 @@ function header(team) {
 }
 
 /* ---------- overview ---------- */
+/* this gameweek's matchup, or his next once his week is over: the kit's matchup card, as Home and My team draw it */
 function nextMatchCard(team) {
   const f = nextFixture(team);
   if (!f) return UI.sh('Next match') + UI.empty('Season finished', 'No more fixtures for ' + team + '.');
-  const g = num(f.GW), home = f.Home === team, opp = home ? f.Away : f.Home, nm = derbyName(f.Home, f.Away);
-  const [cA, cB] = sides(team, opp), dl = gwDeadline(g), ko = dl ? UI.day(dl) : '';
-  let mid, bar = '', cap = '';
-  if (g === D.gw) {
-    const m = mxScore(f), locked = UI.week().mode === 'locked';
-    if (locked) { m.st = 'pred'; m.nums = [K.f1(teamProj(f.Home)), K.f1(teamProj(f.Away))]; }
-    const mine = home ? m.nums[0] : m.nums[1], theirs = home ? m.nums[1] : m.nums[0];
-    const st = m.st === 'live' ? '<span class="live-dot"><i></i>LIVE</span>' : m.st === 'ft' ? '<span class="state ft">FULL TIME</span>' : m.st === 'prov' ? '<span class="state ft">PROVISIONAL</span>' : '<span class="k">' + (locked ? 'Locked' : 'Predicted') + '</span>';
-    mid = '<div class="ms-sc"><b class="n" style="color:' + cA + '">' + mine + '</b><i>-</i><b class="n" style="color:' + cB + '">' + theirs + '</b></div>' + st;
-    if (m.st === 'live' && D.hasEP) cap = 'Projected final ' + K.f1(home ? teamProj(f.Home) : teamProj(f.Away)) + '-' + K.f1(home ? teamProj(f.Away) : teamProj(f.Home));
-  } else {
-    mid = '<div class="ms-sc"><b class="n" style="color:' + cA + '">' + K.f1(hpTeam(team, g)) + '</b><i>-</i><b class="n" style="color:' + cB + '">' + K.f1(hpTeam(opp, g)) + '</b></div><span class="k">Projected</span>';
-  }
-  if (!mscore(f).done && !D.provOver) {
-    const w = mpxWinPct(hpWin(f)), a = home ? w.h : w.a, b = home ? w.a : w.h;
-    bar = '<div class="ms-wb">' + UI.wbar(a / 100, w.d / 100, b / 100, cA, cB) + '<div class="ms-wbl"><b class="n" style="color:' + cA + '">' + a + '%</b><span class="sub">win chance · draw ' + w.d + '%</span><b class="n" style="color:' + cB + '">' + b + '%</b></div></div>';
-  }
-  K.memo('h2h', () => { if (typeof buildH2H === 'function') buildH2H(); return 1; });
-  const os = K.standOf(opp), sr = series(f.Home, f.Away);
-  const i = gwFx(g).indexOf(f);
-  const go = g === D.gw && i >= 0 ? ' data-go="#/matchday/matchup/' + i + '" role="link" tabindex="0"' : '';
-  return UI.sh(g === D.gw ? 'This week' : 'Next match', { aside: nm ? esc(nm) : '' })
-    + '<div class="card ms-nx' + (go ? ' tap' : '') + '"' + go + '>'
-    + '<div class="ms-nxk"><span class="k">Gameweek ' + g + (ko ? ' · ' + esc(ko) : '') + '</span>' + (go ? '<span class="more">Matchup ›</span>' : '') + '</div>'
-    + '<div class="ms-nxr"><div class="ms-tm">' + UI.crest(team, 40) + '<b>' + esc(shortName(team)) + '</b><span class="sub">' + (home ? 'home' : 'away') + '</span></div>'
-    + '<div class="ms-mid">' + mid + '</div>'
-    + '<div class="ms-tm"><button type="button" class="ms-op" data-open="manager:' + esc(opp) + '" aria-label="' + esc(opp) + '">' + UI.crest(opp, 40) + '</button><b>' + esc(shortName(opp)) + '</b><span class="sub">' + (os.has ? K.ord(os.pos) + ' · ' + os.pts + ' pts' : esc(K.nameOf(opp))) + '</span></div></div>'
-    + bar + (cap || sr ? '<div class="foot">' + [cap, sr].filter(Boolean).map(esc).join(' · ') + '</div>' : '') + '</div>';
+  return UI.sh(num(f.GW) === D.gw ? 'This gameweek' : 'Next match') + '<div class="ms-nx">' + matchCard(f) + '</div>';
 }
 function lineup(team) {
   const as = autoSubs(team, true), xi = as.xi;
@@ -256,12 +229,14 @@ function seasonRows(team) {
   return UI.sh('Season numbers', { aside: span }) + '<div class="card">' + rows.join('') + '</div>';
 }
 function moves(team) {
-  const tx = (D.tx || []).filter(t => t.Team === team).slice().sort((a, b) => String(b['When (UTC)'] || '').localeCompare(String(a['When (UTC)'] || '')) || num(b.GW) - num(a.GW)).slice(0, 8);
+  /* newest first by gameweek, then the time (a row without a time sorted ahead of last week's: GW3 led the list) */
+  const tx = (D.tx || []).filter(t => t.Team === team).slice().sort((a, b) => num(b.GW) - num(a.GW) || String(b['When (UTC)'] || '').localeCompare(String(a['When (UTC)'] || ''))).slice(0, 8);
   if (!tx.length) return UI.sh('Recent moves') + UI.empty('No moves yet', 'Waivers and free-agent signings show here.');
   return UI.sh('Recent moves') + '<div class="card">' + tx.map(t => {
     const ok = /accept|success/i.test(t.Result || ''), pend = /pending/i.test(t.Result || '');
-    return '<div class="row ms-tx' + (ok || pend ? '' : ' dim') + '"><span class="gw sub">' + (t.GW ? 'GW' + num(t.GW) : '') + '</span><div class="ms-mv"><span class="in"><i>IN</i>' + esc(t.In || '-') + '</span><span class="out"><i>OUT</i>' + esc(t.Out || '-') + '</span></div>'
-      + '<span class="ms-tr"><b>' + esc(t.Type || '') + '</b><span class="sub">' + esc(t.Result || '') + '</span></span></div>';
+    /* the result only when it is news: an accepted move is the normal case and says nothing (the consistency pass) */
+    return '<div class="row ms-tx' + (ok || pend ? '' : ' dim') + '"><span class="gw sub">' + (t.GW ? 'GW' + num(t.GW) : '') + '</span><div class="ms-mv"><span class="in"><i class="chip good">IN</i>' + esc(t.In || '-') + '</span><span class="out"><i class="chip bad">OUT</i>' + esc(t.Out || '-') + '</span></div>'
+      + '<span class="ms-tr"><b>' + esc(t.Type || '') + '</b>' + (ok ? '' : '<span class="sub">' + esc(t.Result || '') + '</span>') + '</span></div>';
   }).join('') + '</div>';
 }
 
