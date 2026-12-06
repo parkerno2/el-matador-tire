@@ -6,7 +6,7 @@ The 8-manager FPL Draft league app (league 45380), and the product it is becomin
 |---|---|---|
 | The league app | https://parkerno2.github.io/el-matador-tire/ (the six root files, built by a workflow) | `fplgg/tools/matchweek/README.md` |
 | Its source | `fplgg/tools/matchweek/` (`src/`, `league.json`, the engine `core.gen.js`) | the same README |
-| The backend | `Code.gs` (Apps Script on the league's Google Sheet: data refresh, logins, social, the feed writer, the Gameweek Show, the articles, the self-update) | its header's CHANGELOG, `fplgg/tools/matchweek/docs/ARTICLES.md` |
+| The backend | `Code.gs` (Apps Script on the league's Google Sheet: data refresh, logins, the Gameweek Show, the articles, the self-update; the feed writer and the social log until v3.36) | its header's CHANGELOG, `fplgg/tools/matchweek/docs/ARTICLES.md` |
 | matchweek.gg | `site/` (the landing page, the setup wizard, the status page, the demo league, legal pages, the Worker) | `site/README.md`, `fplgg/tools/demo/README.md` |
 | The cloud jobs | `fplgg/tools/monitor/`, `fplgg/tools/factsbot/`, `fplgg/tools/parity/`, `.github/workflows/` | `fplgg/tools/factsbot/README.md`, `fplgg/tools/parity/README.md` |
 | The Supabase project | `supabase/` (the five edge functions, the schema, repairs, backups; deployed from `main` by `.github/workflows/supabase.yml`) | `supabase/README.md`, `fplgg/tools/matchweek/docs/SUPABASE.md` |
