@@ -299,9 +299,48 @@ function houseOvr(p){
   for(let i=1;i<C.length;i++)if(r<=C[i][0]){const x0=C[i-1][0],y0=C[i-1][1],x1=C[i][0],y1=C[i][1];return Math.round(y0+(y1-y0)*(r-x0)/(x1-x0))}
   return 62;
 }
-function ovrOf(p){
+function baseOvr(p){ // the rating before ICT: the FC27-based OVR (Rosters, Code.gs) where the league keeps it ('ea'), else the house rating
   if(!HOUSE&&p.OVR!==''&&p.OVR!==undefined&&p.OVR!==null&&p.OVR!=0)return Math.round(num(p.OVR));
   return houseOvr(p);
+}
+/* the card rating tied to ICT (Parker, 6 Dec 2026: "the ratings could probably be closer tied to ICT ... we should scale
+   it proportionally"). His season ICT index (the Players tab) is placed among his position's players with ICT_MIN
+   minutes or more, and the place is read off the same players' base ratings (quantile mapping: the best ICT of the
+   position takes the best base rating, the k-th the k-th, ties at their middle), so the ICT rating sits on the base's
+   own scale and the tiers keep their meaning. The card blends the two, ICT_W of the base and the rest the ICT rating,
+   the ICT share growing in step with his minutes up to ICT_FULL (a few games of ICT move a card little). The card is the
+   base alone under ICT_MIN minutes, when the data has no ICT, and for a keeper unless ICT_GKP (a keeper's ICT is mostly
+   saves, so the busiest keepers on the weakest sides rank first). One table per data load (ICT_KEY): ovrOf runs for
+   every card and stays a lookup. */
+const ICT_W=0.5,ICT_MIN=270,ICT_FULL=900,ICT_GKP=false;
+let ICT_TAB=null,ICT_KEY=null;
+function ictTable(){ // {code: {r: the ICT rating, s: the ICT share's scale, 0 to 1 by minutes}}
+  if(ICT_KEY&&ICT_KEY[0]===D.plr&&ICT_KEY[1]===D.ro&&ICT_KEY[2]===D.fc27)return ICT_TAB;
+  const ros={},fc=D.fc27||{},by={},t={};
+  (D.ro||[]).forEach(r=>{ros[String(r.Code)]=r});
+  (D.plr||[]).forEach(q=>{
+    const k=String(q.Code),m=num(q.Mins);
+    if(q.ICT===''||q.ICT===undefined||q.ICT===null||m<ICT_MIN||(q.Pos==='GKP'&&!ICT_GKP))return;
+    (by[q.Pos]=by[q.Pos]||[]).push({k,m,v:num(q.ICT),b:baseOvr(ros[k]||{Pos:q.Pos,Proj:q.Proj,OVR:(fc[k]||{}).ovr||''})});
+  });
+  Object.keys(by).forEach(pos=>{
+    const a=by[pos],n=a.length;if(n<2)return;
+    const bs=a.map(x=>x.b).sort((x,y)=>x-y),vs=a.map(x=>x.v).sort((x,y)=>x-y);
+    a.forEach(x=>{
+      let lo=0;while(vs[lo]<x.v)lo++;let hi=lo;while(hi<n&&vs[hi]===x.v)hi++;
+      const at=(lo+hi-1)/2,i=Math.floor(at);
+      t[x.k]={r:i+1<n?bs[i]+(bs[i+1]-bs[i])*(at-i):bs[i],s:Math.min(1,x.m/ICT_FULL)};
+    });
+  });
+  ICT_TAB=t;ICT_KEY=[D.plr,D.ro,D.fc27];return t;
+}
+function ovrParts(p){ // what the card rating is made of: {base, ict: his ICT rating or null when it does not count, w: the base's share}
+  const b=baseOvr(p),e=p&&p.Code!==undefined&&p.Code!==null&&p.Code!==''?ictTable()[String(p.Code)]:null;
+  return e?{base:b,ict:e.r,w:1-(1-ICT_W)*e.s}:{base:b,ict:null,w:1};
+}
+function ovrOf(p){
+  const o=ovrParts(p);
+  return o.ict===null?o.base:Math.round(o.w*o.base+(1-o.w)*o.ict);
 }
 function tierOf(p){
   if(D.potm&&normN(p.Player)===D.potm)return'potm';
