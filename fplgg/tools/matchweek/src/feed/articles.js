@@ -9,7 +9,7 @@
    (the live version stays up until the new one passes the checks; rewrite 'writing') or take it down. A live article's
    written time changes when a rewrite replaces it: this phone then fetches the new text and shows the old one meanwhile.
    A server without review (v3.13) counts as review mode.
-   The list is cached on this phone (shown at once next time) and refreshed whenever the Feed opens and on each data
+   The list is cached on this phone (shown at once next time) and refreshed whenever an article opens and on each data
    refresh (main.js), at most once a minute; the server caches it for 5 minutes and clears that on every change. The built-in
    RECAPS/PREVIEWS (hand-built pages from GW1 to GW4) merge in and keep linking to their own HTML pages. */
 import { lsGet, lsSet, bump } from './util.js';
@@ -25,15 +25,16 @@ const url = q => D.api + (D.api.indexOf('?') > -1 ? '&' : '?') + q;
 const getJSON = q => fetch(url(q), { cache: 'no-store' }).then(r => (r.ok ? r.json() : null)).catch(() => null);
 const auth = () => (typeof authRead === 'function' ? authRead() : null);
 export const KIND = k => (/recap/i.test(String(k)) ? 'Recap' : 'Preview');
-export const artHref = id => '#/feed/articles/' + encodeURIComponent(id);
+/* an article's address (the Feed's #/feed/articles/<id> until 5 Dec 2026; main.js still sends that one here) */
+export const artHref = (id, kind) => '#/article/' + (KIND(kind || id) === 'Recap' ? 'recap' : 'preview') + '/' + encodeURIComponent(id);
 
-/* something on screen changed: rebuild the posts, redraw the Feed or Matchday (its article card) when one is showing,
-   never under someone typing (a rewrite note, a press-room quote) */
+/* something on screen changed: redraw an article or Matchday (its article lines) when one is showing, never under
+   someone typing (a rewrite note) */
 function changed() {
   bump();
   const f = document.activeElement, typing = !!(f && /^(INPUT|TEXTAREA|SELECT)$/.test(f.tagName));
   const pg = document.body.dataset.page;
-  if (!typing && (pg === 'feed' || pg === 'matchday') && window.MW) window.MW.render({ keepScroll: true });
+  if (!typing && (pg === 'article' || pg === 'matchday') && window.MW) window.MW.render({ keepScroll: true });
 }
 function saveBodies() {
   const ids = Object.keys(S.bodies);
@@ -106,7 +107,7 @@ export function allArticles() {
   const out = [], have = new Set();
   live().forEach(a => {
     const kind = KIND(a.kind), gw = +a.gw; have.add(gw + kind);
-    out.push({ id: a.id, gw, kind, ord: gw * 2 + (kind === 'Recap' ? 1 : 0), href: artHref(a.id), title: a.title || '', sub: a.sub || '', approved: a.approved || '', sheet: true });
+    out.push({ id: a.id, gw, kind, ord: gw * 2 + (kind === 'Recap' ? 1 : 0), href: artHref(a.id, kind), title: a.title || '', sub: a.sub || '', approved: a.approved || '', sheet: true });
   });
   const add = (list, kind) => (list || []).forEach(a => { if (!have.has(a.gw + kind)) out.push({ ...a, kind, ord: a.gw * 2 + (kind === 'Recap' ? 1 : 0) }); });
   add(typeof PREVIEWS !== 'undefined' ? PREVIEWS : [], 'Preview');

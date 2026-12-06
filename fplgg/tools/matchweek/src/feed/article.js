@@ -1,4 +1,5 @@
-/* feed/article.js — the native article reader, #/feed/articles/<id>.
+/* feed/article.js: the native article reader, #/article/<recap|preview>/<id> (src/pages/article.js; the Feed's
+   #/feed/articles/<id> until 5 Dec 2026). Back goes to the article's gameweek, where its line is.
    The words come from the article (written with AI in the cloud and checked before it goes out); every number in the
    score headers, star strips and chips is drawn from this app's own data at view time: the real H2H result and the XI's
    points for a recap, the projection engine's predicted score for a preview, xP, bonus, flags and the series.
@@ -16,7 +17,7 @@ const DASH = '<i class="arm-d">-</i>';
 const EXT = '<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="var(--tx3)" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>';
 /* the review panel's own state: which step is open, the note being typed, busy, the last error */
 export const REV = { id: null, step: '', note: '', busy: false, err: '', focus: false, caret: 0 };
-/* after any redraw (Feed mount): the note box gets its focus and caret back if it had them */
+/* after any redraw (the article page's mount): the note box gets its focus and caret back if it had them */
 export function restoreNote() {
   if (!REV.focus || REV.step !== 'redo') return;
   const t = document.getElementById('ar-note'); if (!t || document.activeElement === t) return;
@@ -143,7 +144,7 @@ function commishPanel(b) {
   let inner;
   if (R.step === 'redo' && can && left && !running) inner = noteBox(R, left, true);
   else if (R.step === 'drop') {
-    inner = '<p class="ar-rq"><b>Take down the GW' + g + ' ' + kind + '?</b> It comes off everyone’s Feed straight away and isn’t written again automatically.</p>'
+    inner = '<p class="ar-rq"><b>Take down the GW' + g + ' ' + kind + '?</b> It comes off the app for everyone straight away and isn’t written again automatically.</p>'
       + '<div class="ar-acts two"><button class="btn danger" data-am="drop-yes"' + (R.busy ? ' disabled' : '') + '>' + (R.busy ? 'Taking down…' : 'Yes, take it down') + '</button><button class="btn ghost" data-am="cancel"' + (R.busy ? ' disabled' : '') + '>Keep it up</button></div>';
   } else {
     const status = running ? '<p class="ar-rip"><i></i><span><b>Rewrite in progress.</b> This version stays up until the new one passes the checks.</span></p>'
@@ -158,21 +159,24 @@ function commishPanel(b) {
 }
 
 /* ---------- the page ---------- */
-export function readerHead() {
-  return UI.pageHead('Feed', { body: '<div class="ttl arr-ttl"><a class="arr-back" href="#/feed/articles" aria-label="Back to articles">' + UI.icon('back', 18, 'var(--b300)', 2.4) + '<span>Articles</span></a></div>' });
-}
+/* the gameweek screen an article belongs to (its line is there) */
+export const gwHref = g => '#/matchday/gameweek' + (g ? '/' + g : '');
 export function reader(id) {
   const b = body(id);
   if (!b.ok) {
     if (b.loading) return '<div class="arr arr-wait"><div class="skel"></div><div class="skel s"></div><div class="skel"></div></div>';
     const off = b.missing === 'net';
-    return '<div class="arr"><div style="height:14px"></div>' + UI.empty(off ? 'Couldn’t load this article' : 'This article isn’t available', off ? 'Check your connection and try again.' : 'It may not be published yet. Every published preview and recap is in Articles.')
-      + '<div class="arr-mt">' + (off ? '<button class="btn ghost" data-am="retry" data-id="' + esc(id) + '">Try again</button>' : '<a class="btn ghost" href="#/feed/articles">All articles</a>') + '</div></div>';
+    const g0 = +((/-gw(\d+)-/.exec(String(id)) || [])[1]) || 0;
+    return '<div class="arr"><div style="height:14px"></div>' + UI.empty(off ? 'Couldn’t load this article' : 'This article isn’t available', off ? 'Check your connection and try again.' : 'It may not be published yet. Every published preview and recap is on its gameweek.')
+      + '<div class="arr-mt">' + (off ? '<button class="btn ghost" data-am="retry" data-id="' + esc(id) + '">Try again</button>' : '<a class="btn ghost" href="' + gwHref(g0) + '">' + (g0 ? 'Gameweek ' + g0 : 'Gameweek') + '</a>') + '</div></div>';
   }
   const A = b.a, rec = KIND(b.kind || (A && A.kind)) === 'Recap', g = +(b.gw || (A && A.gw)) || 0, kind = rec ? 'Recap' : 'Preview';
   const draft = !!b.draft, failed = draft && b.status === 'failed';
   if (!A) {
-    const back = '<div class="arr-mt"><a class="btn ghost" href="#/feed/articles">' + (failed ? 'Back to Articles to try again' : 'All articles') + '</a></div>';
+    /* a failed one can be sent again from here (no computer needed): a rewrite from the stored research */
+    const left = Math.max(0, maxRedos - (+b.redos || 0)), busy = REV.busy && REV.id === id;
+    const again = failed && left && isCommish() ? '<button class="btn" data-am="again" data-id="' + esc(id) + '"' + (busy ? ' disabled' : '') + '>' + (busy ? 'Sending…' : 'Try again') + '</button>' : '';
+    const back = '<div class="arr-mt">' + again + '<a class="btn ghost" href="' + gwHref(g) + '">Gameweek ' + g + '</a></div>';
     return '<div class="arr"><div class="ar-hero"><div class="ar-kick"><span class="ar-gw n">GW' + g + '</span><span class="ar-kd">' + kind + '</span></div><h1 class="ar-h1">The GW' + g + ' ' + kind.toLowerCase() + (failed ? ' couldn’t be written' : ' is being written') + '</h1>'
       + '<p class="ar-sub">' + (failed ? (b.error ? esc(String(b.error).slice(0, 300)) : 'It stopped after three tries.') : (b.note ? 'Rewriting with your note. ' : '') + (review() ? 'It comes back here for your read when it’s done, usually within the hour.' : 'It’s published here as soon as it passes the checks, usually within the hour.')) + '</p></div>' + back + '</div>';
   }
@@ -181,7 +185,8 @@ export function reader(id) {
   const hero = '<header class="ar-hero"><div class="ar-kick"><span class="ar-gw n">GW' + g + '</span><span class="ar-kd">' + kind + '</span>' + (when ? '<span class="ar-when">' + esc(UI.day(when)) + '</span>' : '') + '</div>'
     + '<h1 class="ar-h1">' + esc(A.title || '') + '</h1>' + (A.sub ? '<p class="ar-sub">' + esc(A.sub) + '</p>' : '') + (A.lede ? '<p class="ar-lede">' + esc(A.lede) + '</p>' : '') + '</header>';
   const banner = !draft ? '' : failed
-    ? '<div class="ar-draft bad"><span class="ar-dot"></span><span><b>The rewrite failed.</b> This is the previous version, and nobody else can see it. Articles has the reason and a retry.</span></div>'
+    ? '<div class="ar-draft bad"><span class="ar-dot"></span><span><b>The rewrite failed.</b> This is the previous version, and nobody else can see it.' + (b.error ? ' ' + esc(String(b.error).slice(0, 160).replace(/[.\s]*$/, '')) + '.' : '') + '</span>'
+      + (Math.max(0, maxRedos - (+b.redos || 0)) && isCommish() ? '<button class="ar-jump" data-am="again" data-id="' + esc(id) + '">Try again</button>' : '') + '</div>'
     : '<div class="ar-draft' + (writing ? ' wip' : '') + '"><span class="ar-dot"></span><span><b>' + (writing ? 'Rewriting.' : 'Draft.') + '</b> ' + (writing ? 'This is the previous version. The new one replaces it here when it’s done.' : 'Only you can see this until you approve it.') + '</span>' + (writing ? '' : '<button class="ar-jump" data-am="jump">Review</button>') + '</div>';
   /* v3.14: published automatically (the server says auto; an older cached copy goes by the mode) or approved by hand */
   const auto = !draft && (b.auto === true || (b.auto == null && !review()));
@@ -195,7 +200,7 @@ export function reader(id) {
     + (A.foot ? '<p class="ar-foot">' + esc(A.foot) + '</p>' : '') + credit
     + (draft && !writing && !failed && isCommish() ? reviewPanel(b) : '')
     + (!draft && isCommish() ? commishPanel(b) : '')
-    + '<div class="arr-end"><a class="btn ghost" href="#/feed/articles">' + UI.icon('back', 16, 'var(--tx)', 2.2) + 'All articles</a></div>'
+    + '<div class="arr-end"><a class="btn ghost" href="' + gwHref(g) + '">' + UI.icon('back', 16, 'var(--tx)', 2.2) + 'Gameweek ' + g + '</a></div>'
     + '</div>';
 }
 
@@ -212,8 +217,8 @@ function act(id, op) {
     REV.step = ''; REV.note = ''; REV.id = null;
     if (op === 'approve') { UI.toast('Published. Everyone can read the ' + label + ' now.'); rerender(); scrollTo(0, 0); }
     else if (live && op === 'redo') { UI.toast('Sent. This version stays up until the new one passes the checks.'); rerender(); }
-    else if (live) { UI.toast('Taken down. The ' + label + ' is off the Feed.'); location.hash = '#/feed/articles'; }
-    else { UI.toast(op === 'redo' ? 'Sent. The rewrite comes back here for your read.' : 'Dropped. The ' + label + ' won’t be published.'); location.hash = '#/feed/articles'; }
+    else if (live) { UI.toast('Taken down. The ' + label + ' is off the app.'); location.hash = gwHref(+b.gw); }
+    else { UI.toast(op === 'redo' ? 'Sent. The rewrite comes back here for your read.' : 'Dropped. The ' + label + ' won’t be published.'); location.hash = gwHref(+b.gw); }
   });
 }
 /* a failed article, from the queue: write it again from the stored research (one of its three rewrites) */
@@ -230,7 +235,7 @@ function again(id) {
 }
 const errText = e => ({
   auth: 'Your sign-in has expired. Sign in again from the menu.', commish: 'Only the commissioner can do this.', notcommish: 'Only the commissioner can do this.',
-  redos: 'No rewrites left on this one.', notfound: 'This draft has moved on. Go back to Articles for the latest.', notdraft: 'This draft has already been dealt with.',
+  redos: 'No rewrites left on this one.', notfound: 'This draft has moved on. Its gameweek has the latest.', notdraft: 'This draft has already been dealt with.',
   live: 'This one is already published.', busy: 'It’s already being rewritten.', noarticle: 'There’s no article in this draft yet.',
 }[e] || (/\s/.test(e) ? e : 'That didn’t go through (' + e + '). Try again.'));
 if (typeof document !== 'undefined' && !window.__artTaps) {
