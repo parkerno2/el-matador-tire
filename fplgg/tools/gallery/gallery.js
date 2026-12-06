@@ -253,7 +253,7 @@ function collectSrc(rootSel) {
           for (const t of tabs || []) { if (await tap(t.sel || '.sheet.in [data-tab="' + t.key + '"]')) await scan(name + ', ' + t.label, { sheet: true }); else find('sheet', name, bname, st, 'no ' + t.label + ' tab'); }
           await closeSheets();
         };
-        if (codes.owned) await sheet('player sheet, owned', () => page.evaluate(c => window.MW.openSheet('player', c), codes.owned), [{ key: 'allfx', label: 'all fixtures', sel: '.sheet.in .ps-allfx [data-ps-fold]' }, { key: 'matches', label: 'matches' }, { key: 'history', label: 'history' }, { key: 'ratings', label: 'ratings' }]);
+        if (codes.owned) await sheet('player sheet, owned', () => page.evaluate(c => window.MW.openSheet('player', c), codes.owned), [{ key: 'matches', label: 'matches' }, { key: 'history', label: 'history' }, { key: 'ict', label: 'ICT' }]);
         if (codes.fa) await sheet('player sheet, free agent', () => page.evaluate(c => window.MW.openSheet('player', c), codes.fa));
         if (codes.doubt) await sheet('player sheet, a doubt', () => page.evaluate(c => window.MW.openSheet('player', c), codes.doubt));
         await sheet('manager sheet', () => page.evaluate(t => window.MW.openSheet('manager', t), team), [{ key: 'results', label: 'results' }, { key: 'squad', label: 'squad' }, { key: 'alltime', label: 'all-time' }]);
