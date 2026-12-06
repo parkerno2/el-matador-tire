@@ -6,6 +6,7 @@ import * as UI from '../../ui.js';
 import * as K from '../../kit.js';
 import * as M from './model.js';
 import { fxData } from './matchup.js';
+import { gwArticles } from '../../feed/gwarticles.js';   /* the week's preview and recap, one line each (the Feed cut, 5 Dec 2026) */
 
 const esc = UI.esc;
 export const PLS = { open: new Set(), all: false };
@@ -25,7 +26,8 @@ const youFirst = list => { const me = UI.you(); return list.map((f, i) => ({ f, 
 /* a finished gameweek's matchup, or next week's, as the kit's row reads it: you (or the home side) on the left */
 function rowOf(f, g) {
   const me = UI.you(), flip = me === f.Away, L = flip ? f.Away : f.Home, R = flip ? f.Home : f.Away, mine = me === L;
-  const side = t => ({ team: t, name: FIRSTOF(t), full: t, mgr: FIRSTOF(t), you: me === t });
+  /* a finished week carries no record: today's would read as that week's (as its form, the review of 5 Dec 2026) */
+  const side = t => ({ team: t, name: FIRSTOF(t), full: t, mgr: FIRSTOF(t), you: me === t, rec: g < D.gw ? '' : undefined });
   const d = { href: '', mine, kicker: derbyName(f.Home, f.Away) || '', L: side(L), R: side(R), num: { kind: 'vs' }, win: null, live: null };
   if (g < D.gw || fin(f.Finished)) {
     d.num = { l: String(num(flip ? f['Away pts'] : f['Home pts'])), r: String(num(flip ? f['Home pts'] : f['Away pts'])), kind: 'final' };
@@ -61,11 +63,11 @@ function stateLine(g) {
   const ph = g < D.gw ? 'ft' : M.phase();
   if (ph === 'ft' || ph === 'prov') {
     const b = topScore(g);
-    return (ph === 'prov' ? 'Provisional until FPL confirms' + (b ? '<u>·</u>' : '') : '') + (b ? 'Top score <b class="n">' + b.p + '</b>, ' + esc(short(b.t)) : '');
+    return (ph === 'prov' ? 'Provisional until FPL confirms' + (b ? '<u>·</u>' : '') : '') + (b ? 'Top score <b>' + b.p + '</b>, ' + esc(short(b.t)) : '');
   }
   if (ph === 'live') {
     const done = cf.filter(x => fin(x.Finished)).length, live = cf.filter(M.liveFx).length, left = cf.length - done - live;
-    return [live ? '<span class="live-c"><b class="n">' + live + '</b> live</span>' : '', done ? '<b class="n">' + done + '</b> finished' : '', left ? '<b class="n">' + left + '</b> to kick off' : ''].filter(Boolean).join('<u>·</u>');
+    return [live ? '<span class="live-c"><b>' + live + '</b> live</span>' : '', done ? '<b>' + done + '</b> finished' : '', left ? '<b>' + left + '</b> to kick off' : ''].filter(Boolean).join('<u>·</u>');
   }
   return window_;
 }
@@ -77,10 +79,11 @@ function ifEnded() {
   const me = UI.you();
   const rows = t.map(r => {
     const mv = r.was - r.pos;
-    const move = mv > 0 ? '<span class="md-mv up">' + UI.icon('up', 11, 'currentColor', 3) + '<span class="n">' + mv + '</span></span>' : mv < 0 ? '<span class="md-mv dn">' + UI.icon('up', 11, 'currentColor', 3) + '<span class="n">' + (-mv) + '</span></span>' : '<span class="md-mv"></span>';
-    return '<div class="md-tr' + (r.t === me ? ' me' : '') + '" data-open="manager:' + esc(r.t) + '" role="button" tabindex="0"><span class="n md-tp2">' + r.pos + '</span>' + move + UI.crest(r.t, 20, { full: true }) + '<b class="md-tn">' + esc(short(r.t)) + '</b><span class="n md-tw">' + r.w + '-' + r.d + '-' + r.l + '</span><span class="n md-tpf">' + r.pf + '</span><b class="n md-tlp">' + r.lp + '</b></div>';
+    /* one row, one baseline: the place, the move, the name, the record, PF and points; the crest and the arrow centred */
+    const move = mv > 0 ? '<span class="md-mv up t-meta">' + UI.icon('up', 11, 'currentColor', 3) + '<b>' + mv + '</b></span>' : mv < 0 ? '<span class="md-mv dn t-meta">' + UI.icon('up', 11, 'currentColor', 3) + '<b>' + (-mv) + '</b></span>' : '<span class="md-mv"></span>';
+    return '<div class="md-tr' + (r.t === me ? ' me' : '') + '" data-open="manager:' + esc(r.t) + '" role="button" tabindex="0"><span class="t-sfig md-tp2">' + r.pos + '</span>' + move + UI.crest(r.t, 20, { full: true }) + '<b class="t-lab md-tn">' + esc(short(r.t)) + '</b><span class="t-sfig md-tw">' + r.w + '-' + r.d + '-' + r.l + '</span><span class="t-sfig md-tpf">' + r.pf + '</span><b class="t-sfig md-tlp">' + r.lp + '</b></div>';
   }).join('');
-  return K.section('If it ended now', { id: 'md-live-table' }) + '<div class="md-tbl"><div class="md-th"><span>#</span><span></span><span></span><span>Team</span><span>W-D-L</span><span>PF</span><span>Pts</span></div>' + rows + '</div>';
+  return K.section('If it ended now', { id: 'md-live-table' }) + '<div class="md-tbl"><div class="md-th t-sec"><span>#</span><span></span><span></span><span>Team</span><span>W-D-L</span><span>PF</span><span>Pts</span></div>' + rows + '</div>';
 }
 
 /* ---------- Premier League fixtures with each one's league players ---------- */
@@ -116,7 +119,7 @@ function fixture(x, g) {
   const list = g > D.gw ? [] : ordered((g === D.gw ? clubPlayers(x.Home).concat(clubPlayers(x.Away)) : loggedPlayers(x.Home, g).concat(loggedPlayers(x.Away, g))), g);
   const me = UI.you(), f = me ? fxOf(g).find(y => y.Home === me || y.Away === me) : null, opp = f ? (f.Home === me ? f.Away : f.Home) : null;
   const xiOf = t => (t ? list.filter(o => o.team === t && o.xi) : []);
-  const names = (t, k2) => { const l = xiOf(t); return '<span class="md-plm ' + k2 + '">' + (l.length ? UI.crest(t, 16) + '<span>' + l.map(o => esc(o.p.Player) + (o.started ? ' <b class="n">' + M.int(o.pts) + '</b>' : '')).join(', ') + '</span>' : '') + '</span>'; };
+  const names = (t, k2) => { const l = xiOf(t); return '<span class="md-plm t-meta ' + k2 + '">' + (l.length ? UI.crest(t, 16) + '<span>' + l.map(o => esc(o.p.Player) + (o.started ? ' <b>' + M.int(o.pts) + '</b>' : '')).join(', ') + '</span>' : '') + '</span>'; };
   const mine = me && !open && (xiOf(me).length || xiOf(opp).length) ? names(me, 'me') + '<i class="md-pld" aria-hidden="true"></i>' + names(opp, 'op') : '';
   const head = K.fixtureRow(fxData(x, true), list.length ? { tag: 'button', attrs: 'type="button" data-md-pl="' + esc(k) + '" aria-expanded="' + open + '"', end: UI.icon('chev', 14, 'currentColor', 2.2) } : {});
   return '<div class="md-pr' + (open ? ' open' : '') + '">' + head
@@ -136,7 +139,7 @@ function fixtures(g) {
   if (!rows.length) return '';
   const days = []; rows.forEach(x => { const d = M.koOf(x), k = M.dayKey(d); let o = days.find(y => y.k === k); if (!o) { o = { k, d, list: [] }; days.push(o); } o.list.push(x); });
   return K.section('Premier League', g > D.gw ? {} : { id: 'md-pl', aside: plSeg() })
-    + days.map(o => '<div class="md-day">' + esc(o.d ? M.tDayLong(o.d) : 'Date to be confirmed') + '</div><div class="md-pl">' + o.list.map(x => fixture(x, g)).join('') + '</div>').join('');
+    + days.map(o => '<div class="md-day t-meta">' + esc(o.d ? M.tDayLong(o.d) : 'Date to be confirmed') + '</div><div class="md-pl">' + o.list.map(x => fixture(x, g)).join('') + '</div>').join('');
 }
 
 /* ---------- the page body ---------- */
@@ -148,7 +151,8 @@ export function render(args) {
   const line = stateLine(g);
   return pg
     + '<div class="md-rows">' + matchups(g) + '</div>'
-    + (line ? '<div class="md-gwl">' + line + '</div>' : '')
+    + (line ? '<div class="md-gwl t-meta">' + line + '</div>' : '')
+    + gwArticles(g)
     + (g === D.gw ? ifEnded() : '')
     + fixtures(g);
 }

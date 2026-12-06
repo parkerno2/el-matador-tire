@@ -128,7 +128,9 @@ function headToHead(m) {
     if (!ps.length) return '';
     /* a line of one row a side (the goalkeepers) has no subtotal: it would repeat the row's own figures */
     const one = ps.length < 2, L = ps.map(o => o.l), R = ps.map(o => o.r);
-    return K.h2hHead(name, one ? null : lineSum(m, L), one ? null : lineSum(m, R), { pj: pre, rem: one ? null : [lineRest(m, L), lineRest(m, R)] })
+    /* "DEFENCE 12 v 5" on one baseline: the points so far, no projected remainder after them (the second review: "12
+       +3.6 v 5 +11.3" read as arithmetic; each row still shows the projection of a player yet to start) */
+    return K.h2hHead(name, one ? null : lineSum(m, L), one ? null : lineSum(m, R), { pj: pre })
       + ps.map(o => K.h2hRow({ l: hhStarter(o.l, m.tl, m.final), r: hhStarter(o.r, m.tr, m.final), link: sameMatch(o.l, o.r) ? SAME_MATCH : '' })).join('');
   }).join('') + '</div>';
 }
@@ -143,7 +145,7 @@ function inFormBlock(m) {
   const a = inFormOf(m.tl), b = inFormOf(m.tr), n = Math.max(a.length, b.length);
   if (!n) return '';
   const c = (o, side) => (o ? K.playerCell(UI.player(o.code), { side }) : K.playerCell(null, { side }));
-  const tot = o => (o ? '<span class="md-ift"><b class="n">' + o.pts + '</b><em>pts</em></span>' : '');
+  const tot = o => (o ? '<span class="md-ift"><b class="t-sfig">' + o.pts + '</b><em class="t-meta">pts</em></span>' : '');
   const rows = [];
   for (let i = 0; i < n; i++) rows.push(K.pairRow(c(a[i]), [tot(a[i]), tot(b[i])], c(b[i], 'r')));
   return K.section('In form') + '<div class="md-if">' + rows.join('') + '</div>';
@@ -154,21 +156,22 @@ function toCome(m) {
   if (m.ph !== 'live') return '';
   const A = m.tl.split, B = m.tr.split, max = Math.max(A.banked + A.rem, B.banked + B.rem, 1);
   const bar = (S, k) => '<span class="md-sb ' + k + '"><i style="width:' + (100 * Math.max(0, S.banked) / max).toFixed(1) + '%"></i><i class="h" style="width:' + (100 * Math.max(0, S.rem) / max).toFixed(1) + '%"></i></span>';
-  const kL = m.mine ? 'you' : 'hi', kR = m.mine ? 'them' : 'lo';
-  let h = '<div class="md-sbg"><span>' + esc(FIRSTOF(m.L)) + '</span>' + bar(A, kL) + '<b class="n">+' + M.f1(Math.max(0, A.rem)) + '</b>'
-    + '<span>' + esc(FIRSTOF(m.R)) + '</span>' + bar(B, kR) + '<b class="n">+' + M.f1(Math.max(0, B.rem)) + '</b></div>';
+  /* a quiet chart: you (or the side with more in hand) white, the other #6F82B5; each label and its figure on one baseline */
+  const aLead = A.banked + A.rem >= B.banked + B.rem, kL = m.mine ? 'you' : aLead ? 'lead' : 'trail', kR = m.mine ? 'them' : aLead ? 'trail' : 'lead';
+  let h = '<div class="md-sbg"><span class="t-meta">' + esc(FIRSTOF(m.L)) + '</span>' + bar(A, kL) + '<b class="t-sfig">+' + M.f1(Math.max(0, A.rem)) + '</b>'
+    + '<span class="t-meta">' + esc(FIRSTOF(m.R)) + '</span>' + bar(B, kR) + '<b class="t-sfig">+' + M.f1(Math.max(0, B.rem)) + '</b></div>';
   return K.section('Still to come') + '<div class="md-tc">' + h + '</div>';
 }
 
 /* ---------- benches and auto-subs ---------- */
 const ICON_UP = '<svg width="10" height="10" viewBox="0 0 10 10" aria-hidden="true"><path d="M5 1.5 L8.5 5.5 H6.2 V8.5 H3.8 V5.5 H1.5 Z"/></svg>';
 export function subLines(T, kind) {
-  return T.subs.filter(s => s.kind === kind).map(s => '<div class="md-asr' + (kind === 'likely' ? ' lk' : '') + '"><span class="md-asi">' + ICON_UP + '</span><span><b>' + esc(s.inn.Player) + '</b> ' + (kind === 'locked' ? 'on' : 'likely on') + ' for ' + esc(s.out.Player) + ' <span class="sub">(' + esc(M.subReason(s)) + ')</span></span></div>').join('');
+  return T.subs.filter(s => s.kind === kind).map(s => '<div class="md-asr' + (kind === 'likely' ? ' lk' : '') + '"><span class="md-asi">' + ICON_UP + '</span><span class="t-meta"><b>' + esc(s.inn.Player) + '</b> ' + (kind === 'locked' ? 'on' : 'likely on') + ' for <b>' + esc(s.out.Player) + '</b> (' + esc(M.subReason(s)) + ')</span></div>').join('');
 }
 /* a starter whose match finished without him and nobody came on (no fit cover on the bench) stays on the pitch with
    the red "!"; the bench says it in words, under the auto-sub lines */
 export function dnpLines(T) {
-  return T.players.filter(x => x.finished && !(x.mins > 0)).map(x => '<div class="md-asr no"><span class="md-asi"><b>!</b></span><span><b>' + esc(x.p.Player) + '</b> did not play <span class="sub">(' + esc(M.fxLabel(x.fx)) + ' finished, no cover on the bench)</span></span></div>').join('');
+  return T.players.filter(x => x.finished && !(x.mins > 0)).map(x => '<div class="md-asr no"><span class="md-asi"><i>!</i></span><span class="t-meta"><b>' + esc(x.p.Player) + '</b> did not play (' + esc(M.fxLabel(x.fx)) + ' finished, no cover on the bench)</span></div>').join('');
 }
 /* the bench in its slots: the goalkeeper, then the outfield subs in FPL's order. A sub who has come on (or is likely
    to) has left his slot to the starter he replaced, who sits there with the off mark on his card */
@@ -186,7 +189,7 @@ function benches(m) {
   if (a.gk || b.gk) rows.push(K.h2hRow({ pos: 'GK', l: side(a.gk), r: side(b.gk), cls: 'bn' }));
   for (let i = 0; i < Math.max(a.out.length, b.out.length); i++) rows.push(K.h2hRow({ pos: String(i + 1), l: side(a.out[i]), r: side(b.out[i]), cls: 'bn' }));
   const notes = subLines(m.tl, 'locked') + subLines(m.tr, 'locked') + subLines(m.tl, 'likely') + subLines(m.tr, 'likely') + dnpLines(m.tl) + dnpLines(m.tr);
-  return '<div class="md-bench">' + K.h2hHead('Bench', null, null) + (rows.length ? rows.join('') : '<div class="md-none sub">No bench</div>') + (notes ? '<div class="md-asl">' + notes + '</div>' : '') + '</div>';
+  return '<div class="md-bench">' + K.h2hHead('Bench', null, null) + (rows.length ? rows.join('') : '<div class="md-none t-meta">No bench</div>') + (notes ? '<div class="md-asl">' + notes + '</div>' : '') + '</div>';
 }
 
 /* ---------- head to head: the series, the last three meetings, the next one ---------- */
@@ -197,15 +200,17 @@ function h2h(m) {
   /* the tally reads the way the line says it, the leader's wins first ("Ravi leads the series 5-4"), as on Home */
   const head = !rec.n ? 'First ever meeting' : lead ? (lead === m.me ? 'You lead the series' : FIRSTOF(lead) + ' leads the series') : 'The series is level';
   const t = rec.n || 1, pc = v => Math.round(100 * v / t);
-  let h = '<div class="md-ser"><b>' + esc(head) + '</b>' + (rec.n ? '<span class="n md-ser-n">' + Math.max(rec.a, rec.b) + '-' + Math.min(rec.a, rec.b) + '</span>' + (rec.d ? '<span class="sub"><span class="n">' + rec.d + '</span> drawn</span>' : '') : '') + '</div>'
+  /* the series on one baseline: the line a label, the tally a figure, the draws a meta line */
+  let h = '<div class="md-ser"><b class="t-lab">' + esc(head) + '</b>' + (rec.n ? (rec.d ? '<span class="t-meta"><b>' + rec.d + '</b> drawn</span>' : '') + '<span class="t-fig md-ser-n">' + Math.max(rec.a, rec.b) + '-' + Math.min(rec.a, rec.b) + '</span>' : '') + '</div>'
     + (rec.n ? '<div class="md-ser-b">' + K.winBar({ l: pc(rec.a), d: pc(rec.d), r: 100 - pc(rec.a) - pc(rec.d) }, { mine: m.mine }) + '</div>' : '');
   const rows = mt.slice(-3).reverse().map(f => {
     const l = num(f.Home === a ? f['Home pts'] : f['Away pts']), r = num(f.Home === a ? f['Away pts'] : f['Home pts']);
     const res = l > r ? 'w' : l < r ? 'l' : 'd';
-    return '<div class="md-mt"><span class="n md-gw">GW' + num(f.GW) + '</span><span class="md-mtx">' + esc(FIRSTOF(a)) + ' <b class="n">' + l + '-' + r + '</b> ' + esc(FIRSTOF(b)) + '</span>' + (m.mine ? '<span class="k-fs"><span class="k-fs-c"><i class="' + res + '">' + res.toUpperCase() + '</i></span></span>' : '') + '</div>';
+    /* one baseline: the gameweek and the score small figures (the winner's white), the names meta */
+    return '<div class="md-mt"><span class="t-sfig md-gw">GW' + num(f.GW) + '</span><span class="md-mtx"><span class="t-meta">' + esc(FIRSTOF(a)) + '</span><b class="t-sfig' + (l < r ? '' : ' w') + '">' + l + '</b><i>-</i><b class="t-sfig' + (r < l ? '' : ' w') + '">' + r + '</b><span class="t-meta">' + esc(FIRSTOF(b)) + '</span></span>' + (m.mine ? '<span class="k-fs"><span class="k-fs-c"><i class="' + res + '">' + res.toUpperCase() + '</i></span></span>' : '') + '</div>';
   }).join('');
   const next = (D.fx || []).filter(f => num(f.GW) > D.gw && ((f.Home === a && f.Away === b) || (f.Home === b && f.Away === a))).sort((x, y) => num(x.GW) - num(y.GW))[0];
-  h += rows + (next ? '<div class="md-mt"><span class="n md-gw">GW' + num(next.GW) + '</span><span class="md-mtx sub">Next meeting</span></div>' : '');
+  h += rows + (next ? '<div class="md-mt"><span class="t-sfig md-gw">GW' + num(next.GW) + '</span><span class="md-mtx"><span class="t-meta">Next meeting</span></span></div>' : '');
   return K.section('Head to head', { aside: m.derby ? esc(m.derby) : '' }) + '<div class="md-h2h">' + h + '</div>';
 }
 
@@ -221,7 +226,7 @@ function why(m) {
   if (pre && !M.hasProj()) return '';
   const cr = (lab, a, b, fmt, opt) => K.compareRow(lab, a, b, Object.assign({ fmt, mine }, opt || {}));
   const d1 = v => M.f1(v), d2 = v => v.toFixed(2);
-  const sub = t => '<div class="md-wh">' + esc(t) + '</div>';
+  const sub = t => '<div class="md-wh t-sec">' + esc(t) + '</div>';
   let body = '';
   if (pre) {
     const parts = T => { const o = { app: 0, goals: 0, assists: 0, cs: 0, gc: 0, saves: 0, defcon: 0, bonus: 0, cards: 0, emin: 0, ps: 0, n: 0 }; T.xi.forEach(p => { const h = hpPlayer(p, D.gw); Object.keys(h.parts || {}).forEach(k => { o[k] += h.parts[k]; }); o.emin += h.eMin || 0; o.ps += h.pStart || 0; o.n++; }); return o; };
@@ -251,8 +256,8 @@ function why(m) {
   }
   const title = pre ? (m.win ? 'Why ' + Math.max(m.win.l, m.win.r) + '%' : 'Behind the projection') : 'Match stats';
   const open = ST.open.has('why');
-  return '<button type="button" class="md-fold' + (open ? ' open' : '') + '" data-md-fold="why" aria-expanded="' + open + '"><h2>' + esc(title) + '</h2>' + UI.icon('chev', 16, 'currentColor', 2.2) + '</button>'
-    + (open ? '<div class="md-stats' + (mine ? ' md-mine' : '') + '"><div class="md-shd"><span>' + esc(FIRSTOF(m.L)) + '</span><span>' + esc(FIRSTOF(m.R)) + '</span></div>' + body + '</div>' : '');
+  return '<button type="button" class="md-fold' + (open ? ' open' : '') + '" data-md-fold="why" aria-expanded="' + open + '"><h2 class="t-sec">' + esc(title) + '</h2>' + UI.icon('chev', 16, 'currentColor', 2.2) + '</button>'
+    + (open ? '<div class="md-stats' + (mine ? ' md-mine' : '') + '"><div class="md-shd"><span class="t-lab">' + esc(FIRSTOF(m.L)) + '</span><span class="t-lab">' + esc(FIRSTOF(m.R)) + '</span></div>' + body + '</div>' : '');
 }
 
 /* ---------- the page body ---------- */
@@ -267,15 +272,16 @@ export function render(args) {
   if (!fx.length) return UI.empty('No matchups this gameweek', 'The fixtures for Gameweek ' + D.gw + ' aren’t in the sheet yet.');
   const i = index(args), m = M.mx(i), d = M.rowData(m), n = fx.length;
   if (ST.at !== i) { ST.at = i; ST.side = 'L'; }
-  /* the eyebrow is the all-time series (Parker, 5 Dec 2026: it moved here from Home's card; the state pill already
-     says the gameweek), after the derby's name when it is one */
-  d.kicker = [m.derby, M.seriesLine(m)].filter(Boolean);
+  /* the eyebrow is a derby's name only (the second review, 5 Dec 2026: "Ravi leads 5-4" right above "16-17" read as a
+     second score); the series lives in the Head to head block at the foot */
+  d.kicker = m.derby || '';
   const href = k => '#/matchday/matchup/' + ((k + n) % n);
   const head = K.matchupHeader(d, { id: 'md-mh', nav: n > 1 ? { i, n, prev: href(i - 1), next: href(i + 1) } : null }) + K.pinBar(d);
   const T = ST.side === 'R' ? m.tr : m.tl;
-  const pitchOn = ST.view === 'pitch';
+  const pitchOn = ST.view === 'pitch', sc = !(m.ph === 'pre' || m.ph === 'locked');
   const controls = '<div class="md-ctl">' + K.seg([{ id: 'h2h', label: 'Head to head', on: !pitchOn }, { id: 'pitch', label: 'Pitch', on: pitchOn }], { attr: 'md-view', label: 'View' })
-    + (!pitchOn ? '' : K.seg([{ id: 'L', label: FIRSTOF(m.L), lead: UI.crest(m.L, 16), on: ST.side !== 'R' }, { id: 'R', label: FIRSTOF(m.R), lead: UI.crest(m.R, 16), on: ST.side === 'R' }], { attr: 'md-side', label: 'Team', cls: 'md-sides' })) + '</div>';
+    /* the side switch carries each side's score once a ball is kicked ("Dec 16", "Ravi 17"; the second review) */
+    + (!pitchOn ? '' : K.seg([{ id: 'L', label: FIRSTOF(m.L) + (sc ? ' ' + m.sl : ''), lead: UI.crest(m.L, 16), on: ST.side !== 'R' }, { id: 'R', label: FIRSTOF(m.R) + (sc ? ' ' + m.sr : ''), lead: UI.crest(m.R, 16), on: ST.side === 'R' }], { attr: 'md-side', label: 'Team', cls: 'md-sides' })) + '</div>';
   return head + controls
     + (pitchOn ? pitch(m, T) : headToHead(m)) + benches(m)
     + toCome(m) + inFormBlock(m) + h2h(m) + why(m);
