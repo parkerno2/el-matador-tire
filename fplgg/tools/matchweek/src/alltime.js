@@ -10,6 +10,16 @@ const M = { at: -1, v: null };
 const hist = () => (typeof HISTORY !== 'undefined' && Array.isArray(HISTORY) ? HISTORY : []);
 const codeOf = team => (TEAMS[team] || {}).ini || '';
 
+/* a pair's meetings in the earlier seasons (the HISTORY files), oldest first: { season, gw, a, as, bs, b } with the
+   codes as the file has them. League › Derbies adds this season's finished meetings for its all-time biggest win. */
+export function pastMeetings(x, y) {
+  const out = [];
+  hist().slice().sort((p, q) => String(p.season).localeCompare(String(q.season))).forEach(h => (h.fixtures || []).forEach(([g, a, as, bs, b]) => {
+    if ((a === x && b === y) || (a === y && b === x)) out.push({ season: h.season, gw: g, a, as, bs, b });
+  }));
+  return out;
+}
+
 /* this season's label, as the League page reads it (the year of the GW1 deadline) */
 export function thisSeason() {
   let d = null;
@@ -109,7 +119,13 @@ export function allTime() {
   });
   const rows = Object.values(managers).sort((p, q) => q.Pts - p.Pts || q.ppm - p.ppm || q.PF - p.PF || p.code.localeCompare(q.code));
   rows.forEach((r, i) => { r.rank = i + 1; });
-  const top = (k, f) => { let b = null; rows.forEach(r => { const v = r[k]; if (!v) return; const x = f(v); if (b == null || x > b.x) b = { x, code: r.code, v }; }); return b; };
+  /* a record and every holder of it (a shared record is joint: Parker, 6 Dec 2026), the newest first; b.code and b.v are
+     the newest holder's, so a single holder reads as before */
+  const at = v => { const e = v.to || v; return [String(e.season || ''), +e.gw || 0]; };
+  const newer = (p, q) => { const a = at(p.v), c = at(q.v); return a[0] !== c[0] ? (a[0] < c[0] ? 1 : -1) : c[1] - a[1]; };
+  const top = (k, f) => { let x = null; rows.forEach(r => { const v = r[k]; if (v && (x == null || f(v) > x)) x = f(v); }); if (x == null) return null;
+    const all = rows.filter(r => r[k] && f(r[k]) === x).map(r => ({ code: r.code, v: r[k] })).sort(newer);
+    return { x, code: all[0].code, v: all[0].v, all }; };
   const records = { hi: top('hi', v => v.v), bigWin: top('bigWin', v => v.m), winRun: top('winRun', v => v.n), lossRun: top('lossRun', v => v.n) };
   M.at = LOADED_AT; M.v = { seasons, managers, rows, records };
   return M.v;

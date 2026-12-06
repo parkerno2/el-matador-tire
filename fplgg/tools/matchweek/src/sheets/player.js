@@ -1,10 +1,10 @@
 /* Player sheet: data-open="player:CODE" — owned players and free agents.
-   Hero = the locked Plate card under a spotlight; then Overview / Matches / History / Ratings (the FPL-app parts,
-   4 Dec 2026: player-parity.js). */
+   Hero = the locked Plate card under a spotlight; then Overview / Matches / History / ICT (the FPL-app parts,
+   4 Dec 2026, and ICT and Upcoming, 6 Dec 2026: player-parity.js). */
 import * as UI from '../ui.js';
 import * as K from './kit.js';
 import * as PP from './player-parity.js';
-import { DEMO, HOUSE } from '../data/tabs.js';   /* house ratings (ROADMAP C3, 9 Oct 2026): the demo and any league on them show no EA figure */
+import { HOUSE } from '../data/tabs.js';   /* house ratings (ROADMAP C3, 9 Oct 2026): the demo and any league on them show no EA figure */
 
 const esc = UI.esc;
 
@@ -191,7 +191,7 @@ function fold(label, figure, body, cls, aside) {
   return '<div class="card ps-fold ' + (cls || '') + '"><button type="button" class="ps-prow" data-ps-fold aria-expanded="false"><span>' + esc(label) + (aside ? '<small>' + esc(aside) + '</small>' : '') + '</span>' + (figure || '') + UI.icon('chev', 16, 'var(--tx3)') + '</button><div class="ps-fbody" hidden>' + body + '</div></div>';
 }
 
-/* ---------- form, season, next five ---------- */
+/* ---------- form, season ---------- */
 function oppOf(club, g) {
   return gwFixtures(club, g).map(f => ({ o: f.Home === club ? f.Away : f.Home, home: f.Home === club, f }));
 }
@@ -205,11 +205,13 @@ function apps(x) {
   });
   return out;
 }
-/* form, last five: chips green 6 or more, amber 3 to 5, red 0 to 2, grey for no minutes (kit.js ptsCls) */
+/* form, last five: chips green 6 or more, amber 3 to 5, red 0 to 2, grey for no minutes (kit.js ptsCls). Five equal
+   columns, each chip, crest and gameweek centred in its own (Parker, 6 Dec 2026: the columns sized to their labels,
+   "GW12 · DNP", and sat off centre); the latest on the right, a game he missed says DNP on a line of its own */
 function formBlock(x) {
   const all = apps(x), last = all.slice(-5);
   if (!last.length) return UI.sh('Form') + UI.empty('No matches yet', 'His form shows here after his first finished game.');
-  const chips = last.map(a => '<div class="ps-fm">' + K.pc(a.r.Pts, { dnp: !a.r.Mins, w: 44, h: 34 }) + '<span class="op">' + a.opp.map(o => K.cb(o.o, 22)).join('') + '</span><span class="sub">GW' + a.g + (a.r.Mins ? '' : ' · DNP') + '</span></div>').join('');
+  const chips = last.map((a, i) => '<div class="ps-fm"' + (i === 0 && last.length < 5 ? ' style="grid-column-start:' + (6 - last.length) + '"' : '') + '>' + K.pc(a.r.Pts, { dnp: !a.r.Mins, w: 44, h: 34 }) + '<span class="op">' + a.opp.map(o => K.cb(o.o, 22)).join('') + '</span><span class="sub">GW' + a.g + '</span>' + (a.r.Mins ? '' : '<span class="dnp">DNP</span>') + '</div>').join('');
   return UI.sh('Form') + '<div class="card ps-form"><div class="ps-fms">' + chips + '</div></div>';
 }
 /* his season so far, summed from the GW Stats rows up to now (a match still to come this gameweek is left out) */
@@ -251,19 +253,6 @@ function moreBlock(x) {
     + (best ? row('Best', best.r.Pts + ' <small>v ' + esc(K.clubName(best.opp[0].o)) + '</small>') + row('Last three', l3) + row('Per game', plrAvg(x.p).toFixed(1)) : '')
     + row('Drafted', draft);
   return fold('More', '', body, 'ps-more');
-}
-function nextFiveBlock(x) {
-  const club = x.club, start = fxFinished(club) ? D.gw + 1 : D.gw, last = Math.min(38, start + 4);
-  if (start > 38) return '';
-  const cells = [];
-  for (let g = start; g <= last; g++) {
-    const fs = gwFixtures(club, g);
-    if (!fs.length) { cells.push('<div class="ps-n5 none"><span class="sub">GW' + g + '</span><span class="ps-n5b">-</span><b>No match</b><i></i></div>'); continue; }
-    const n = Math.max(...fs.map(f => fdrOf(club, f)));
-    cells.push('<div class="ps-n5" title="Difficulty ' + n + ' of 5, ' + K.FDRWORD[n] + '"><span class="sub">GW' + g + '</span><span class="ps-n5b">' + fs.map(f => K.cb(f.Home === club ? f.Away : f.Home, fs.length > 1 ? 22 : 30)).join('') + '</span><b>'
-      + fs.map(f => (f.Home === club ? (fs.length > 1 ? 'H' : 'Home') : (fs.length > 1 ? 'A' : 'Away'))).join(' · ') + '</b><i style="background:' + K.fdrColor(n) + '"></i></div>');
-  }
-  return UI.sh('Next five') + '<div class="ps-n5s">' + cells.join('') + '</div>' + PP.allFixtures(x);
 }
 
 /* ---------- matches ---------- */
@@ -315,58 +304,46 @@ function matchesPanel(x) {
       + (bd ? '<div class="ps-mlx"' + (open ? '' : ' hidden') + '>' + bd + '</div>' : '');
   }).join('');
   const tt = (l, v, c) => '<div' + (c ? ' class="' + c + '"' : '') + '><b class="n">' + v + '</b><span>' + l + '</span></div>';
-  const X = PP.totalsExtra(rows, x.pos, x.prow);
+  const X = PP.totalsExtra(rows, x.pos);   /* ICT lives on its own tab (6 Dec 2026): one home per figure */
   return UI.sh('Match log', { aside: K.plural(rows.length, 'gameweek') }) + '<div class="card ps-mls">' + list + '</div>'
     + UI.sh('Season totals') + '<div class="card ps-tot">' + tt('points', T.pts) + tt('xP', K.f1(T.xp)) + tt('bonus', X.bonus) + tt('BPS', X.bps)
     + tt('goals', T.g) + tt('assists', T.a) + tt('xG', X.xg) + tt('xA', X.xa)
-    + tt('minutes', T.min) + tt('clean sheets', T.cs) + tt('conceded', T.gc) + (X.sv !== null ? tt('saves', X.sv) : '')
-    + X.ict.map((c, i) => tt(esc(c[0]), c[1], i ? '' : 'ict0')).join('') + '</div>';
+    + tt('minutes', T.min) + tt('clean sheets', T.cs) + tt('conceded', T.gc) + (X.sv !== null ? tt('saves', X.sv) : '') + '</div>';
 }
 
-/* ---------- ratings ---------- */
-const RCOL = v => v >= 80 ? 'var(--win)' : v >= 70 ? 'var(--sk-good2)' : v >= 60 ? 'var(--doubt)' : 'var(--loss)';
-function tierText(t, p) {
-  switch (t) {
-    case 'potm': return esc(p.Player) + ' holds the Premier League Player of the Month award. The card lasts until the next one is announced.';
-    case 'totw': return esc(p.Player) + ' hauled 10 or more points. The black and gold lasts until his next match finishes.';
-    case 'spec': return 'A round 1 or 2 draft pick carries the league colours all season.';
-    case 'elite': return 'Elite tier: rated 85 or more on current form.';
-    case 'gold': return 'Gold tier: rated 78 to 84 on current form.';
-    default: return 'Silver tier: rated under 78 on current form.';
+/* ---------- ICT: the Overview's card and the fourth tab (Parker, 6 Dec 2026: "Instead of the FIFA stats it should be like
+   ICT index ... buried at the bottom but it's pretty important. We need to amplify that more") ---------- */
+function ictBlock(x) { return PP.ictCard(x, apps(x)); }
+/* how the card rating is made, in one line with his own figures: the engine's ovrParts (the base, his ICT rating and the
+   base's share, ICT_W while his minutes reach ICT_FULL) and formDelta; the base comes from FC 27 where the league keeps
+   it, else from his projected points (house ratings: the demo shows no EA figure) */
+function ratingLine(x) {
+  const p = x.p, o = dynOvr(p), fd = formDelta(p);
+  const P = typeof ovrParts === 'function' ? ovrParts(p) : { base: ovrOf(p), ict: null, w: 1 };
+  const ea = !HOUSE && p.OVR !== '' && p.OVR !== undefined && p.OVR !== null && p.OVR != 0;
+  const base = 'his base rating ' + P.base + ' (' + (ea ? 'FC 27' : 'projected points') + ')';
+  const form = fd ? ', ' + (fd > 0 ? 'plus ' : 'minus ') + Math.abs(fd) + ' for form' : ', with no change for form';
+  if (P.ict !== null) {
+    const bw = Math.round(P.w * 100), full = typeof ICT_FULL !== 'undefined' ? ICT_FULL : 0;
+    const mix = bw === 50 ? 'half and half' : bw + ' to ' + (100 - bw) + ' (half and half from ' + full + ' minutes)';
+    return 'The card’s <b class="n">' + o + '</b> is ' + base + ' and his ICT rating ' + Math.round(P.ict) + ' weighed ' + mix + form + '.';
   }
+  const mins = num((x.prow || {}).Mins), min = typeof ICT_MIN !== 'undefined' ? ICT_MIN : 0;
+  const why = x.pos === 'GKP' && typeof ICT_GKP !== 'undefined' && !ICT_GKP ? '; a keeper’s ICT does not count' : x.prow && min && mins < min ? '; his ICT counts from ' + min + ' minutes' : '';
+  return 'The card’s <b class="n">' + o + '</b> is ' + base + form + why + '.';
 }
-/* the house rating in words (the engine's houseRank): his place among his position by projected points */
-function houseWhy(p) {
-  const h = typeof houseRank === 'function' ? houseRank(p) : null;
-  if (!h || !(h.proj > 0)) return ' Matchweek rates him from his projected points; with none projected he sits at the floor of 62.';
-  const pos = (K.POSPL[p.Pos] || 'players').toLowerCase();
-  return ' Matchweek rates him from his projected points: ' + K.ord(h.rank) + ' of the ' + pos + ' in the Premier League, against a pool of ' + h.pool
-    + (h.rank > h.pool ? ', so past the pool.' : '.');
-}
-function ratingsPanel(x) {
-  const { p } = x, fc = (D.fc27 || {})[x.code], gk = p.Pos === 'GKP';
-  const labs = gk ? ['DIV', 'HAN', 'KIC', 'REF', 'SPD', 'POS'] : ['PAC', 'SHO', 'PAS', 'DRI', 'DEF', 'PHY'];
-  const full = gk ? ['Diving', 'Handling', 'Kicking', 'Reflexes', 'Speed', 'Positioning'] : ['Pace', 'Shooting', 'Passing', 'Dribbling', 'Defending', 'Physical'];
-  const keys = ['pac', 'sho', 'pas', 'dri', 'def', 'phy'];
-  const o = dynOvr(p), base = ovrOf(p), fd = formDelta(p);
-  const why = 'The card shows <b>' + o + '</b>: his base rating of ' + base + (fd ? (fd > 0 ? ', plus ' : ', minus ') + Math.abs(fd) + ' for recent form' : ', with no change for form') + '.'
-    + (HOUSE || !(fc && fc.ovr) ? houseWhy(p) : ' FC 27 rates him ' + Math.round(fc.ovr) + ' overall.');
-  const has = !HOUSE && fc && keys.some(k => fc[k]);
-  const grid = has ? '<div class="ps-at">' + keys.map((k, i) => { const v = Math.round(fc[k] || 0);
-    return '<div class="at" title="' + full[i] + '"><span>' + labs[i] + '</span><b class="n" style="color:' + RCOL(v) + '">' + v + '</b><i><u style="width:' + Math.min(99, v) + '%;background:' + RCOL(v) + '"></u></i></div>'; }).join('') + '</div>'
-    : HOUSE ? '<div class="ps-none">' + (DEMO ? 'The demo league' : 'This league') + ' shows no attribute ratings: every player is rated from his projected points, position by position.</div>'
-    : '<div class="ps-none">FC 27 has no attribute ratings for him yet.</div>';
+function ictTab(x) {
+  const body = PP.ictSeasonHTML(x, histRows(x.code)) + PP.ictGamesHTML(x);
   let league = '';
   if (x.own) {
-    const s = leagueStats(x.own), pool = (D.ro || []).filter(r => r.Pos === p.Pos), avg = plrAvg(x.own), apc = pctRank(avg, pool.map(r => plrAvg(r)));
+    const { p } = x, s = leagueStats(x.own), pool = (D.ro || []).filter(r => r.Pos === p.Pos), avg = plrAvg(x.own), apc = pctRank(avg, pool.map(r => plrAvg(r)));
     const bar = (l, v, pc) => '<div class="ps-lp"><span>' + l + '</span><b class="n">' + v + '</b><i><u style="width:' + Math.max(2, pc) + '%"></u></i><em>' + K.ord(pc) + '</em></div>';
     league = UI.sh('In this league') + '<div class="card pad ps-lps">'
       + bar('Points', s.pts, s.pc.pts) + bar('Per game', avg.toFixed(1), apc) + bar('Team of the Week', s.totw, s.pc.totw) + bar('Impact', s.imp, s.imp)
       + '<div class="sub ps-lpn">Against the league’s ' + s.n + ' rostered ' + (K.POSPL[p.Pos] || 'players').toLowerCase() + '.</div></div>';
   }
-  return UI.sh('Ratings', { aside: HOUSE ? (DEMO ? 'Demo league' : 'Matchweek') : 'FC 27' }) + '<div class="card pad ps-rt">' + grid
-    + '<div class="ps-why">' + why + ' Form counts his last four finished games and moves the card between −3 and +5.</div>'
-    + '<div class="ps-why">' + tierText(tierOf(p), p) + '</div></div>' + league;
+  return (body || '<div style="height:12px"></div>' + UI.empty('No ICT yet', ''))
+    + league + UI.sh('Card rating') + '<div class="card pad ps-rl">' + ratingLine(x) + '</div>';
 }
 
 /* ---------- the sheet ---------- */
@@ -379,19 +356,18 @@ export default {
     return hero(x)
       + '<div class="ps-id"><h2 class="wide ps-name" style="font-size:' + size + 'px">' + esc(nm) + '</h2>' + (webName(x.full, x.p.Player) ? '<div class="sub ps-web">' + esc(x.p.Player) + '</div>' : '') + factChips(x) + '</div>'
       + banner(x)
-      + K.tabs([['overview', 'Overview'], ['matches', 'Matches'], ['history', 'History'], ['ratings', 'Ratings']], 'overview')
-      + K.panel('overview', seasonCard(x) + formBlock(x) + nextFiveBlock(x) + thisMatch(x) + gwBlock(x) + moreBlock(x), true)
-      + K.panel('matches', null) + K.panel('history', null) + K.panel('ratings', null)
+      + K.tabs([['overview', 'Overview'], ['matches', 'Matches'], ['history', 'History'], ['ict', 'ICT']], 'overview')
+      + K.panel('overview', seasonCard(x) + ictBlock(x) + formBlock(x) + thisMatch(x) + gwBlock(x) + PP.upcomingBlock(x) + moreBlock(x), true)
+      + K.panel('matches', null) + K.panel('history', null) + K.panel('ict', null)
       + '<div class="sk-end"></div>';
   },
   mount(el, arg) {
     const x = () => resolve(arg);
     /* the History tab asks the web app once per player; the answer is drawn into the panel when it lands */
     const past = retry => { const p = el.querySelector('[data-panel="history"]'), y = x(); if (p && p.dataset.done && y) p.innerHTML = PP.historyPanel(y, () => past(), retry); };
-    K.wireTabs(el, { matches: () => matchesPanel(x()), history: () => PP.historyPanel(x(), () => past()), ratings: () => ratingsPanel(x()) });
-    /* a match-log row with FPL's breakdown opens it (a tap, Enter or Space); the All fixtures fold remembers being open
-       (the fold handler below toggles it); the History tab's Try again asks once more. Wired once per sheet element by
-       a property, as the folds are (#36) */
+    K.wireTabs(el, { matches: () => matchesPanel(x()), history: () => PP.historyPanel(x(), () => past()), ict: () => ictTab(x()) });
+    /* a match-log row with FPL's breakdown opens it (a tap, Enter or Space); the History tab's Try again asks once more.
+       Wired once per sheet element by a property, as the folds are (#36) */
     if (!el.__psPar) {
       el.__psPar = 1;
       const tog = row => {
@@ -401,8 +377,6 @@ export default {
         PP.mlOpen(arg, row.getAttribute('data-ps-ml'), on);
       };
       el.addEventListener('click', e => {
-        const fx = e.target.closest('.ps-allfx [data-ps-fold]');
-        if (fx) { setTimeout(() => PP.fxOpen(arg, fx.getAttribute('aria-expanded') === 'true'), 0); return; }
         if (e.target.closest('[data-ps-past]')) { past(true); return; }
         const row = e.target.closest('[data-ps-ml]'); if (row) tog(row);
       });

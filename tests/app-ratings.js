@@ -65,8 +65,7 @@ check('tabs.js exports HOUSE from LEAGUE.ratings and answers the EA tabs empty w
 
 /* ---------- the player sheet ---------- */
 const PJ = rd('src/sheets/player.js');
-check('player.js: on house ratings the Ratings tab shows no FC 27 attributes, the aside is Matchweek (Demo league in the demo) and the text says where he ranks', /import \{ DEMO, HOUSE \} from '\.\.\/data\/tabs\.js'/.test(PJ) && /const has = !HOUSE && fc && keys\.some/.test(PJ) && /aside: HOUSE \? \(DEMO \? 'Demo league' : 'Matchweek'\) : 'FC 27'/.test(PJ) && /function houseWhy\(p\)/.test(PJ) && /K\.ord\(h\.rank\) \+ ' of the ' \+ pos \+ ' in the Premier League, against a pool of ' \+ h\.pool/.test(PJ) && /HOUSE \? '<div class="ps-none">' \+ \(DEMO \? 'The demo league' : 'This league'\) \+ ' shows no attribute ratings/.test(PJ));
-check('player.js: the El Matador app keeps the FC 27 line where there is a rating and explains the house rating where there is none', /\(HOUSE \|\| !\(fc && fc\.ovr\) \? houseWhy\(p\) : ' FC 27 rates him ' \+ Math\.round\(fc\.ovr\) \+ ' overall\.'\)/.test(PJ) && /FC 27 has no attribute ratings for him yet/.test(PJ));
+check('player.js: the ICT tab (it replaced the Ratings tab and its FC 27 attributes, 6 Dec 2026) names the base\'s source: FC 27 only where the league keeps the OVR, projected points on house ratings', /import \{ HOUSE \} from '\.\.\/data\/tabs\.js'/.test(PJ) && /const ea = !HOUSE && p\.OVR !== '' && p\.OVR !== undefined && p\.OVR !== null && p\.OVR != 0;/.test(PJ) && /\(ea \? 'FC 27' : 'projected points'\)/.test(PJ) && !/ratingsPanel|ps-at|PAC|SHO/.test(PJ));
 
 console.log(fails ? fails + ' FAILED' : 'ALL PASS');
 process.exit(fails ? 1 : 0);

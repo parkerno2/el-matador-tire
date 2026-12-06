@@ -62,12 +62,15 @@ export function recordsBlock() {
   const A = allTime(), R = A.records;
   if (!R.hi) return '';
   const who = code => { const m = A.managers[code]; return '<span class="w">' + mark(m, 16) + '<span>' + esc(nameOf(code)) + '</span></span>'; };
-  const tile = (lab, v, w, sub) => '<div class="tile at-rec"><span class="lb">' + lab + '</span><b class="n">' + v + '</b>' + w + '<span class="sub">' + esc(sub) + '</span></div>';
+  /* a shared record names every holder, the newest first, each with his own line (Parker, 6 Dec 2026: joint highest ever) */
+  const tile = (lab, rec, v, sub) => { const all = rec.all || [{ code: rec.code, v: rec.v }];
+    return '<div class="tile at-rec' + (all.length > 1 ? ' joint' : '') + '"><span class="lb">' + (all.length > 1 ? 'Joint ' + lab.toLowerCase() : lab) + '</span><b class="n">' + v(all[0].v) + '</b>'
+      + all.map(h => who(h.code) + '<span class="sub">' + esc(sub(h.v)) + '</span>').join('') + '</div>'; };
   let h = '<div class="tiles at-recs">';
-  h += tile('Highest score', R.hi.v.v, who(R.hi.code), when(R.hi.v.season, R.hi.v.gw) + ' v ' + nameOf(R.hi.v.opp));
-  if (R.bigWin) h += tile('Biggest win', R.bigWin.v.my + '-' + R.bigWin.v.their, who(R.bigWin.code), 'by ' + R.bigWin.v.m + ', ' + when(R.bigWin.v.season, R.bigWin.v.gw) + ' v ' + nameOf(R.bigWin.v.opp));
-  if (R.winRun) h += tile('Longest winning run', R.winRun.v.n, who(R.winRun.code), when(R.winRun.v.from.season, R.winRun.v.from.gw) + ' to ' + when(R.winRun.v.to.season, R.winRun.v.to.gw));
-  if (R.lossRun) h += tile('Longest losing run', R.lossRun.v.n, who(R.lossRun.code), when(R.lossRun.v.from.season, R.lossRun.v.from.gw) + ' to ' + when(R.lossRun.v.to.season, R.lossRun.v.to.gw));
+  h += tile('Highest score', R.hi, v => v.v, v => when(v.season, v.gw) + ' v ' + nameOf(v.opp));
+  if (R.bigWin) h += tile('Biggest win', R.bigWin, v => v.my + '-' + v.their, v => 'by ' + v.m + ', ' + when(v.season, v.gw) + ' v ' + nameOf(v.opp));
+  if (R.winRun) h += tile('Longest winning run', R.winRun, v => v.n, v => when(v.from.season, v.from.gw) + ' to ' + when(v.to.season, v.to.gw));
+  if (R.lossRun) h += tile('Longest losing run', R.lossRun, v => v.n, v => when(v.from.season, v.from.gw) + ' to ' + when(v.to.season, v.to.gw));
   return h + '</div>';
 }
 export function alltimePage() {

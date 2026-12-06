@@ -33,7 +33,7 @@ const ctx = { console, Date, Math, JSON, Set, Map, Object, Array, String, Number
 vm.createContext(ctx);
 ctx.__STUB = {};
 vm.runInContext(L.header(L.load()) + CORE + '\n/* the test\'s stub: fixed minutes for chosen players */ const __hpP=hpPlayer;hpPlayer=function(p,gw,opt){const o=__hpP(p,gw,opt),s=__STUB[String(p.Code)];return s&&o.r?Object.assign({},o,s):o;};'
-  + '\nthis.E={get D(){return D},hpWin,hpTeam,teamProj,hpReset,mpxWinPct,mscore,hpP0,hpPlayer:(p,g)=>hpPlayer(p,g),projOf:p=>projOf(p),hpLive:p=>hpLive(p),TEAMS,HPL};', ctx, { filename: 'core.js' });
+  + '\nthis.E={get D(){return D},hpWin,hpTeam,teamProj,hpReset,mpxWinPct,mscore,hpP0,hpPlayer:(p,g)=>hpPlayer(p,g),projOf:p=>projOf(p),hpLive:p=>hpLive(p),TEAMS,HPL,HPP,hpHist:(c,cl,u)=>hpHist(c,cl,u)};', ctx, { filename: 'core.js' });
 const E = ctx.E, D = E.D;
 const [TA, TB] = Object.keys(E.TEAMS);
 const GW = 10;
@@ -218,6 +218,35 @@ console.log('--- S the shape, the rounding, the calibration and the seed');
   const later = Object.assign({}, W.f, { GW: String(GW + 1) }); D.fx.push(later); D.cf.push(...D.cf.filter(x => +x.GW === GW).map(x => Object.assign({}, x, { GW: String(GW + 1) }))); E.hpReset();
   const lw = E.hpWin(later);
   check('S7 a later gameweek: the XI\'s projection for it, simulated the same way', Math.abs(lw.muH - E.hpTeam(TA, GW + 1)) < 1e-9 && lw.n === E.HPL.nFut && Math.abs(lw.h + lw.d + lw.a - 1) < 1e-9);
+}
+
+console.log('--- H the 6 Dec 2026 accuracy fixes (GW2-13 backtest, scratchpad proj-acc): no XI factor once lineups lock, a missing row is a week without minutes, a humbler chance before kick-off');
+{
+  const spec = () => ({ fx: [['MUN', 'NEW'], ['LIV', 'EVE']], A: [['Utd Striker', 'FWD', 'MUN', { xg: .6, xa: .2 }], ['Pool Mid', 'MID', 'LIV', { xg: .4, xa: .3 }], ['Utd Mid', 'MID', 'MUN', { xg: .3, xa: .3 }]],
+    B: [['Toon Back', 'DEF', 'NEW'], ['Toffee Back', 'DEF', 'EVE']] });
+  const W = world(spec()), st = W.ro.find(r => r.Player === 'Utd Striker');
+  check('H1 lineups locked: a starter carries no XI factor (HPP.xiLock 1), so the bubbles and the team line are the raw model', E.HPP.xiLock === 1 && E.hpPlayer(st, GW).xf === 1 && E.hpPlayer(st, GW).sel === true);
+  W.ro.forEach(r => { r['GW XI'] = ''; r.Slot = ''; }); D.gl = W.ro.filter(r => +r.Slot === 0 && r._o && r.Club !== 'BYE').map(r => ({ GW: String(GW - 1), Team: r.Team, Code: r.Code, Started: 'XI' })); E.hpReset();
+  check('H2 before the deadline, a guessed XI (last week\'s) still carries the 1.09 factor', E.hpPlayer(st, GW).xf === E.HPP.xiFactor && E.HPP.xiFactor > 1);
+  const W2 = world(spec()), w = E.hpWin(W2.f, { trace: 1 });
+  E.HPP.preWide = 1; E.hpReset(); const w1 = E.hpWin(W2.f, { trace: 1 }); E.HPP.preWide = 1.4; E.hpReset();
+  const edge = x => Math.abs(x.h - x.a);
+  check('H3 nobody has played: the margin\'s spread is 1.4 times the model\'s, the chance nearer even, the means still the shown projections', Math.abs(w.plan.wide - 1.4) < 1e-9 && edge(w) < edge(w1) && Math.abs(w.sd - 1.4 * w1.sd) < 1e-6 && w.muH === w1.muH && w.muA === w1.muA, pct(w1.h) + ' to ' + pct(w.h) + ', sd ' + w1.sd.toFixed(2) + ' to ' + w.sd.toFixed(2));
+  const W3 = world(Object.assign(spec(), { dlPassed: true, fx: [['MUN', 'NEW', { started: 1, mins: 30 }], ['LIV', 'EVE']] })), w3 = E.hpWin(W3.f, { trace: 1 });
+  const nX = 22, nC = W3.ro.filter(r => r['GW XI'] === 'XI' && !['MUN', 'NEW'].includes(r.Club)).length;
+  check('H4 as the XIs\' matches start the widening eases with the share still to play, squared (here ' + nC + ' of ' + nX + ' to come)', Math.abs(w3.plan.wide - (1 + .4 * Math.pow(nC / nX, 2))) < 1e-9 && w3.plan.wide > 1 && w3.plan.wide < 1.4);
+  const W4 = world(Object.assign(spec(), { dlPassed: true, fx: [['MUN', 'NEW', { started: 1, mins: 30 }], ['LIV', 'EVE', { started: 1, mins: 30 }]], A: spec().A, B: spec().B }));
+  W4.ro.filter(r => r.Club === 'BYE').forEach(r => { r.Club = 'MUN'; }); E.hpReset();
+  check('H5 every XI player\'s match under way: no widening, the in-play chance is the model\'s (it was calibrated)', E.hpWin(W4.f, { trace: 1 }).plan.wide === 1);
+  const W5 = world(spec()), um = W5.ro.find(r => r.Player === 'Utd Mid');
+  for (let g = 1; g < GW; g++) delete D.gwsByGw[g][um.Code];
+  E.hpReset(); const none = E.hpHist(um.Code, 'MUN', GW);
+  D.predByGw = {}; for (let g = 2; g < GW; g++) D.predByGw[g] = { [um.Code]: 2 }; E.HPP.dnpMin = 1; E.hpReset();
+  const filled = E.hpHist(um.Code, 'MUN', GW);
+  check('H6 no row for a registered player in a week his club played: counted as a week without minutes (the sheet keeps 0-minute rows only for owned players)', none.wSum === 0 && filled.wSum > 0 && filled.ws === 0 && filled.wSubN === filled.wSum && filled.M === 0, 'weight ' + filled.wSum.toFixed(3));
+  E.HPP.dnpMin = 100; E.hpReset();
+  check('H7 a week with fewer rows than HPP.dnpMin (its stats not all in) is skipped, not read as nobody playing', E.hpHist(um.Code, 'MUN', GW).wSum === 0);
+  D.predByGw = {}; E.hpReset();
 }
 
 console.log('--- P speed on the demo league (the four matchups of its gameweek)');

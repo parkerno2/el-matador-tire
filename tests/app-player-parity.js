@@ -1,9 +1,9 @@
 // The player sheet's FPL-app parity (Parker, 4 Dec 2026: "the full fixture history and the upcoming fixtures for
 // individual players", and the stats the FPL app shows): src/sheets/player-parity.js and its wiring in
-// src/sheets/player.js. Covers every fixture to GW38 (doubles, blanks, the kick-off, FPL's difficulty) in the All
-// fixtures fold under the next five; GW Stats' Explain column (the parser, the labels, an unknown identifier, the sum
+// src/sheets/player.js. Covers every fixture still to play to GW38 (doubles, blanks, the kick-off, FPL's difficulty) in
+// the Overview's Upcoming list (6 Dec 2026: it replaced the next five and the All fixtures fold); GW Stats' Explain column (the parser, the labels, an unknown identifier, the sum
 // check, a double); the match row's stat line with and without the new columns (I, C, T, ICT, Explain); the season
-// totals; the History tab's states (no web app, loading, empty, seasons, a failed request, the cache) with the post
+// totals (ICT moved to its own tab, app-player-ict.js); the History tab's states (no web app, loading, empty, seasons, a failed request, the cache) with the post
 // stubbed; the engine's GW Stats rows carrying the new columns, in core.gen.js and src-prod/base.js alike.
 // Plain Node, the modules run in a vm.   node tests/app-player-parity.js
 const fs = require('fs'), vm = require('vm');
@@ -39,7 +39,7 @@ function parityCtx(extra) {
   }, extra || {});
   vm.createContext(ctx);
   const src = PAR.replace(/^import .*$/gm, '').replace(/^export (function|const|let)/gm, '$1');
-  const names = ['LAST_GW', 'upcoming', 'fdrChip', 'fxOpen', 'allFixtures', 'EXPLAIN', 'explainLabel', 'parseExplain', 'explainAddsUp', 'explainHTML', 'mlOpen', 'statItems', 'chips', 'statLine', 'seasonIct', 'totalsExtra', 'cleanSeasons', 'pastFetch', 'pastReset', 'historyHTML', 'historyPanel'];
+  const names = ['LAST_GW', 'upcoming', 'fdrChip', 'upcomingBlock', 'EXPLAIN', 'explainLabel', 'parseExplain', 'explainAddsUp', 'explainHTML', 'mlOpen', 'statItems', 'chips', 'statLine', 'seasonIct', 'totalsExtra', 'cleanSeasons', 'pastFetch', 'pastReset', 'historyHTML', 'historyPanel'];
   vm.runInContext(src + '\n;this.__p = { ' + names.join(', ') + ' };', ctx);
   return ctx;
 }
@@ -77,30 +77,28 @@ function season(club) {
     check('F7 opponent, home or away and FPL difficulty per fixture: hosting TOT is their first figure (2), at CHE their second (4)', r14.fs[0].opp === 'TOT' && r14.fs[0].home === true && r14.fs[0].n === 2 && r15.fs[0].opp === 'CHE' && r15.fs[0].home === false && r15.fs[0].n === 4, JSON.stringify(r14.fs[0]));
     check('F8 at MCI reads 5, hosting them 4', r17.fs[0].n === 5 && r24.fs[0].opp === 'MCI' && r24.fs[0].home && r24.fs[0].n === 4);
     const x = { code: '1001', club: 'ARS' };
-    let h = P.allFixtures(x);
-    check('F9 the fold: one closed row (All fixtures, to GW38, the 25 matches), the list hidden under it', /^<div class="card ps-fold ps-allfx"><button type="button" class="ps-prow" data-ps-fold aria-expanded="false"><span>All fixtures<small>to GW38<\/small><\/span><b class="n">25<\/b><svg data-i="chev"\/><\/button><div class="ps-fbody" hidden>/.test(h), h.slice(0, 260));
-    check('F10 a header row (GW, Opponent, FDR) and one row per gameweek from GW14 to GW38', /<div class="ps-fl hd"><span>GW<\/span><span class="fs"><span>Opponent<\/span><span>FDR<\/span><\/span><\/div>/.test(h) && count(h, /<div class="ps-fl( cur)?"><span class="gw">/g) === 25 && /<span class="sub">GW14<\/span>/.test(h) && /<span class="sub">GW38<\/span>/.test(h) && !/GW13</.test(h));
-    check('F11 the blank reads No match, the double says Double and lists both opponents', /<span class="sub">GW16<\/span><\/span><div class="fs"><div class="ps-flf none"><span class="t"><b>No match<\/b><\/span><\/div><\/div>/.test(h) && /<span class="sub">GW17<\/span><span class="sub">Double<\/span><\/span><div class="fs">(<div class="ps-flf">.*?<\/div>){2}<\/div><\/div>/.test(h));
-    check('F12 a fixture line: crest, club name, (H) or (A), the kick-off day, the difficulty chip', h.indexOf('<div class="ps-flf">[TOT]<span class="t"><span class="nm"><b>Spurs</b> <span class="sub">(H)</span></span><span class="sub d">DAY(2026-11-21T15:00)</span></span><span class="ps-fdr fd-e" title="Difficulty 2 of 5, easy"><b class="n">2</b></span></div>') > -1 && h.indexOf('<b>Man City</b> <span class="sub">(A)</span></span><span class="sub d">DAY(2026-12-12T15:00)</span></span><span class="ps-fdr fd-x" title="Difficulty 5 of 5, very hard"><b class="n">5</b></span>') > -1, h.slice(h.indexOf('GW14'), h.indexOf('GW14') + 400));
-    check('F13 a kick-off not set reads TBC', /<span class="sub">GW20<\/span><\/span><div class="fs"><div class="ps-flf">\[[A-Z]{3}\]<span class="t"><span class="nm"><b>[^<]+<\/b> <span class="sub">\([HA]\)<\/span><\/span><span class="sub d">TBC<\/span>/.test(h));
-    check('F14 the chip classes follow the difficulty (1 and 2 fd-e, 3 fd-n, 4 fd-h, 5 fd-x), the figure in the numeric font', [1, 2, 3, 4, 5].map(n => P.fdrChip(n)).join('') === ['e', 'e', 'n', 'h', 'x'].map((k, i) => '<span class="ps-fdr fd-' + k + '" title="Difficulty ' + (i + 1) + ' of 5, ' + K.FDRWORD[i + 1] + '"><b class="n">' + (i + 1) + '</b></span>').join(''));
-    P.fxOpen(' 1001 ', true);
-    h = P.allFixtures(x);
-    check('F15 opened once, the fold draws open on the next refresh (fxOpen keeps it per player)', /ps-allfx open"><button type="button" class="ps-prow" data-ps-fold aria-expanded="true">/.test(h) && /<div class="ps-fbody">/.test(h) && !/ps-fbody" hidden/.test(h) && !P.fxOpen('2002'));
-    P.fxOpen('1001', false);
-    check('F16 closed again, it draws closed', /aria-expanded="false"/.test(P.allFixtures(x)));
-    /* a double this gameweek with one match over: the gameweek stays, the finished one shows its score from his side */
+    let h = P.upcomingBlock(x);
+    check('F9 Upcoming: the section and one card, the column heads GW, Opponent and Difficulty, the whole list unfolded (no fold, nothing hidden)', /^<div class="sh"><h2>Upcoming<\/h2><\/div><div class="card ps-ups"><div class="ps-up hd"><span>GW<\/span><span>Opponent<\/span><span>Difficulty<\/span><\/div>/.test(h) && !/data-ps-fold|hidden|ps-fold|All fixtures/.test(h), h.slice(0, 260));
+    check('F10 one row per fixture (25 from GW14) and one per blank gameweek, GW14 to GW38, no GW13', count(h, /<div class="ps-up">/g) === 25 && count(h, /<div class="ps-up none">/g) === 1 && /<span class="gw">GW14<\/span>/.test(h) && /<span class="gw">GW38<\/span>/.test(h) && !/GW13</.test(h));
+    check('F11 the blank is one quiet No match row; the double is two rows, each with its gameweek', h.indexOf('<div class="ps-up none"><span class="gw">GW16</span><span class="t"><span class="d">No match</span></span></div>') > -1 && count(h, /<div class="ps-up"><span class="gw">GW17<\/span>/g) === 2 && h.indexOf('<span class="gw">GW17</span>[MCI]') < h.indexOf('<span class="gw">GW17</span>[LIV]'));
+    check('F12 a fixture row: the gameweek, the crest, the club name with (H) or (A), the day and kick-off under it, the solid difficulty chip', h.indexOf('<div class="ps-up"><span class="gw">GW14</span>[TOT]<span class="t"><span class="nm"><b>Spurs</b> <span class="ha">(H)</span></span><span class="d">DAY(2026-11-21T15:00)</span></span><span class="ps-fdr f2" title="Difficulty 2 of 5, easy"><b class="n">2</b></span></div>') > -1 && h.indexOf('<b>Man City</b> <span class="ha">(A)</span></span><span class="d">DAY(2026-12-12T15:00)</span></span><span class="ps-fdr f5" title="Difficulty 5 of 5, very hard"><b class="n">5</b></span>') > -1, h.slice(h.indexOf('GW14'), h.indexOf('GW14') + 400));
+    check('F13 a kick-off not set reads TBC', /<span class="gw">GW20<\/span>\[[A-Z]{3}\]<span class="t"><span class="nm"><b>[^<]+<\/b> <span class="ha">\([HA]\)<\/span><\/span><span class="d">TBC<\/span>/.test(h));
+    check('F14 the chip carries the difficulty as its class (f1 to f5: the CSS fills 1 and 2 green, 3 amber, 4 and 5 red), the figure in the numeric font', [1, 2, 3, 4, 5].map(n => P.fdrChip(n)).join('') === [1, 2, 3, 4, 5].map(n => '<span class="ps-fdr f' + n + '" title="Difficulty ' + n + ' of 5, ' + K.FDRWORD[n] + '"><b class="n">' + n + '</b></span>').join(''));
+    check('F15 the rows in gameweek order, the next match first (GW14), a double in kick-off order', (() => { const gs = [...h.matchAll(/<span class="gw">GW(\d+)<\/span>/g)].map(m => +m[1]); return gs.length === 26 && gs[0] === 14 && gs.every((g, i) => !i || gs[i - 1] <= g) && h.indexOf('DAY(2026-11-21T15:00)') < h.indexOf('DAY(2026-11-28T15:00)'); })());
+    /* a double this gameweek with one match over: only the one still to play is upcoming */
     ctx.D.cf = season('ARS'); ctx.D.cf.push(fx(13, 'LIV', 'ARS', '2026-11-18T19:45:00Z', { Finished: 'TRUE', Started: 'TRUE', 'Home goals': '3', 'Away goals': '1', Mins: '90' }));
     rows = P.upcoming('ARS');
-    h = P.allFixtures(x);
-    check('F17 a double this gameweek with one match over: GW13 stays, both listed, the finished one as FT and his side\'s score (1-3)', rows[0].g === 13 && rows[0].fs.length === 2 && /<span class="sub d">FT 1-3<\/span>/.test(h) && /class="ps-fl cur"><span class="gw"><span class="sub">GW13<\/span><span class="sub">Double<\/span>/.test(h), rows[0].fs.map(z => z.opp + ':' + z.done).join(' '));
-    ctx.D.cf = season('ARS').map(f => Object.assign({}, f, { Finished: 'TRUE' })); ctx.D.gw = 38;
-    check('F18 the season over (GW38 played): no fold at all', P.allFixtures(x) === '' && P.upcoming('ARS').length === 0);
+    h = P.upcomingBlock(x);
+    check('F16 a double this gameweek with one match over: GW13 stays with the match still to play, the finished one is not upcoming (no FT, no score)', rows[0].g === 13 && rows[0].fs.length === 1 && rows[0].fs[0].opp !== 'LIV' && count(h, /<span class="gw">GW13<\/span>/g) === 1 && !/FT|Liverpool/.test(h.slice(0, h.indexOf('GW14'))), rows[0].fs.map(z => z.opp).join(' '));
+    ctx.D.cf = season('ARS').map(f => Object.assign({}, f, { Finished: 'TRUE', Started: 'TRUE' })); ctx.D.gw = 38;
+    check('F17 the season over (GW38 played): no section at all', P.upcomingBlock(x) === '' && P.upcoming('ARS').length === 0);
     ctx.D.gw = 13;
     ctx.D.cf = season('ARS'); ctx.D.cf.find(f => f.GW === '13' && (f.Home === 'ARS' || f.Away === 'ARS')).GW = '';
-    check('F19 a blank in the current gameweek is the first row', P.upcoming('ARS')[0].g === 13 && P.upcoming('ARS')[0].blank);
+    check('F18 a blank in the current gameweek is the first row', P.upcoming('ARS')[0].g === 13 && P.upcoming('ARS')[0].blank);
     const live = season('ARS'); Object.assign(live.find(f => f.GW === '13' && (f.Home === 'ARS' || f.Away === 'ARS')), { Started: 'TRUE', Mins: '63', 'Home goals': '2', 'Away goals': '0' }); ctx.D.cf = live;
-    check('F20 a match being played shows the minute and the score in the live colour', /<span class="sub d"><span class="live-c">63’ 0-2<\/span><\/span>/.test(P.allFixtures(x)) || /<span class="sub d"><span class="live-c">63’ 2-0<\/span><\/span>/.test(P.allFixtures(x)));
+    rows = P.upcoming('ARS'); h = P.upcomingBlock(x);
+    check('F19 a match being played is not upcoming: the list starts at the next gameweek, no minute and no score', rows[0].g === 14 && !rows.some(r => r.blank) && !/63’|live|FT/.test(h) && !/\b2-0\b|\b0-2\b/.test(h.replace(/DAY\([^)]*\)/g, '')) && /^<div class="sh"><h2>Upcoming/.test(h));
+    check('F20 a gameweek whose only match has kicked off is left out, never shown as No match', !/No match/.test(h) && !/GW13</.test(h));
   }
 
   console.log('--- E the points breakdown (Explain)');
@@ -166,7 +164,7 @@ function season(club) {
     check('M13 no ICT in the totals when only some games carry it (a sum over part of the season is not a season total)', !/ICT|influence/.test(tot));
     const gk = pctx.__m.matchesPanel({ code: '9', club: 'ARS', pos: 'GKP', prow: { ICT: '85.4', I: '40.1', C: '5', T: '', 'ICT rank': '12' } });
     const gt = gk.slice(gk.indexOf('Season totals'));
-    check('M14 a goalkeeper\'s totals add saves; ICT comes from the Players tab with FPL\'s rank, a blank part left out, the first ICT cell starting a row', /<span>saves<\/span>/.test(gt) && /<div class="ict0"><b class="n">85\.4<\/b><span>ICT, 12th<\/span><\/div><div><b class="n">40\.1<\/b><span>influence<\/span><\/div><div><b class="n">5\.0<\/b><span>creativity<\/span><\/div><\/div>$/.test(gt) && !/threat/.test(gt), gt.slice(-260));
+    check('M14 a goalkeeper\'s totals add saves; ICT is not repeated in the totals even when the Players tab has it (it lives on the ICT tab, 6 Dec 2026)', /<span>saves<\/span><\/div><\/div>$/.test(gt) && !/ICT|influence|creativity|threat|ict0/.test(gt), gt.slice(-260));
     check('M15 seasonIct from the rows when every game he played carries ICT (I, C, T each only when all do)', JSON.stringify(P.seasonIct([{ r: { Mins: 90, ICT: 5.5, I: 2, C: 1, T: 2.5 } }, { r: { Mins: 0, ICT: null } }, { r: { Mins: 30, ICT: 1.5, I: 1, C: null, T: 0.5 } }], null)) === '{"ict":7,"i":3,"c":null,"t":3,"rank":null}');
     check('M16 seasonIct: nothing played or a played game without ICT is null; a Players tab rank of 0 is no rank', P.seasonIct([], null) === null && P.seasonIct([{ r: { Mins: 90, ICT: 5 } }, { r: { Mins: 90, ICT: null } }], {}) === null && P.seasonIct([], { ICT: '10', 'ICT rank': '0' }).rank === null);
   }
@@ -231,17 +229,17 @@ function season(club) {
   }
 
   console.log('--- W the wiring in player.js, the CSS, the engine');
-  check('W1 the tabs: Overview, Matches, History, Ratings (a fifth measured 372 px in a 360 px sheet, its last tab under the close button)', /K\.tabs\(\[\['overview', 'Overview'\], \['matches', 'Matches'\], \['history', 'History'\], \['ratings', 'Ratings'\]\], 'overview'\)/.test(PLAYER) && /K\.panel\('matches', null\) \+ K\.panel\('history', null\) \+ K\.panel\('ratings', null\)/.test(PLAYER));
-  check('W2 the Overview is as it was, with All fixtures folded under the next five', /K\.panel\('overview', seasonCard\(x\) \+ formBlock\(x\) \+ nextFiveBlock\(x\) \+ thisMatch\(x\) \+ gwBlock\(x\) \+ moreBlock\(x\), true\)/.test(PLAYER) && /return UI\.sh\('Next five'\) \+ '<div class="ps-n5s">' \+ cells\.join\(''\) \+ '<\/div>' \+ PP\.allFixtures\(x\);/.test(PLAYER));
+  check('W1 the tabs: Overview, Matches, History, ICT (ICT took the Ratings tab\'s place, 6 Dec 2026; still four, a fifth measured 372 px in a 360 px sheet)', /K\.tabs\(\[\['overview', 'Overview'\], \['matches', 'Matches'\], \['history', 'History'\], \['ict', 'ICT'\]\], 'overview'\)/.test(PLAYER) && /K\.panel\('matches', null\) \+ K\.panel\('history', null\) \+ K\.panel\('ict', null\)/.test(PLAYER) && !/'ratings'|ratingsPanel/.test(PLAYER));
+  check('W2 the Overview: Season, the ICT card, Form, this match and the gameweek, Upcoming, More; the next five and the All fixtures fold are gone', /K\.panel\('overview', seasonCard\(x\) \+ ictBlock\(x\) \+ formBlock\(x\) \+ thisMatch\(x\) \+ gwBlock\(x\) \+ PP\.upcomingBlock\(x\) \+ moreBlock\(x\), true\)/.test(PLAYER) && !/nextFiveBlock|Next five|allFixtures|ps-n5|ps-allfx/.test(PLAYER + PAR));
   check('W3 the History tab is lazy and asks once; its answer is drawn into the panel; Try again asks again', /history: \(\) => PP\.historyPanel\(x\(\), \(\) => past\(\)\)/.test(PLAYER) && /if \(e\.target\.closest\('\[data-ps-past\]'\)\) \{ past\(true\); return; \}/.test(PLAYER) && /if \(p && p\.dataset\.done && y\) p\.innerHTML = PP\.historyPanel\(y, \(\) => past\(\), retry\);/.test(PLAYER));
   check('W4 a match row opens on a tap, Enter or Space; the state is kept per player; wired once per sheet by a property (BUGS #36)', /if \(!el\.__psPar\) \{\s*el\.__psPar = 1;/.test(PLAYER) && /PP\.mlOpen\(arg, row\.getAttribute\('data-ps-ml'\), on\);/.test(PLAYER) && /if \(e\.key !== 'Enter' && e\.key !== ' '\) return;/.test(PLAYER) && !/el\.dataset\.psPar/.test(PLAYER));
-  check('W5 the All fixtures fold remembers being open once the fold handler has toggled it', /const fx = e\.target\.closest\('\.ps-allfx \[data-ps-fold\]'\);\s*if \(fx\) \{ setTimeout\(\(\) => PP\.fxOpen\(arg, fx\.getAttribute\('aria-expanded'\) === 'true'\), 0\); return; \}/.test(PLAYER));
-  check('W6 the match log draws the stat line, the breakdown and the season totals from player-parity.js', /PP\.statLine\(r, x\.pos\)/.test(PLAYER) && /const bd = PP\.explainHTML\(r\), open = !!bd && PP\.mlOpen\(x\.code, g\);/.test(PLAYER) && /const X = PP\.totalsExtra\(rows, x\.pos, x\.prow\);/.test(PLAYER));
-  check('W7 the CSS: the stat line spans the text columns, chips wrap, the breakdown sits on the darker bar, the ICT row starts a row, the fixture and season rows', /\.ps-ml \.l3\{grid-column:3\/-1;display:flex;flex-wrap:wrap/.test(CSS) && /\.ps-st b\{font-size:13px;color:var\(--num2\)\}/.test(CSS) && /\.ps-mlx\{[^}]*background:var\(--bar\)/.test(CSS) && /\.ps-tot \.ict0\{grid-column:1\}/.test(CSS) && /\.ps-flf\{display:grid;grid-template-columns:28px minmax\(0,1fr\) 32px/.test(CSS) && /\.ps-pr\{display:grid;grid-template-columns:minmax\(0,1fr\) 40px 46px 26px 26px 26px/.test(CSS) && /\.ps-fdr\{[^}]*background:var\(--fdb\);color:var\(--fdt\)\}/.test(CSS));
-  check('W8 difficulty 3 is amber in the sheet, as the next five has it (kit.js fdrColor); no purple on a number', /\.ps-fdr\.fd-n\{--fdb:color-mix\(in srgb,var\(--doubt\) 26%,var\(--card\)\);--fdt:color-mix\(in srgb,var\(--doubt\) 35%,#fff\)\}/.test(CSS) && !/\.ps-(st|fdr|pr|fl|mlx)[^{]*\{[^}]*--p[0-9]{3}/.test(CSS));
-  check('W9 no text under 11 px in the new rules', !/\.ps-(st|fdr|pr|fl|flf|mlx|allfx|wait)[^{]*\{[^}]*font(-size)?:[^;}]*\b([0-9]|10)(\.\d+)?px/.test(CSS));
+  check('W5 nothing left of the All fixtures fold: no open state kept, no handler for it', !/fxOpen|FXOPEN|ps-allfx/.test(PLAYER + PAR));
+  check('W6 the match log draws the stat line, the breakdown and the season totals from player-parity.js', /PP\.statLine\(r, x\.pos\)/.test(PLAYER) && /const bd = PP\.explainHTML\(r\), open = !!bd && PP\.mlOpen\(x\.code, g\);/.test(PLAYER) && /const X = PP\.totalsExtra\(rows, x\.pos\);/.test(PLAYER));
+  check('W7 the CSS: the stat line spans the text columns, chips wrap, the breakdown sits on the darker bar, the Upcoming and season rows', /\.ps-ml \.l3\{grid-column:3\/-1;display:flex;flex-wrap:wrap/.test(CSS) && /\.ps-st b\{font-size:13px;color:var\(--num2\)\}/.test(CSS) && /\.ps-mlx\{[^}]*background:var\(--bar\)/.test(CSS) && !/\.ps-tot \.ict0|\.ps-flf|\.ps-allfx|\.ps-n5/.test(CSS) && /\.ps-up\{display:grid;grid-template-columns:40px 28px minmax\(0,1fr\) 76px;[^}]*align-items:baseline;[^}]*min-height:54px/.test(CSS) && /\.ps-pr\{display:grid;grid-template-columns:minmax\(0,1fr\) 40px 46px 26px 26px 26px/.test(CSS));
+  check('W8 the difficulty chip is solid in kit.js fdrColor\'s colours (1 and 2 green, 3 amber, 4 and 5 red) with a dark figure, centred in its column; no purple on a number', /\.ps-fdr\{[^}]*align-self:center;justify-self:center;[^}]*color:var\(--base\)\}/.test(CSS) && /\.ps-fdr\.f1,\.ps-fdr\.f2\{background:var\(--win\)\} \.ps-fdr\.f3\{background:var\(--doubt\)\} \.ps-fdr\.f4,\.ps-fdr\.f5\{background:var\(--loss\)\}/.test(CSS) && !/\.ps-(st|fdr|pr|up|mlx|ib|iw|it|ig)[^{]*\{[^}]*--p[0-9]{3}/.test(CSS));
+  check('W9 no text under 11 px in the new rules', !/\.ps-(st|fdr|pr|up|ups|ib|iw|iwc|it|ig|rl|mlx|wait)[^{]*\{[^}]*font(-size)?:[^;}]*\b([0-9]|10)(\.\d+)?px/.test(CSS));
   check('W10 no em or en dash and no emoji in the new module or the new copy', !/[—–]/.test(PAR) && !/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(PAR + PLAYER));
-  check('W11 the audit and the gallery open All fixtures and the History tab on the owned player\'s sheet', /tap\('\.sk-player \.ps-allfx \[data-ps-fold\]'\)/.test(fs.readFileSync(MW + '../contrast/audit.js', 'utf8')) && /\['matches', 'history', 'ratings'\]/.test(fs.readFileSync(MW + '../contrast/audit.js', 'utf8')) && /sel: '\.sheet\.in \.ps-allfx \[data-ps-fold\]'/.test(fs.readFileSync(MW + '../gallery/gallery.js', 'utf8')) && /key: 'history'/.test(fs.readFileSync(MW + '../gallery/gallery.js', 'utf8')));
+  check('W11 the audit and the gallery open the Matches, History and ICT tabs on the owned player\'s sheet (Upcoming is on the Overview, unfolded)', /\['matches', 'history', 'ict'\]/.test(fs.readFileSync(MW + '../contrast/audit.js', 'utf8')) && !/ps-allfx/.test(fs.readFileSync(MW + '../contrast/audit.js', 'utf8') + fs.readFileSync(MW + '../gallery/gallery.js', 'utf8')) && /key: 'history'/.test(fs.readFileSync(MW + '../gallery/gallery.js', 'utf8')) && /key: 'ict', label: 'ICT'/.test(fs.readFileSync(MW + '../gallery/gallery.js', 'utf8')));
   {
     const block = src => { const m = /\n {4}D\.gwsByGw=\{\};\(gws\|\|\[\]\)\.forEach\(r=>\{\n[\s\S]*?\};\}\);\n/.exec(src); return m ? m[0] : ''; };
     check('E1 core.gen.js and src-prod/base.js read the GW Stats rows alike', block(CORE) && block(CORE) === block(BASE));

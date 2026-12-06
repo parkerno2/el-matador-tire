@@ -1,9 +1,12 @@
-/* League › Derbies: every named rivalry, its all-time series, this season's meetings and what's next. */
+/* League › Derbies: every named rivalry, its all-time series and biggest win, this season's meetings and what's next;
+   the rivalries' records of all time at the top. */
 import * as UI from '../../ui.js';
-import { derbies, scoreOf, winOf } from './data.js';
+import { derbies, derbyRecords, scoreOf, winOf } from './data.js';
 import { tap } from './overview.js';
 
 const esc = UI.esc;
+/* a meeting's gameweek, an earlier season's with its season ("2025/26 GW8"; this season's "GW8") */
+const when = x => (x.cur ? '' : esc(x.season) + ' ') + 'GW' + x.g;
 
 function seriesText(r) {
   const fa = UI.first(r.a), fb = UI.first(r.b), tot = r.aw + r.bw + r.dr;
@@ -38,8 +41,12 @@ function card(r, me) {
     const d = gwDeadline(num(r.next.GW));
     meta.push('<span class="m"><em>Next</em>GW' + num(r.next.GW) + (d ? ' · ' + esc(UI.day(d)) : '') + '</span>');
   } else meta.push('<span class="m"><em>Next</em>not scheduled this season</span>');
-  if (r.big) meta.push('<span class="m"><em>Biggest win</em>' + esc(UI.first(r.big.w)) + ' by ' + r.big.m + ', <span class="n">' + r.big.ws + '-' + r.big.ls + '</span> in GW' + r.big.g + '</span>');
-  else if (r.played) meta.push('<span class="m"><em>Biggest win</em>none yet, all square</span>');
+  /* the biggest win of all time (6 Dec 2026), an earlier season's with its season; a shared one says so, each win on
+     its own line under the label, the newest first */
+  const win = w => esc(UI.first(w.w)) + ' by ' + w.m + ', <span class="n">' + w.ws + '-' + w.ls + '</span> in ' + when(w);
+  if (r.big && r.big.joint) meta.push('<span class="m jt"><em>Joint biggest win</em>' + r.big.wins.map(w => '<span class="l">' + win(w) + '</span>').join('') + '</span>');
+  else if (r.big) meta.push('<span class="m"><em>Biggest win</em>' + win(r.big.wins[0]) + '</span>');
+  else if (r.ever.length) meta.push('<span class="m"><em>Biggest win</em>none yet, all square</span>');
   const meets = r.playedFx.map(f => { const flip = f.Home !== r.a, h = num(f['Home pts']), a = num(f['Away pts']); return 'GW' + num(f.GW) + ' <span class="n">' + (flip ? a + '-' + h : h + '-' + a) + '</span>'; });
   const go = r.fxIdx >= 0 ? ' data-go="#/matchday/matchup/' + r.fxIdx + '"' : '';
   return '<article class="card lg-derby' + (r.thisGw ? ' wk' : '') + (r.nm ? '' : ' un') + (r.a === me || r.b === me ? ' mine' : '') + '">'
@@ -52,10 +59,25 @@ function card(r, me) {
     + '</article>';
 }
 
+/* the named rivalries' records of all time, once at the top (Parker, 6 Dec 2026: "Also Baha has the joint highest
+   ever"): a row per record, its label and figure on one baseline, a line per holder under it, the newest first; a
+   shared record says so */
+export function recordsBlock() {
+  const R = derbyRecords();
+  if (!R.big && !R.hi) return '';
+  const line = (t, s, os, o, x) => '<span class="t-meta w">' + UI.crest(t, 16) + '<span>' + esc(UI.first(t)) + ' <span class="n">' + s + '-' + os + '</span> ' + esc(UI.first(o)) + ', ' + when(x) + '</span></span>';
+  const row = (lab, rec, fig, ln) => '<div class="lg-drec"><span class="r1"><b class="t-lab">' + (rec.who.length > 1 ? 'Joint ' + lab.toLowerCase() : lab) + '</b><b class="t-fig">' + fig + '</b></span>'
+    + rec.who.slice(0, 3).map(ln).join('') + (rec.who.length > 3 ? '<span class="t-meta w">and ' + (rec.who.length - 3) + ' more</span>' : '') + '</div>';
+  return UI.sh('Derby records') + '<section class="card lg-drecs" aria-label="Derby records">'
+    + (R.big ? row('Biggest win', R.big, '+' + R.big.v, x => line(x.w, x.ws, x.ls, x.l, x)) : '')
+    + (R.hi ? row('Highest score', R.hi, R.hi.v, x => line(x.t, x.s, x.os, x.o, x)) : '')
+    + '</section>';
+}
+
 export function derbiesPage() {
   const rows = derbies(), me = UI.you();
   const named = rows.filter(r => r.nm), un = rows.filter(r => !r.nm), wkN = named.filter(r => r.thisGw).length;
-  return UI.sh('Named rivalries', { aside: named.length + ' named' + (wkN ? ' · ' + wkN + ' this week' : '') })
+  return recordsBlock() + UI.sh('Named rivalries', { aside: named.length + ' named' + (wkN ? ' · ' + wkN + ' this week' : '') })
     + named.map(r => card(r, me)).join('')
     + (un.length ? '<details class="lg-un"><summary class="sh"><h2>Still unnamed</h2><span class="aside">' + un.length + ' pairings ' + UI.icon('chev', 14, 'var(--tx3)', 2.4) + '</span></summary>' + un.map(r => card(r, me)).join('') + '</details>' : '')
     + '<p class="lg-cap">All-time records include the league’s earlier seasons.</p>';

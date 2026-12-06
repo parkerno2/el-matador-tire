@@ -123,10 +123,11 @@
 
 /* form */
 .ps-form{padding:14px 8px 0}
-.ps-fms{display:flex;justify-content:space-around;gap:4px}
-.ps-fm{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0}
-.ps-fm .op{display:flex;gap:2px}
+.ps-fms{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:start}   /* five equal columns (6 Dec 2026), each one's chip, crest and gameweek centred in it */
+.ps-fm{display:flex;flex-direction:column;align-items:center;gap:7px;min-width:0;text-align:center}
+.ps-fm .op{display:flex;justify-content:center;gap:2px}
 .ps-fm .sub{font-size:11px;white-space:nowrap}
+.ps-fm .dnp{margin-top:-5px}
 .ps-fsum{display:flex;justify-content:space-between;gap:8px;flex-wrap:wrap;margin:12px 6px 0;padding:12px 0;border-top:1px solid var(--hair);font-size:12px;color:var(--tx3)}
 .ps-fsum b{color:#fff}
 .ps-val{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px 8px;margin:0 6px;padding:12px 0 14px;border-top:1px solid var(--hair)}
@@ -138,14 +139,6 @@
 /* season */
 .ps-tiles{grid-template-columns:repeat(3,minmax(0,1fr))}
 .ps-tiles .tile b{font-size:28px}
-
-/* next five */
-.ps-n5s{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:6px;margin:0 var(--gutter)}
-.ps-n5{display:flex;flex-direction:column;align-items:center;gap:6px;padding:10px 0 0;background:var(--card);border:1px solid var(--top);border-radius:12px;overflow:hidden;min-width:0}
-.ps-n5 .ps-n5b{display:flex;gap:2px;min-height:30px;align-items:center;color:var(--tx4)}
-.ps-n5 b{font-size:12px;white-space:nowrap}
-.ps-n5.none b{color:var(--tx3);font-weight:600;font-size:11px}
-.ps-n5 i{display:block;width:100%;height:4px;margin-top:4px;background:var(--top)}
 
 /* match log */
 .ps-ml{display:grid;grid-template-columns:34px auto minmax(0,1fr) auto 36px;align-items:center;gap:10px;padding:11px 14px;border-top:1px solid var(--hair)}
@@ -170,8 +163,8 @@
 .ps-tot div{display:flex;flex-direction:column;gap:2px;min-width:0}
 .ps-tot b{font-size:22px;line-height:1}
 .ps-tot span{font-size:11px;color:var(--tx3)}
-/* FPL-app parity (4 Dec 2026, player-parity.js): the match log's stat line and FPL's breakdown under a row, ICT in the
-   totals, All fixtures under the next five (a row per gameweek to GW38), the History tab (previous seasons) */
+/* FPL-app parity (4 Dec 2026, player-parity.js): the match log's stat line and FPL's breakdown under a row, the History
+   tab (previous seasons); Upcoming and ICT (6 Dec 2026) below */
 .ps-ml .l3{grid-column:3/-1;display:flex;flex-wrap:wrap;align-items:baseline;gap:3px 10px;margin-top:-5px}
 .ps-st{font-size:11px;font-weight:600;color:var(--tx3);white-space:nowrap}
 .ps-st b{font-size:13px;color:var(--num2)}
@@ -184,25 +177,7 @@
 .ps-mlx .ps-bd.tot{background:var(--raised)}
 .ps-bd.fxh{grid-template-columns:minmax(0,1fr)}
 .ps-bd.fxh span{font:800 11px/1 var(--f-ui);letter-spacing:.1em;text-transform:uppercase;color:var(--tx3)}
-.ps-tot .ict0{grid-column:1}
-.ps-allfx{margin-top:8px}
-.ps-allfx .ps-fbody{border-top:1px solid var(--hair)}
-.ps-fl{display:grid;grid-template-columns:44px minmax(0,1fr);gap:10px;padding:10px 14px;border-top:1px solid var(--hair)}
-.ps-fl:first-child,.ps-fl.hd + .ps-fl{border-top:0}
-.ps-fl.cur{background:rgba(122,149,255,.05)}
-.ps-fl .gw{display:flex;flex-direction:column;justify-content:center;gap:2px;min-height:36px}
-.ps-fl .fs{display:flex;flex-direction:column;gap:8px;min-width:0}
-.ps-fl.hd{padding:12px 14px 2px}
-.ps-fl.hd span{font:800 11px/1 var(--f-ui);letter-spacing:.1em;text-transform:uppercase;color:var(--tx3)}
-.ps-fl.hd .fs{flex-direction:row;justify-content:space-between}
-.ps-flf{display:grid;grid-template-columns:28px minmax(0,1fr) 32px;align-items:center;gap:10px;min-height:36px}
-.ps-flf .t{display:flex;flex-direction:column;gap:2px;min-width:0}
-.ps-flf .nm{font-size:14px;line-height:1.3}
-.ps-flf.none .t{grid-column:2}
-.ps-flf.none b{font-size:14px;font-weight:600;color:var(--tx3)}
-.ps-fdr{display:inline-flex;align-items:center;justify-content:center;width:32px;height:28px;border-radius:7px;background:var(--fdb);color:var(--fdt)}
-.ps-fdr b{font-size:17px;line-height:1}
-.ps-fdr.fd-n{--fdb:color-mix(in srgb,var(--doubt) 26%,var(--card));--fdt:color-mix(in srgb,var(--doubt) 35%,#fff)}   /* 3 is amber here, as in the next five (kit.js fdrColor) */
+.ps-wait{margin:0 var(--gutter);padding:28px 18px;text-align:center;font-size:14px;color:var(--tx3);background:var(--card);border-radius:var(--r-l)}
 .ps-pr{display:grid;grid-template-columns:minmax(0,1fr) 40px 46px 26px 26px 26px;align-items:baseline;gap:4px 8px;padding:11px 14px;border-top:1px solid var(--hair)}
 .ps-pr:first-child,.ps-pr.hd + .ps-pr{border-top:0}
 .ps-pr > b{text-align:right;font-size:17px;line-height:1.1}
@@ -210,20 +185,11 @@
 .ps-pr.hd{padding:12px 14px 2px}
 .ps-pr.hd > *{font:800 11px/1 var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--tx3)}
 .ps-pr .l2{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:3px 10px;margin-top:2px}
-.ps-wait{margin:0 var(--gutter);padding:28px 18px;text-align:center;font-size:14px;color:var(--tx3);background:var(--card);border-radius:var(--r-l)}
 .empty .ps-retry{margin-top:12px}
 
-/* ratings */
-.ps-at{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 20px}
-.ps-at .at{display:grid;grid-template-columns:34px 26px minmax(0,1fr);align-items:center;gap:8px}
-.ps-at .at span{font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--tx3)}
-.ps-at .at b{font-size:20px;line-height:1;text-align:right}
-.ps-at .at i,.ps-lp i{display:block;height:6px;border-radius:3px;background:var(--top);overflow:hidden}
-.ps-at .at i u,.ps-lp i u{display:block;height:6px;border-radius:3px}
-.ps-why{margin-top:14px;padding-top:12px;border-top:1px solid var(--hair);font-size:12.5px;line-height:1.45;color:var(--tx3)}
-.ps-why + .ps-why{margin-top:0;border-top:0;padding-top:6px}
-.ps-why b{color:#fff}
-.ps-none{font-size:13px;color:var(--tx3)}
+/* the ICT tab's In this league (kept from the Ratings tab it replaced, 6 Dec 2026) */
+.ps-lp i{display:block;height:6px;border-radius:3px;background:var(--top);overflow:hidden}
+.ps-lp i u{display:block;height:6px;border-radius:3px}
 .ps-lps{display:flex;flex-direction:column;gap:12px}
 .ps-lp{display:grid;grid-template-columns:minmax(0,1fr) 36px minmax(0,1.1fr) 40px;align-items:center;gap:10px;font-size:13px;color:var(--tx2)}
 .ps-lp b{font-size:18px;text-align:right;color:#fff}
@@ -245,8 +211,8 @@
 .ps-cell span,.ps-tot span{font:800 12px/1.25 var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--tx2)}
 .ps-rating span em,.sheet.sk-player .ps-rating span em.up,.sheet.sk-player .ps-rating span em.dn{font:inherit;letter-spacing:0}
 .ps-rating span em.up{color:var(--win)} .ps-rating span em.dn{color:var(--loss)}
-.ps-fm .sub,.ps-n5 .sub,.ps-ml .gw,.ps-fl .gw .sub{font:600 17px/1.1 var(--f-num);color:var(--tx2)}
-.ps-n5 b,.ps-n5.none b{font:400 13px/1.35 var(--f-ui);color:var(--tx2)}
+.ps-fm .sub,.ps-ml .gw{font:600 17px/1.1 var(--f-num);color:var(--tx2)}
+.ps-fm .dnp{font:400 13px/1.35 var(--f-ui);color:var(--tx2)}
 .ps-prow{align-items:baseline}
 .ps-prow svg{align-self:center}
 .ps-prow small{font:400 13px/1.35 var(--f-ui);color:var(--tx2)}
@@ -263,7 +229,7 @@
 .ps-bd b,.ps-bd.tot b{font:600 17px/1.1 var(--f-num);color:var(--tx)}
 .ps-bd b.xv,.sheet.sk-player .ps-bd b.xv,.ps-mlx .ps-bd b.v{color:var(--tx2)}
 .ps-bd b small{font:400 13px/1 var(--f-ui);color:var(--tx2)}
-.ps-bd.hd b,.sheet.sk-player .ps-bd.hd b.xv,.ps-bd.fxh span,.ps-fl.hd span,.ps-pr.hd > *{font:800 12px/1.25 var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--tx2)}
+.ps-bd.hd b,.sheet.sk-player .ps-bd.hd b.xv,.ps-bd.fxh span,.ps-pr.hd > *{font:800 12px/1.25 var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--tx2)}
 .ps-bd.tot{font-weight:400}
 .ps-bd.tot span{font:700 15px/1.25 var(--f-ui);color:var(--tx)}
 .ps-gw .ps-live .sub{font:400 13px/1.35 var(--f-ui);color:var(--tx2)}
@@ -272,7 +238,7 @@
 .ps-ml .bd,.ps-ml .sk-pc{align-self:center}
 .ps-ml .nm{font:700 15px/1.25 var(--f-ui)}
 .ps-ml .nm b{font-weight:700}
-.ps-ml .nm .sub,.ps-flf .nm .sub{font:400 13px/1.35 var(--f-ui);color:var(--tx2)}
+.ps-ml .nm .sub{font:400 13px/1.35 var(--f-ui);color:var(--tx2)}
 .ps-ml .l2{align-items:baseline}
 .ps-ml .l2 .ps-ev{align-self:center}
 .sk-player .sk-res{align-items:baseline}
@@ -282,19 +248,71 @@
 .ps-ml .mi{font:600 17px/1.1 var(--f-num);color:var(--tx2)}
 .ps-st{font:400 13px/1.35 var(--f-ui);color:var(--tx2)}
 .ps-st b{font:600 13px/1.35 var(--f-ui);color:var(--tx2)}
-.ps-flf .nm b{font:700 15px/1.25 var(--f-ui)}
-.ps-flf .sub.d,.ps-flf.none b{font:400 13px/1.35 var(--f-ui);color:var(--tx2)}
 .ps-pr > b,.ps-pr > b.se{font:600 17px/1.1 var(--f-num);color:var(--tx)}
-.ps-wait,.ps-none,.ps-lpn{font:400 13px/1.35 var(--f-ui);color:var(--tx2)}
-.ps-why{font:400 13px/1.45 var(--f-ui);color:var(--tx2)}
-.ps-why b{font-weight:600}
+.ps-wait,.ps-lpn{font:400 13px/1.35 var(--f-ui);color:var(--tx2)}
 .ps-lp{align-items:baseline}
 .ps-lp i{align-self:center}
 .ps-lp span{font:400 13px/1.35 var(--f-ui);color:var(--tx2)}
 .ps-lp b{font:600 17px/1.1 var(--f-num);color:var(--tx)}
 .ps-lp em{font:600 17px/1.1 var(--f-num);color:var(--tx2)}
-.ps-at .at span{font:800 12px/1.25 var(--f-ui);letter-spacing:.08em;color:var(--tx2)}
-.ps-at .at b{font:600 17px/1.1 var(--f-num)}
+/* Upcoming (6 Dec 2026, Parker: "every single upcoming fixture with the difficulty clearly labeled"): one row a fixture,
+   52 to 56 px, the gameweek and the opponent's name on one baseline, the day and kick-off under the name; the crest and
+   the difficulty chip centred. The chip is solid in FPL's difficulty colour (kit.js fdrColor: green, amber, red) with
+   the figure dark on it, as the points chips are; the column head names it */
+.ps-up{display:grid;grid-template-columns:40px 28px minmax(0,1fr) 76px;column-gap:10px;align-items:baseline;align-content:center;min-height:54px;padding:8px 14px;border-top:1px solid var(--hair)}
+.ps-up.hd{min-height:0;padding:12px 14px 6px;border-top:0}
+.ps-up.hd + .ps-up{border-top:0}
+.ps-up.hd span{font:800 11px/1.25 var(--f-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--tx2)}
+.ps-up.hd span:nth-child(2){grid-column:2/4}
+.ps-up.hd span:last-child{justify-self:center;white-space:nowrap}
+.ps-up .gw{font:600 17px/1.1 var(--f-num);color:var(--tx2);white-space:nowrap}
+.ps-up .sk-cb{align-self:center}
+.ps-up .t{display:flex;flex-direction:column;min-width:0}
+.ps-up .nm{font:700 15px/1.25 var(--f-ui);color:var(--tx)}
+.ps-up .nm b{font-weight:700}
+.ps-up .nm .ha,.ps-up .d{font:400 13px/1.35 var(--f-ui);color:var(--tx2)}
+.ps-up.none .t{grid-column:2/4}
+.ps-fdr{display:inline-flex;align-items:center;justify-content:center;align-self:center;justify-self:center;width:36px;height:28px;border-radius:8px;color:var(--base)}
+.ps-fdr b{font:700 17px/1 var(--f-num);color:inherit}
+.ps-fdr.f1,.ps-fdr.f2{background:var(--win)} .ps-fdr.f3{background:var(--doubt)} .ps-fdr.f4,.ps-fdr.f5{background:var(--loss)}
+/* the ICT card (Overview) and the ICT tab (6 Dec 2026, Parker: "it should be like ICT index ... We need to amplify that
+   more"): the index, FPL's rank and his position's rank as cells; influence, creativity and threat as bars against the
+   best of his position with his place; his index in the Form row's five gameweeks, in the same five columns */
+.ps-ict .ps-cells{border-top:0}
+.ps-ict .ps-cell{padding:12px 14px}
+.ps-ibs{display:flex;flex-direction:column;gap:12px;padding:14px;border-top:1px solid var(--hair)}
+.ps-ib{display:grid;grid-template-columns:minmax(0,1fr) 46px minmax(0,1.2fr) 40px;align-items:baseline;gap:10px}
+.ps-ib span{font:400 13px/1.35 var(--f-ui);color:var(--tx2)}
+.ps-ib b{font:600 17px/1.1 var(--f-num);color:var(--tx);text-align:right}
+.ps-ib i{align-self:center;display:block;height:6px;border-radius:3px;background:var(--top);overflow:hidden}
+.ps-ib i u{display:block;height:6px;border-radius:3px;background:var(--tx)}
+.ps-ib em{font:600 17px/1.1 var(--f-num);font-style:normal;color:var(--tx2);text-align:right}
+.ps-iw{padding:12px 8px 14px;border-top:1px solid var(--hair)}
+.ps-iw .k{display:block;padding:0 6px 8px;font:800 12px/1.25 var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--tx2)}
+.ps-iws{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));align-items:start}
+.ps-iwc{display:flex;flex-direction:column;align-items:center;gap:4px;min-width:0;text-align:center}
+.ps-iwc .sub{font:600 17px/1.1 var(--f-num);color:var(--tx2);white-space:nowrap}
+.ps-iwc b{font:600 17px/1.1 var(--f-num);color:var(--tx)}
+.ps-iwc .dnp{font:600 17px/1.1 var(--f-num);color:var(--tx2)}  /* on the figures' baseline: the strip is one line of small figures */
+.ps-it,.ps-ig{display:grid;align-items:baseline;column-gap:10px;padding:10px 14px;border-top:1px solid var(--hair)}
+.ps-it{grid-template-columns:minmax(0,1fr) 56px 52px 64px}
+.ps-ig{grid-template-columns:40px minmax(0,1fr) 44px 44px 44px 48px;min-height:44px;align-content:center}
+.ps-it.hd,.ps-ig.hd{min-height:0;padding:12px 14px 6px;border-top:0}
+.ps-it.hd + .ps-it,.ps-ig.hd + .ps-ig{border-top:0}
+.ps-it.hd > *,.ps-ig.hd > *{font:800 11px/1.25 var(--f-ui);letter-spacing:.06em;text-transform:uppercase;color:var(--tx2);text-align:right;white-space:nowrap}
+.ps-it.hd > :first-child,.ps-ig.hd > :first-child{text-align:left}
+.ps-it span{font:400 13px/1.35 var(--f-ui);color:var(--tx2)}
+.ps-it.top span{font:700 15px/1.25 var(--f-ui);color:var(--tx)}
+.ps-it b{font:600 17px/1.1 var(--f-num);color:var(--tx);text-align:right}
+.ps-it b:last-child{color:var(--tx2)}
+.ps-its .foot span{display:block}
+.ps-its .foot b{font:600 13px/1.35 var(--f-ui);color:var(--tx)}
+.ps-ig .gw{font:600 17px/1.1 var(--f-num);color:var(--tx2);white-space:nowrap}
+.ps-ig .bd{display:flex;gap:2px;align-self:center}
+.ps-ig b{font:600 15px/1.2 var(--f-num);color:var(--tx2);text-align:right}
+.ps-ig b.ict{font:600 17px/1.1 var(--f-num);color:var(--tx)}
+.ps-rl{font:400 13px/1.45 var(--f-ui);color:var(--tx2)}
+.ps-rl b{font:600 13px/1.45 var(--f-ui);color:var(--tx)}
 /* the status banner: one meta line in the status colour, nothing bold inside it */
 .ps-ban .tx,.ps-ban .src{font:400 13px/1.35 var(--f-ui)}
 .ps-ban .tx{color:var(--doubt)} .ps-ban.out .tx{color:var(--loss)}
@@ -305,7 +323,6 @@
   .ps-hero{height:428px}
   .ps-cell{padding:11px 10px}
   .ps-ml{grid-template-columns:30px auto minmax(0,1fr) auto 34px;gap:8px;padding:10px 12px}
-  .ps-at{gap:12px 14px}
   .ps-tot{grid-template-columns:repeat(3,minmax(0,1fr))}
 }
 
