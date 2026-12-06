@@ -4,10 +4,11 @@ import * as Pal from './palette.js';
 import matchday from './pages/matchday.js';
 import team from './pages/team.js';
 import league from './pages/league.js';
-import feed from './pages/feed.js';
+import stats from './pages/stats.js';   /* the Stats tab (5 Dec 2026): in place of the Feed on the bottom bar */
+import article from './pages/article.js';   /* a recap or preview, #/article/<recap|preview>/<id> (the Feed is cut, 5 Dec 2026) */
 import { SHEETS } from './sheets/index.js';
 import { maybeSendFacts, maybeSendRecapFacts, computeFacts, computeRecapFacts } from './feed/showfacts.js';
-import { articlesWanted } from './feed/articles.js';   /* new articles reach Matchday's card and the Feed's posts without a Feed visit */
+import { articlesWanted, artHref } from './feed/articles.js';   /* new articles reach Home and their gameweek without opening one */
 import { installErrorReporting, flushErrors } from './errors.js';   /* phones report script errors to the backend (A4) */
 import { installReadTab, readMeta, staleInfo, matchOn, dataSource, dataReport, DEMO, PREVIEW } from './data/tabs.js';   /* the sheet reader with a header guard, the stale banner (A5), the data source behind a flag (B3), the demo (Q2) */
 import { lockPage, unlockPage, pageY, setPageY, locked } from './sheets/lock.js';
@@ -25,24 +26,33 @@ try { if (Pal.applyEngine(TEAMS, CREST, Object.keys(TEAMS), UI.ownColors)) { con
    authRead is a classic-script global, so the window property is what its own calls resolve to */
 if (DEMO) try { window.authRead = () => null; } catch (e) { }
 
-const PAGES = { matchday, team, league, feed };
+const PAGES = { matchday, team, league, stats, article };
 const app = document.getElementById('app');
 /* the one-time intro (src/intro.js): a device that has never used the app has no emt- key yet. Read before the first write below */
 const FRESH = (() => { try { return !Object.keys(localStorage).some(k => k.indexOf('emt-') === 0); } catch (e) { return false; } })();
 const LAST = {};
 try { Object.assign(LAST, JSON.parse(localStorage.getItem('emt-subs') || '{}')); } catch (e) { }
-/* 7 Oct: the Feed now opens on Everyone; forget a remembered For you once so every phone sees the change */
-try { if (!localStorage.getItem('emt-mig-feed1')) { delete LAST.feed; localStorage.setItem('emt-subs', JSON.stringify(LAST)); localStorage.setItem('emt-mig-feed1', '1'); } } catch (e) { }
+/* the Feed is cut (Parker, 5 Dec 2026): an old address lands on Home, an old article address on the article */
+export function feedGone(h = location.hash) {
+  const m = /^#\/?feed(?:\/|$)(?:articles\/([^/]+))?/.exec(h || '');
+  if (!m) return null;
+  return m[1] ? artHref(decodeURIComponent(m[1])) : '#/matchday/home';
+}
 
+/* addresses that moved to another tab (wave 6, 5 Dec 2026, the lanes): League > Players is My team > Players, League >
+   Stats is the Stats tab; a link or a bookmark to the old one lands on the new one, which replaces it in the history */
+export const MOVED = { 'league/players': ['team', 'players'], 'league/stats': ['stats', 'results'] };
 export function parse(h = location.hash) {
   const parts = (h || '').replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
+  const to = parts.length > 1 && MOVED[parts[0] + '/' + parts[1]];
+  if (to) parts.splice(0, 2, to[0], to[1]);
   let page = parts[0] && PAGES[parts[0]] ? parts[0] : 'matchday';
   const mod = PAGES[page];
   /* a sub-page folded into another keeps its old address (#/team/fixtures is now part of Season) */
   let sub = parts[1] ? (mod.alias && mod.alias[parts[1]]) || parts[1] : '';
   const subs = (mod.subs || []).map(s => s.id);
   if (!sub || !subs.includes(sub)) sub = (!parts[1] && LAST[page] && subs.includes(LAST[page])) ? LAST[page] : subs[0];
-  return { page, sub, args: parts.slice(2) };
+  return { page, sub, args: parts.slice(2), moved: !!to };
 }
 
 let CUR = null, RENDERING = false, VIA_POP = false;
@@ -61,12 +71,13 @@ let ST;
 addEventListener('scroll', () => { clearTimeout(ST); ST = setTimeout(() => { if (!locked()) SCROLLS[location.hash] = scrollY; }, 120); }, { passive: true });
 export function render(opt = {}) {
   if (!D || !D.ro || !D.ro.length) return;
+  { const moved = feedGone(); if (moved) history.replaceState(history.state, '', moved); }
   const r = parse();
   const mod = PAGES[r.page];
   /* a bad or partial address settles on the page it shows, without adding history */
   { const canon = '#/' + r.page + '/' + r.sub + (r.args.length ? '/' + r.args.map(encodeURIComponent).join('/') : '');
     const raw = (location.hash || '').replace(/^#\/?/, '').split('/').filter(Boolean);
-    if (location.hash !== canon && (!raw.length || !PAGES[raw[0]] || (raw[1] && !(mod.subs || []).some(s => s.id === raw[1])))) history.replaceState(history.state, '', canon); }
+    if (location.hash !== canon && (r.moved || !raw.length || !PAGES[raw[0]] || (raw[1] && !(mod.subs || []).some(s => s.id === raw[1])))) history.replaceState(history.state, '', canon); }
   LAST[r.page] = r.sub; try { localStorage.setItem('emt-subs', JSON.stringify(LAST)); } catch (e) { }
   const same = CUR && CUR.page === r.page && CUR.sub === r.sub && CUR.args.join('/') === r.args.join('/');
   const y = same ? pageY() : 0;
@@ -74,8 +85,7 @@ export function render(opt = {}) {
   let html;
   try { html = mod.render(r.sub, r.args); }
   catch (e) { console.error(e); html = UI.pageHead(mod.title || '') + '<div class="err">Something went wrong drawing this page. ' + UI.esc(e.message) + '</div>'; }
-  const unread = PAGES.feed.unread ? PAGES.feed.unread() : 0;
-  swapHTML(app, staleBanner() + demoTag() + html + UI.navBar(r.page, unread));
+  swapHTML(app, staleBanner() + demoTag() + html + UI.navBar(mod.tab || r.page));
   document.body.dataset.page = r.page; document.body.dataset.sub = r.sub;
   document.title = (mod.title || 'Matchweek') + (DEMO ? ' · Matchweek demo' : PREVIEW ? ' · El Matador Tire · preview' : ' · El Matador Tire');
   try { mod.mount && mod.mount(app, r.sub, r.args); } catch (e) { console.error(e); }

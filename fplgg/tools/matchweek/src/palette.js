@@ -21,7 +21,7 @@ export const SLOTS = {
     brown: ['Ice', '#BCE8FF', '#143D4F'], steel: ['Cobalt', '#4F76F2', '#21336B'], orchid: ['Lilac', '#C69DED', '#46275F'], magenta: ['Fuchsia', '#D6449B', '#5B1D41'],
   },
   matchnight: {
-    light: '#C9D4F0',
+    light: '#B8C1D6',
     red: ['Red', '#F8033E', '#621C20'], orange: ['Orange', '#FF903C', '#592900'], gold: ['Volt', '#BDFD19', '#2C3F00'], teal: ['Mint', '#6BCCB4', '#004336'],
     brown: ['White', '#F2F5FA', '#323843'], steel: ['Cornflower', '#6F85FF', '#28316B'], orchid: ['Violet', '#E3ACF8', '#4C245A'], magenta: ['Pink', '#F826AE', '#5B1D41'],
   },
@@ -70,8 +70,8 @@ export function applyEngine(teams, crest, names, own) {
   return true;
 }
 /* the two sides of a win bar with a palette on (the tokens of 01-tokens.css): you against them, or a matchup without
-   you, where wbar gives the favourite the bright one */
-export const BAR = { you: 'var(--bar-you)', them: 'var(--bar-them)', hi: 'var(--bar-hi)', lo: 'var(--bar-lo)' };
+   you, where wbar gives the favourite the bright one (the leader v the trailer: the second review, 5 Dec 2026) */
+export const BAR = { you: 'var(--bar-you)', them: 'var(--bar-them)', hi: 'var(--bar-lead)', lo: 'var(--bar-trail)' };
 export function bars(aIsYou, bIsYou) { return aIsYou ? [BAR.you, BAR.them] : bIsYou ? [BAR.them, BAR.you] : [BAR.hi, BAR.hi]; }
 export function favour(a, b, ca, cb) { return ca === BAR.hi && cb === BAR.hi ? (a >= b ? [BAR.hi, BAR.lo] : [BAR.lo, BAR.hi]) : [ca, cb]; }
 /* the crest with a palette on: one family at every size. One shape for all eight, a flat dark fill, a rim in the
