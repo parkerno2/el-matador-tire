@@ -3217,7 +3217,7 @@ html.gs-on{overflow:hidden}
 .ps-lp i{display:block;height:6px;border-radius:3px;background:var(--top);overflow:hidden}
 .ps-lp i u{display:block;height:6px;border-radius:3px}
 .ps-lps{display:flex;flex-direction:column;gap:12px}
-.ps-lp{display:grid;grid-template-columns:minmax(0,1fr) 36px minmax(0,1.1fr) 40px;align-items:center;gap:10px;font-size:13px;color:var(--tx2)}
+.ps-lp{display:grid;grid-template-columns:minmax(0,1fr) 36px minmax(0,1fr) 76px;align-items:center;gap:10px;font-size:13px;color:var(--tx2)}
 .ps-lp b{font-size:18px;text-align:right;color:#fff}
 .ps-lp i u{background:var(--p300)}
 .ps-lp em{font-style:normal;font:700 12px/1 var(--f-num);color:var(--tx3);text-align:right}
@@ -3280,7 +3280,7 @@ html.gs-on{overflow:hidden}
 .ps-lp i{align-self:center}
 .ps-lp span{font:400 13px/1.35 var(--f-ui);color:var(--tx2)}
 .ps-lp b{font:600 17px/1.1 var(--f-num);color:var(--tx)}
-.ps-lp em{font:600 17px/1.1 var(--f-num);color:var(--tx2)}
+.ps-lp em{font:600 13px/1.35 var(--f-ui);color:var(--tx2);white-space:nowrap}   /* "Top 10%": words with a number, so the meta face at 600 (BUGS #57) */
 /* Upcoming (6 Dec 2026, Parker: "every single upcoming fixture with the difficulty clearly labeled"): one row a fixture,
    52 to 56 px, the gameweek and the opponent's name on one baseline, the day and kick-off under the name; the crest and
    the difficulty chip centred. The chip is solid in FPL's difficulty colour (kit.js fdrColor: green, amber, red) with
@@ -3300,7 +3300,9 @@ html.gs-on{overflow:hidden}
 .ps-up.none .t{grid-column:2/4}
 .ps-fdr{display:inline-flex;align-items:center;justify-content:center;align-self:center;justify-self:center;width:36px;height:28px;border-radius:8px;color:var(--base)}
 .ps-fdr b{font:700 17px/1 var(--f-num);color:inherit}
-.ps-fdr.f1,.ps-fdr.f2{background:var(--win)} .ps-fdr.f3{background:var(--doubt)} .ps-fdr.f4,.ps-fdr.f5{background:var(--loss)}
+.ps-fdr.f1,.ps-fdr.f2{background:var(--win)} .ps-fdr.f3{background:var(--doubt)} .ps-fdr.f4{background:var(--loss)}
+/* 5 its own deeper red with a white figure (7.2:1), as FPL tells 4 and 5 apart (Parker, 6 Dec 2026) */
+.ps-fdr.f5{background:var(--sk-fdr5);color:#fff}
 /* the ICT card (Overview) and the ICT tab (6 Dec 2026, Parker: "it should be like ICT index ... We need to amplify that
    more"): the index, FPL's rank and his position's rank as cells; influence, creativity and threat as bars against the
    best of his position with his place; his index in the Form row's five gameweeks, in the same five columns */
