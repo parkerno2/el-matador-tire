@@ -777,10 +777,16 @@ div.k-mh-t{cursor:pointer}
 /* the Matchup page: the full team name (a label; two lines at most: the page steps a longer one down, src/pages/matchday.js
    fitNames, never cuts it), the manager line under it with the record ("Dec · 4-0-9") on one baseline. The card: the
    first name and the record */
-.k-mh-t > .k-mh-n{margin-top:5px;overflow-wrap:normal;word-break:keep-all}
+.k-mh-t > .k-mh-n,.k-mh-nb{margin-top:5px}
+.k-mh-n{overflow-wrap:normal;word-break:keep-all}
+/* the name's box is two lines tall whatever the name (Dec, 6 Dec 2026: "regardless if a team name is 1 or 2 lines
+   everything else should stay in the same spot"): a one-line name sits centred in it, so the manager line, the form and
+   the projection sit level on both sides */
+header.k-mh .k-mh-nb{display:flex;align-items:center;min-height:41.4px;max-width:100%}
+header.k-mh .k-mh-t.r .k-mh-nb{justify-content:flex-end}
 /* the Matchup page's team name stays the big line (Dec, 4 and 5 Dec 2026: "keep team name big"), an identity title outside the
    five roles; fitNames (pages/matchday.js) steps a long one down so it never takes a third line */
-header.k-mh .k-mh-t > .k-mh-n{font-size:18px;line-height:1.15}
+header.k-mh .k-mh-n{font-size:18px;line-height:1.15}
 .k-mh-t > .k-nm{margin-top:4px}
 .k-mh-m{margin-top:1px!important}
 .k-mh-m u{text-decoration:none;color:var(--tx4);font:400 13px/1 var(--f-ui)}
