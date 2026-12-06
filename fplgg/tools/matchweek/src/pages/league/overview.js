@@ -63,25 +63,29 @@ export function tableBlock() {
 }
 
 /* ---------- block 1b: the all-play table ----------
-   Parker, 6 Dec 2026: "add a section in the table tab to see the all play record and explain what it means". Every
-   finished gameweek, each manager's score against all seven others (src/data/insights.js tables(), the same numbers as
-   Stats): W-D-L, the share won (a draw half), and his place in the real table to compare. Ranked as Stats ranks it. */
+   Parker, 6 Dec 2026: "add a section in the table tab to see the all play record and explain what it means", then "it
+   should be second" and "they want to know if they have been screwed over, i.e. all play record and luck index". Every
+   finished gameweek, each manager's score against all seven others (src/data/insights.js tables(), the numbers Stats
+   shows): the share won with the all-play record under the name, his place in the real table, and the luck the fixture
+   list has handed him (table points minus all-play points, Stats' schedule luck). Ranked as Stats ranks it. */
+const luckTxt = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1);
 export function allPlayBlock() {
   const TB = apTables(), gws = TB.gws || [];
   if (!gws.length || !TB.order || !TB.order.ap.length) return '';
   const me = UI.you(), pos = {}; table().forEach(r => { pos[r.team] = r.pos; });
   const span = gws.length === 1 ? 'GW' + gws[0] : 'GW' + gws[0] + '-' + gws[gws.length - 1];
-  let h = '<section class="lg-hero lg-ap" aria-labelledby="lg-ap-h"><div class="lg-ap-hd"><h2 id="lg-ap-h" class="t-sec">All-play</h2><span class="t-meta">' + span + '</span></div>'
+  let h = '<section class="lg-hero lg-ap" aria-labelledby="lg-ap-h"><div class="lg-ap-hd"><h2 id="lg-ap-h" class="t-sec">All-play and luck</h2><span class="t-meta">' + span + '</span></div>'
     + '<p class="t-meta lg-ap-x">Every gameweek, your score against all seven other managers, not just the one you drew. The table with the fixture luck taken out.</p>'
-    + '<div class="lg-aph" aria-hidden="true"><span class="t-sec">#</span><span></span><span class="t-sec">Manager</span><span class="t-sec">W-D-L</span><span class="t-sec">Won</span><span class="t-sec">Table</span></div>';
+    + '<div class="lg-aph" aria-hidden="true"><span class="t-sec">#</span><span></span><span class="t-sec">Manager</span><span class="t-sec">Won</span><span class="t-sec">Table</span><span class="t-sec">Luck</span></div>';
   TB.order.ap.forEach((t, i) => {
-    const a = TB.teams[t].ap, n = a.w + a.d + a.l, pc = n ? Math.round((a.w + a.d / 2) / n * 100) : 0, you = t === me, p = pos[t];
-    const lab = ord(i + 1) + ' in all-play, ' + UI.first(t) + ', ' + a.w + ' won ' + a.d + ' drawn ' + a.l + ' lost against the league, ' + pc + ' percent' + (p ? ', ' + ord(p) + ' in the table' : '');
+    const X = TB.teams[t], a = X.ap, n = a.w + a.d + a.l, pc = n ? Math.round((a.w + a.d / 2) / n * 100) : 0, you = t === me, p = pos[t], lk = X.luck.sched;
+    const lab = ord(i + 1) + ' in all-play, ' + UI.first(t) + ', ' + a.w + ' won ' + a.d + ' drawn ' + a.l + ' lost against the league, ' + pc + ' percent' + (p ? ', ' + ord(p) + ' in the table' : '') + ', luck ' + luckTxt(lk) + ' points';
     h += '<div class="lg-apr' + (you ? ' you' : '') + '"' + tap(t, lab) + '><b class="t-sfig i">' + (i + 1) + '</b>' + UI.crest(t, 28)
-      + '<b class="t-lab nm">' + esc(UI.first(t)) + '</b><span class="t-sfig rec">' + a.w + '-' + a.d + '-' + a.l + '</span>'
-      + '<b class="t-fig pc">' + pc + '%</b><span class="t-sfig tbl">' + (p ? ord(p) : '-') + '</span></div>';
+      + '<span class="who"><b class="t-lab nm">' + esc(UI.first(t)) + '</b><span class="t-sfig rec">' + a.w + '-' + a.d + '-' + a.l + '</span></span>'
+      + '<b class="t-fig pc">' + pc + '%</b><span class="t-sfig tbl">' + (p ? ord(p) : '-') + '</span>'
+      + '<span class="t-sfig lk' + (lk >= 0.05 ? ' up' : lk <= -0.05 ? ' dn' : '') + '">' + luckTxt(lk) + '</span></div>';
   });
-  return h + '<p class="t-meta lg-ap-f">Higher here than in the table: your fixtures have been unkind. Lower: they have been generous.</p></section>';
+  return h + '<p class="t-meta lg-ap-f">Luck is table points minus all-play points: what the fixture list has given or taken. Below zero, the fixtures owe you.</p></section>';
 }
 
 /* ---------- block 2: Manager of the Month ----------
@@ -190,11 +194,13 @@ export function poolBlock() {
 }
 function periodStarted(p) { return D.gw > p[1] || (D.gw === p[1] && D.dlPassed) || D.gwsDone >= p[1]; }
 
-/* the Table tab: the table, the results under it (Parker, 6 Dec 2026), the all-play table, the prizes; the Manager of
-   the Month has its own tab */
+/* the Table tab: the table, the all-play and luck table second, each gameweek's results with its recap and Show and the
+   season records, then the prizes (Parker, 6 Dec 2026); the Manager of the Month has its own tab with the scores grid */
 export function overview(resultsHtml) {
-  return tableBlock() + (resultsHtml || '') + allPlayBlock() + poolBlock() + market() + pot();
+  return tableBlock() + allPlayBlock() + (resultsHtml || '') + poolBlock() + market() + pot();
 }
-export function motmPage() {
-  return motmBlock() + motmHistory();
+/* the MOTM tab: the month's race, the months so far, and every manager's score each gameweek under them (the race is
+   those scores added up; Parker, 6 Dec 2026: the grid was too far down the Table tab) */
+export function motmPage(gridHtml) {
+  return motmBlock() + motmHistory() + (gridHtml || '');
 }

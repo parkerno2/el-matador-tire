@@ -98,8 +98,10 @@ function recordTiles() {
 
 export function results() {
   if (!resultGws().length) return '<div style="height:12px"></div>' + UI.empty('No results yet', 'Scores land here once gameweek 1 kicks off.');
-  return gridCard() + gwCards() + recordTiles();
+  return gwCards() + recordTiles();
 }
+/* every manager's score each gameweek: on the MOTM tab since 6 Dec 2026 */
+export function scoresGrid() { return resultGws().length ? gridCard() : ''; }
 
 export function mountResults(root) {
   try { showsWanted(); } catch (e) { }
