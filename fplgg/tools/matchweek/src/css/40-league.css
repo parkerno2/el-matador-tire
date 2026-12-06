@@ -78,6 +78,27 @@
 .lg-tr .tb i{display:block;height:4px;border-radius:2px;background:var(--p300);transition:width .4s ease}
 .lg-tr .tb.wait i{width:40%;background:linear-gradient(90deg,var(--top),var(--line),var(--top));background-size:200% 100%;animation:sk 1.2s linear infinite}
 .lg-zone{height:0;border-top:1px solid rgba(255,210,63,.45)}
+/* the all-play table (6 Dec 2026): #, crest, first name, W-D-L, share won, real table place; one baseline per row */
+.lg-ap{padding:0 0 2px;overflow:hidden}
+.lg-ap-hd{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:14px 16px 0}
+.lg-ap-hd h2.t-sec{margin:0}
+.lg-ap-x{margin:0;padding:8px 16px 4px;line-height:1.4}
+.lg-ap-f{margin:0;padding:10px 16px 12px;line-height:1.4;border-top:1px solid var(--hair)}
+.lg-aph,.lg-apr{display:grid;grid-template-columns:22px 28px minmax(0,1fr) 62px 52px 40px;column-gap:8px;padding-left:12px;padding-right:14px}
+.lg-aph{align-items:end;padding-top:10px;padding-bottom:8px}
+.lg-aph span{white-space:nowrap}
+.lg-aph span:nth-child(1){text-align:center}
+.lg-aph span:nth-child(n+4){text-align:right}
+.lg-apr{position:relative;align-items:baseline;min-height:52px;padding-top:11px;padding-bottom:11px;border-top:1px solid var(--hair);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lg-apr:active{background:rgba(255,255,255,.03)}
+.lg-apr > .cr{align-self:center}
+.lg-apr .i{text-align:center;line-height:1.2}
+.lg-apr .nm{min-width:0;line-height:1.2;overflow-wrap:anywhere}
+.lg-apr .rec,.lg-apr .tbl{text-align:right;white-space:nowrap;line-height:1.2}
+.lg-apr .pc{text-align:right;white-space:nowrap;line-height:1}
+.lg-apr.you{background:linear-gradient(90deg,rgba(122,149,255,.16),rgba(122,149,255,.04))}
+.lg-apr.you::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--you)}
+@media (max-width:374px){.lg-aph,.lg-apr{grid-template-columns:20px 26px minmax(0,1fr) 58px 48px 36px;column-gap:6px;padding-left:10px;padding-right:10px}}
 .lg-zone + .lg-tr{border-top:0}
 
 /* ---------- block 2: Manager of the Month ---------- */

@@ -1,16 +1,17 @@
-/* League: the competition over the season (wave 6, 5 Dec 2026, the second review's lanes): five tabs, Table (with the
-   Manager of the Month race, the months so far and the prizes under it, from the old Money tab), Results (each
-   gameweek's recap and past Show on its card), Moves, Derbies, All-time. League > Stats went to the Stats tab and
+/* League: the competition over the season (wave 6, 5 Dec 2026, the second review's lanes): five tabs. Since 6 Dec 2026
+   (Parker: "put manager of the month as one of the tabs in league and move results below the table"): Table (the table,
+   the results under it with each gameweek's recap and past Show on its card, the all-play table, the prizes), MOTM (the
+   Manager of the Month race and the months so far), Moves, Derbies, All-time; #/league/results lands on the Table. League > Stats went to the Stats tab and
    League > Players to My team > Players; their old addresses land there (main.js MOVED), #/league/money on the Table. */
 import * as UI from '../ui.js';
 import { oddsReady, odds, money, POT, heavyPending, settleHeavy } from './league/data.js';
-import { overview } from './league/overview.js';
+import { overview, motmPage } from './league/overview.js';
 import { results, mountResults } from './league/results.js';
 import { derbiesPage } from './league/derbies.js';
 import { alltimePage, mountAlltime } from './league/alltime.js';
 import { movesPage, mountMoves } from './league/moves.js';   /* the moves log and the draft board (4 Dec 2026) */
 
-const SUBS = [{ id: 'overview', label: 'Table' }, { id: 'results', label: 'Results' }, { id: 'moves', label: 'Moves' }, { id: 'derbies', label: 'Derbies' }, { id: 'alltime', label: 'All-time' }];
+const SUBS = [{ id: 'overview', label: 'Table' }, { id: 'motm', label: 'MOTM' }, { id: 'moves', label: 'Moves' }, { id: 'derbies', label: 'Derbies' }, { id: 'alltime', label: 'All-time' }];
 const NEEDS_ODDS = { overview: 1 };
 
 function season() {
@@ -34,15 +35,15 @@ let PENDING = 0;
 export default {
   title: 'League',
   subs: SUBS,
-  alias: { money: 'overview' },
+  alias: { money: 'overview', results: 'overview' },
   render(sub, args) {
     let body;
     switch (sub) {
-      case 'results': body = results(); break;
+      case 'motm': body = motmPage(); break;
       case 'derbies': body = derbiesPage(); break;
       case 'alltime': body = alltimePage(); break;
       case 'moves': body = movesPage(args); break;
-      default: body = overview();
+      default: body = overview(results());
     }
     return (sub === 'overview' ? head() : compactHead()) + UI.pills(SUBS.map(s => ({ label: s.label, href: '#/league/' + s.id, on: s.id === sub })))
       + '<main class="lgx lgx-' + sub + '">' + body + '</main>';
@@ -59,7 +60,7 @@ export default {
         e.preventDefault(); el.click();
       });
     }
-    if (sub === 'results') mountResults(root);
+    if (sub === 'overview') mountResults(root);
     if (sub === 'alltime') mountAlltime(root);
     if (sub === 'moves') mountMoves(root);
     /* title odds take ~0.5 s and the month's projections ~50 ms: draw the page first, then fill them in */
