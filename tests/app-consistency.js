@@ -72,7 +72,7 @@ async function boot(state) {
   };
   const M = {};
   ['ui.js', 'data/form.js', 'kit.js', 'sheets/kit.js', 'pages/matchday/model.js', 'pages/matchday/home.js', 'matchcard.js', 'pages/team/head.js', 'pages/team/overview.js', 'pages/team/squad.js',
-    'pages/league/overview.js', 'pages/league/moves.js', 'sheets/manager.js', 'sheets/menu.js'].forEach(f => { M[f.replace(/\.js$/, '')] = load(f); });
+    'pages/league/overview.js', 'pages/league/moves.js', 'sheets/manager.js', 'sheets/menu.js', 'data/insights.js'].forEach(f => { M[f.replace(/\.js$/, '')] = load(f); });
   return { M, ctx, D: vm.runInContext('D', ctx), g: x => vm.runInContext(x, ctx) };
 }
 
@@ -118,6 +118,10 @@ const NIGHT = Object.assign({}, ROOTT, tokens((CSS.pal.match(/html\[data-pal="ma
       check('F2 one result alone is the same circle (resultDot): W, D, L, nothing for anything else', K.resultDot('W') === '<i class="k-rd w" role="img" aria-label="won">W</i>' && K.resultDot('l') === '<i class="k-rd l" role="img" aria-label="lost">L</i>' && K.resultDot('D') === '<i class="k-rd d" role="img" aria-label="drew">D</i>' && K.resultDot('') === '');
       const tb = M['pages/league/overview'].tableBlock(), rows = tb.match(/<div class="lg-tr[^]*?<span class="tc">/g) || [];
       check('F3 the League table: every row\'s form is the FormStrip at the table size, the team\'s own last five', rows.length === teams.length && rows.every(r => { const t = (/data-open="manager:([^"]+)"/.exec(r) || [])[1]; return r.includes(K.formStrip(t.replace(/&amp;/g, '&'), { pos: false, sm: true })); }) && !/fdots/.test(tb));
+      { const OV = M['pages/league/overview'], TBx = M['data/insights'].tables(), ap = OV.allPlayBlock(), ov = OV.overview(), rws = ap.match(/<div class="lg-apr[^]*?<\/div>/g) || [];
+        const ok = rws.length === teams.length && rws.every((r, i) => { const t = (/data-open="manager:([^"]+)"/.exec(r) || [])[1], a = TBx.teams[t].ap, n = a.w + a.d + a.l;
+          return t === TBx.order.ap[i] && r.includes('<span class="t-sfig rec">' + a.w + '-' + a.d + '-' + a.l + '</span>') && r.includes('<b class="t-fig pc">' + Math.round((a.w + a.d / 2) / n * 100) + '%</b>') && n === 7 * TBx.gws.length; });
+        check('F3b League > Table (Parker, 6 Dec 2026): the table, the results under it, then the all-play table, then the prizes; Manager of the Month on its own tab; the all-play table has every manager in the Stats order with his W-D-L against all seven each week, the share won and his table place, and what it means in one line', ok && ov.indexOf('lg-ap') > ov.indexOf('lg-tbl') && ov.indexOf('lg-ap') < ov.indexOf('lg-pool') && OV.overview('<i id="RES"></i>').indexOf('id="RES"') > OV.overview('<i id="RES"></i>').indexOf('lg-tbl') && OV.overview('<i id="RES"></i>').indexOf('id="RES"') < OV.overview('<i id="RES"></i>').indexOf('lg-ap') && !/lg-motm/.test(ov) && /lg-motm/.test(OV.motmPage()) && /against all seven other managers, not just the one you drew/.test(ap) && /class="lg-apr you"/.test(ap) && !/[–—]/.test(ap), rws.length + ' rows'); }
       const head = M['pages/team/head'].strip(me);
       check('F4 My team\'s context strip (wave 6, in place of the header): the FormStrip without the position (the record line carries it), no pastel squares', head.includes(K.formStrip(me, { pos: false })) && !/class="fm /.test(head));
       const opp = (D.fx.find(f => +f.GW === D.gw && (f.Home === me || f.Away === me)) || {});
