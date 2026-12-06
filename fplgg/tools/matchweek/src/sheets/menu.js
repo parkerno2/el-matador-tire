@@ -1,7 +1,7 @@
 /* Menu: data-open="menu" — your club, switch team, how it works (data-open="menu:how"), data freshness, the classic app. */
 import * as UI from '../ui.js';
 import * as K from './kit.js';
-import { DEMO } from '../data/tabs.js';   /* the demo league (Q2): no classic app, the legal pages one folder up */
+import { DEMO, HOUSE } from '../data/tabs.js';   /* the demo league (Q2): no classic app, the legal pages one folder up; HOUSE: the base rating from projected points */
 import { PAY, POT, money } from '../pages/league/data.js';   /* the pot from league.json (ROADMAP C1) */
 import { usageHTML, usageWanted } from '../usage.js';   /* the commissioner's app opens per gameweek (4 Dec 2026) */
 
@@ -64,6 +64,13 @@ function gallery() {
   return '<div class="mn-gal">' + order.map(t => '<figure>' + (best[t] ? UI.plate(best[t].p, 104) : '<span class="mn-ph" aria-hidden="true"></span>')
     + '<figcaption><b>' + TIER_CAP[t][0] + '</b>' + TIER_CAP[t][1] + (best[t] ? '' : ' None this week.') + '</figcaption></figure>').join('') + '</div>';
 }
+/* the card rating in words (6 Dec 2026, the ICT blend): the base, then ICT on the same scale, with the engine's own figures */
+function ratingWords() {
+  const w = typeof ICT_W !== 'undefined' ? ICT_W : 0.5;
+  const min = typeof ICT_MIN !== 'undefined' ? ICT_MIN : 270, full = typeof ICT_FULL !== 'undefined' ? ICT_FULL : 900, gk = typeof ICT_GKP !== 'undefined' ? ICT_GKP : false;
+  return (HOUSE ? 'Every player carries a base rating from his projected points, ranked within his position.' : 'Every player carries a base rating, curated by the commissioner from his career profile and the projection model.')
+    + ' The card weighs it ' + (w === 0.5 ? 'half and half' : Math.round(w * 100) + ' to ' + Math.round((1 - w) * 100)) + ' with his ICT index, placed on the same scale by his rank within his position: ICT counts from ' + min + ' minutes and takes its full share from ' + full + ' minutes' + (gk ? '.' : ', and a keeper keeps his base.');
+}
 function para(title, html) { return '<div class="mn-p"><h3>' + title + '</h3>' + html + '</div>'; }
 function moneyRows() {
   const r = (l, v) => '<div class="mn-mr"><span>' + l + '</span><b class="n gold-c">' + v + '</b></div>';
@@ -76,7 +83,7 @@ function howView() {
   return '<div class="mn-wrap how"><div class="mn-ht"><span class="k">Menu</span><h2>How it works</h2></div>'
     + UI.sh('The cards', { aside: 'real cards from this league' }) + gallery()
     + '<div class="card mn-ps">'
-    + para('Ratings and form', '<p>Every player carries a base rating, curated by the commissioner from his career profile and the projection model. On top of it the card breathes with form: his last four finished games move it between −3 and +5. A green ▲ means he’s outplaying his rating, a red ▼ means he’s coasting. Form can lift a Silver into Gold art, or drop a Gold. FC 27’s attributes sit on each player’s Ratings tab.</p>')
+    + para('Ratings and form', '<p>' + ratingWords() + ' On top of it the card breathes with form: his last four finished games move it between −3 and +5. A green ▲ means he’s outplaying his rating, a red ▼ means he’s coasting. Form can lift a Silver into Gold art, or drop a Gold. Each player’s ICT tab shows how his card is made.</p>')
     + para('PROJ, live, PTS and xP', '<p><b>PROJ</b> is the forecast before his match: start chance, expected minutes, his xG and xA per 90 and the opponent. FPL’s own figure sits beside it. While his match is on the card shows <b>live</b> points; afterwards the banked <b>PTS</b>. <b>xP</b> is what a finished performance deserved: goals as xG, assists as xA, clean sheets as the odds of one. Bonus is left out of xP.</p><p>A matchup reads the same way: predicted before the deadline, a projected final while games are on, the xP scoreline once the gameweek closes.</p>')
     + para('Auto-subs', '<p>As in FPL: a starter who plays no minutes once his club’s games are over is replaced by the first bench player, in bench order, who did play and keeps the formation legal (one keeper, at least three defenders, two midfielders and one forward). Before that, a starter flagged 25% or less is marked as a likely sub.</p>')
     + para('Win chance and title odds', '<p>Win chance compares the two projected scores and how much each could swing. Title odds play out the rest of the season 5,000 times from the same projections; they move at full time, not mid-game.</p>')
