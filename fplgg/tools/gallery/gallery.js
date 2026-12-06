@@ -12,10 +12,18 @@
        hides its overflow; an overflow on a secondary line, class sub, is the design and is noted, not failed);
      - zero console errors and page errors;
      - no request for an EA asset (faces/, fc27, ea-map; the demo carries none);
-     - no em dash, and no en dash in prose, in UI text (an en dash tight inside a figure is noted: BUGS.md #43).
+     - no em dash, and no en dash in prose, in UI text (an en dash tight inside a figure is noted: BUGS.md #43);
+     - one line, one baseline: on a line that mixes fonts or sizes the glyph baselines of neighbouring texts agree within
+       1 px (the second review, 5 Dec 2026, Parker's "biggest overarching" note: "If it ended now 7th" sat 2 px low);
+     - the five text roles: every text outside the chrome is a role of 02-components.css in white, the one grey or a
+       status colour (lib.js roleOf); anything else is reported with its font, size, weight and colour.
+       Both type checks fail the gallery on the screens in lib.js TYPE_SCOPE (or --type-scope all|<prefixes>, comma
+       separated) and are counted per screen, not failed, on the others until their own pass lands.
    Writes OUT/<state>/<browser>/NN-screen.jpg, OUT/index.html (every screen in walk order, the browsers side by side, the
    findings on top) and OUT/report.json, prints the readable list of findings and exits 1 when there is one.
-       NODE_PATH=... node fplgg/tools/gallery/gallery.js [--dir DIR] [--out DIR] [--width 390] [--browsers chromium,webkit] [--states pre,snap] [--quality 70] [--only sheets] [--pal NAME]
+       NODE_PATH=... node fplgg/tools/gallery/gallery.js [--dir DIR] [--out DIR] [--width 390] [--browsers chromium,webkit] [--states pre,snap] [--quality 70] [--only sheets] [--pal NAME] [--at ISO] [--type-scope all|PREFIXES]
+   --at ISO sets the snapshot state's clock elsewhere than the snapshot's own time (a demo made into another match state
+   by tests/fixtures/matchday-states.js carries its own time).
    DIR holds the demo as demo/ (default: site/public). The Preview workflow runs it on the branch's app over the committed
    snapshot and commits OUT as preview/shots/ beside the preview; the Build workflow runs it on the fresh demo and keeps OUT
    as the run's artifact; a finding makes either run red and nothing is published. The contrast rules are the contrast
@@ -52,8 +60,15 @@ const PAGE_SRC = Object.keys(L.PAGE_FNS).map(k => {
 function collectSrc(rootSel) {
   return PAGE_SRC + `
   const root = ${JSON.stringify(rootSel || '')} ? document.querySelector(${JSON.stringify(rootSel || '')}) : document.body;
-  const out = { texts: 0, bad: [], dashes: [], codes: [], clipped: [], broken: [], overflow: null };
+  const out = { texts: 0, bad: [], dashes: [], codes: [], clipped: [], broken: [], overflow: null, base: [], roles: [] };
   if (!root) return out;
+  /* type: one line, one baseline, and the five roles (lib.js), read from what is drawn */
+  try {
+    const P = typePieces(${JSON.stringify(rootSel || '')});
+    const seen = new Set();
+    baselineMisses(P).forEach(m => { const k = m.a.sel + '|' + m.b.sel; if (seen.has(k)) return; seen.add(k); out.base.push({ d: m.d, a: m.a.text, as: m.a.sel, af: m.a.fam + ' ' + m.a.size + '/' + m.a.weight, b: m.b.text, bs: m.b.sel, bf: m.b.fam + ' ' + m.b.size + '/' + m.b.weight }); });
+    out.roles = roleMisses(P);
+  } catch (e) { out.typeErr = String(e && e.message || e).slice(0, 160); }
   /* horizontal overflow: the page wider than the viewport, or the sheet's content wider than the sheet */
   out.overflow = root === document.body ? (document.documentElement.scrollWidth > innerWidth + 1 ? document.documentElement.scrollWidth + ' px wide in a ' + innerWidth + ' px viewport' : '') : (root.scrollWidth > root.clientWidth + 1 ? 'the sheet scrolls sideways: ' + root.scrollWidth + ' of ' + root.clientWidth + ' px' : '');
   const SC = new Map(); const style = e => { let s = SC.get(e); if (!s) { s = getComputedStyle(e); SC.set(e, s); } return s; };
@@ -107,10 +122,11 @@ function collectSrc(rootSel) {
 (async () => {
   const dir = path.resolve(arg('--dir', path.join(ROOT, 'site', 'public'))), out = path.resolve(arg('--out', path.join(ROOT, 'preview', 'shots'))), width = +arg('--width', 390), quality = +arg('--quality', 70);
   const browsers = arg('--browsers', 'chromium,webkit').split(',').map(s => s.trim()).filter(Boolean), only = arg('--only', ''), alt = arg('--alt', ''), pal = arg('--pal', '');   /* --alt 360/index.html: a link on the index to the same screens at another width */
+  const tsArg = arg('--type-scope', ''), typeScope = !tsArg ? L.TYPE_SCOPE : tsArg === 'all' ? 'all' : tsArg.split(',').map(s => s.trim()).filter(Boolean);
   const demo = path.join(dir, 'demo');
   if (!fs.existsSync(path.join(demo, 'index.html'))) { console.error('no demo at ' + demo + ' (build it: node fplgg/tools/demo/build-demo.js --data site/public/demo/data --out ' + demo + ')'); process.exit(2); }
   let index = {}; try { index = JSON.parse(fs.readFileSync(path.join(demo, 'data', 'index.json'), 'utf8')); } catch (e) { }
-  const taken = index.taken || new Date().toISOString();
+  const taken = arg('--at', '') || index.taken || new Date().toISOString();
   /* the states the data allows: the snapshot's own time always; before kick-off when a deadline has passed by then */
   let mw = []; try { mw = JSON.parse(fs.readFileSync(path.join(demo, 'data', 'matchweeks.json'), 'utf8')).rows || []; } catch (e) { }
   let teamOnDisk = ''; try { const st = JSON.parse(fs.readFileSync(path.join(demo, 'data', 'standings.json'), 'utf8')).rows || []; teamOnDisk = (st[0] && st[0].Team) || ''; } catch (e) { }
@@ -125,7 +141,7 @@ function collectSrc(rootSel) {
   const { srv, port } = await serve(dir);
   const base = 'http://127.0.0.1:' + port + '/demo/';
   fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
-  const findings = [], noted = [], shots = [], screensAll = [];
+  const findings = [], noted = [], shots = [], screensAll = [], typeCounts = [];
   let textsAll = 0;
   const find = (kind, screen, browser, state, detail) => { findings.push({ kind, screen, browser, state, detail }); };
 
@@ -181,6 +197,14 @@ function collectSrc(rootSel) {
         L.duplicates(r.codes).forEach(d => { const nm = (r.codes.find(c => String(c.code) === d.code) || {}).name; find('duplicate', name, bname, st, 'code ' + d.code + (nm ? ' (' + nm + ')' : '') + ' on ' + d.where.join(' and ')); });
         (r.broken || []).forEach(b => find('broken', name, bname, st, b.sel + ': "' + b.text + '" on ' + b.lines + ' lines'));
         r.clipped.forEach(c => { if (c.designed) noted.push({ screen: name + ' [' + bname + ', ' + st + ']', detail: 'a secondary line cut by ' + c.by + ' px, ' + c.sel + ': "' + c.text + '"' }); else find('clipped', name, bname, st, c.sel + ': "' + c.text + '" cut by ' + c.by + ' px'); });
+        /* type: fails in scope, counted out of it */
+        if (r.typeErr) find('screen', name, bname, st, 'the type checks could not read the page: ' + r.typeErr);
+        const tn = (r.roles || []).reduce((a, c) => a + c.n, 0), inScope = L.inTypeScope(name, typeScope);
+        typeCounts.push({ screen: name, browser: bname, state: st, baseline: (r.base || []).length, roles: tn, combos: (r.roles || []).length, scope: inScope, detail: { base: r.base || [], roles: r.roles || [] } });
+        if (inScope) {
+          (r.base || []).forEach(m => find('baseline', name, bname, st, '"' + m.a + '" (' + m.af + ', ' + m.as + ') and "' + m.b + '" (' + m.bf + ', ' + m.bs + ') ' + Math.abs(m.d) + ' px apart'));
+          (r.roles || []).forEach(c => find('type', name, bname, st, c.combo + ' x' + c.n + ', e.g. "' + c.text + '" in ' + c.sel));
+        }
         console.log('  ' + name + ' [' + bname + ', ' + st + ']: ' + r.texts + ' texts, ' + r.codes.length + ' players on team views');
       }
 
@@ -214,10 +238,10 @@ function collectSrc(rootSel) {
           await scan('team overview');
           await go('#/team/lineup'); await tap('[data-lview="pitch"]'); await scan('team lineup pitch');
           await tap('[data-lview="list"]'); await scan('team lineup list'); await tap('[data-lview="pitch"]');
-          for (const s of ['squad', 'transfers', 'season']) { await go('#/team/' + s); await scan('team ' + s); }
-          for (const s of ['overview', 'results', 'money', 'derbies', 'stats', 'alltime']) { await go('#/league/' + s); await scan('league ' + s); }
-          for (const s of ['players', 'moves', 'moves/draft']) { await go('#/league/' + s); await scan('league ' + s); }   /* the FPL-parity pages (4 Dec 2026) */
-          for (const s of ['league', 'foryou', 'articles', 'messages']) { await go('#/feed/' + s); await scan('feed ' + s); }
+          for (const s of ['squad', 'players', 'fixtures']) { await go('#/team/' + s); await scan('team ' + s); }   /* wave 6: Players (from League) and Fixtures (was Season) */
+          for (const s of ['overview', 'results', 'derbies', 'alltime']) { await go('#/league/' + s); await scan('league ' + s); }   /* wave 6: five tabs, Money under the Table, Stats in the Stats tab */
+          for (const s of ['moves', 'moves/draft']) { await go('#/league/' + s); await scan('league ' + s); }   /* the FPL-parity pages (4 Dec 2026) */
+          for (const s of ['overview', 'results', 'points', 'lineups', 'moves']) { await go('#/stats/' + s); await scan('stats ' + s); }   /* the Stats tab's five views (wave 6, 5 Dec 2026) */
         }
         /* the sheets */
         await go('#/team/lineup');
@@ -232,15 +256,12 @@ function collectSrc(rootSel) {
         if (codes.owned) await sheet('player sheet, owned', () => page.evaluate(c => window.MW.openSheet('player', c), codes.owned), [{ key: 'allfx', label: 'all fixtures', sel: '.sheet.in .ps-allfx [data-ps-fold]' }, { key: 'matches', label: 'matches' }, { key: 'history', label: 'history' }, { key: 'ratings', label: 'ratings' }]);
         if (codes.fa) await sheet('player sheet, free agent', () => page.evaluate(c => window.MW.openSheet('player', c), codes.fa));
         if (codes.doubt) await sheet('player sheet, a doubt', () => page.evaluate(c => window.MW.openSheet('player', c), codes.doubt));
-        await sheet('manager sheet', () => page.evaluate(t => window.MW.openSheet('manager', t), team), [{ key: 'season', label: 'season' }, { key: 'squad', label: 'squad' }, { key: 'alltime', label: 'all-time' }]);
+        await sheet('manager sheet', () => page.evaluate(t => window.MW.openSheet('manager', t), team), [{ key: 'results', label: 'results' }, { key: 'squad', label: 'squad' }, { key: 'alltime', label: 'all-time' }]);
         await sheet('menu', () => page.evaluate(() => window.MW.openSheet('menu')));
         await sheet('menu, how it works', () => page.evaluate(() => window.MW.openSheet('menu', 'how')));
         await sheet('search', async () => { await page.evaluate(() => window.MW.openSheet('search')); await page.waitForSelector('.sheet.in', { timeout: 8000 }); await page.evaluate(() => { const i = document.querySelector('.sk-search input'); if (i) { i.value = 'sa'; i.dispatchEvent(new Event('input', { bubbles: true })); } }); await page.waitForTimeout(500); });
         await page.evaluate(() => window.MW.openSheet('identity')); await page.waitForTimeout(300);
         if (await page.$('.sheet')) await sheet('club identity', async () => { });
-        await go('#/feed/league');
-        const postId = await page.evaluate(() => { const a = document.querySelector('[data-open^="post:"]'); return a ? a.getAttribute('data-open').slice(5) : ''; });
-        if (postId) await sheet('feed post', () => page.evaluate(id => window.MW.openSheet('post', id), postId));
       } catch (e) {
         find('screen', screenState.name, bname, st, 'the walk stopped: ' + String(e.message || e).split('\n')[0].slice(0, 160));
       }
@@ -257,9 +278,15 @@ function collectSrc(rootSel) {
   let build = {}; try { build = JSON.parse(fs.readFileSync(path.join(out, '..', 'build.json'), 'utf8')); } catch (e) { }
   const meta = { build: build.build || index.build || '', from: process.env.GITHUB_SHA ? process.env.GITHUB_SHA.slice(0, 7) : '', branch: process.env.GITHUB_REF_NAME || '', snapshot: taken, width, browsers, states, stateLabels: Object.fromEntries(states.map(s => [s, STATES[s].label + (STATES[s].gw ? ', GW' + STATES[s].gw : '')])), findings, noted, alt };
   fs.writeFileSync(path.join(out, 'index.html'), L.indexHtml(shots, meta));
-  fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify({ at: new Date().toISOString(), snapshot: taken, width, browsers, states: meta.stateLabels, screens: screensAll, shots: shots.length, texts: textsAll, findings, noted }, null, 1));
+  fs.writeFileSync(path.join(out, 'report.json'), JSON.stringify({ at: new Date().toISOString(), snapshot: taken, width, browsers, states: meta.stateLabels, screens: screensAll, shots: shots.length, texts: textsAll, findings, noted, typeScope, type: typeCounts }, null, 1));
   console.log('');
   const lines = L.lines(findings); lines.forEach(l => console.log('  ' + l));
+  /* the type checks on the screens outside the scope: counted, not failed (each line: screen, state, baselines apart, texts outside the roles) */
+  const outside = typeCounts.filter(t => !t.scope && (t.baseline || t.roles));
+  if (outside.length) {
+    console.log('  type, counted not failed (outside --type-scope ' + (typeScope === 'all' ? 'all' : typeScope.join(',')) + '): ' + outside.reduce((a, t) => a + t.baseline, 0) + ' baseline misses, ' + outside.reduce((a, t) => a + t.roles, 0) + ' texts outside the roles, on ' + new Set(outside.map(t => t.screen)).size + ' screens');
+    outside.forEach(t => console.log('    ' + t.screen + ' [' + t.browser + ', ' + t.state + ']: ' + t.baseline + ' baseline, ' + t.roles + ' texts in ' + t.combos + ' combinations outside the roles'));
+  }
   if (noted.length) console.log('  noted, not failed: ' + noted.length + ' (en dashes in figures, BUGS.md #43; secondary lines that give way)');
   console.log((findings.length ? 'GALLERY FAIL: ' + findings.length + ' finding' + (findings.length === 1 ? '' : 's') : 'GALLERY OK') + ': ' + shots.length + ' screenshots of ' + screensAll.length + ' screens in ' + browsers.join(' and ') + ', ' + states.length + ' state' + (states.length === 1 ? '' : 's') + ', ' + textsAll + ' texts read, written to ' + out);
   process.exit(findings.length ? 1 : 0);
