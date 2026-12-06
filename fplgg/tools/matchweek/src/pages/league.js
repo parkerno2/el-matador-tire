@@ -1,12 +1,12 @@
 /* League: the competition over the season (wave 6, 5 Dec 2026, the second review's lanes): five tabs. Since 6 Dec 2026
    (Parker: "put manager of the month as one of the tabs in league and move results below the table"): Table (the table,
-   the results under it with each gameweek's recap and past Show on its card, the all-play table, the prizes), MOTM (the
-   Manager of the Month race and the months so far), Moves, Derbies, All-time; #/league/results lands on the Table. League > Stats went to the Stats tab and
+   the all-play and luck table second, each gameweek's results with its recap and past Show, the season records, the
+   prizes), MOTM (the Manager of the Month race, the months so far, the scores by gameweek), Moves, Derbies, All-time; #/league/results lands on the Table. League > Stats went to the Stats tab and
    League > Players to My team > Players; their old addresses land there (main.js MOVED), #/league/money on the Table. */
 import * as UI from '../ui.js';
 import { oddsReady, odds, money, POT, heavyPending, settleHeavy } from './league/data.js';
 import { overview, motmPage } from './league/overview.js';
-import { results, mountResults } from './league/results.js';
+import { results, scoresGrid, mountResults } from './league/results.js';
 import { derbiesPage } from './league/derbies.js';
 import { alltimePage, mountAlltime } from './league/alltime.js';
 import { movesPage, mountMoves } from './league/moves.js';   /* the moves log and the draft board (4 Dec 2026) */
@@ -39,7 +39,7 @@ export default {
   render(sub, args) {
     let body;
     switch (sub) {
-      case 'motm': body = motmPage(); break;
+      case 'motm': body = motmPage(scoresGrid()); break;
       case 'derbies': body = derbiesPage(); break;
       case 'alltime': body = alltimePage(); break;
       case 'moves': body = movesPage(args); break;
@@ -60,7 +60,7 @@ export default {
         e.preventDefault(); el.click();
       });
     }
-    if (sub === 'overview') mountResults(root);
+    if (sub === 'overview' || sub === 'motm') mountResults(root);
     if (sub === 'alltime') mountAlltime(root);
     if (sub === 'moves') mountMoves(root);
     /* title odds take ~0.5 s and the month's projections ~50 ms: draw the page first, then fill them in */
