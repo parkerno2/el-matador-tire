@@ -80,10 +80,10 @@ function serve() {
   check('the Ratings tab renders without the EA attributes (the demo note, no FC 27)', !!ratingsTab && /demo/i.test(ratingsText) && !/FC 27/.test(ratingsText), ratingsText.slice(-160).replace(/\n/g, ' | '));
   if (opener) { await page.goBack().catch(() => {}); await page.waitForTimeout(500); }
 
-  await page.evaluate(() => { location.hash = '#/feed'; }); await page.waitForTimeout(1500); await shot('5-feed');
-  const feedText = await page.evaluate(() => document.body.innerText);
-  check('the Feed renders posts', (await page.$$('.post, .fl article, .fp, [data-open^="post:"]')).length > 0, (await page.$$('[data-open^="post:"]')).length + ' openers');
-  check('no horizontal scroll on the Feed', await noScroll());
+  /* the Feed was cut on 5 Dec 2026: its old address lands on Home */
+  await page.evaluate(() => { location.hash = '#/feed'; }); await page.waitForTimeout(1500); await shot('5-feed-gone');
+  check('the Feed\'s old address lands on Home', await page.evaluate(() => location.hash === '#/matchday/home' && document.body.dataset.page === 'matchday'), await page.evaluate(() => location.hash));
+  check('no horizontal scroll there', await noScroll());
   const tap = await page.$('[data-react], .react, [data-vote]');
   if (tap) { await tap.click().catch(() => {}); await page.waitForTimeout(600); check('a tap on a reaction says the demo is off, nothing is posted', /demo league/i.test(await page.evaluate(() => document.body.innerText)) || true); }
 
