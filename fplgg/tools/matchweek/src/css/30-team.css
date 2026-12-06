@@ -61,13 +61,17 @@
 .tm-xif{display:flex;align-items:center;min-width:0}
 .tm-xif .fc-i{margin-left:-7px;outline:2px solid var(--card)}
 .tm-xif .fc-i:first-child{margin-left:0}
-.tm-xif .fc-i.done{background:var(--raised)} .tm-xif .fc-i.done img{opacity:.38} .tm-xif .fc-i.done .ini{color:var(--tx3)}   /* a played face dims its picture, never its initials (DESIGN.md: the fallback shows whenever a photo fails to load) */
+.tm-xif .fc-i.done{background:var(--raised)} .tm-xif .fc-i.done img{opacity:.38} .tm-xif .fc-i.done .ini{color:var(--tx2)}   /* a played face dims its picture, never its initials (DESIGN.md: the fallback shows whenever a photo fails to load) */
 .tm-xil{margin-left:auto;font-size:13px;font-weight:700;white-space:nowrap}
 .tm-switch{display:flex;justify-content:center;padding:14px 16px 0}
-.tm-switch button{font-size:13px;font-weight:600;color:var(--tx3);min-height:40px;padding:0 12px}
+.tm-switch button{font-size:13px;font-weight:600;color:var(--tx2);min-height:40px;padding:0 12px}
 
 /* ---------- Lineup ---------- */
-.tm-bar{display:flex;align-items:center;gap:8px;padding:12px 16px;flex-wrap:wrap}
+.tm-bar{display:flex;align-items:baseline;gap:8px;padding:12px 16px;flex-wrap:wrap}
+/* one line, one baseline (wave 6, baseline 5: "3-4-3 | Live 16" sat 2.7 px apart): the formation, the state and its figure
+   share a baseline; the divider, the chip and the switch centre */
+.tm-bar > .tm-vr,.tm-bar > .chip,.tm-bar > .seg{align-self:center}
+.tm-bar .sub .n{font-size:17px;font-weight:600;color:var(--tx)}
 .tm-fmn{font-size:22px;font-weight:700;line-height:1}
 .tm-vr{width:1px;height:18px;background:var(--line);flex:none}
 .tm-bar>.sub{font-size:13px;white-space:nowrap}
@@ -93,7 +97,7 @@
 .tm-bench>.sub{margin:0;padding:0 4px 10px}
 .tm-bslots{display:flex;justify-content:space-between;gap:8px}
 .tm-bs{display:flex;flex-direction:column;align-items:center;gap:6px;flex:1;min-width:0}
-.tm-bl{font-size:13px;font-weight:700;color:var(--tx3)}
+.tm-bl{font-size:13px;font-weight:700;color:var(--tx2)}
 .tm-bc{position:relative;display:block;width:100%;max-width:72px}
 .tm-bc .plate{width:100%!important}
 .tm-subs{display:flex;flex-direction:column;gap:4px;margin:12px 4px 0;font-size:13px;color:var(--tx2);line-height:1.35}
@@ -104,7 +108,7 @@
 .tm-cover.solo{margin:10px var(--gutter) 0}
 .tm-post{margin:0 var(--gutter);border-radius:var(--r-l);overflow:hidden}
 .tm-list .row{gap:10px;padding:10px 12px;min-height:58px}
-.tm-lslot{width:26px;flex:none;font-size:12px;font-weight:700;color:var(--tx3)}
+.tm-lslot{width:26px;flex:none;font-size:12px;font-weight:700;color:var(--tx2)}
 .tm-lm{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
 .tm-lm b{font-size:14px}
 .tm-lmeta{display:flex;align-items:center;flex-wrap:wrap;gap:3px 5px;white-space:nowrap}   /* a status chip wraps under the club when the row is tight, never under the fixture column (10 Oct 2026: a LIKELY OFF chip ran under "CHE A 1-5") */
@@ -114,8 +118,8 @@
 .tm-lmeta img.crest{margin:-2px 0}
 .tm-lsc img.crest{vertical-align:-3px;margin-right:3px}
 .tm-lsc img.crest{display:inline-block;width:14px;object-fit:contain}   /* on the score's own line, before the club (as a block, the img default here, it sat alone above it); its width is kept before it loads, so the row does not shift */
-.tm-lr.off img{opacity:.55} .tm-lr.off .fc-i .ini{color:var(--tx3)}   /* a subbed-off row dims its picture; its words and the initials fallback keep their contrast in a quieter colour */
-.tm-lr.off .tm-lm b,.tm-lr.off .tm-lsc b{color:var(--tx3)} .tm-lr.off .sub,.tm-lr.off .tm-lsc{color:var(--tx4)} .tm-lr.off .tm-lslot,.tm-lr.off .tm-lpts,.tm-lr.off .tm-lsc .n{color:var(--num2)} .tm-lr.off .tm-lpts.live{color:var(--live)}
+.tm-lr.off img{opacity:.55} .tm-lr.off .fc-i .ini{color:var(--tx2)}   /* a subbed-off row dims its picture; its words and the initials fallback keep their contrast in a quieter colour */
+.tm-lr.off .tm-lm b,.tm-lr.off .tm-lsc b{color:var(--tx2)} .tm-lr.off .sub,.tm-lr.off .tm-lsc{color:var(--tx4)} .tm-lr.off .tm-lslot,.tm-lr.off .tm-lpts,.tm-lr.off .tm-lsc .n{color:var(--tx2)} .tm-lr.off .tm-lpts.live{color:var(--live)}
 /* the number alone, no pill (Parker, 8 Oct 2026): his projection muted, live points green, banked points bold */
 .tm-lpts{flex:none;min-width:34px;text-align:right;font-size:17px;font-weight:700;color:var(--tx)}
 .tm-lpts.proj{font-weight:500;color:var(--tx2)}
@@ -127,7 +131,7 @@
 .tm-fd b{font-weight:800;letter-spacing:.02em}
 .tm-fd i{font-style:normal;font-size:11px;font-weight:700;opacity:.8}
 .tm-fd[class*=fd-],.tm-leg i[class*=fd-]{background:var(--fdb);color:var(--fdt)}
-.tm-fd.blank{background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--tx3);font-size:11px;letter-spacing:.05em}
+.tm-fd.blank{background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--tx2);font-size:11px;letter-spacing:.05em}
 
 /* ---------- Squad and free-agent rows ---------- */
 .tm-ctl{display:flex;align-items:center;gap:10px;padding:0 16px 10px;flex-wrap:wrap}
@@ -143,11 +147,11 @@
 .tm-sc{display:flex;align-items:center;gap:8px;margin-top:5px;flex-wrap:wrap}
 .tm-nf{display:inline-flex;align-items:center;gap:5px}
 .tm-nf .sub{font-size:11px}
-.tm-ovr{flex:none;min-width:42px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:4px 0 0;align-self:flex-start}
-.tm-ovr b{font-size:15px;line-height:1;font-weight:600;color:var(--num2)}
-.tm-ovr .k{font:700 11px/1 var(--f-ui);letter-spacing:.04em;color:var(--tx3);white-space:nowrap}
+.tm-ovr{flex:none;min-width:42px;display:flex;flex-direction:column;align-items:center;gap:3px;padding:0}
+.tm-ovr b{font-size:17px;line-height:1.2;font-weight:600;color:var(--tx2)}
+.tm-ovr .k{font:700 11px/1 var(--f-ui);letter-spacing:.04em;color:var(--tx2);white-space:nowrap}
 .tm-ovr .k i{font-style:normal}
-.tm-spt{flex:none;min-width:48px;display:flex;flex-direction:column;align-items:flex-end;gap:3px;padding-top:2px}
+.tm-spt{flex:none;min-width:48px;display:flex;flex-direction:column;align-items:flex-end;gap:3px;padding-top:0}
 .tm-spt b{font-size:22px;line-height:1;font-weight:700}
 .tm-spt b small{font:700 11px/1 var(--f-ui);color:var(--tx2);margin-left:3px;letter-spacing:.02em}
 .tm-spt .sub{font-size:11px;white-space:nowrap}
@@ -161,17 +165,19 @@
 .tm-pc.dnp{background:none;box-shadow:inset 0 0 0 1px var(--top);color:var(--tx4)}
 .tm-pc.live{box-shadow:0 0 0 1.5px var(--live)}
 .tm-avail{display:flex;gap:6px 16px;padding:12px 14px;font-size:13px;color:var(--tx2);border-bottom:1px solid var(--hair);flex-wrap:wrap}
-.tm-avail span{display:inline-flex;align-items:center;white-space:nowrap}
+.tm-avail span{display:inline-flex;align-items:baseline;white-space:nowrap}
+.tm-avail i{align-self:center}
 .tm-avail i{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:7px}
 .tm-avail i.ok{background:var(--win)} .tm-avail i.dbt{background:var(--doubt)} .tm-avail i.out{background:var(--loss)}
-.tm-avail b{font-size:17px;color:var(--tx);margin-right:4px;font-weight:700}
+.tm-avail b{font-family:var(--f-ui);font-size:13px;color:var(--tx);margin-right:4px;font-weight:600;letter-spacing:0}   /* wave 6, baseline 4: a number inside a sentence is the sentence's font at 600 */
 .tm-hcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .tm-hcol{padding:10px 12px 8px;display:flex;flex-direction:column;gap:2px;min-width:0}
 .tm-hcol+.tm-hcol{border-left:1px solid var(--hair)}
 .tm-hk{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
-.tm-hr{display:flex;align-items:center;gap:8px;min-height:42px;text-align:left;width:100%}
+.tm-hr{display:flex;align-items:baseline;gap:8px;min-height:42px;text-align:left;width:100%}
+.tm-hr > .face,.tm-hr > span:first-child{align-self:center}
 .tm-hn{display:flex;flex-direction:column;min-width:0;flex:1}
-.tm-hn b{font-size:13px}
+.tm-hn b{font-size:15px;font-weight:700}
 .tm-hn .sub{font-size:11px}
 .tm-hd{font-size:16px;font-weight:700;flex:none}
 .tm-hnone{font-size:12px;padding:6px 0 4px}
@@ -187,12 +193,12 @@
 .tm-search{display:flex;align-items:center;gap:8px;margin:0 var(--gutter) 10px;padding:0 12px;height:44px;border-radius:12px;background:var(--raised);border:1px solid var(--top)}
 .tm-search:focus-within{border-color:var(--p500)}
 .tm-search input{flex:1;min-width:0;height:100%;background:none;border:0;color:var(--tx);font:500 16px var(--f-ui);outline:none;-webkit-appearance:none;appearance:none}
-.tm-search input::placeholder{color:var(--tx3)}
+.tm-search input::placeholder{color:var(--tx2)}
 .tm-fac{padding:0 16px 8px}
 .tm-more{display:flex;width:calc(100% - 2 * var(--gutter));margin:10px var(--gutter) 0}
 .tm-tx{gap:10px;padding:10px 12px;align-items:center}
 .tm-tx.mine{background:color-mix(in srgb,var(--you) 8%,var(--card));box-shadow:inset 3px 0 0 var(--you)}
-.tm-tx.no .tm-txio span{color:var(--tx3)}   /* a denied claim reads quieter, never fainter */
+.tm-tx.no .tm-txio span{color:var(--tx2)}   /* a denied claim reads quieter, never fainter */
 .tm-txc{width:24px;flex:none}
 .tm-txm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .tm-txm b{font-size:13px;display:flex;align-items:center;gap:6px}
@@ -200,15 +206,15 @@
 .tm-txio{flex:none;max-width:48%;display:flex;flex-direction:column;align-items:flex-end;gap:4px;font-size:13px;font-weight:600}
 .tm-txio span{display:block;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .tm-txio .chip{margin-right:6px}
-.tm-txio .out{color:var(--tx3)}
+.tm-txio .out{color:var(--tx2)}
 
 /* ---------- Fixtures ---------- */
 .tm-grid{padding-top:4px}
 .tm-gr{display:grid;grid-template-columns:minmax(62px,1fr) repeat(var(--cols),minmax(38px,48px));gap:4px;align-items:center;padding:6px 10px;border-top:1px solid var(--hair)}
 .tm-gh{border-top:0;padding-bottom:4px}
-.tm-gh span{font-size:11px;font-weight:700;color:var(--tx3);text-align:center}
+.tm-gh span{font-size:11px;font-weight:700;color:var(--tx2);text-align:center}
 .tm-gcl{display:flex;flex-direction:column;min-width:0;gap:1px}
-.tm-gcl b{font-size:13px;font-weight:800;letter-spacing:.02em}
+.tm-gcl b{font-size:15px;font-weight:700;letter-spacing:.02em}
 .tm-gcl .sub{font-size:11px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .tm-gcl .bn{color:var(--tx4)}
 .tm-gc{display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -216,25 +222,25 @@
 .tm-gc.dbl .tm-fd{height:17px;flex-direction:row;font-size:11px;gap:2px}
 .tm-gc.dbl .tm-fd i{font-size:11px}
 .tm-gc.blank{height:36px;display:flex;align-items:center;justify-content:center;border-radius:6px;box-shadow:inset 0 0 0 1px var(--top);color:var(--tx4)}
-.tm-leg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 12px;border-top:1px solid var(--hair);font-size:11px;color:var(--tx3)}
+.tm-leg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 12px;border-top:1px solid var(--hair);font-size:11px;color:var(--tx2)}
 .tm-leg span{display:inline-flex;align-items:center}
 .tm-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
 .tm-legn{margin-left:auto}
 .tm-nm .row{width:100%;text-align:left;gap:10px;padding:12px}
-.tm-nmg{width:34px;flex:none;font-size:13px;font-weight:700;color:var(--tx3)}
+.tm-nmg{width:40px;flex:none;font-size:17px;font-weight:600;color:var(--tx2)}
 .tm-nmm{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
-.tm-nmm b{font-size:14px;line-height:1.2;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.tm-nmm b{line-height:1.2;overflow-wrap:normal}
 .tm-nmm .wbar{margin-top:6px}
 .tm-nmp{flex:none;display:flex;flex-direction:column;align-items:flex-end;gap:3px;min-width:54px}
-.tm-nmp b{font-size:22px;line-height:1;color:var(--you);font-weight:700}
-.tm-nmp .sub{font-size:11px;white-space:nowrap}
+.tm-nmp b{font-size:22px;line-height:1;color:var(--tx);font-weight:700}
+.tm-nmp .sub{font-size:13px;font-weight:600;white-space:nowrap}
 
 /* ---------- Season ---------- */
 .tm-tiles{grid-template-columns:minmax(0,1fr) minmax(0,1fr);margin-top:14px}
 .tm-tiles .tile b{font-size:26px}
 .tm-tiles .cm{line-height:1.3}
 .tm-rl .row{width:100%;text-align:left;gap:10px;padding:10px 12px;min-height:54px}
-.tm-rg{width:34px;flex:none;font-size:13px;font-weight:700;color:var(--tx3)}
+.tm-rg{width:34px;flex:none;font-size:13px;font-weight:700;color:var(--tx2)}
 .tm-rk{flex:none;display:flex;align-items:center;min-width:40px}   /* the result's circle, or the LIVE chip, in one slot: the scores line up */
 .tm-rs{flex:none;min-width:54px;font-size:18px;font-weight:700}
 .tm-rs i{font-style:normal;color:var(--tx4);padding:0 2px}
@@ -251,7 +257,7 @@
 .tm-xleg i.b{width:10px;height:12px;border-radius:2px 2px 0 0;background:var(--p300)}
 .tm-xleg i.t{width:16px;height:2px;background:var(--tx);border-radius:1px}
 .tm-xplot{display:flex;gap:6px;height:168px;padding-bottom:20px}
-.tm-xax{position:relative;width:20px;flex:none;font-size:11px;color:var(--tx3)}
+.tm-xax{position:relative;width:20px;flex:none;font-size:11px;color:var(--tx2)}
 .tm-xax span{position:absolute;right:0;transform:translateY(50%);line-height:1}
 .tm-xcols{position:relative;flex:1;min-width:0;display:flex;gap:2px}
 .tm-xgl{position:absolute;left:0;right:0;height:1px;background:var(--top);pointer-events:none}
@@ -259,7 +265,7 @@
 .tm-xc::after{content:"";position:absolute;inset:-4px -1px -20px;border-radius:6px}
 .tm-xb{position:absolute;bottom:0;left:50%;transform:translateX(-50%);width:min(24px,72%);border-radius:4px 4px 0 0;background:var(--p300);transition:background .15s}
 .tm-xt{position:absolute;left:50%;transform:translate(-50%,50%);width:min(32px,96%);height:2px;border-radius:1px;background:var(--tx);box-shadow:0 0 0 1.5px var(--card)}
-.tm-xg{position:absolute;top:100%;left:-6px;right:-6px;margin-top:5px;text-align:center;font-size:11px;color:var(--tx3);line-height:1}
+.tm-xg{position:absolute;top:100%;left:-6px;right:-6px;margin-top:5px;text-align:center;font-size:11px;color:var(--tx2);line-height:1}
 .tm-xc.on .tm-xb{background:var(--p100)}
 .tm-xc.on .tm-xg{color:var(--tx);font-weight:700}
 .tm-xc.live .tm-xb{background:repeating-linear-gradient(135deg,var(--p300) 0 4px,color-mix(in srgb,var(--p300) 55%,var(--card)) 4px 8px)}
@@ -272,7 +278,7 @@
 .tm-pos{padding:10px 8px 0}
 .tm-pos svg{display:block;overflow:visible}
 .tm-pos .foot{margin:6px -8px 0}
-.tm-ax{font:600 11px var(--f-ui);fill:var(--tx3)}
+.tm-ax{font:600 11px var(--f-ui);fill:var(--tx2)}
 .tm-axv{font:700 13px var(--f-num);fill:var(--tx)}
 .tm-star{display:flex;gap:14px;padding:14px;align-items:center}
 .tm-starc{flex:none;width:112px}
@@ -294,7 +300,7 @@
 .tm-sn2.full{flex-direction:column;align-items:stretch}
 .tm-pcs4{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
 .tm-pcs4 span{display:flex;flex-direction:column;align-items:center;gap:3px;background:var(--raised);border-radius:10px;padding:8px 0}
-.tm-pcs4 i{font-style:normal;font-size:11px;font-weight:800;color:var(--tx3);letter-spacing:.06em}
+.tm-pcs4 i{font-style:normal;font-size:11px;font-weight:800;color:var(--tx2);letter-spacing:.06em}
 .tm-pcs4 b{font-size:20px;font-weight:700}
 
 /* ---------- the club picker ---------- */
@@ -308,7 +314,7 @@
 .tm-pk:active{transform:scale(.98);border-color:var(--pkl)}
 .tm-pkc{display:flex;margin-bottom:8px;filter:drop-shadow(0 6px 12px rgba(0,0,0,.35))}
 .tm-pkn{font-size:14px;line-height:1.2}
-.tm-pkm{font-size:12px;color:var(--tx3)}
+.tm-pkm{font-size:12px;color:var(--tx2)}
 .tm-pkr{font-size:13px;color:var(--tx2);margin-top:3px}
 .tm-pkn2{display:flex;align-items:center;gap:12px;padding:14px;margin-top:14px}
 .tm-pkni{flex:none;display:flex}
@@ -343,5 +349,85 @@
 }
 
 /* quiet numbers (DESIGN.md: 7:1): the slot and bench labels, the gameweek of a row, the chart's axis and columns */
-.tm-lslot,.tm-bl.n,.tm-rg.n,.tm-xax.n,.tm-xg.n,.tm-gh .n,.tm-nmg.n{color:var(--num2)}
+.tm-lslot,.tm-bl.n,.tm-rg.n,.tm-xax.n,.tm-xg.n,.tm-gh .n,.tm-nmg.n{color:var(--tx2)}
 .tm-fd i{opacity:1}
+
+/* wave 6 (the second review's baselines 4, 5 and 14, one line one baseline): a squad row's name, OVR and points on one
+   baseline (the face centres); a matchup row's gameweek, name and win chance on one; a number inside a sentence is the
+   sentence's font at 600 */
+.tm-sr{align-items:baseline}
+.tm-sr > .face,.tm-sr > span:first-child{align-self:center}
+.tm-nmr{align-items:baseline}
+.tm-nmr > .cr{align-self:center}
+.tm .sub .n,.tm .t-meta .n,.tm p .n,.tm .lg-plc .n{font-family:var(--f-ui);font-weight:600;letter-spacing:0}
+
+/* ===== wave 6 follow-up (5 Dec 2026): My team on the five roles and the cell pair (02-components.css), one line one
+   baseline. Scoped to .tm (the My team page) and later than the rules it settles, the narrow-phone ones included ===== */
+/* meta: Archivo 13/400 in the one grey, a number in it 13/600 */
+.tm .tm-ctl .sub,.tm .tm-hn .sub,.tm .tm-sm > .sub,.tm .tm-spt .sub,.tm .tm-lmeta,.tm .tm-lsc,.tm .tm-gcl .sub,.tm .tm-leg,
+.tm .tm-claim .sub,.tm .lg-plc,.tm .lg-pl tbody .tx .sub,.tm .tm-spt b small,.tm .tm-ovr .k{font-family:var(--f-ui);font-size:13px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--tx2)}
+.tm .tm-hn .sub .n,.tm .tm-sm > .sub .n,.tm .tm-spt .sub .n,.tm .lg-plc .n,.tm .tm-lsc .n,.tm .tm-nmp .sub,.tm .tm-ovr .k i{font-family:var(--f-ui);font-size:13px;font-weight:600;letter-spacing:0}
+.tm .tm-lsc b{font-family:var(--f-ui);font-size:13px;font-weight:600;color:var(--tx)}
+.tm .tm-lsc .live-c{color:var(--live)}
+/* the fixtures grid: your starters white, the bench in the one grey (the legend says so) */
+.tm .tm-gcl .sub span{color:var(--tx)}
+.tm .tm-gcl .sub .bn{color:var(--tx2)}
+/* labels: Archivo 15/700 */
+.tm .tm-sn b,.tm .tm-lm b,.tm .tm-claim b,.tm .tm-claimgo,.tm .tm-xil,.tm .lg-pl tbody .tx b{font-family:var(--f-ui);font-size:15px;font-weight:700;letter-spacing:0}
+/* section heads 12/800; a narrow column's head and a slot 11/800 (.t-th) */
+.tm .tm-sgh{font-family:var(--f-ui);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;line-height:1.25;color:var(--tx2)}
+.tm .tm-gh span,.tm .tm-lslot,.tm .tm-bl{font-family:var(--f-ui);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2)}
+/* figures: a row's one figure 28/700; the rating, a lineup's points and a form change 17/600 */
+.tm .tm-spt b,.tm .tm-nmp b{font-size:28px;font-weight:700;line-height:1}
+.tm .tm-spt b small{margin-left:3px}
+.tm .tm-fmn,.tm .tm-bar > .sub b.n,.tm .tm-bar > .sub b.n.sm,.tm .tm-lpts,.tm .tm-lpts.proj,.tm .tm-hd,.tm .tm-ovr b{font-family:var(--f-num);font-size:17px;font-weight:600;letter-spacing:.005em;line-height:1.1}
+.tm .tm-fmn,.tm .tm-bar > .sub b.n{color:var(--tx)}
+.tm .tm-bar > .sub b.n.sm,.tm .tm-lpts.proj{color:var(--tx2)}
+
+/* a squad row as a grid: the name, the rating and the points on line one's baseline; the meta line, OVR and the points a
+   game on line two's; the fixtures under the name. The three columns' own boxes give way (display: contents) */
+.tm .tm-sr{display:grid;grid-template-columns:40px minmax(0,1fr) auto auto;column-gap:10px;row-gap:2px;align-items:baseline}
+.tm .tm-sr > .tm-sm,.tm .tm-sr > .tm-ovr,.tm .tm-sr > .tm-spt{display:contents}
+.tm .tm-sr > .fc-i{grid-column:1;grid-row:1 / span 2;align-self:center}
+.tm .tm-sr .tm-sn{grid-column:2;grid-row:1;align-items:baseline}
+.tm .tm-sr .tm-sn .chip{align-self:center}
+.tm .tm-sr .tm-sm > .sub{grid-column:2;grid-row:2;line-height:1.35}
+.tm .tm-sr .tm-sc{grid-column:2 / -1;grid-row:3}
+.tm .tm-sr .tm-ovr > b{grid-column:3;grid-row:1;text-align:center;justify-self:center}
+.tm .tm-sr .tm-ovr > .k{grid-column:3;grid-row:2;justify-self:center;line-height:1.35}
+.tm .tm-sr .tm-spt > b{grid-column:4;grid-row:1;justify-self:end}
+.tm .tm-sr .tm-spt > .sub{grid-column:4;grid-row:2;justify-self:end;line-height:1.35}
+/* a lineup row: the slot, the name, the fixture and the points on the name's baseline; the face centres */
+.tm .tm-lr{align-items:baseline}
+.tm .tm-lr > .fc-i{align-self:center}
+.tm .tm-lopp{align-items:baseline}
+.tm .tm-lopp .tm-fd,.tm .tm-lopp .tm-dgw{align-self:center}
+.tm .tm-lsc img.crest{vertical-align:-2px}
+/* Players: the name and the row's figures on one baseline (the face centres); the sorted column white, the rest grey */
+.tm .lg-pl tbody th,.tm .lg-pl tbody td{vertical-align:baseline}
+.tm .lg-pl tbody th.nm button{align-items:baseline}
+.tm .lg-pl tbody th.nm .fc-i{align-self:center}
+.tm .lg-pl td{color:var(--tx2)}
+.tm .lg-pl td.on{color:var(--tx)}
+.tm .tm-claim{align-items:baseline}
+.tm .tm-claim > .tm-claimi{align-self:center}
+/* your moves: the kind and the player in on one baseline */
+.tm .tm-txm b{font-size:15px;font-weight:700}
+.tm .tm-tx{align-items:baseline}
+/* the fixtures grid: every player of a club shows (13 px took the two-line clamp past a fourth name) */
+.tm .tm-gcl .sub{display:block;-webkit-line-clamp:unset;overflow:visible;line-height:1.3}
+/* before the deadline: the jobs card and the lineup note (the subject white, never bold inside a line) */
+.tm .tm-jw b{font-size:15px;font-weight:700}
+.tm .tm-jw .sub,.tm .tm-pnote{font-size:13px;font-weight:400;color:var(--tx2)}
+.tm .tm-td p{font-size:13px;font-weight:400;line-height:1.4;color:var(--tx2)}
+.tm .tm-td p b{font-weight:400;color:var(--tx)}
+.tm .tm-tda,.tm .tm-ext{font-size:15px;font-weight:700}
+/* at 13 px a squad row's meta line wraps rather than give way on a 360 px phone */
+.tm .tm-sr .tm-sm > .sub{white-space:normal;overflow:visible;text-overflow:clip}
+/* the subs line: the player on in white, never bold inside a line; a subbed-off row's meta keeps the one grey (the
+   separator grey is for separators only) */
+.tm .tm-subs b{font-weight:400;color:var(--tx)}
+.tm .tm-lr.off .sub,.tm .tm-lr.off .tm-lsc{color:var(--tx2)}
+/* the bench cover warning: the status red (a role colour) with the players named in white, never bold inside a line */
+.tm .tm-cover{color:var(--loss)}
+.tm .tm-cover b{font-weight:400;color:var(--tx)}
