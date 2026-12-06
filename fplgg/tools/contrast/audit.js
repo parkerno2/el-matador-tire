@@ -5,7 +5,7 @@
    snapshot caught (before kick-off, live, full time), walks every page and sub-tab (Matchday's Home, every matchup
    with its pitch, the first one's other side, List and folded numbers, the Gameweek screen, this week, the one before and the next; My team's six pages, the Lineup
    as pitch and as list; the League's five pages; the Feed's four tabs) and opens the sheets (a player who is owned, a
-   free agent and a doubt, with the Matches and Ratings tabs, a manager, the menu and How it works, search, club
+   free agent and a doubt, with the Matches, History and ICT tabs, a manager, the menu and How it works, search, club
    identity, a Feed post), and on every screen measures each visible piece of text against what is really painted
    behind it: the text is made transparent, the screen is photographed, and the pixels under each text box are read,
    so gradients, photos, hairlines, scrims, overlapping layers and opacity are all accounted for. A number (the numeric
@@ -306,8 +306,7 @@ const gradientColors = s => (String(s).match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)
     check('player sheet (owned): the owner pill names his team, not Free agent', !own.fa && own.pill.includes(codes.ownedTeam), JSON.stringify(own));
     check('player sheet: no second name line that is part of the full name', !own.web || !own.name.toLowerCase().includes(own.web.toLowerCase()), JSON.stringify({ name: own.name, web: own.web }));
     await scan('player sheet, owned', { sheet: true });
-    if (await tap('.sk-player .ps-allfx [data-ps-fold]')) await scan('player sheet, all fixtures', { sheet: true });
-    for (const t of ['matches', 'history', 'ratings']) { if (await tap('.sk-player [data-tab="' + t + '"]')) await scan('player sheet, ' + t, { sheet: true }); }
+    for (const t of ['matches', 'history', 'ict']) { if (await tap('.sk-player [data-tab="' + t + '"]')) await scan('player sheet, ' + t, { sheet: true }); }
     await closeSheets();
   }
   if (codes.fa) { await page.evaluate(c => window.MW.openSheet('player', c), codes.fa); await sheetOpen(); await scan('player sheet, free agent', { sheet: true }); await closeSheets(); }
