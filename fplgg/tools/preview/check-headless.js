@@ -105,8 +105,8 @@ function serve(dir) {
   await page.evaluate(t => window.MW.openSheet('manager', t), team); await page.waitForTimeout(1200); await shot('6-manager');
   plateRule(await plates('.sk-manager'), 'the manager sheet\'s lineup');
   await page.evaluate(() => window.MW.closeSheet()); await page.waitForTimeout(400);
-  await page.goto(base + '#/feed', { waitUntil: 'domcontentloaded' }); await settled(); await shot('7-feed');
-  check('Feed: draws, no horizontal scroll', !!(await page.$('.nav')) && await noScroll());
+  await page.goto(base + '#/feed', { waitUntil: 'domcontentloaded' }); await settled(); await shot('7-feed-gone');
+  check('the Feed\'s old address lands on Home (the Feed was cut on 5 Dec 2026), no horizontal scroll', await page.evaluate(() => location.hash === '#/matchday/home') && await noScroll());
 
   check('no console errors anywhere', errors.length === 0, errors.slice(0, 5).join(' || '));
   check('no failed request to the preview itself', failed.length === 0, failed.slice(0, 5).join(', '));
