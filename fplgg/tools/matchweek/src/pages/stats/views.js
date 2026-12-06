@@ -108,9 +108,10 @@ function marginChart(R) {
   const label = 'Winning margin each gameweek: ' + W.map(x => 'GW' + x.gw + ' ' + sgn(x.margin)).join(', ');
   return '<div class="ix-chart"><svg viewBox="0 0 ' + w + ' ' + h + '" role="img" aria-label="' + esc(label) + '"><line class="z" x1="0" x2="' + w + '" y1="' + mid + '" y2="' + mid + '"/>' + bars + '</svg></div>';
 }
+/* both scores white, the result dot says who won (Parker, 6 Dec 2026: "keep both scores light") */
 function weekRow(x) {
   return '<div class="ix-wk"><span class="t-sfig ix-gw">GW' + x.gw + '</span><span class="t-meta ix-wv">v</span>' + UI.crest(x.opp, 22) + '<b class="t-lab ix-wn">' + esc(first(x.opp)) + '</b>'
-    + '<span class="ix-fl"><b class="t-fig' + (x.margin < 0 ? ' q' : '') + '">' + x.me + '</b><b class="t-fig ix-dash">-</b><b class="t-fig' + (x.margin > 0 ? ' q' : '') + '">' + x.op + '</b></span>' + K.resultDot(x.res) + '</div>';
+    + '<span class="ix-fl"><b class="t-fig">' + x.me + '</b><b class="t-fig ix-dash">-</b><b class="t-fig">' + x.op + '</b></span>' + K.resultDot(x.res) + '</div>';
 }
 export const LUCK = { view: 'ap' };
 const LENS = [['real', 'Table'], ['ap', 'All-play'], ['xp', 'xP']];
