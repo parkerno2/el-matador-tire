@@ -24,9 +24,9 @@ check('T6 a tint, not a new colour: within a small step of --card and different 
 
 const ren = home.slice(home.indexOf('export function render()'));
 check('S1 Home starts with your matchup (or the pick prompt), not the show', /^\s*return \(featured \? '<button class="md-pick"/m.test(ren) && !/return showCard\(\)/.test(ren));
-check('S2 the show is one row after the matchup rows and before Latest, in its gutter', ren.indexOf("'<div class=\"md-rows\">'") < ren.lastIndexOf('+ showRow()') && ren.lastIndexOf('+ showRow()') < ren.lastIndexOf('+ latest()') && /const showRow = \(\) => \{ const h = showCard\(\); return h \? '<div class="md-shw">' \+ h \+ '<\/div>' : ''; \};/.test(home) && /\.md-shw\{padding:12px var\(--gutter\) 0\}/.test(md));
+check('S2 the show is one row after the matchup rows and before the newest article (Latest went with the Feed), in its gutter', ren.indexOf("'<div class=\"md-rows\">'") < ren.lastIndexOf('+ showRow()') && ren.lastIndexOf('+ showRow()') < ren.lastIndexOf('+ articleRow()') && /const showRow = \(\) => \{ const h = showCard\(\); return h \? '<div class="md-shw">' \+ h \+ '<\/div>' : ''; \};/.test(home) && /\.md-shw\{padding:12px var\(--gutter\) 0\}/.test(md));
 check('S3 one row before the deadline and after it: no big card on Home any more', !/md-showc/.test(home) && (home.match(/class="md-show[" ]/g) || []).length === 2);
-check('S5 Latest leaves out this gameweek\'s show post, so Malcolm is not twice in a row', /posts = \(buildPosts\(\) \|\| \[\]\)\.filter\(p => p\.voice !== 'jive' && p\.id !== 'show:' \+ D\.gw\);/.test(home));
+check('S5 Malcolm is never twice in a row: Home has no voice post under the show any more (the Feed is cut), only the newest article', !/buildPosts|avatar\(/.test(home) && /function articleRow\(\)/.test(home));
 check('S4 no dashes or emoji in the new text', !/[\u2013\u2014]/.test(home) && !/[\u{1F300}-\u{1FAFF}]/u.test(home));
 
 console.log(fails ? fails + ' FAILED' : 'ALL PASS');

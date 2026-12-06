@@ -406,17 +406,19 @@ check('aiTick run already 200 s old -> leaves it for the next run', w.stopped ==
 
 /* ===================== A5 · aiTick ===================== */
 console.log('--- A5 aiTick');
-const real = { aiWriterTick: ctx.aiWriterTick, showWriterTick: ctx.showWriterTick, showTick: ctx.showTick, selfUpdateTick: ctx.selfUpdateTick }, order = [];
+/* v3.36: the Feed's AI writer is gone (Parker, 5 Dec 2026), so aiTick has three of these parts (and the articles) and
+   throws nothing */
+const real = { showWriterTick: ctx.showWriterTick, showTick: ctx.showTick, selfUpdateTick: ctx.selfUpdateTick }, order = [];
 Object.keys(real).forEach(k => { ctx[k] = () => { order.push(k); throw new Error(k + ' down'); }; });
 reset(); let threw = null;
 try { ctx.aiTick(); } catch (e) { threw = e; }
 Object.keys(real).forEach(k => { ctx[k] = real[k]; });
-check('every part throwing: all four still run, in order; the AI writer error surfaces last', order.join(',') === 'aiWriterTick,showWriterTick,showTick,selfUpdateTick' && threw && threw.message === 'aiWriterTick down' &&
+check('every part throwing: all still run, in order, each error logged and none thrown (v3.36: no AI writer)', order.join(',') === 'showWriterTick,showTick,selfUpdateTick' && threw === null && typeof ctx.aiWriterTick === 'undefined' &&
   logs.some(l => /Show writer failed: showWriterTick down/.test(l)) && logs.some(l => /Gameweek Show failed: showTick down/.test(l)) && logs.some(l => /Self-update failed: selfUpdateTick down/.test(l)), order.join(','));
-order.length = 0; ctx.aiWriterTick = () => { order.push('ai'); }; ctx.showWriterTick = () => { order.push('sw'); throw new Error('x'); };
+order.length = 0; ctx.showWriterTick = () => { order.push('sw'); throw new Error('x'); }; ctx.showTick = () => { order.push('st'); };
 threw = null; try { ctx.aiTick(); } catch (e) { threw = e; }
 Object.keys(real).forEach(k => { ctx[k] = real[k]; });
-check('a show writer error is logged, never thrown', threw === null && order.join(',') === 'ai,sw');
+check('a show writer error is logged, never thrown', threw === null && order.join(',') === 'sw,st');
 
 /* ===================== B · self-update ===================== */
 console.log('--- B self-update');

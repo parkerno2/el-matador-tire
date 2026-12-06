@@ -47,7 +47,8 @@ const wfMissing = wfFiles.filter(f => {
 check('every workflow file is in ARCHITECTURE.md with its declared name (' + wfFiles.length + ')', wfMissing.length === 0, wfMissing.join(', '));
 
 // 4. the Code.gs functions the docs name exist
-const fns = ['setup', 'refreshAll', 'liveTick', 'aiTick', 'aiWriterTick', 'showWriterTick', 'showTick', 'articleTick', 'selfUpdateTick', 'emtHandle', 'liveWindow'];
+const fns = ['setup', 'refreshAll', 'liveTick', 'aiTick', 'showWriterTick',   /* aiWriterTick went with the Feed (v3.36) */
+   'showTick', 'articleTick', 'selfUpdateTick', 'emtHandle', 'liveWindow'];
 const fnMissing = fns.filter(f => !new RegExp('^function ' + f + '\\(', 'm').test(codegs));
 check('the Code.gs functions named exist (' + fns.length + ')', fnMissing.length === 0, fnMissing.join(', '));
 const fnUnnamed = fns.filter(f => !all.includes('`' + f + '`') && !all.includes('`' + f + '()`'));

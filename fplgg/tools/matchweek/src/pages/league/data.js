@@ -112,15 +112,15 @@ export function tableSummary() {
   return memo('tsum', () => {
     const r = table(), lead = r[0].pts, d = lead - r[1].pts;
     if (!r.some(x => x.pts > 0 || x.pf > 0)) return { big: 'All square', sub: 'every team on 0 points' };
-    if (d > 3) return { big: UI.short(r[0].team) + ' clear', sub: words(d) + ' points ahead of ' + UI.short(r[1].team) };
+    if (d > 3) return { big: UI.first(r[0].team) + ' clear', sub: words(d) + ' points ahead of ' + UI.first(r[1].team) };
     for (let g = 0; g <= 3; g++) {
       const k = r.filter(x => lead - x.pts <= g).length;
       if (k < 3) continue;
       if (g === 0) return { big: k + ' level on ' + lead, sub: 'points for splits them' };
       return { big: k + ' teams on ' + (lead - g) + '+', sub: (g === 1 ? 'one point covers' : words(g) + ' points cover') + ' 1st to ' + ord(k) };
     }
-    if (d === 0) return { big: 'Top two level', sub: 'points for puts ' + UI.short(r[0].team) + ' first' };
-    return { big: UI.short(r[0].team) + ' lead by ' + d, sub: UI.short(r[1].team) + ' the only team within a win' };
+    if (d === 0) return { big: 'Top two level', sub: 'points for puts ' + UI.first(r[0].team) + ' first' };
+    return { big: UI.first(r[0].team) + ' leads by ' + d, sub: UI.first(r[1].team) + ' the only one within a win' };
   });
 }
 

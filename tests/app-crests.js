@@ -62,7 +62,7 @@ const fx = { GW: 6, Home: 'ARS', Away: 'LEE' };
   check('oppChip without the option is exactly as before: no image in the chip', plain === '<span class="tm-fd fd-n" title="Leeds (H), average"><b>LEE</b><i>H</i></span>', plain);
   check('oppChip with crest: the opponent\'s crest at that size just before the short name, the difficulty class and title kept', crest === '<span class="tm-fd fd-n" title="Leeds (H), average"><img class="crest" style="height:14px" decoding="async" src="' + PL + '2.png" alt="LEE" onerror="this.style.display=\'none\'"><b>LEE</b><i>H</i></span>', crest);
   check('oppChip with crest, away: the home side\'s crest', /src="[^"]*t3\.png" alt="ARS"[^>]*><b>ARS<\/b><i>A<\/i>/.test(B.oppChip('LEE', fx, { crest: 14 })));
-  check('the Transfers page still calls oppChip without a crest (unchanged)', /oppChip\(p\.Club, nf\)/.test(rd('src/pages/team/transfers.js')));
+  check('no page calls oppChip with a crest it did not ask for (wave 6: the Transfers list became My team > Players, which shows no chip)', !/oppChip\(/.test(rd('src/pages/team/transfers.js')) && /oppChip\(club, f, opt = \{\}\)|function oppChip/.test(BITS));
 }
 
 /* ---------- listRow (lineup.js): the XI and the bench rows ---------- */

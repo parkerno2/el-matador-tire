@@ -371,6 +371,7 @@ const IC = {
   team: '<path d="M8 3 L4 6 L5.5 10 L8 9 V21 H16 V9 L18.5 10 L20 6 L16 3 C15 4.6 13.6 5.4 12 5.4 C10.4 5.4 9 4.6 8 3 Z"/>',
   league: '<path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5a3 3 0 0 0 3 4M16 6h3a3 3 0 0 1-3 4M12 13v4M8.5 20h7M10 17h4"/>',
   feed: '<path d="M20 12a7.5 7.5 0 0 1-10.9 6.7L4 20l1.3-4.6A7.5 7.5 0 1 1 20 12z"/>',
+  stats: '<path d="M4 20h16M6.5 16.5v-5M11 16.5V6M15.5 16.5v-8M20 16.5v-3"/>',
   search: '<circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/>',
   close: '<path d="M6 6l12 12M18 6L6 18"/>',
   back: '<path d="M15 5l-7 7 7 7"/>',
@@ -435,9 +436,10 @@ export function pills(items) {
 export function sh(title, opt = {}) {
   return '<div class="sh"><h2>' + esc(title) + '</h2>' + (opt.more ? '<a class="more" href="' + opt.href + '">' + esc(opt.more) + ' ›</a>' : opt.aside ? '<span class="aside">' + opt.aside + '</span>' : '') + '</div>';
 }
-export function navBar(active, unread) {
-  const items = [['matchday', 'Matchday', '#/matchday'], ['team', 'My team', '#/team'], ['league', 'League', '#/league'], ['feed', 'Feed', '#/feed']];
-  return '<nav class="nav" aria-label="Main">' + items.map(([k, l, h]) => '<a href="' + h + '"' + (k === active ? ' class="on" aria-current="page"' : '') + '><em>' + icon(k, 22, k === active ? '#fff' : 'var(--tx3)', 1.8) + '</em>' + l + (k === 'feed' && unread && active !== 'feed' ? '<u></u>' : '') + '</a>').join('') + '</nav>';
+export function navBar(active) {
+  /* Stats takes the Feed's place (5 Dec 2026, Parker: "willing to sacrifice the feed"); the Feed is cut the same night, its unread dot with it */
+  const items = [['matchday', 'Matchday', '#/matchday'], ['team', 'My team', '#/team'], ['league', 'League', '#/league'], ['stats', 'Stats', '#/stats']];
+  return '<nav class="nav" aria-label="Main">' + items.map(([k, l, h]) => '<a href="' + h + '"' + (k === active ? ' class="on" aria-current="page"' : '') + '><em>' + icon(k, 22, k === active ? '#fff' : 'var(--tx3)', 1.8) + '</em>' + l + '</a>').join('') + '</nav>';
 }
 /* each club's own colour (its accent step), and a pair for side-by-side bars: when two clubs' colours are too alike
    to tell apart, the second one steps to its lighter or darker shade */

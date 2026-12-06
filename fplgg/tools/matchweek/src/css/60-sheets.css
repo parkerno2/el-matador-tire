@@ -231,14 +231,82 @@
 .ps-lp em{font-style:normal;font:700 12px/1 var(--f-num);color:var(--tx3);text-align:right}
 .ps-lpn{margin-top:2px}
 
+/* ---------- the player sheet's type: the five roles (the second review, 5 Dec 2026) ----------
+   Every text below the hero is a role of 02-components.css: a section (12/800 caps grey: tile labels, column heads),
+   a label (15/700 white: a club, a total), meta (13/400 grey, a number in it at 600), a figure (Barlow 28/700: a tile's
+   number, the score) or a small figure (Barlow 17/600: gameweeks, minutes, a breakdown's points; white when it is the
+   subject). The hero (the card, the name, the owner pill) is the sheet's title and keeps its design. Rows that mix
+   roles sit on one baseline; crests, chips and chevrons are centred. */
+.ps-own{font-size:13px}
+.ps-web{font:400 13px/1.35 var(--f-ui);color:var(--tx2)}
+.ps-cell b:not(.ps-rb),.ps-cells5 .ps-cell b:not(.ps-rb),.ps-tot b{font:700 28px/1 var(--f-num);color:var(--tx)}
+.ps-cell.mute b{color:var(--tx2)}
+.ps-cell b small{font:400 13px/1 var(--f-ui);color:var(--tx2)}
+.ps-cell span,.ps-tot span{font:800 12px/1.25 var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--tx2)}
+.ps-rating span em,.sheet.sk-player .ps-rating span em.up,.sheet.sk-player .ps-rating span em.dn{font:inherit;letter-spacing:0}
+.ps-rating span em.up{color:var(--win)} .ps-rating span em.dn{color:var(--loss)}
+.ps-fm .sub,.ps-n5 .sub,.ps-ml .gw,.ps-fl .gw .sub{font:600 17px/1.1 var(--f-num);color:var(--tx2)}
+.ps-n5 b,.ps-n5.none b{font:400 13px/1.35 var(--f-ui);color:var(--tx2)}
+.ps-prow{align-items:baseline}
+.ps-prow svg{align-self:center}
+.ps-prow small{font:400 13px/1.35 var(--f-ui);color:var(--tx2)}
+.ps-prow > b{font:700 28px/1 var(--f-num)}
+.ps-nm .ps-nmh{align-items:baseline}
+.ps-nmh .k{font:800 12px/1.25 var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--tx2)}
+.ps-nmh .sub,.ps-mid .sub{font:400 13px/1.35 var(--f-ui);color:var(--tx2)}
+.ps-side b{font:700 15px/1.25 var(--f-ui);color:var(--tx2)}
+.ps-side.me b{color:var(--tx)}
+.ps-mid > b{font:700 28px/1 var(--f-num)}
+.ps-mid .live-dot,.ps-live .live-dot{font:600 13px/1.35 var(--f-ui);letter-spacing:0}
+.ps-bd{align-items:baseline}
+.ps-bd span{font:400 13px/1.35 var(--f-ui);color:var(--tx2)}
+.ps-bd b,.ps-bd.tot b{font:600 17px/1.1 var(--f-num);color:var(--tx)}
+.ps-bd b.xv,.sheet.sk-player .ps-bd b.xv,.ps-mlx .ps-bd b.v{color:var(--tx2)}
+.ps-bd b small{font:400 13px/1 var(--f-ui);color:var(--tx2)}
+.ps-bd.hd b,.sheet.sk-player .ps-bd.hd b.xv,.ps-bd.fxh span,.ps-fl.hd span,.ps-pr.hd > *{font:800 12px/1.25 var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--tx2)}
+.ps-bd.tot{font-weight:400}
+.ps-bd.tot span{font:700 15px/1.25 var(--f-ui);color:var(--tx)}
+.ps-gw .ps-live .sub{font:400 13px/1.35 var(--f-ui);color:var(--tx2)}
+.ps-gw .ps-live .sub b{font:600 13px/1.35 var(--f-ui);color:var(--tx)}
+.ps-ml{align-items:first baseline}
+.ps-ml .bd,.ps-ml .sk-pc{align-self:center}
+.ps-ml .nm{font:700 15px/1.25 var(--f-ui)}
+.ps-ml .nm b{font-weight:700}
+.ps-ml .nm .sub,.ps-flf .nm .sub{font:400 13px/1.35 var(--f-ui);color:var(--tx2)}
+.ps-ml .l2{align-items:baseline}
+.ps-ml .l2 .ps-ev{align-self:center}
+.sk-player .sk-res{align-items:baseline}
+.sk-player .sk-res > .k-rd,.sk-player .sk-res > .chip{align-self:center}
+.sk-player .sk-res > b{font:600 17px/1.1 var(--f-num);color:var(--tx)}
+.ps-ml .xp,.sheet.sk-player .ps-ml .xp{font:400 13px/1.35 var(--f-ui);color:var(--tx2);margin-left:2px}
+.ps-ml .mi{font:600 17px/1.1 var(--f-num);color:var(--tx2)}
+.ps-st{font:400 13px/1.35 var(--f-ui);color:var(--tx2)}
+.ps-st b{font:600 13px/1.35 var(--f-ui);color:var(--tx2)}
+.ps-flf .nm b{font:700 15px/1.25 var(--f-ui)}
+.ps-flf .sub.d,.ps-flf.none b{font:400 13px/1.35 var(--f-ui);color:var(--tx2)}
+.ps-pr > b,.ps-pr > b.se{font:600 17px/1.1 var(--f-num);color:var(--tx)}
+.ps-wait,.ps-none,.ps-lpn{font:400 13px/1.35 var(--f-ui);color:var(--tx2)}
+.ps-why{font:400 13px/1.45 var(--f-ui);color:var(--tx2)}
+.ps-why b{font-weight:600}
+.ps-lp{align-items:baseline}
+.ps-lp i{align-self:center}
+.ps-lp span{font:400 13px/1.35 var(--f-ui);color:var(--tx2)}
+.ps-lp b{font:600 17px/1.1 var(--f-num);color:var(--tx)}
+.ps-lp em{font:600 17px/1.1 var(--f-num);color:var(--tx2)}
+.ps-at .at span{font:800 12px/1.25 var(--f-ui);letter-spacing:.08em;color:var(--tx2)}
+.ps-at .at b{font:600 17px/1.1 var(--f-num)}
+/* the status banner: one meta line in the status colour, nothing bold inside it */
+.ps-ban .tx,.ps-ban .src{font:400 13px/1.35 var(--f-ui)}
+.ps-ban .tx{color:var(--doubt)} .ps-ban.out .tx{color:var(--loss)}
+.ps-ban .tx b{font-weight:400;color:inherit}
+.ps-ban .src{color:var(--tx2)}
+
 @media (max-width:359px){
   .ps-hero{height:428px}
   .ps-cell{padding:11px 10px}
-  .ps-cell b{font-size:23px}
   .ps-ml{grid-template-columns:30px auto minmax(0,1fr) auto 34px;gap:8px;padding:10px 12px}
   .ps-at{gap:12px 14px}
   .ps-tot{grid-template-columns:repeat(3,minmax(0,1fr))}
-  .ps-n5 b{font-size:11px}
 }
 
 /* ---------- manager sheet ---------- */
@@ -534,6 +602,19 @@
 .sr-m2 .chip{flex:none}
 .sr-o{display:flex;flex-direction:column;align-items:center;gap:2px;flex:none;width:44px}
 .sr-o i{font-style:normal;font-size:11px;color:var(--tx3);max-width:44px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* a player row as a grid (wave 6 follow-up, one line one baseline): the name, the owner's crest and the points on line
+   one; the position and club, the owner's first name and "pts" on line two's baseline. The columns' own boxes give way */
+.sr-r[data-rk="p"]{display:grid;grid-template-columns:40px minmax(0,1fr) 44px 34px;column-gap:10px;row-gap:2px;align-items:baseline}
+.sr-r[data-rk="p"] > .sr-m,.sr-r[data-rk="p"] > .sr-o,.sr-r[data-rk="p"] > .sr-p{display:contents}
+.sr-r[data-rk="p"] > .fc-i{grid-column:1;grid-row:1 / span 2;align-self:center}
+.sr-r[data-rk="p"] .sr-m > b{grid-column:2;grid-row:1}
+.sr-r[data-rk="p"] .sr-m2{grid-column:2;grid-row:2;align-items:baseline}
+.sr-r[data-rk="p"] .sr-m2 .chip{align-self:center}
+.sr-r[data-rk="p"] .sr-o > .cr{grid-column:3;grid-row:1;justify-self:center;align-self:center}
+.sr-r[data-rk="p"] .sr-o > i{grid-column:3;grid-row:2;justify-self:center}
+.sr-r[data-rk="p"] > .chip.free{grid-column:3;grid-row:1 / span 2;align-self:center}
+.sr-r[data-rk="p"] .sr-p > b{grid-column:4;grid-row:1;justify-self:end}
+.sr-r[data-rk="p"] .sr-p > i{grid-column:4;grid-row:2;justify-self:end}
 .sr-r .chip.free{flex:none;width:44px;justify-content:center}
 .sr-p{display:flex;flex-direction:column;align-items:flex-end;flex:none;width:34px}
 .sr-p b{font-size:19px;line-height:1}
@@ -596,11 +677,11 @@
 .mn-p p + p{margin-top:8px}
 .mn-p p b{color:#fff}
 .mn-money{display:flex;flex-direction:column;margin-bottom:10px}
-.mn-mr{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--hair);font-size:13px;color:var(--tx2)}
+.mn-mr{display:flex;align-items:baseline;justify-content:space-between;gap:10px;padding:8px 0;border-top:1px solid var(--hair);font-size:13px;color:var(--tx2)}   /* the line and its sum on one baseline (wave 6 follow-up) */
 .mn-mr:first-child{border-top:0}
-.mn-mr b{font-size:18px}
-.mn-mr.tot{color:#fff;font-weight:700}
-.mn-mr.tot b{font-size:22px}
+.mn-mr b{font-size:17px;font-weight:600}
+.mn-mr.tot{color:#fff}
+.mn-mr.tot b{font-size:28px;font-weight:700}   /* the pot: the figure role, 700 (it was 22/900, a weight Barlow Condensed is not loaded in) */
 .ps-own::after{content:"";position:absolute;inset:-4px -2px}
 .mn-legal{display:flex;align-items:center;justify-content:center;gap:10px;margin:6px 16px 0;font-size:12px}
 .mn-legal a{display:inline-flex;align-items:center;min-height:40px;padding:0 6px;color:var(--tx3);text-decoration:underline;text-decoration-color:var(--line);text-underline-offset:3px}

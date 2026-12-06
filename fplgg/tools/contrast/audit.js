@@ -264,7 +264,8 @@ const gradientColors = s => (String(s).match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)
   const fx = await page.evaluate(() => (D.fx || []).filter(f => +f.GW === D.gw).map(f => f.Home + ' v ' + f.Away));
   for (let i = 0; i < fx.length; i++) {
     await go('#/matchday/matchup/' + i); await page.evaluate(() => { const b = document.querySelector('[data-md-view="pitch"]'); b && b.click(); }); await page.waitForTimeout(300);
-    const bar = await page.evaluate(() => [...document.querySelectorAll('#md-mh .k-mh-t')].map(b => ({ team: (b.querySelector('b') || {}).textContent, sub: (b.querySelector('.sub') || {}).textContent })));
+    /* the team name (a label) with the manager line under it ("Dec · 4-0-9", the second review, 5 Dec 2026) */
+    const bar = await page.evaluate(() => [...document.querySelectorAll('#md-mh .k-mh-t')].map(b => ({ team: (b.querySelector('.k-mh-n') || {}).textContent, sub: (b.querySelector('.k-mh-m .t-meta') || {}).textContent })));
     check('matchup ' + (i + 1) + ' (' + fx[i] + '): the header carries a manager line with each team name, never the team name twice', bar.length === 2 && bar.every(b => b.team && b.sub && !b.sub.startsWith(b.team)), JSON.stringify(bar));
     await scan('matchup ' + (i + 1) + ' pitch (' + fx[i] + ')');
     if (i === 0) {
@@ -280,23 +281,23 @@ const gradientColors = s => (String(s).match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)
   /* My team */
   await go('#/team/overview');
   if (await page.$('[data-pick]')) { await tap('[data-pick="' + team + '"]') || await tap('[data-pick]'); }
-  const head = await page.evaluate(() => ({ team: (document.querySelector('.tm-head h1') || {}).textContent, mgr: (document.querySelector('.tm-mgr') || {}).textContent }));
-  check('My team: the header shows the manager\'s name under the team name', !!head.team && !!head.mgr && head.mgr.trim() !== head.team.trim(), JSON.stringify(head));
+  /* wave 6: the club hero became the one context strip (src/context.js), the team name with the manager under it */
+  const head = await page.evaluate(() => ({ team: (document.querySelector('.tm .cx .cx-n') || {}).textContent, mgr: (document.querySelector('.tm .cx .cx-mt') || {}).textContent }));
+  check('My team: the context strip shows the manager\'s name under the team name', !!head.team && !!head.mgr && head.mgr.trim() !== head.team.trim(), JSON.stringify(head));
   await scan('team overview');
   await go('#/team/lineup'); await tap('[data-lview="pitch"]'); await scan('team lineup pitch');
   await tap('[data-lview="list"]'); await scan('team lineup list'); await tap('[data-lview="pitch"]');
-  for (const s of ['squad', 'transfers', 'season']) { await go('#/team/' + s); await scan('team ' + s); }
+  for (const s of ['squad', 'players', 'fixtures']) { await go('#/team/' + s); await scan('team ' + s); }   /* wave 6: Players (from League) and Fixtures (was Season) */
 
   /* League */
-  for (const s of ['overview', 'results', 'money', 'derbies', 'stats', 'alltime']) { await go('#/league/' + s); await scan('league ' + s); }
-  for (const s of ['players', 'moves', 'moves/draft']) { await go('#/league/' + s); await scan('league ' + s); }   /* the FPL-parity pages (4 Dec 2026) */
+  for (const s of ['overview', 'results', 'derbies', 'alltime']) { await go('#/league/' + s); await scan('league ' + s); }   /* wave 6: five tabs, Money under the Table, Stats in the Stats tab */
+  for (const s of ['moves', 'moves/draft']) { await go('#/league/' + s); await scan('league ' + s); }   /* the FPL-parity pages (4 Dec 2026) */
 
-  /* Feed */
-  for (const s of ['league', 'foryou', 'articles', 'messages']) { await go('#/feed/' + s); await scan('feed ' + s); }
+  for (const s of ['overview', 'results', 'points', 'lineups', 'moves']) { await go('#/stats/' + s); await scan('stats ' + s); }   /* the Stats tab's five views (wave 6, 5 Dec 2026) */
   }
 
   /* the sheets: a player who is owned and starts, a free agent, a doubt; a manager; the menu; How it works; search; club
-     identity; a Feed post */
+     identity (the Feed and its post sheet were cut on 5 Dec 2026) */
   await go('#/team/lineup');
   const codes = await page.evaluate(t => { const ro = D.ro || [], plr = D.plr || []; const mine = ro.filter(p => p.Team === t); const owned = ro.find(p => p.Team === t && (p.Status === 'a' || !p.Status)) || mine[0] || ro[0]; const doubt = ro.find(p => p.Status === 'd') || ro.find(p => p.Status === 'i' || p.Status === 's') || null; const ownedCodes = new Set(ro.map(p => String(p.Code))); const fa = plr.find(p => !ownedCodes.has(String(p.Code)) && +(p['Total points'] || p.Pts || 0) > 10) || plr.find(p => !ownedCodes.has(String(p.Code))); return { owned: owned && String(owned.Code), ownedTeam: owned && owned.Team, doubt: doubt && String(doubt.Code), fa: fa && String(fa.Code) }; }, team);
   if (codes.owned) {
@@ -312,15 +313,12 @@ const gradientColors = s => (String(s).match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)
   if (codes.fa) { await page.evaluate(c => window.MW.openSheet('player', c), codes.fa); await sheetOpen(); await scan('player sheet, free agent', { sheet: true }); await closeSheets(); }
   if (codes.doubt) { await page.evaluate(c => window.MW.openSheet('player', c), codes.doubt); await sheetOpen(); await scan('player sheet, a doubt', { sheet: true }); await closeSheets(); }
   await page.evaluate(t => window.MW.openSheet('manager', t), team); await sheetOpen(); await scan('manager sheet', { sheet: true });
-  for (const t of ['season', 'squad', 'alltime']) { if (await tap('.sk-manager [data-tab="' + t + '"]')) await scan('manager sheet, ' + t, { sheet: true }); }
+  for (const t of ['results', 'squad', 'alltime']) { if (await tap('.sk-manager [data-tab="' + t + '"]')) await scan('manager sheet, ' + t, { sheet: true }); }
   await closeSheets();
   await page.evaluate(() => window.MW.openSheet('menu')); await sheetOpen(); await scan('menu', { sheet: true }); await closeSheets();
   await page.evaluate(() => window.MW.openSheet('menu', 'how')); await sheetOpen(); await scan('menu, how it works', { sheet: true }); await closeSheets();
   await page.evaluate(() => window.MW.openSheet('search')); await sheetOpen(); await page.evaluate(() => { const i = document.querySelector('.sk-search input'); if (i) { i.value = 'sa'; i.dispatchEvent(new Event('input', { bubbles: true })); } }); await page.waitForTimeout(500); await scan('search', { sheet: true }); await closeSheets();
   await page.evaluate(() => window.MW.openSheet('identity')); await page.waitForTimeout(300); if (await page.$('.sheet')) { await sheetOpen(); await scan('club identity', { sheet: true }); await closeSheets(); }
-  await go('#/feed/league');
-  const postId = await page.evaluate(() => { const a = document.querySelector('[data-open^="post:"]'); return a ? a.getAttribute('data-open').slice(5) : ''; });
-  if (postId) { await page.evaluate(id => window.MW.openSheet('post', id), postId); await page.waitForTimeout(300); if (await page.$('.sheet')) { await sheetOpen(); await scan('feed post', { sheet: true }); await closeSheets(); } }
 
   check('no console errors during the walk', errors.length === 0, errors.slice(0, 4).join(' || '));
   if (offsite.length && !noPhotos) console.log('  note: ' + offsite.length + ' third-party image or font requests failed on this network (a crest, flag or font host): ' + [...new Set(offsite.map(u => u.replace(/^https?:\/\/([^/]+).*/, '$1')))].join(', '));

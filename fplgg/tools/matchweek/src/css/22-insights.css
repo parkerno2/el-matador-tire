@@ -1,0 +1,258 @@
+/* ===== The context strip (src/context.js): My team, the manager sheet and Stats, 64 px. The crest and the form
+   circles centre; the name and the record share a baseline, as do the meta line's words. ===== */
+.cx{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 16px}
+.cx-c{flex:none;display:flex;align-items:center;justify-content:center;width:44px}
+.cx-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
+.cx-l1{display:flex;align-items:baseline;gap:10px}
+.cx-n{flex:1;min-width:0;line-height:1.2;overflow-wrap:normal;word-break:keep-all}
+.cx-r{flex:none;line-height:1.1;white-space:nowrap}
+.cx-l2{display:flex;align-items:center;gap:10px;min-height:18px}
+.cx-mt{flex:1;min-width:0;line-height:1.3}
+.cx-l2 .k-fs{flex:none}
+
+/* ===== The 48 px matchup row (src/matchcard.js matchRow): "GW14 v Ravi 16-17", one baseline; the crest, the result
+   circle and the chevron centre. The leader's figure white, the trailer's grey, a projection quiet. ===== */
+.mrw{display:flex;align-items:baseline;gap:7px;min-height:48px;padding:0 12px 0 14px;margin:0 var(--gutter);background:var(--card);border:1px solid var(--top);border-radius:14px;color:var(--tx)}
+.mrw:active{background:var(--raised)}
+.mrw > .cr,.mrw > .k-rd,.mrw > svg{align-self:center;flex:none}
+.mrw > svg{color:var(--tx2)}
+.mrw-g{flex:none;line-height:48px}
+.mrw-v{flex:none}
+.mrw-n{flex:1;min-width:0;line-height:1.2}
+.mrw-f{flex:none;display:inline-flex;align-items:baseline;gap:4px;line-height:1}
+.mrw-f .t-fig{line-height:1}
+.mrw-f .t-fig.lo,.mrw-dash{color:var(--tx2)}
+.mrw-f.pj{gap:6px}
+
+/* ===== Stats (src/pages/stats.js, stats/views.js; wave 6). Tokens only, team colours on crests only, numbers 7:1
+   (white, or the one grey), nothing under 11 px. The picked manager's league row carries the accent's 3 px edge and
+   white figures; the other rows' figures are the one grey. ===== */
+.ix{padding-bottom:8px}
+.ix-end{height:8px}
+
+/* ---------- the manager switch, then the context strip ---------- */
+.ix-pk{display:flex;justify-content:space-between;gap:2px;padding:4px 12px 0}
+.ix-pkb{position:relative;display:flex;align-items:center;justify-content:center;width:40px;height:44px;border-radius:12px;flex:none}
+.ix-pkb::after{content:'';position:absolute;inset:-2px}
+.ix-pkb.on{background:var(--raised);box-shadow:inset 0 0 0 2px var(--acc)}
+.ix-pkb:active{background:var(--top)}
+.ix-cx{padding-top:6px;padding-bottom:4px}
+
+/* ---------- a figure and what goes on its baseline ---------- */
+.ix-fl{display:inline-flex;align-items:baseline;gap:6px;flex:none;white-space:nowrap}
+.ix-fl .t-fig{line-height:1}
+.ix-fl .t-sfig{line-height:1}
+.ix .t-fig.q{color:var(--tx2)}
+.ix-gap{height:8px}
+
+/* ---------- cells: two or three figures side by side ---------- */
+.ix-cells{display:grid;gap:8px;margin:12px var(--gutter) 0}
+.ix-cells.c2{grid-template-columns:1fr 1fr} .ix-cells.c3{grid-template-columns:1fr 1fr 1fr}
+.ix-cell{display:flex;flex-direction:column;gap:6px;min-width:0;padding:10px 12px 11px;background:var(--card);border:1px solid var(--top);border-radius:14px}
+.ix-ch{display:flex;align-items:baseline;gap:6px}
+.ix-ch .t-sec{flex:1;min-width:0;line-height:1.2}
+.ix-ch .t-sfig{line-height:1}
+.ix-cell .ix-fl{flex-wrap:wrap;row-gap:2px}
+.ix-cm{line-height:1.3}
+.k-sec + .ix-cells{margin-top:0}
+
+/* ---------- cards, summary rows ---------- */
+.ix-card{margin:0 var(--gutter);background:var(--card);border:1px solid var(--top);border-radius:14px;overflow:hidden}
+.ix-sr{display:flex;flex-direction:column;gap:3px;min-height:56px;padding:10px 14px 11px;border-top:1px solid var(--hair);color:var(--tx)}
+.ix-sr:first-child{border-top:0}
+a.ix-sr:active{background:var(--raised)}
+.ix-sr1{display:flex;align-items:baseline;gap:10px}
+.ix-sr1 > svg{align-self:center;flex:none;color:var(--tx2);margin-left:-2px}
+.ix-srl{flex:1;min-width:0;line-height:1.25}
+.ix-srm{line-height:1.3}
+
+/* ---------- league tables: #, manager, figures (each row one baseline; the crest centres) ---------- */
+.ix-lr{display:block;width:100%;text-align:left;border-top:1px solid var(--hair);color:var(--tx)}
+.ix-lr:active{background:var(--raised)}
+.ix-lr.on{background:var(--raised);box-shadow:inset 3px 0 0 var(--acc)}
+.ix-lr.on .ix-v,.ix-lr.on .ix-i{color:var(--tx)}
+.ix-lt{display:grid;align-items:baseline;gap:6px;min-height:52px;padding:14px 14px 13px 12px}
+.ix-lt.c2{grid-template-columns:24px minmax(0,1fr) 64px 44px}
+.ix-lt.c3{grid-template-columns:24px minmax(0,1fr) 58px 50px 54px}
+.ix-lt.c3t{grid-template-columns:24px minmax(0,1fr) 58px 46px 44px}
+.ix-lt.c4{grid-template-columns:24px minmax(0,1fr) 38px 40px 54px 50px}
+.ix-lt > *{line-height:1.2}
+.ix-lt.hd{min-height:34px;padding-top:10px;padding-bottom:6px}
+.ix-lt.hd > :nth-child(n+3){text-align:right}
+.ix-lt .ix-v{text-align:right;white-space:nowrap}
+.ix-tm{display:flex;align-items:baseline;gap:8px;min-width:0}
+.ix-tm .cr{align-self:center;flex:none;line-height:0}
+.ix-tm b{min-width:0;line-height:1.2;overflow-wrap:normal;word-break:keep-all}
+.ix .hd + .ix-lr,.ix-card > .ix-lr:first-child{border-top:0}
+.ix-mv{font-size:15px}
+.ix-mv.up{color:var(--win)} .ix-mv.dn{color:var(--loss)}
+.ix-seg{margin-left:auto}
+.ix-seg .k-seg button{min-height:32px;padding:0 11px;font-size:12px}
+
+/* ---------- Results ---------- */
+.ix-chart{padding:10px 12px 6px}
+.ix-chart svg{display:block;width:100%;height:auto}
+.ix-chart rect.a{fill:var(--tx)}
+.ix-chart rect.l{fill:var(--loss)}
+.ix-chart rect.d{fill:var(--tx2)}
+.ix-chart line.z{stroke:var(--line);stroke-width:1}
+.ix-chart text{font:600 12px var(--f-num);text-anchor:middle}
+.ix-chart text.gw{fill:var(--tx2);font-family:var(--f-ui);font-size:11px;font-weight:400}
+.ix-chart text.lv{fill:var(--tx)}
+.ix-wks .ix-chart{border-bottom:1px solid var(--hair)}
+.ix-wk,.ix-h2{display:flex;align-items:baseline;gap:8px;min-height:52px;padding:12px 14px;border-top:1px solid var(--hair)}
+.ix-wk > *,.ix-h2 > *{line-height:1.2}
+.ix-wk .t-fig{line-height:1}
+.ix-chart + .ix-wk,.ix-card > .ix-h2:first-child{border-top:0}
+.ix-wk .cr,.ix-h2 .cr,.ix-wk .k-rd{align-self:center;flex:none;line-height:0}
+.ix-gw{flex:none;width:40px}
+.ix-wv{flex:none}
+.ix-wn{flex:1;min-width:0;overflow-wrap:normal}
+.ix-wk .ix-fl{gap:3px}
+.ix-dash{color:var(--tx2)}
+.ix-h2 .ix-v{flex:none;min-width:48px;text-align:right}
+.ix-h2:active{background:var(--raised)}
+
+/* ---------- Points ---------- */
+.ix-cat{display:grid;grid-template-columns:minmax(0,1fr) 44px 40px 34px;align-items:baseline;gap:8px;min-height:48px;padding:13px 14px 12px;border-top:1px solid var(--hair)}
+.ix-cat:first-child{border-top:0}
+.ix-cat.hd{min-height:34px;padding-top:10px;padding-bottom:6px}
+.ix-cat > :not(:first-child){text-align:right}
+.ix-cat > *{line-height:1.2}
+.ix-ck{white-space:nowrap}
+.ix-nw{white-space:nowrap}
+.ix-src{display:flex;flex-direction:column;gap:3px;padding:10px 14px 12px;border-top:1px solid var(--hair)}
+.ix-src:first-child{border-top:0}
+.ix-bar{position:relative;display:block;height:6px;margin-top:7px;border-radius:3px;background:var(--raised)}
+.ix-bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--tx);min-width:2px}
+.ix-bar.neg i{background:var(--loss)}
+.ix-bar u{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;border-radius:1px;background:var(--bar-them,var(--tx2))}
+.ix-pr{display:grid;grid-template-columns:30px minmax(0,1fr) auto;align-items:baseline;gap:10px;min-height:56px;padding:8px 14px 8px 12px;border-top:1px solid var(--hair);cursor:pointer}
+.ix-pr:first-child{border-top:0}
+.ix-pr:active{background:var(--raised)}
+.ix-pr > .face,.ix-pr > span:first-child,.ix-pr > img{align-self:center}
+.ix-prt{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ix-prt .t-lab{line-height:1.25;overflow-wrap:normal;word-break:keep-all}
+.ix-prt .t-meta{line-height:1.3}
+.ix-more{display:block;width:100%;min-height:44px;border-top:1px solid var(--hair)}
+/* finishing and defence tables */
+.ix-ft,.ix-dt{display:grid;align-items:baseline;gap:8px;min-height:52px;padding:7px 14px 7px 12px;border-top:1px solid var(--hair)}
+.ix-ft{grid-template-columns:minmax(0,1fr) 34px 40px 46px}
+.ix-dt{grid-template-columns:minmax(0,1fr) 28px 28px 38px 44px}
+.ix-ft.hd,.ix-dt.hd{min-height:34px;padding-top:0;padding-bottom:0;border-top:0;align-items:center}
+.ix-ft > :not(:first-child),.ix-dt > :not(:first-child){text-align:right}
+.ix-ft[data-open],.ix-dt[data-open]{cursor:pointer}
+.ix-ft[data-open]:active,.ix-dt[data-open]:active{background:var(--raised)}
+.ix-ftn{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ix-ftn .t-lab{line-height:1.25;overflow-wrap:normal;word-break:keep-all}
+.ix-ftn .t-meta{line-height:1.3}
+.ix-w{color:var(--tx)}
+
+/* ---------- Lineups ---------- */
+.ix-chart rect.a + rect.l{fill:var(--loss)}
+.ix-key{display:flex;gap:14px;padding-top:6px}
+.ix-key span{display:inline-flex;align-items:center;gap:6px}
+.ix-key i{width:10px;height:10px;border-radius:2px}
+.ix-key i.a{background:var(--tx)} .ix-key i.l{background:var(--loss)}
+.ix-call{display:flex;align-items:baseline;gap:12px;min-height:56px;padding:9px 14px;border-top:1px solid var(--hair)}
+.ix-call:first-child{border-top:0}
+.ix-call .ix-gw{width:40px}
+.ix-cl{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.ix-cl > *{line-height:1.3}
+.ix-call > .t-fig{flex:none;min-width:36px;text-align:right;line-height:1}
+.ix-rs{flex:none;align-self:center;display:inline-flex;align-items:center;gap:4px;color:var(--tx2)}
+.ix-u{flex:none}
+
+/* ---------- Moves ---------- */
+.ix-mvr{display:grid;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:'t n' 'm n';align-items:baseline;column-gap:12px;row-gap:3px;min-height:56px;padding:9px 14px;border-top:1px solid var(--hair)}
+.ix-mvr:first-child{border-top:0}
+.ix-mvt{grid-area:t;display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 8px;min-width:0}
+.ix-mvt .t-sfig{line-height:1}
+.ix-mvi{line-height:1.25;overflow-wrap:normal;word-break:keep-all}
+.ix-mw{display:inline-flex;align-items:baseline;gap:5px}
+.ix-mw .cr{align-self:center;line-height:0}
+.ix-mvr > .t-meta{grid-area:m;line-height:1.3}
+.ix-mvn{grid-area:n;line-height:1}
+.ix-mvn.neg{color:var(--loss)}
+
+/* ---------- narrow phones ---------- */
+@media (max-width:374px){
+  .ix-pk{padding-left:10px;padding-right:10px}
+  .ix-pkb{width:38px}
+  .ix-cell{padding:9px 10px 10px}
+  /* the figure keeps its role at 360 px (28/700); the cell's unit wraps under it when the pair is wider than the cell */
+  .ix-lt{padding-left:10px;padding-right:10px;gap:5px}
+  .ix-lt.c4{grid-template-columns:20px minmax(0,1fr) 34px 38px 54px 50px}
+  .ix-lt.c3{grid-template-columns:22px minmax(0,1fr) 54px 46px 52px}
+  .ix-dt{grid-template-columns:minmax(0,1fr) 26px 26px 36px 42px;gap:6px}
+}
+
+/* ===== the strip's crest as the way to the club's identity (My team): a small pencil on its corner ===== */
+.cx-ed{position:relative;display:flex;align-items:center;justify-content:center;width:44px;height:48px}
+.cx-ed i{position:absolute;right:-2px;bottom:2px;display:flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:var(--raised);box-shadow:0 0 0 2px var(--base);color:var(--tx)}
+
+/* ===== the manager sheet (src/sheets/manager.js, wave 6): the strip clears the sheet's close button; the matchup row and
+   the Stats row under This gameweek ===== */
+.sk-manager .ms-cx{padding:2px 52px 0 0}
+.ms-nx .mrw{margin-bottom:8px}
+.ms-stats{display:flex;align-items:baseline;gap:10px;min-height:52px;margin:0 var(--gutter);padding:14px 12px 14px 14px;background:var(--card);border:1px solid var(--top);border-radius:14px;color:var(--tx)}
+.ms-stats:active{background:var(--raised)}
+.ms-stats .t-meta{flex:1;min-width:0;line-height:1.3}
+.ms-stats > svg{flex:none;align-self:center;color:var(--tx2)}
+/* the sheet's Results rows (60-sheets.css draws them): one line, one baseline (the gameweek, the name, the score, the
+   place and the xP), the crest and the result circle centred; the one grey; figures at 600 */
+.sk-manager .ms-r{align-items:baseline}
+.sk-manager .ms-r > .cr,.sk-manager .ms-r .k-rd,.sk-manager .ms-r .chip{align-self:center}
+.sk-manager .ms-r .sk-res{align-items:baseline}
+.sk-manager .ms-r .n{font-weight:600}
+.sk-manager .ms-r.hd,.sk-manager .ms-r.tot,.sk-manager .ms-r .sub,.sk-manager .ms-r .gw{color:var(--tx2)}
+
+/* a move's net shares the first line's baseline (the second review's baseline 11) */
+.ix-mvn{align-self:baseline}
+/* the sheet's other quiet words: the one grey */
+.sk-manager .ms-tn span,.sk-manager .ms-wc span,.sk-manager .ms-ro2,.sk-manager .sk-note,.sk-manager .ms-top .sub{color:var(--tx2)}
+
+/* ===== wave 6 follow-up (5 Dec 2026): the manager sheet on the five roles and the cell pair (02-components.css), one
+   line one baseline, every tab. Scoped to .sheet.sk-manager, so it outranks 60-sheets.css and 45-alltime.css ===== */
+/* meta: Archivo 13/400 in the one grey, a number in it 13/600 */
+.sheet.sk-manager .ms-subs,.sheet.sk-manager .ms-bench button span,.sheet.sk-manager .ms-tn span,.sheet.sk-manager .ms-tt .sub,
+.sheet.sk-manager .ms-r .gw,.sheet.sk-manager .ms-ro .sub,.sheet.sk-manager .ms-wc span,.sheet.sk-manager .ms-r.tot b,.sheet.sk-manager .ms-lg,
+.sheet.sk-manager .ms-ro2,.sheet.sk-manager .ms-pn .sub,.sheet.sk-manager .ms-ps span,.sheet.sk-manager .ms-sn .sub,.sheet.sk-manager .ms-snv .sub,
+.sheet.sk-manager .at-line span{font-family:var(--f-ui);font-size:13px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--tx2)}
+.sheet.sk-manager .ms-subs b,.sheet.sk-manager .ms-ro2 b{font-weight:400;color:var(--tx)}   /* the subject white, never bold inside a line */
+.sheet.sk-manager .ms-snv .sub .n,.sheet.sk-manager .at-hr .pf{font-family:var(--f-ui);font-size:13px;font-weight:600;letter-spacing:0;color:var(--tx2)}
+/* section heads 12/800; a narrow column's head 11/800 (.t-th) */
+.sheet.sk-manager .ms-bench .k{font-family:var(--f-ui);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2)}
+.sheet.sk-manager .ms-gr.hd span,.sheet.sk-manager .at-sr .n i{font-family:var(--f-ui);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2)}
+/* labels: Archivo 15/700 */
+.sheet.sk-manager .ms-ro b,.sheet.sk-manager .ms-pn b,.sheet.sk-manager .ms-sn > div > b,.sheet.sk-manager .ms-snv b:not(.n),.sheet.sk-manager .at-hr .nm,.sheet.sk-manager .at-sr .tm{font-family:var(--f-ui);font-size:15px;font-weight:700;letter-spacing:0;color:var(--tx)}
+/* figures: one per card or row 28/700; a result, a win chance, a season total and a head to head record 17/600; a grid's cells 15/600 */
+.sheet.sk-manager .ms-tn b,.sheet.sk-manager .ms-snv b.n,.sheet.sk-manager .at-line b{font-family:var(--f-num);font-size:28px;font-weight:700;line-height:1}
+.sheet.sk-manager .ms-r .sk-res > b,.sheet.sk-manager .ms-wc b,.sheet.sk-manager .ms-ps b,.sheet.sk-manager .at-hr b.n{font-family:var(--f-num);font-size:17px;font-weight:600;line-height:1.1;color:var(--tx)}
+.sheet.sk-manager .ms-rp,.sheet.sk-manager .ms-rx,.sheet.sk-manager .ms-r.tot .n,.sheet.sk-manager .at-sr .n,.sheet.sk-manager .at-sr b.n{font-family:var(--f-num);font-size:15px;font-weight:600;line-height:1.2;color:var(--tx2)}
+.sheet.sk-manager .ms-r.tot .n,.sheet.sk-manager .at-sr b.n{color:var(--tx)}
+.sheet.sk-manager .ms-r.hd .ms-rp,.sheet.sk-manager .ms-r.hd .ms-rx{font-family:var(--f-ui);font-size:11px;font-weight:800;color:var(--tx2)}
+/* the all-time line: a figure over its word, the word may take two lines at 360 px */
+.sheet.sk-manager .at-line span{white-space:normal;line-height:1.25}
+/* a squad row: the name and the season total on line one's baseline, the meta line and "season" on line two's; the face
+   and the gameweek bubble centre */
+.sheet.sk-manager .ms-pl{display:grid;grid-template-columns:38px minmax(0,1fr) auto auto;column-gap:10px;row-gap:2px;align-items:baseline}
+.sheet.sk-manager .ms-pl > .ms-pn,.sheet.sk-manager .ms-pl > .ms-ps{display:contents}
+.sheet.sk-manager .ms-pl > .fc-i{grid-column:1;grid-row:1 / span 2;align-self:center}
+.sheet.sk-manager .ms-pl .ms-pnt{grid-column:2;grid-row:1;align-items:baseline}
+.sheet.sk-manager .ms-pl .ms-pnt .chip{align-self:center}
+.sheet.sk-manager .ms-pl .ms-pn > .sub{grid-column:2;grid-row:2;line-height:1.35}
+.sheet.sk-manager .ms-pl .ms-ps > b{grid-column:3;grid-row:1;justify-self:end}
+.sheet.sk-manager .ms-pl .ms-ps > span{grid-column:3;grid-row:2;justify-self:end;line-height:1.35}
+.sheet.sk-manager .ms-pl > .pb{grid-column:4;grid-row:1 / span 2;align-self:center}
+/* a record row: the record and its figure on one baseline */
+.sheet.sk-manager .ms-sn{align-items:baseline}
+.sheet.sk-manager .ms-snv{align-items:flex-end}
+.sheet.sk-manager .ms-sn > div > b{line-height:1.25}
+/* a season row and a head to head row: every cell on the row's baseline (the mark and the crest centre) */
+.sheet.sk-manager .at-sr,.sheet.sk-manager .at-hr{align-items:baseline}
+.sheet.sk-manager .at-hr > .cr,.sheet.sk-manager .at-hr > .at-code{align-self:center}
+.sheet.sk-manager .at-sr .tm{line-height:1.25}
+.sheet.sk-manager .sk-note{font-size:13px;font-weight:400;color:var(--tx2)}
+/* at 13 px the meta lines wrap rather than give way on a 360 px phone (a derby's name, a player's club and OVR) */
+.sheet.sk-manager .ms-ro .sub.ell,.sheet.sk-manager .ms-pn .sub.ell{white-space:normal;overflow:visible;text-overflow:clip}

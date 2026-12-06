@@ -8,10 +8,11 @@ const esc = UI.esc;
 function seriesText(r) {
   const fa = UI.first(r.a), fb = UI.first(r.b), tot = r.aw + r.bw + r.dr;
   if (!tot) return { lead: 'First ever meeting', rec: '' };
-  const dr = r.dr ? ' (' + r.dr + ' drawn)' : '';
-  if (r.aw > r.bw) return { lead: fa + ' leads', rec: r.aw + '-' + r.bw + dr };
-  if (r.bw > r.aw) return { lead: fb + ' leads', rec: r.bw + '-' + r.aw + dr };
-  return { lead: 'Series level', rec: r.aw + '-' + r.bw + dr };
+  /* the record is a figure; the drawn games a word beside it in the line's own font (no prose in Barlow, wave 6) */
+  const dr = r.dr ? r.dr + ' drawn' : '';
+  if (r.aw > r.bw) return { lead: fa + ' leads', rec: r.aw + '-' + r.bw, dr };
+  if (r.bw > r.aw) return { lead: fb + ' leads', rec: r.bw + '-' + r.aw, dr };
+  return { lead: 'Series level', rec: r.aw + '-' + r.bw, dr };
 }
 
 function card(r, me) {
@@ -20,7 +21,8 @@ function card(r, me) {
   /* (the bar tokens of 01-tokens.css; --pal-hi and --pal-lo exist only in a trial palette, where a neutral pair reads bright against dim) */
   const aCol = r.a === me ? 'var(--bar-you)' : 'var(--pal-hi,var(--p300))', bCol = r.b === me ? 'var(--bar-you)' : r.a === me ? 'var(--bar-them)' : 'var(--pal-lo,var(--opp))';
   const ca = r.b === me ? 'var(--bar-them)' : aCol;
-  const side = (t, cls) => '<span class="sd ' + cls + (t === me ? ' me' : '') + '"' + tap(t, t) + '>' + UI.crest(t, 40) + '<b>' + esc(t) + '</b><span>' + esc(UI.first(t)) + '</span></span>';
+  /* one name per person (wave 6): the manager's first name under his crest, no team name in the list */
+  const side = (t, cls) => '<span class="sd ' + cls + (t === me ? ' me' : '') + '"' + tap(t, t) + '>' + UI.crest(t, 40) + '<b class="t-lab">' + esc(UI.first(t)) + '</b></span>';
   const bar = tot ? '<div class="srb" role="img" aria-label="All-time: ' + esc(UI.first(r.a)) + ' ' + r.aw + ' wins, ' + esc(UI.first(r.b)) + ' ' + r.bw + ' wins, ' + r.dr + ' drawn">'
     + '<i style="flex:' + r.aw + ';background:' + ca + '"></i>' + (r.dr ? '<i style="flex:' + r.dr + ';background:var(--line)"></i>' : '') + '<i style="flex:' + r.bw + ';background:' + bCol + '"></i></div>'
     + '<div class="srl n"><span>' + r.aw + '</span><span>' + r.bw + '</span></div>' : '';
@@ -42,7 +44,10 @@ function card(r, me) {
   const go = r.fxIdx >= 0 ? ' data-go="#/matchday/matchup/' + r.fxIdx + '"' : '';
   return '<article class="card lg-derby' + (r.thisGw ? ' wk' : '') + (r.nm ? '' : ' un') + (r.a === me || r.b === me ? ' mine' : '') + '">'
     + '<div class="hd"><h3 class="wide">' + esc(r.nm || 'Unnamed pairing') + '</h3>' + (go ? '<a class="lg-more"' + go + ' href="#/matchday/matchup/' + r.fxIdx + '">Matchup ' + UI.icon('chev', 14, 'currentColor', 2.4) + '</a>' : '') + '</div>'
-    + '<div class="vs">' + side(r.a, 'l') + '<div class="mid"><span class="k">All-time</span><b>' + esc(s.lead) + '</b><span class="rec n">' + esc(s.rec) + '</span>' + bar + '</div>' + side(r.b, 'r') + '</div>'
+    /* the record sits on the names' baseline (one line, one baseline: the row is aligned on each column's last line, so
+       the drawn games and the bar go under it, in a row of their own) */
+    + '<div class="vs">' + side(r.a, 'l') + '<div class="mid"><span class="k">All-time</span><b>' + esc(s.lead) + '</b><span class="rec n">' + esc(s.rec) + '</span></div>' + side(r.b, 'r')
+    + (s.dr || bar ? '<div class="mb">' + (s.dr ? '<span class="t-meta">' + esc(s.dr) + '</span>' : '') + bar + '</div>' : '') + '</div>'
     + '<div class="meta"><span class="m"><em>This season</em>' + (r.played ? r.played + (r.played === 1 ? ' meeting' : ' meetings') + ': ' + meets.join(', ') : 'no meetings yet') + (r.n ? ' · ' + r.n + ' scheduled' : '') + '</span>' + meta.join('') + '</div>'
     + '</article>';
 }

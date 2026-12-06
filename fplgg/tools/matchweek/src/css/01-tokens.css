@@ -22,7 +22,12 @@
   --acc:#7B52D3; --acc-tx:#FFFFFF; --draw:#A398B2;
   /* a result as a filled circle (the form strip): deep fills that a white letter reads 5:1 on */
   --res-w:#15803D; --res-l:#C8333C; --res-d:#55628A; --res-tx:#FFFFFF;
-  --bar-you:#9AB0FF; --bar-them:#D3CADF; --bar-hi:#D3CADF; --bar-lo:#A398B2;
+  --bar-you:#9AB0FF; --bar-them:#D3CADF;
+  /* a matchup without you (the second review, 5 Dec 2026): the leader bright, the trailer quiet, the same pair as you v
+     them. A chart: the subject --ch-sub, the rest --ch-rest, a negative --loss */
+  --bar-lead:var(--bar-you); --bar-trail:var(--bar-them); --ch-sub:var(--bar-lead); --ch-rest:var(--bar-trail);
+  /* retired (one pair now, leader v trailer); kept as the quiet chart colour for the stylesheets that still read them */
+  --bar-hi:var(--bar-trail); --bar-lo:var(--bar-trail);
   /* your matchup's own surface, a shade off --card (Parker, 5 Dec 2026: "make your matchup a slightly different tint") */
   --mine-bg:color-mix(in srgb,var(--you) 9%,var(--card)); --mine-line:color-mix(in srgb,var(--you) 30%,var(--card));
   /* type */

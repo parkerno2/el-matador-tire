@@ -10,7 +10,7 @@ What to look at when something seems off, and what to do, without anyone's compu
 | Is the data fresh? | `?health=1` `data.updated` (the last refresh that finished, the full one or, since v3.34, the 1-minute light one: `source` says which), `attempted`, `live`, `liveWhy`, `fast` (the light refresh: `on`, its last run `at`, `ms`, `play`, `err`) and `runtime` (the day's trigger minutes against the quota of 90). Fresh means under 2 hours, under 20 minutes while a match is on, and while one is in play the light refresh is under 2 minutes old |
 | Which Code.gs is live? | `?health=1` `version` and `self`. It should equal the first `vX.Y` after `CHANGELOG` in `Code.gs` on the `release` branch within about 2 hours of the commit that changed it |
 | Did the last push go green? | the Actions tab: Build Matchweek app (the app and the demo) and Code.gs tests and release (the gate) |
-| What are the writers doing? | `?health=1`: `articles` (`mode`, `job`, `last`), `show` (`clips` against `expected`, `render`, `credits`, `cap`, `hold`), `ai` (`count` today, `last`, `floor`), `facts` (where the newest facts came from, phone or repo), `errors` (what phones reported in 24 hours) |
+| What are the writers doing? | `?health=1`: `articles` (`mode`, `job`, `last`), `show` (`clips` against `expected`, `render`, `credits`, `cap`, `hold`), `ai` (`on`: the key and the pause; `feed` false since v3.36), `facts` (where the newest facts came from, phone or repo), `errors` (what phones reported in 24 hours) |
 | The rows behind that | the Sheet over gviz: `https://docs.google.com/spreadsheets/d/1rIj4A3-lkSfg1rTuAh3yJL-K7LP4EOYkwWZiItZaoHk/gviz/tq?tqx=out:csv&sheet=<Tab>` with the tab name URL-encoded. For Articles add `&tq=select%20A,B,C,D,E,F,G,K,L` and never read columns H to J of a row that is not live. gviz answers an unknown tab name with the first sheet (its header starts `Rank,Team,Manager,Grade`), so check the header first |
 | The Apps Script log | the Apps Script editor's Executions page (the writers log in plain words); the menu's `Articles: status` writes the job and the latest rows to the log |
 
@@ -59,10 +59,10 @@ A show appears in the app only when every line has a current voiced take (`show.
 - `render.fallback` set: ElevenLabs refused v4 Turbo with a 400 or 422, so this gameweek is pinned to `eleven_multilingual_v2` (`EMT_SHOW_MODEL_GW_<gw>`). `EMT_TTS_MODEL` sets the model for every gameweek; `show.model.from` says `property` when it does.
 - To replace a script by hand: commit `show/gw<N>.json` (the shape of `show/gw6.json`; audio tags in square brackets go to the voice only, at most two subtle ones a show). The old show is hidden until the new one is fully voiced.
 
-### The Feed is quiet, or a voice is wrong
-- `ai.count` is 0 on a quiet day is normal until 14:00 Chicago; after it the daily floor writes up to 2 posts from the data that changes daily (`ai.floor.why` says what it did: `wrote 2`, a quiet lane, or `live`, since the floor is off while a gameweek is live). `ai.last.error` names a failed call. The per-run cap is 2 and the per-day cap 6.
-- `ai.on` false: no `ANTHROPIC_API_KEY`, or `EMT_AI_PAUSED` is `yes`.
-- A post breaks TONE.md: the writers' prompts carry the tone block and the number guard drops a post with a number outside the facts; a post that got through is a prompt problem, which is a Code.gs change under the tone rules, not a Script Property. Never change the voices' names, lanes or tone without Parker.
+### The Feed (cut on 5 Dec 2026)
+- The Feed, its voice posts, polls, reactions, rumours and press room are gone from the app, and Code.gs v3.36 writes none of them (no voice post, no daily floor; the `social` action answers closed and writes nothing). An old Feed address lands on Home, an old article address on the article.
+- `ai.on` false: no `ANTHROPIC_API_KEY`, or `EMT_AI_PAUSED` is `yes`; either stops the articles (and the show writer needs the key).
+- A show line or an article breaks TONE.md: the writers' prompts carry the tone block; a line that got through is a prompt problem, which is a Code.gs change under the tone rules, not a Script Property. Never change Malcolm's voice or the tone without Parker.
 
 ### Errors reported by phones
 `?health=1` `errors.h24` counts what phones posted to `clienterror` in 24 hours (`net24` of them network failures); the Monitor opens an issue at 20 in 24 hours. The hidden Errors tab holds the build stamp, the route, the message and a truncated stack, no personal data. A spike after a build means the build; Build Matchweek app, Run workflow on a fixed `main` ships the fix.
@@ -90,11 +90,11 @@ The parity report (Actions, Supabase parity, the run's summary) is the reference
 | Change the commissioner | `EMT_COMMISH` (a team name; Cold Palmers when unset) |
 | Set the Player of the Month | commit `fplgg/tools/matchweek/data/potm.json` on `main` (the newest month only: `month` as "September 2026", the FPL `code`, `player`, `club`, two `sources`); the gate checks it and the live script writes the Specials rows within the hour after the next refresh (`?health=1` `potm` says `from: file`). A hand edit of the Specials tab for the same month stands; the last read and any error are in `EMT_POTM` |
 | Pin a writer to a model | `EMT_AI_MODEL`, `EMT_SHOW_MODEL`, `EMT_ARTICLE_MODEL`, `EMT_PUNCH_MODEL`; unset, each falls through its chain in the code. `EMT_PUNCH_OFF` set to `yes` skips the punch-up |
-| Pause a pipeline | `EMT_AI_PAUSED` (feed posts), `EMT_SHOW_PAUSED` (the show's writer and voice), `EMT_ARTICLES_PAUSED` (articles), `EMT_FAST_OFF` (the 1-minute live refresh), each `yes`; `EMT_SELF_UPDATE` set to `off` (the self-update) |
+| Pause a pipeline | `EMT_AI_PAUSED` (the articles; the feed posts until v3.36), `EMT_SHOW_PAUSED` (the show's writer and voice), `EMT_ARTICLES_PAUSED` (articles), `EMT_FAST_OFF` (the 1-minute live refresh), each `yes`; `EMT_SELF_UPDATE` set to `off` (the self-update) |
 | Change the show's voice settings | `EMT_VOICE_ID`, `EMT_TTS_MODEL`, `EMT_SHOW_STABILITY` (0 to 1); the credit guard's `EMT_SHOW_MONTHLY_LIMIT` and `EMT_SHOW_GW_CAP_<gw>`. Never weaken the guard in code |
 | Roll the app back | revert the source commit on `main` and let the workflow build; the old app is still served at `classic.html` for a reader who needs it |
 | Roll Code.gs back | revert the commit on `main` with a new, higher version number (the self-update refuses an older one); the gate moves `release` and the script installs it |
-| Start a job now | Actions, Run workflow (Monitor, Facts bot, Supabase parity, Supabase functions, Build Matchweek app); the Apps Script menu (`Refresh now`, `Run the AI writer now`, `Render the Gameweek Show now`, `Update Code.gs from GitHub now`, `Articles: write now`) |
+| Start a job now | Actions, Run workflow (Monitor, Facts bot, Supabase parity, Supabase functions, Build Matchweek app); the Apps Script menu (`Refresh now`, `Render the Gameweek Show now`, `Update Code.gs from GitHub now`, `Articles: write now`) |
 
 ## When not to ship
 

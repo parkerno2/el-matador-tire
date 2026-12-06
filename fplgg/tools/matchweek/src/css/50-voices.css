@@ -1,0 +1,45 @@
+/* ===== The voices' type and pictures, and Jive's selection call: what the Feed's stylesheet keeps after the cut (Parker,
+   5 Dec 2026). The Gameweek Show sets its titles in .f-cond and wears Malcolm Tyre's picture (.fav-pic); My team's
+   Lineup draws the selection call on Jive's tactics board (src/feed/render.js) ===== */
+
+/* voice type */
+.f-cond{font-family:var(--f-ui);font-stretch:62%;font-weight:900;text-transform:uppercase;letter-spacing:-.005em;word-spacing:.08em;line-height:.9}
+.f-mono{font-family:'JetBrains Mono',ui-monospace,Menlo,monospace}
+.f-chalk{font-family:'Caveat',cursive;font-weight:600}
+
+/* a voice's profile picture sits over its glyph */
+.fav-pic{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;border-radius:50%;z-index:1}
+
+/* ---------- JIVE: the tactics board ---------- */
+.fjb{position:relative;background:#1D3A31;border-radius:14px;padding:16px 14px 14px;color:#EEF3EA;overflow:hidden}
+.fjb-pitch{position:absolute;inset:0;width:100%;height:100%;fill:none;stroke:rgba(238,243,234,.10);stroke-width:2;pointer-events:none}
+.fjb>:not(.fjb-pitch){position:relative}
+.fjb-hd{display:flex;align-items:center;gap:8px}
+.fjb-t{font-size:11px;font-weight:700;letter-spacing:.14em}
+.fjb-m{margin-left:auto;font-size:11px;color:rgba(238,243,234,.7);white-space:nowrap}
+.jc{display:grid;grid-template-columns:minmax(0,1fr) 30px minmax(0,1fr);align-items:end;gap:6px;margin-top:14px}
+.jc-p{display:flex;flex-direction:column;align-items:center;gap:6px;color:#EEF3EA;min-width:0}
+.jc-f{width:92px;height:92px;border-radius:50%;overflow:hidden;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.14);flex:none}
+.jc-f img{width:100%;height:100%;object-fit:cover;object-position:50% 100%}
+.jc-f img.fpl{flex:none;width:130%;height:130%;align-self:flex-start;margin-top:-3%;object-position:50% 0}
+.jc-f.dash{border:2px dashed rgba(238,243,234,.55)}
+.jc-f.gold{border:2px solid #EAD27A}
+.jc-p b{font-size:15px;font-weight:700;letter-spacing:.02em;max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.jc-p>span.f-mono{font-size:11px;color:rgba(238,243,234,.75);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.jc-v{font-size:26px;color:#EAD27A;text-align:center;padding-bottom:36px}
+.jrs{margin-top:12px}
+.jr{display:grid;grid-template-columns:minmax(0,1fr) 116px minmax(0,1fr);align-items:baseline;gap:8px;padding:8px 0;border-top:1px dashed rgba(238,243,234,.22)}
+.jr .l,.jr .r{font:700 15px/1 'JetBrains Mono',monospace}
+.jr .l{text-align:right}
+.jr .r{text-align:left;color:#EAD27A}
+.jr .m{text-align:center;font:500 11px/1.2 'JetBrains Mono',monospace;color:rgba(238,243,234,.7);letter-spacing:.02em}
+.fjb-note{display:flex;align-items:center;gap:8px;margin-top:10px}
+.fjb-note .f-chalk{font-size:23px;line-height:1.05;color:#EAD27A}
+.ch-arw{flex:none;margin-left:auto}
+.fjb-btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}
+.jbtn{display:inline-flex;align-items:center;justify-content:center;min-height:42px;font-size:12px;font-weight:700;padding:0 12px;border-radius:8px;border:1.5px solid rgba(238,243,234,.6);color:#EEF3EA;white-space:nowrap}
+.jbtn.on{background:#EEF3EA;color:#1D3A31;border-color:#EEF3EA}
+@media (max-width:350px){
+  .jr{grid-template-columns:minmax(0,1fr) 100px minmax(0,1fr)}
+  .jc-f{width:78px;height:78px}
+}

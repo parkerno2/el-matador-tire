@@ -60,7 +60,7 @@ check('src is never set again on a kept picture (setting it is what makes the br
 const el2 = box(); el2.innerHTML = '<img src="x.png">';
 check('nothing loaded: the markup is simply replaced', ctx.swapHTML(el2, '<img src="x.png">') === 0 && el2.kids.length === 1);
 check('main.js redraws the page and the open sheet through swapHTML, not innerHTML',
-  /import \{ swapHTML \} from '\.\/swap\.js'/.test(MAIN) && /swapHTML\(app, staleBanner\(\) \+ demoTag\(\) \+ html \+ UI\.navBar\(r\.page, unread\)\)/.test(MAIN)
+  /import \{ swapHTML \} from '\.\/swap\.js'/.test(MAIN) && /swapHTML\(app, staleBanner\(\) \+ demoTag\(\) \+ html \+ UI\.navBar\(mod\.tab \|\| r\.page\)\)/.test(MAIN)
   && /swapHTML\(e\.sh, CHROME\(\) \+ b\)/.test(MAIN) && !/app\.innerHTML = staleBanner/.test(MAIN) && !/e\.sh\.innerHTML = CHROME\(\) \+ b/.test(MAIN));
 
 console.log('--- 2. no filter on the Plate photos, the sheet\'s Plate decoded before it paints');

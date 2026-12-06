@@ -47,13 +47,13 @@ export function tableBlock() {
     /* the team is the crest, your row its bar and tint, a title a trophy beside the name (one per title), so the lines stay whole at 360 px */
     const tt = r.titles ? '<i class="tt" role="img" aria-label="' + titlesWord(r.titles) + '">' + UI.icon('league', 12, 'currentColor', 2.2).repeat(r.titles) + '</i>' : '';
     h += '<div class="at-tr' + (you ? ' you' : '') + '"' + (r.team ? tap(r.team, lab) : ' aria-label="' + esc(lab) + '"') + '>'
-      + '<span class="pos n">' + (i + 1) + '</span>' + mark(r, 30)
-      + '<span class="nm"><span class="l1"><b class="ell">' + esc(name) + '</b>' + tt + '</span><span class="l2 ell">' + esc(seasonsWord(r.played)) + '</span></span>'
-      + '<span class="n v' + (S.sort === 'p' ? ' on' : '') + '">' + r.P + '</span>'
-      + '<span class="n v rec' + (S.sort === 'w' ? ' on' : '') + '">' + r.W + '-' + r.D + '-' + r.L + '</span>'
-      + '<b class="n v pts' + (S.sort === 'pts' ? ' on' : '') + '">' + r.Pts + '</b>'
-      + '<span class="n v' + (S.sort === 'ppm' ? ' on' : '') + '">' + f2(r.ppm) + '</span>'
-      + '<span class="n v' + (S.sort === 'avg' ? ' on' : '') + '">' + f1(r.avg) + '</span>'
+      + '<span class="pos t-sfig">' + (i + 1) + '</span>' + mark(r, 30)
+      + '<span class="nm"><span class="l1"><b class="t-lab">' + esc(name) + '</b>' + tt + '</span><span class="l2 t-meta">' + esc(seasonsWord(r.played)) + '</span></span>'
+      + '<span class="t-sfig v' + (S.sort === 'p' ? ' on' : '') + '">' + r.P + '</span>'
+      + '<span class="t-sfig v rec' + (S.sort === 'w' ? ' on' : '') + '">' + r.W + '-' + r.D + '-' + r.L + '</span>'
+      + '<b class="t-sfig v pts' + (S.sort === 'pts' ? ' on' : '') + '">' + r.Pts + '</b>'
+      + '<span class="t-sfig v' + (S.sort === 'ppm' ? ' on' : '') + '">' + f2(r.ppm) + '</span>'
+      + '<span class="t-sfig v' + (S.sort === 'avg' ? ' on' : '') + '">' + f1(r.avg) + '</span>'
       + '</div>';
   });
   return h + '</section>';

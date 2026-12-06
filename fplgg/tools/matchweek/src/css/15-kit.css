@@ -1,15 +1,20 @@
 /* ===== the component kit (src/kit.js; the redesign of 4 Dec 2026) =====
    One set of components for every list of matchups, players and fixtures. Colour: team colours live on crests only.
-   A win bar is --bar-you v --bar-them when you are in the matchup, else --bar-hi (the favourite) v --bar-lo. Results
-   are --win, --loss, --draw. Interaction is --acc with --acc-tx. No hex colour in this file: tokens only. */
+   A win bar is --bar-you v --bar-them when you are in the matchup, else --bar-lead (the favourite) v --bar-trail. Results
+   are --win, --loss, --draw. Interaction is --acc with --acc-tx. No hex colour in this file: tokens only.
+   Type: the five roles of 02-components.css (.t-sec, .t-lab, .t-meta, .t-fig, .t-sfig) set in the markup (src/kit.js);
+   the rules here place them. One line, one baseline: a line that mixes roles aligns on the baseline (flex and grid
+   align-items:baseline), and only crests, circles, chips and chevrons are centred (align-self:center). */
 
-/* ---------- Section: a caps label, no container ---------- */
-.k-sec{display:flex;align-items:center;gap:8px;padding:18px 16px 4px;min-height:40px}
-.k-sec h2{margin:0;font-size:13px;letter-spacing:.09em;text-transform:uppercase;font-weight:800;color:var(--tx2)}
-.k-sec h2 .n{margin-left:4px;font-size:15px;letter-spacing:0;color:var(--num2)}
-.k-sec-a{margin-left:auto;display:inline-flex;align-items:center;justify-content:flex-end;gap:2px;min-height:40px;min-width:40px;padding-left:8px;font-size:13px;font-weight:700;color:var(--tx)}
-.k-sec-a svg{color:var(--tx3);width:14px;height:14px}
-.k-sec-s{margin-left:auto;font-size:12px;color:var(--tx3);text-align:right}
+/* ---------- Section: the one section header style (.t-sec on a 32 px line), no container ---------- */
+.k-sec{display:flex;align-items:baseline;gap:8px;padding:18px 16px 4px;min-height:32px}
+.k-sec h2{margin:0;line-height:32px}
+.k-sec-n{margin-left:3px}
+/* the link: a meta figure in white with its chevron, a 40 px target that keeps the header's baseline */
+.k-sec-a{margin-left:auto;display:inline-flex;align-items:baseline;justify-content:flex-end;gap:2px;min-height:32px;min-width:40px;padding-left:8px;font:600 13px/32px var(--f-ui);color:var(--tx);position:relative}
+.k-sec-a::after{content:'';position:absolute;inset:-4px 0}
+.k-sec-a svg{align-self:center;color:var(--tx2);width:14px;height:14px}
+.k-sec-s{margin-left:auto;text-align:right}
 
 /* ---------- AppBar and StatePill ---------- */
 .k-bar .abar{min-height:calc(58px + var(--safe-t));padding:calc(16px + var(--safe-t)) 12px 6px 16px;gap:8px}
@@ -31,10 +36,11 @@
 @media (max-width:384px){.k-pill.dl em{display:none}.k-pill.dl .k-lock{display:block}}
 
 /* ---------- FormStrip: position and the last five results ---------- */
-.k-fs{display:inline-flex;align-items:center;gap:6px;white-space:nowrap;--k-on:var(--card)}
-.k-fs > b{font:700 13px/1 var(--f-num);color:var(--num2);min-width:22px}
+/* the position is a small figure; the strip's baseline is the position's (the circles are centred) */
+.k-fs{display:inline-flex;align-items:baseline;gap:6px;white-space:nowrap;--k-on:var(--card)}
+.k-fs > b{min-width:22px;line-height:17px}
 .k-fs.r > b{text-align:right}
-.k-fs-c{display:inline-flex;align-items:center}
+.k-fs-c{display:inline-flex;align-items:center;align-self:center}
 /* Parker, 4 Dec 2026: the W and L should look clean, not bold. Solid circles in a deep green, red and slate with a
    white letter at a medium weight (white reads 5:1 or more on each fill); the latest result is simply the last one */
 .k-fs-c{gap:3px}
@@ -47,13 +53,14 @@
 .k-fs.sm i{width:15px;height:15px}
 .k-rd{display:inline-flex}
 
-/* ---------- WinBar ---------- */
-.k-wb{display:flex;flex:1;min-width:0;height:6px;border-radius:3px;overflow:hidden;gap:2px}
-.k-wb i{display:block;height:100%;min-width:3px}
-.k-wb i.d{background:var(--line);min-width:0}
+/* ---------- WinBar: 6 px everywhere, the two sides split by a 2 px gap (the second review, 5 Dec 2026) ---------- */
+.k-wb{display:flex;flex:1;align-self:center;min-width:0;height:6px;border-radius:3px;overflow:hidden;gap:2px}
+.k-wb i{display:block;flex:1 1 0;height:100%;min-width:3px}
 .k-wb i.you{background:var(--bar-you)} .k-wb i.them{background:var(--bar-them)}
-.k-wb i.hi{background:var(--bar-hi)} .k-wb i.lo{background:var(--bar-lo)}
-.k-wb.thin{height:3px;border-radius:2px}
+.k-wb i.lead{background:var(--bar-lead)} .k-wb i.trail{background:var(--bar-trail)}
+/* a win chance: the leader white, the trailer grey; yours green at 55% or more, red at 45% or less */
+.t-sfig.lo{color:var(--tx2)} .k-mr-w b,.k-mh-w b{color:var(--tx)}
+.k-mr-w b.lo,.k-mh-w b.lo{color:var(--tx2)} .k-mr-w b.up,.k-mh-w b.up{color:var(--win)} .k-mr-w b.dn,.k-mh-w b.dn{color:var(--loss)}
 
 /* ---------- MatchupRow ---------- */
 .k-mr{display:block;position:relative;padding:12px 14px;background:var(--card);border:1px solid var(--top);border-radius:14px;color:var(--tx)}
@@ -63,40 +70,48 @@
 .k-mr.mine,.k-mh.mine{background:var(--mine-bg);border-color:var(--mine-line)}
 a.k-mr.mine:active,a.k-mh.mine:active{background:var(--top)}
 a.k-mr:active{background:var(--raised)}
-.k-mr-k{display:block;margin-bottom:8px;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;color:var(--tx3)}
-.k-mr-g{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px}
-.k-mr-t{display:flex;align-items:center;gap:8px;min-width:0}
-.k-mr-t > b{font-size:15px;font-weight:800;line-height:1.15;overflow-wrap:normal;word-break:keep-all}
-.k-mr-t.r{flex-direction:row-reverse;text-align:right}
-.k-mr-f{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px}
-.k-mr-f em{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;line-height:1;color:var(--tx3)}
+.k-mr-k{display:block;margin-bottom:8px}
+/* one line on one baseline: the sides dissolve into the row's grid (crest, name, score, name, crest), the crests centred,
+   the names and the score on the score's baseline (the second review: the names sat 4.6 to 6.6 px off it) */
+.k-mr-g{display:grid;grid-template-columns:auto minmax(0,1fr) auto minmax(0,1fr) auto;align-items:baseline;column-gap:8px}
+.k-mr-t{display:contents}
+/* a crest is centred on its name's line, not on the row: it sits on the line's baseline, middle-aligned to the name's
+   x-height (the 28 px score makes the row taller than the name) */
+.k-mr-t > .cr{grid-row:1;grid-column:1;display:block;align-self:baseline;font:400 15px/1 var(--f-ui)}
+.k-mr-t > .cr svg{display:inline-block;vertical-align:middle}
+.k-mr-t.r > .cr{grid-column:5}
+.k-mr-t > .k-nm{grid-row:1;grid-column:2;min-width:0}
+.k-mr-t.r > .k-nm{grid-column:4}
+.k-mr-s{grid-row:1;grid-column:3}
+/* a name line: the name (a label) and its record (a small figure) on one baseline, mirrored on the right; the record
+   wraps under the name when the line has no room, never cut */
+.k-nm{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:5px;min-width:0}
+.k-nm > b{overflow-wrap:normal;word-break:keep-all}
+.k-nm > .t-sfig{white-space:nowrap}
+.k-mr-t.r > .k-nm,.k-mh-t.r .k-nm{flex-direction:row-reverse;text-align:right}
+.k-mr-f{display:flex;align-items:baseline;justify-content:space-between;gap:6px;margin-top:8px}
+.k-mr-f em{font-style:normal}
 .k-mr-s,.k-mh-s{display:flex;flex-direction:column;align-items:center;gap:3px}
-.k-mh-s em{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;line-height:1;color:var(--tx3)}
-.k-mr-s b{font-size:28px;font-weight:700;line-height:1;white-space:nowrap}
-/* a projection never looks like a score (Parker, 5 Dec 2026): smaller, lighter and the quiet --tx3, which reads 7:1 as a
-   figure on every surface a projection sits on in Matchnight (the page 9.4, a card 8.5, your tint 7.4); the label stays */
-.k-mr-s b.pj{font-size:21px;font-weight:600;color:var(--tx3)}
+.k-mh-s em{font-style:normal}
+/* a live or final score is a figure (the leader white, the trailer grey, a draw both white); a projection is a small
+   figure in grey, never drawn like a score (Parker, 5 Dec 2026), its label kept */
+.k-mr-s b{font:700 28px/1 var(--f-num);white-space:nowrap;color:var(--tx)}
+.k-mr-s b.pj{font-size:17px;font-weight:600;color:var(--tx2)}
 .k-mr-s b i,.k-mh-s b i,.k-pin-s i{font-style:normal;color:var(--tx4);padding:0 3px}
-.k-mr .lo,.k-mh .lo,.k-pin .lo{color:var(--num2)}
-.k-vs{font:600 13px/1 var(--f-ui);color:var(--tx3)}
-.k-mr-w{display:flex;align-items:center;gap:8px;margin-top:10px}
-.k-mr-w b{font:600 13px/1 var(--f-num);color:var(--num2);min-width:28px}
+.k-mr .lo,.k-mh .lo,.k-pin .lo{color:var(--tx2)}
+.k-vs{font:400 13px/1 var(--f-ui);color:var(--tx2)}
+.k-mr-w{display:flex;align-items:baseline;gap:8px;margin-top:10px}
+.k-mr-w b{min-width:32px}
 .k-mr-w b:last-child{text-align:right}
-.k-mr.mine .k-mr-w b:first-child,.k-mh.mine .k-mh-w b:first-child{color:var(--tx)}
-.k-mr-l,.k-mh-l{display:flex;justify-content:space-between;gap:8px;margin-top:8px;font-size:12px;line-height:1.2;color:var(--tx3)}
+.k-mr-l,.k-mh-l{display:flex;justify-content:space-between;align-items:baseline;gap:8px;margin-top:8px}
 .k-lv{white-space:nowrap}
-.k-lv b{font-size:14px;font-weight:700;color:var(--tx)}
-.k-lv b.pj{font-weight:600;color:var(--tx3)}
 .k-lv u{text-decoration:none;color:var(--tx4);margin:0 4px}
 /* the compact row (Home's other matchups, about 60 px): crest, first name and the score on one line, each side's five
-   results under it with the projection's label and a thin win bar between them; a derby's name a small caps line above */
+   results under it with the projection's label and the win bar between them; a derby's name a small caps line above */
 .k-mr.cp{padding:7px 12px}
 .k-mr.cp + .k-mr.cp{margin-top:6px}
-.k-mr.cp .k-mr-k{margin-bottom:4px;line-height:1.2}
-.k-mr.cp .k-mr-t{gap:7px}
-.k-mr.cp .k-mr-t > b{font-size:15px;font-weight:600}
-.k-mr.cp .k-mr-s b{font-size:22px}
-.k-mr.cp .k-mr-s b.pj{font-size:19px}
+.k-mr.cp .k-mr-k{margin-bottom:4px}
+.k-mr.cp .k-mr-g{column-gap:7px}
 .k-mr.cp .k-mr-f{margin-top:5px;gap:8px}
 .k-mr-m{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px}
 .k-mr-m .k-wb{flex:none;width:100%}
@@ -105,34 +120,45 @@ a.k-mr:active{background:var(--raised)}
 .k-mh{display:block;position:relative;margin:0 var(--gutter);padding:9px 14px 10px;background:var(--card);border:1px solid var(--top);border-radius:var(--r-l);color:var(--tx)}
 .k-mh.mine{box-shadow:inset 3px 0 0 var(--acc)}
 a.k-mh:active{background:var(--raised)}
-.k-mh-k{display:flex;align-items:center;gap:8px;min-height:16px;margin-bottom:6px}
+.k-mh-k{display:flex;align-items:baseline;gap:8px;min-height:16px;margin-bottom:6px}
 .k-mh-k.pg{min-height:26px;margin-bottom:2px}
-/* the eyebrow: the derby and the all-time series ("Ravi leads 5-4"); two short lines beside the arrows when it is long */
-.k-mh-kt{min-width:0;font-size:11px;font-weight:800;line-height:1.2;letter-spacing:.09em;text-transform:uppercase;color:var(--tx3)}
+/* the eyebrow: a derby's name only (the second review: "Ravi leads 5-4" over "16-17" read as a second score; the series
+   lives at the foot), on the baseline of "1 of 4" between the arrows */
+.k-mh-kt{min-width:0}
 .k-mh-kt .k-nw{white-space:nowrap}
-.k-mh-nav{margin-left:auto;display:inline-flex;align-items:center;gap:8px;font:600 13px/1 var(--f-num);color:var(--num2);white-space:nowrap}
-.k-mh-a{display:flex;align-items:center;justify-content:center;width:30px;height:26px;border-radius:8px;background:var(--raised);color:var(--tx);position:relative}
+.k-mh-nav{margin-left:auto;display:inline-flex;align-items:baseline;gap:8px;white-space:nowrap}
+.k-mh-nav .t-meta{line-height:26px}
+.k-mh-a{display:flex;align-self:center;align-items:center;justify-content:center;width:30px;height:26px;border-radius:8px;background:var(--raised);color:var(--tx);position:relative}
 .k-mh-a::after{content:'';position:absolute;inset:-8px -4px}
 .k-mh-a.off{color:var(--tx4);pointer-events:none}
-.k-mh-as{margin-left:auto;font-size:12px;color:var(--tx3);white-space:nowrap}
-.k-mh-g{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px}
+.k-mh-as{margin-left:auto;white-space:nowrap}
+/* the two sides from the top, so the crests and the names start level whatever a name's length; the score centred */
+.k-mh-g{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:8px}
+.k-mh-g > .k-mh-s{align-self:center}
 .k-mh-t{display:flex;flex-direction:column;align-items:flex-start;min-width:0}
 div.k-mh-t{cursor:pointer}
 .k-mh-t.r{align-items:flex-end;text-align:right}
 .k-mh-c{display:flex;align-items:center;gap:8px;min-width:0;max-width:100%}
 .k-mh-t.r .k-mh-c{flex-direction:row-reverse}
-.k-mh-c .sub{font-size:13px;font-weight:500;white-space:nowrap}
-/* a team name takes two lines at most: the page steps a longer one down (src/pages/matchday.js, fitNames), never cuts it */
-.k-mh-t > b{margin-top:4px;font-size:17px;font-weight:800;line-height:1.12;overflow-wrap:normal;word-break:keep-all}
+.k-mh-c .t-meta{white-space:nowrap}
+/* the Matchup page: the full team name (a label; two lines at most: the page steps a longer one down, src/pages/matchday.js
+   fitNames, never cuts it), the manager line under it with the record ("Dec · 4-0-9") on one baseline. The card: the
+   first name and the record */
+.k-mh-t > .k-mh-n{margin-top:5px;overflow-wrap:normal;word-break:keep-all}
+/* the Matchup page's team name stays the big line (Parker, 4 and 5 Dec 2026: "keep team name big"), an identity title outside the
+   five roles; fitNames (pages/matchday.js) steps a long one down so it never takes a third line */
+header.k-mh .k-mh-t > .k-mh-n{font-size:18px;line-height:1.15}
+.k-mh-t > .k-nm{margin-top:4px}
+.k-mh-m{margin-top:1px!important}
+.k-mh-m u{text-decoration:none;color:var(--tx4);font:400 13px/1 var(--f-ui)}
 .k-mh-t .k-fs{margin-top:5px}
-.k-mh-s b{font-size:46px;font-weight:700;line-height:.95;white-space:nowrap}
-.k-mh-s b.pj{font-size:30px;font-weight:600;line-height:1;color:var(--tx3)}
-.k-mh-w{display:flex;align-items:center;gap:10px;margin-top:8px}
-.k-mh-w b{font:700 16px/1 var(--f-num);color:var(--num2);min-width:34px}
+.k-mh-s b{font:700 46px/.95 var(--f-num);white-space:nowrap;color:var(--tx)}
+.k-mh-s b.pj{font-size:28px;line-height:1;color:var(--tx2)}
+.k-mh-w{display:flex;align-items:baseline;gap:10px;margin-top:8px}
+.k-mh-w b{min-width:36px}
 .k-mh-l{margin-top:5px}
 .k-mh-w b:last-child{text-align:right}
-.k-mh-d{display:block;margin-top:4px;text-align:center;font-size:11px;line-height:1;color:var(--tx3)}
-.k-mh-d .n{font-size:12px;color:var(--num2)}
+.k-mh-d{display:block;margin-top:4px;text-align:center}
 /* the header's stand-in once it has scrolled away: 56 px, pinned to the top. Solid whenever it shows and absent
    otherwise (the review of 5 Dec 2026: it faded in see-through over the view switch); it slides in, never fades */
 .k-pin{position:sticky;top:0;z-index:18;height:0}
@@ -143,16 +169,15 @@ div.k-mh-t{cursor:pointer}
 @keyframes k-pin-in{from{transform:translateY(-100%)}to{transform:none}}
 .k-pin-t{display:flex;align-items:center;gap:8px;min-width:0}
 .k-pin-t.r{flex-direction:row-reverse;text-align:right}
-.k-pin-t b{display:block;font-size:13px;font-weight:800;line-height:1.2}
-.k-pin-t em{display:block;font-style:normal;font-size:11px;line-height:1.2;color:var(--tx3)}
-.k-pin-t em .n{color:var(--num2)}
-.k-pin-s{font-size:26px;font-weight:700;line-height:1;white-space:nowrap}
-.k-pin-s.pj{font-size:20px;font-weight:600;color:var(--tx3)}
-.k-pin .k-wb{position:absolute;left:0;right:0;bottom:0;border-radius:0;gap:0}
+.k-pin-t b.t-lab{display:block;line-height:1.2;white-space:nowrap}
+.k-pin-t em{display:block;font-style:normal;line-height:1.2}
+.k-pin-s{font:700 28px/1 var(--f-num);white-space:nowrap;color:var(--tx)}
+.k-pin-s.pj{font-size:17px;font-weight:600;color:var(--tx2)}
+.k-pin .k-wb{position:absolute;left:0;right:0;bottom:0;border-radius:0}
 
 /* ---------- RoleTag: the app's one chip (.chip, 02-components.css) in its tones: FRINGE neutral, ROTATION and DOUBT
    warn, OUT bad. STARTER, shown only where a row asks for it, is the quiet word without a chip ---------- */
-.k-rt.st{display:inline-flex;align-items:center;flex:none;height:18px;font:700 11px/1 var(--f-ui);letter-spacing:.05em;white-space:nowrap;color:var(--tx3)}
+.k-rt.st{display:inline-flex;align-items:center;flex:none;height:18px;font:700 11px/1 var(--f-ui);letter-spacing:.05em;white-space:nowrap;color:var(--tx2)}
 
 /* ---------- FormChips: points in each of the last five gameweeks ---------- */
 .k-fc{display:inline-flex;gap:3px;flex:none}
@@ -185,44 +210,46 @@ div.k-mh-t{cursor:pointer}
 .k-pr > .cr{margin-right:-4px}
 .k-pr-m{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .k-pr-n{display:flex;align-items:center;flex-wrap:wrap;gap:3px 6px}
-.k-pr-n b{font-size:14px;font-weight:700;line-height:1.2;overflow-wrap:normal;word-break:keep-all}
-.k-pr .sub{display:flex;align-items:center;flex-wrap:wrap;gap:2px 5px}
+.k-pr-n b{line-height:1.2;overflow-wrap:normal;word-break:keep-all}
+.k-pr .sub{display:flex;align-items:center;flex-wrap:wrap;gap:2px 5px;line-height:1.3}
 .k-pr > .pb{flex:none;min-width:36px}
-.k-pr.bn .k-pr-n b{color:var(--tx2);font-weight:600}
+.k-pr.bn .k-pr-n b{color:var(--tx2)}
 
 /* ---------- the two-sided row: a cell, the two figures, a cell ---------- */
-.k-pp{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;padding:9px 14px;border-top:1px solid var(--hair)}
-.k-pp-m{display:grid;grid-template-columns:36px 36px;gap:4px;justify-items:center;align-items:center}
+/* the cells' first line (the names) and the figures between them on one baseline */
+.k-pp{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:first baseline;gap:8px;padding:9px 14px;border-top:1px solid var(--hair)}
+.k-pp-m{display:grid;grid-template-columns:auto auto;gap:10px;justify-items:center;align-items:baseline}
 .k-pc{display:flex;flex-direction:column;align-items:flex-start;gap:4px;min-width:0;cursor:pointer}
 .k-pc.r{align-items:flex-end;text-align:right}
 .k-pc.none{cursor:default}
 .k-pc-n{display:flex;align-items:center;flex-wrap:wrap;gap:3px 6px}
 .k-pc.r .k-pc-n{justify-content:flex-end}
-.k-pc-n b{font-size:14px;font-weight:700;line-height:1.15;overflow-wrap:normal;word-break:keep-all}
+.k-pc-n b{line-height:1.15;overflow-wrap:normal;word-break:keep-all}
 .k-pc-s{display:flex;align-items:center;flex-wrap:wrap;gap:3px 5px;min-height:15px}
 .k-pc.r .k-pc-s{justify-content:flex-end}
-.k-pc-s .sub{font-size:11px;white-space:nowrap}
-.k-pc-s .chip{font-size:11px}
+.k-pc-s .sub{white-space:nowrap}
 
 /* ---------- FixtureRow ---------- */
-.k-fx{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;width:100%;min-height:44px;padding:8px 14px;color:var(--tx);text-align:left}
-.k-fx-c{display:flex;align-items:center;justify-content:flex-end;gap:7px;font-size:14px;font-weight:800}
+/* one baseline: the codes and the score (or the kick-off); the badges centred, the minute or FT under the score */
+.k-fx{position:relative;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:baseline;gap:10px;width:100%;min-height:44px;padding:8px 14px;color:var(--tx);text-align:left}
+.k-fx-c{display:flex;align-items:baseline;justify-content:flex-end;gap:7px}
+.k-fx-c > img,.k-fx-c > span{align-self:center}
 .k-fx-c.r{justify-content:flex-start}
-.k-fx-m{display:flex;flex-direction:column;align-items:center;gap:2px;min-width:68px}
-.k-fx-sc{font-size:19px;font-weight:700;line-height:1}
+.k-fx-m{display:flex;flex-direction:column;align-items:center;gap:1px;min-width:68px}
+.k-fx-sc{color:var(--tx);white-space:nowrap}
 .k-fx-sc i{font-style:normal;color:var(--tx4);padding:0 3px}
-.k-fx-ko{font-size:14px;font-weight:600;line-height:1.1;color:var(--num2);white-space:nowrap}
-.k-fx-st{font-size:11px;font-weight:800;letter-spacing:.06em;line-height:1;color:var(--tx3)}
-.k-fx-st.lv{font-size:12px;letter-spacing:0;color:var(--live)}
+.k-fx-ko{white-space:nowrap}
+.k-fx-st{line-height:1.2}
+.k-fx-st.lv{color:var(--live)}
 .k-fx > svg{position:absolute;right:12px;top:50%;margin-top:-7px;color:var(--tx3);transition:transform .2s}
 
 /* ---------- CompareRow ---------- */
-.k-cr{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;align-items:center;gap:10px;min-height:40px;padding:6px 16px}
-.k-cr > b{font-size:16px;font-weight:600;line-height:1;color:var(--num2)}
-.k-cr > b.lead{font-weight:700;color:var(--tx)}
+/* the figures on the label's baseline, the bar under the label */
+.k-cr{display:grid;grid-template-columns:52px minmax(0,1fr) 52px;align-items:first baseline;gap:10px;min-height:40px;padding:6px 16px}
+.k-cr > b.lead{color:var(--tx)}
 .k-cr > b:last-child{text-align:right}
 .k-cr-m{display:flex;flex-direction:column;align-items:center;gap:5px;min-width:0}
-.k-cr-m > span:first-child{font-size:12px;font-weight:600;line-height:1.2;color:var(--tx2);text-align:center}
+.k-cr-m > span:first-child{line-height:1.25;text-align:center}
 .k-cr-m .k-wb{flex:none;width:100%}
 
 /* ---------- Seg, Pager ---------- */
@@ -231,11 +258,12 @@ div.k-mh-t{cursor:pointer}
 .k-seg button::after{content:'';position:absolute;inset:-5px 0}
 .k-seg .on{background:var(--acc);color:var(--acc-tx)}
 .k-pg{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:8px;padding:2px 12px 10px}
-.k-pg-a{display:inline-flex;align-items:center;gap:2px;justify-self:start;min-height:40px;padding:0 10px 0 6px;border-radius:999px;background:var(--raised);font:600 15px/1 var(--f-num);color:var(--tx)}
+/* the arrows are pills (13/700, the chrome); the gameweek between them a label, not a second page title */
+.k-pg-a{display:inline-flex;align-items:center;gap:2px;justify-self:start;min-height:40px;padding:0 10px 0 6px;border-radius:999px;background:var(--raised);font:700 13px/1 var(--f-ui);color:var(--tx)}
 .k-pg-a.r{justify-self:end;padding:0 6px 0 10px}
 .k-pg-a.off{visibility:hidden}
-.k-pg-a svg{color:var(--tx3)}
-.k-pg-c{font-size:17px;font-weight:800;line-height:1.2;text-align:center}
+.k-pg-a svg{color:var(--tx2)}
+.k-pg-c{line-height:1.2;text-align:center}
 
 /* ---------- Head to head rows: card, figure, the position spine, figure, card ---------- */
 /* the spine: in the XI it carries only the same-match link (the line's head names the position), so it is narrow and the
@@ -248,33 +276,35 @@ div.k-mh-t{cursor:pointer}
 .k-hh-c{flex:none;width:var(--k-hh-w)}
 .k-hh-c .plate{width:100%!important}
 .k-hh-e{display:block;aspect-ratio:150/210;border-radius:7px;box-shadow:inset 0 0 0 1px var(--top)}
-.k-hh-i{flex:1;min-width:0;display:flex;flex-direction:column;align-items:center;gap:4px;text-align:center}
-/* banked and live: white and bold; a projection: smaller, lighter, --tx3 (7:1 on the page in every palette), in the same
-   24 px line so the lines under the figures stay level across a row */
-.k-hh-f{display:block;font-size:24px;font-weight:700;line-height:24px;color:var(--tx)}
-.k-hh.bn .k-hh-f{font-size:21px;font-weight:600;color:var(--num2)}
-.k-hh-f.pj,.k-hh.bn .k-hh-f.pj{font-size:17px;font-weight:500;color:var(--tx3)}
-.k-hh-o{display:inline-flex;align-items:center;gap:4px;font-size:11px;line-height:1.2;color:var(--tx2);white-space:nowrap}
-.k-hh-o b{font-weight:700}
-.k-hh-t{display:inline-flex;align-items:center;gap:4px;min-height:12px;font-size:11px;line-height:1.1;color:var(--tx3);white-space:nowrap}
-.k-hh-t b{font-weight:800}
+/* the info column starts at the same height on both sides (not centred: a side with a role tag or event marks is taller),
+   and its figure sits on a 28 px strut, so the two figures of a row share one baseline whatever their sizes */
+.k-hh-s{align-items:flex-start}
+.k-hh-c{align-self:center}
+.k-hh-i{flex:1;min-width:0;align-self:flex-start;display:flex;flex-direction:column;align-items:center;gap:3px;padding-top:6px;text-align:center}
+/* live and banked points: the row's figure, white; a projection and the bench (they do not count): small figures, grey */
+.k-hh-fl{display:block;height:28px;font:700 28px/28px var(--f-num)}
+.k-hh-f{line-height:1;color:var(--tx);font-size:28px;font-weight:700}
+.k-hh.bn .k-hh-f,.k-hh-f.pj{font-size:17px;font-weight:600;color:var(--tx2)}
+.k-hh-o{display:inline-flex;align-items:center;gap:4px;line-height:1.25;white-space:nowrap}
+.k-hh-o .sk-cb{flex:none}
+.k-hh-t{display:inline-flex;align-items:center;gap:4px;min-height:12px;line-height:1.25;white-space:nowrap}
 .k-hh-t.lv b{color:var(--live)}
 .k-hh-i .k-rt,.k-hh-i .chip{font-size:11px;padding:2px 4px;letter-spacing:.02em;line-height:1.1}
 .k-hh-p{display:flex;flex-direction:column;align-items:center;gap:5px;color:var(--tx3)}
 .k-hh-p b{display:block;width:100%;padding:5px 0;border-radius:6px;background:var(--raised);font:800 11px/1 var(--f-ui);letter-spacing:.04em;text-align:center;color:var(--tx2)}
 .k-hh-l{display:flex}
-.k-hh-h{min-height:30px;margin-top:6px;border-top:1px solid var(--hair);padding-top:6px;padding-bottom:2px}
+/* the line's head on one baseline: "DEFENCE 12 v 5", the name a section header, the subtotals small figures (the leader
+   white, the trailer grey; projections both grey), the "v" a separator in the figures' own font */
+.k-hh-h{min-height:32px;margin-top:6px;border-top:1px solid var(--hair);padding-top:6px;padding-bottom:2px;align-items:baseline}
 .k-hh-h:first-child{margin-top:0;border-top:0}
 .k-hh-hs{display:flex;align-items:baseline;gap:4px;min-width:0}
-.k-hh-hn{flex:none;width:var(--k-hh-w);min-width:0;font-size:11px;font-weight:800;letter-spacing:.09em;text-transform:uppercase;white-space:nowrap;color:var(--tx3)}
+.k-hh-hn{flex:none;width:var(--k-hh-w);min-width:0;white-space:nowrap}
 .k-hh-hs > b,.k-hh-hf{flex:1;min-width:0}
 .k-hh-hf{display:flex;align-items:baseline;justify-content:center;gap:3px;white-space:nowrap}
-.k-hh-hf b{font-size:17px;font-weight:600;line-height:1;color:var(--num2)}
-.k-hh-hf b.lead{font-weight:700;color:var(--tx)}
-/* a line's projected subtotal before kick-off, and the projections still to come after the points so far (live) */
-.k-hh-hf b.pj{font-size:15px;font-weight:500;color:var(--tx3)} .k-hh-hf b.pj.lead{font-weight:600;color:var(--num2)}
-.k-hh-hf em{font:500 13px/1 var(--f-num);font-style:normal;color:var(--tx3)}
-.k-hh-v{font-size:11px;font-weight:700;text-align:center;color:var(--tx3)}
+.k-hh-hf b{line-height:1.25}
+.k-hh-hf b.lead{color:var(--tx)}
+.k-hh-hf b.pj,.k-hh-hf b.pj.lead{color:var(--tx2)}
+.k-hh-v{font:600 17px/1.25 var(--f-num);text-align:center;color:var(--tx4)}
 
 /* ---------- narrow phones ---------- */
 @media (max-width:374px){
@@ -284,15 +314,10 @@ div.k-mh-t{cursor:pointer}
   .k-hh-hn{letter-spacing:.05em}
   .k-mr{padding:12px 10px}
   .k-mr.cp{padding:7px 10px}
-  .k-mr-s b{font-size:25px}
-  .k-mr-s b.pj{font-size:19px}
-  .k-mr.cp .k-mr-s b{font-size:21px}
-  .k-mr.cp .k-mr-s b.pj{font-size:18px}
+  .k-mr-g,.k-mr.cp .k-mr-g{column-gap:6px}
   .k-mh{padding-left:12px;padding-right:12px}
-  .k-mh-s b{font-size:40px}
-  .k-mh-s b.pj{font-size:27px}
   .k-pp{padding-left:10px;padding-right:10px;gap:6px}
-  .k-pp-m{grid-template-columns:34px 34px;gap:2px}
+  .k-pp-m{gap:6px}
   .k-fc.sm i{width:18px}
   .k-seg button{padding:0 11px}
 }

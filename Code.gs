@@ -1,6 +1,6 @@
 /*******************************************************
  * EL MATADOR TIRE — FPL Draft League 45380 · 2026/27
- * Google Sheet + Apps Script · v3.35 (the live refresh plans its day; the show's claims checked) · v3.34 (live scores every minute) · v3.33 (FPL parity data: ICT and the points breakdown, trades, past seasons, app opens) · v3.32 (the feed posts checked: complete, counted, true to the facts, no number jokes) · v3.31 (the Player of the Month month written as text) · v3.30 (the Player of the Month card fills itself) · v3.29 (the feed writer's daily floor) · v3.28 (the Gameweek Show in dry British commentary) · v3.27 (the voicing cap counts per script version) · v3.26 (the Gameweek Show on ElevenLabs v4 Turbo, with audio tags for emotion) · v3.25 (ElevenLabs credits guarded: balance, per-gameweek cap, no retries while out) · v3.24 (the Gameweek Show: only current takes, captions in sync) · v3.23 (the research gets its room and says when it ran out) · v3.22 (the Clubs tab mirrors FPL's difficulty ratings) · v3.21 (per-fixture BPS: provisional bonus in a double gameweek) · v3.20 (the writers and the Claude 5.5 models: no more cut-off replies) · v3.19 (waiver times and order in the sheet) · v3.18 (errors reported by phones) · v3.17 (?health=1 data: the last refresh, the live window) · v3.16 (self-update from the tested release branch) · v3.15 (facts without phones: the Facts bot) · v3.14 (articles publish themselves; live rewrites) · v3.13 (articles write themselves; model chains) · v3.12 (the show writes itself; Code.gs updates itself) · v3.11 (the Gameweek Show: voice clips from ElevenLabs) · v3.10 (the rumour mill; fewer, better AI posts) · v3.9 (the AI writer) · v3.8 (social: quotes, reactions, votes)
+ * Google Sheet + Apps Script · v3.36 (the Feed's writers retired) · v3.35 (the live refresh plans its day; the show's claims checked) · v3.34 (live scores every minute) · v3.33 (FPL parity data: ICT and the points breakdown, trades, past seasons, app opens) · v3.32 (the feed posts checked: complete, counted, true to the facts, no number jokes) · v3.31 (the Player of the Month month written as text) · v3.30 (the Player of the Month card fills itself) · v3.29 (the feed writer's daily floor) · v3.28 (the Gameweek Show in dry British commentary) · v3.27 (the voicing cap counts per script version) · v3.26 (the Gameweek Show on ElevenLabs v4 Turbo, with audio tags for emotion) · v3.25 (ElevenLabs credits guarded: balance, per-gameweek cap, no retries while out) · v3.24 (the Gameweek Show: only current takes, captions in sync) · v3.23 (the research gets its room and says when it ran out) · v3.22 (the Clubs tab mirrors FPL's difficulty ratings) · v3.21 (per-fixture BPS: provisional bonus in a double gameweek) · v3.20 (the writers and the Claude 5.5 models: no more cut-off replies) · v3.19 (waiver times and order in the sheet) · v3.18 (errors reported by phones) · v3.17 (?health=1 data: the last refresh, the live window) · v3.16 (self-update from the tested release branch) · v3.15 (facts without phones: the Facts bot) · v3.14 (articles publish themselves; live rewrites) · v3.13 (articles write themselves; model chains) · v3.12 (the show writes itself; Code.gs updates itself) · v3.11 (the Gameweek Show: voice clips from ElevenLabs) · v3.10 (the rumour mill; fewer, better AI posts) · v3.9 (the AI writer) · v3.8 (social: quotes, reactions, votes)
  *
  * SETUP (one time):
  *   1. Extensions → Apps Script → paste into Code.gs
@@ -9,6 +9,29 @@
  *   4. Deploy → New deployment → Web app · Execute as Me · Anyone → paste the URL into Specials as Setting `API URL`
  *
  * CHANGELOG
+ * v3.36 · 5 Dec 2026
+ *   The Feed's writers retire with the Feed (Parker, 5 Dec 2026: cut the Feed entirely, the AI voice posts, the polls and
+ *   reactions, the rumours and the press room; the Gameweek Show, the recaps and the previews stay). Nothing the app
+ *   still shows is written differently.
+ *   1. aiTick runs four parts: the show writer, the show, the articles and the self-update, each in its own try/catch as
+ *      before (an error is logged, none is thrown now). The AI writer (aiWriterTick: quote reactions, full time, the
+ *      build-up, rumour retellings and the v3.29 daily floor) is gone with its prompt, its post checks (v3.32), its
+ *      memory and its state, so aiTick makes no per-post Claude call and writes no Posts row. On a day with every one
+ *      of them due (tests/codegs/v336.js, a whole day of aiTick on a virtual clock), v3.35 made 6 Haiku calls and 583
+ *      tab reads in its 96 writer runs (Posts, Standings, H2H Fixtures, Matchweeks and Social, 6 a run); v3.36 makes
+ *      none. At the v3.35 harness's cost of a tab read (liveTick's two-tab read took 2 s on GW14's Saturday) that is
+ *      about 6 s of every aiTick, some 10 trigger minutes on a quiet day; on GW14's Saturday, when the writer only read
+ *      (5 tabs a run), about 7 of aiTick's 16.6 minutes by 19:54. The run ledger's own aiTick average falls with it, so
+ *      the live refresh's plan (v3.35) has that much more room.
+ *   2. The social action (reactions, poll votes, press-room quotes, the rumour mill) writes nothing: a phone still on
+ *      the old app is answered { ok: false, error: 'closed' }, which it shows as "That closed at the deadline.". The
+ *      Social tab keeps what was said: the show writer still reads a week's quotes from it (aiQuotes), and the Posts tab
+ *      keeps its 'note' rows, which the show writer still reads.
+ *   3. The menu loses "Run the AI writer now"; "Install AI writer (every 15 min)" is "Install the writers (every 15
+ *      min)" (installAiTrigger, aiTick as before). EMT_AI_PAUSED = yes now pauses the articles, as it already did.
+ *   4. ?health=1 ai is { on, feed: false }: the key and the pause; no count, last run or floor (the status page drops
+ *      the feed writer's card when feed is false).
+ *   No new setup, no new permission, no Script Property to set (EMT_AI_STATE is no longer read).
  * v3.35 · 5 Dec 2026
  *   The live refresh plans its day, and the Gameweek Show's claims are checked (Parker, 5 Dec 2026: GW14's Saturday used
  *   75.4 of the 90 trigger minutes by 19:54 UTC, so Brentford v Man City, the last game, got the 30-minute fallback;
@@ -622,8 +645,7 @@ function onOpen() {
   SpreadsheetApp.getUi().createMenu('⚽ FPL Draft')
     .addItem('Refresh now', 'refreshAll')
     .addItem('Install live refresh (every 10 min)', 'installLiveTrigger')
-    .addItem('Install AI writer (every 15 min)', 'installAiTrigger')
-    .addItem('Run the AI writer now', 'aiWriterTick')
+    .addItem('Install the writers (every 15 min)', 'installAiTrigger')   // v3.36: the show writer, the show, the articles, the self-update
     .addItem('Render the Gameweek Show now', 'renderShowNow')
     .addItem('Update Code.gs from GitHub now', 'selfUpdateNow')   // v3.12
     .addItem('Articles: status', 'articlesStatus')                // v3.13
@@ -2508,10 +2530,10 @@ function emtHandle(req) {
     return { ok: true };
   }
 
-  if (action === 'social') {
-    if (!emtVerify(team, req.token)) return { ok: false, error: 'auth' };
-    return emtSocial(team, req);
-  }
+  /* v3.36: the Feed is cut (Parker, 5 Dec 2026), so nothing writes the social log any more: a reaction, a poll vote, a
+   * quote or a rumour from a phone still running the old app is answered 'closed' (its own words: "That closed at the
+   * deadline.") and nothing is written, read or checked */
+  if (action === 'social') return { ok: false, error: 'closed' };
 
   if (action === 'clienterror') return emtClientError(req);   // v3.18: a phone reports a script error (no login: nothing personal in it)
   if (action === 'past') return emtPast(req);                 // v3.33: a player's earlier seasons (no login: public FPL data)
@@ -2534,18 +2556,8 @@ function emtHandle(req) {
   return { ok: false, error: 'unknown action' };
 }
 
-/* ---------- v3.8 · the social log: quotes, reactions, poll votes ---------- */
-var EMT_SOCIAL_HEAD = ['When (UTC)', 'Team', 'Kind', 'Target', 'Value', 'Extra'];
-var EMT_REACTIONS = ['fire', 'laugh', 'clown', 'eyes', 'bin'];
-var EMT_SOCIAL_RATE = 40;              // writes per manager per minute
-
-function emtSocialSheet() {
-  var ss = SpreadsheetApp.getActive();
-  var sh = ss.getSheetByName('Social');
-  if (!sh) { sh = ss.insertSheet('Social'); sh.getRange(1, 1, 1, EMT_SOCIAL_HEAD.length).setValues([EMT_SOCIAL_HEAD]); sh.setFrozenRows(1); }
-  else if (sh.getLastRow() < 1) sh.getRange(1, 1, 1, EMT_SOCIAL_HEAD.length).setValues([EMT_SOCIAL_HEAD]);
-  return sh;
-}
+/* ---------- v3.8 · the social log (quotes, reactions, poll votes, the rumour mill): written by the Feed until v3.36.
+ * The Social tab keeps what was said; the show writer still reads a week's quotes from it (aiQuotes). ---------- */
 /* nothing a manager sends can become a formula */
 function emtCell(v) { v = String(v == null ? '' : v); return /^[=+\-@]/.test(v) ? "'" + v : v; }
 function emtClean(t, max) { return String(t || '').replace(/[<>]/g, '').replace(/\s+/g, ' ').trim().slice(0, max); }
@@ -2557,86 +2569,6 @@ function emtDeadlineMs(gw) {
   for (var i = 1; i < v.length; i++) if (Number(v[i][0]) === gw) { var t = Date.parse(String(v[i][1]).replace(/^'/, '')); return isNaN(t) ? 0 : t; }
   return 0;
 }
-var EMT_RESERVED_KINDS = ['delete', 'remove', 'admin', 'auth', 'claim', 'reset', 'note', 'ai'];
-var EMT_RUMOURS_PER_DAY = 3;
-function emtSocial(team, req) {
-  var kind = String(req.kind || ''), target = emtClean(req.target, 160), value = emtClean(req.value, 40);
-  if (!/^[a-z]{3,12}$/.test(kind) || EMT_RESERVED_KINDS.indexOf(kind) > -1) return { ok: false, error: 'badkind' };
-  if (!target) return { ok: false, error: 'badtarget' };
-  if ((kind === 'rumour' || kind === 'pass') && !/^r:[a-z0-9]{4,20}$/.test(target)) return { ok: false, error: 'badtarget' };
-  var cache = CacheService.getScriptCache(), rk = 'EMT_RL_' + team, n = Number(cache.get(rk) || 0);
-  if (n >= EMT_SOCIAL_RATE) return { ok: false, error: 'slow' };
-  cache.put(rk, String(n + 1), 60);
-  var extra = '';
-  var gwm = /^(?:q|qr|poll):(\d+)/.exec(target), gw = gwm ? Number(gwm[1]) : 0;
-  if (kind === 'quote' || kind === 'vote') {
-    if (!gw) return { ok: false, error: 'badtarget' };
-    var dl = emtDeadlineMs(gw);
-    if (dl && Date.now() > dl) return { ok: false, error: 'closed' };
-  }
-  if (kind === 'react') {
-    if (EMT_REACTIONS.indexOf(value) < 0) return { ok: false, error: 'badvalue' };
-    extra = (String(req.extra) === '0' || String(req.extra) === 'off') ? 'off' : 'on';   // words, not 1/0: a mixed number/text column reads back empty
-  } else if (kind === 'vote') {
-    if (['h', 'd', 'a'].indexOf(value) < 0) return { ok: false, error: 'badvalue' };
-  } else if (kind === 'rumour' || kind === 'pass') {
-    var rx;
-    try { rx = JSON.parse(String(req.extra || '{}')) || {}; } catch (e) { return { ok: false, error: 'badextra' }; }
-    if (kind === 'rumour') {
-      var rt = emtClean(rx.text, 160);
-      if (!rt) return { ok: false, error: 'empty' };
-      value = '';
-      extra = JSON.stringify({ text: rt, about: emtClean(rx.about, 60), anon: rx.anon !== false });
-    } else {
-      if (['confirm', 'deny', 'twist'].indexOf(value) < 0) return { ok: false, error: 'badvalue' };
-      var pt = emtClean(rx.text, 140);
-      if (value === 'twist' && !pt) return { ok: false, error: 'empty' };
-      extra = JSON.stringify({ text: value === 'twist' ? pt : '' });
-    }
-  } else if (kind !== 'quote') {
-    /* a kind this version doesn't know yet: kept as plain cleaned text */
-    extra = emtClean(req.extra, 300);
-  } else {
-    var q;
-    try { q = JSON.parse(String(req.extra || '{}')); } catch (e) { return { ok: false, error: 'badextra' }; }
-    var line = emtClean(q.line, 140);
-    if (!line) return { ok: false, error: 'empty' };
-    var claim = q.claim && typeof q.claim === 'object' ? q.claim : null;
-    if (claim) { var c = {}; Object.keys(claim).slice(0, 8).forEach(function (k) { c[emtClean(k, 12)] = typeof claim[k] === 'number' ? claim[k] : emtClean(claim[k], 60); }); claim = c; }
-    var pr = Number(q.p); pr = isFinite(pr) ? Math.max(0, Math.min(1, Math.round(pr * 1000) / 1000)) : null;
-    extra = JSON.stringify({ line: line, claim: claim, p: pr, src: q.src === 'own' ? 'own' : 'pick' });
-  }
-  var lock = LockService.getScriptLock();
-  lock.waitLock(10000);
-  try {
-    var sh = emtSocialSheet();
-    if (kind === 'quote' || kind === 'rumour' || kind === 'pass') {
-      var last = sh.getLastRow(), rows = last > 1 ? sh.getRange(2, 1, last - 1, 4).getValues() : [];
-      var tm = function (r) { return String(r[1]); }, kd = function (r) { return String(r[2]); }, tg = function (r) { return String(r[3]).replace(/^'/, ''); };
-      if (kind === 'quote') {           // one quote per manager per target: the first one stands
-        for (var i = 0; i < rows.length; i++) if (tm(rows[i]) === team && kd(rows[i]) === 'quote' && tg(rows[i]) === target) return { ok: false, error: 'already' };
-      } else if (kind === 'rumour') {   // three a day, and an id can only be used once
-        var today = new Date().toISOString().slice(0, 10), mine = 0;
-        for (var j = 0; j < rows.length; j++) {
-          if (kd(rows[j]) !== 'rumour') continue;
-          if (tg(rows[j]) === target) return { ok: false, error: 'already' };
-          if (tm(rows[j]) === team && String(rows[j][0]).replace(/^'/, '').slice(0, 10) === today) mine++;
-        }
-        if (mine >= EMT_RUMOURS_PER_DAY) return { ok: false, error: 'toomany' };
-      } else {                          // pass: the rumour exists, it isn't yours, and you only pass it once
-        var by = null;
-        for (var k = 0; k < rows.length; k++) if (kd(rows[k]) === 'rumour' && tg(rows[k]) === target) { by = tm(rows[k]); break; }
-        if (!by) return { ok: false, error: 'norumour' };
-        if (by === team) return { ok: false, error: 'yours' };
-        for (var m = 0; m < rows.length; m++) if (kd(rows[m]) === 'pass' && tm(rows[m]) === team && tg(rows[m]) === target) return { ok: false, error: 'already' };
-      }
-    }
-    var at = new Date().toISOString();
-    sh.appendRow(["'" + at, emtCell(team), kind, emtCell(target), emtCell(value), emtCell(extra)]);
-    return { ok: true, at: at };
-  } finally { lock.releaseLock(); }
-}
-
 function doPost(e) {
   try {
     var body = (e && e.postData && e.postData.contents) || '';
@@ -2668,36 +2600,16 @@ function adminResetPin(team) {
 }
 
 /* =====================================================================================================
- * v3.9 · THE AI WRITER — Claude writes posts for the Feed when something happens, and remembers.
- *   Off until you add an Anthropic API key (Project Settings → Script Properties → ANTHROPIC_API_KEY),
- *   then run installAiTrigger() once (or the menu item). Every 15 minutes aiTick() looks for:
- *     · new press-conference quotes worth a reaction       → one post for the lot (v3.10)
- *     · a gameweek that has just finished                  → two posts: the booth and the terrace
- *     · the build-up (the last 30 hours before a deadline) → one post per gameweek, voices take turns
- *     · a rumour passed on with a twist (the rumour mill)  → one retelling
- *     · v3.29: the daily floor: a day with fewer than 2 voice posts by 14:00 Chicago gets them from the data that
- *       changes daily, each voice in its lane (aiFloorTick, aiFloorEvents), nothing repeated from the last 7 days
- *   Each post goes into the Posts tab, which the app shows in the Feed and which is the writer's memory:
- *   the next prompt includes earlier posts and quotes about the same clubs, plus any 'note' rows (running jokes,
- *   storylines), so the voices can call back. Guardrails: every number in a post must appear in the facts or the
- *   memory it was given, otherwise the post is dropped. At most 2 posts a run and 6 a day: fewer, better posts.
- *   Optional Script Properties: EMT_AI_MODEL (tried first; v3.13: then claude-haiku-5-5, then claude-haiku-4-5),
- *   EMT_AI_PAUSED = yes to pause.
- *   v3.13: the voices keep their mannerisms but aim the jokes at the league (EMT_TONE_LINES, THE READERS, below).
+ * THE WRITERS' SHARED PIECES. v3.9 to v3.35 wrote the Feed's voice posts here (the AI writer: quote reactions, full
+ * time, the build-up, the rumour mill and, from v3.29, the daily floor, into the Posts tab). v3.36 retired it with
+ * the Feed (Parker, 5 Dec 2026). What stays: the house tone (EMT_TONE_LINES), the key and the pause (EMT_AI_PAUSED
+ * now pauses the articles), installAiTrigger (aiTick carries the show writer, the show, the articles and the
+ * self-update), emtRows, aiTs, aiQuotes (the show writer reads a week's quotes) and the model parameters. The Posts
+ * tab stays as it is: the show writer still reads its 'note' rows (running jokes, storylines).
  * ===================================================================================================== */
-var EMT_AI_HEAD = ['When (UTC)', 'Id', 'Voice', 'Kind', 'Event', 'Teams', 'Players', 'Text', 'Facts', 'Media'];
-var EMT_AI_MODEL_DEFAULT = 'claude-haiku-5-5';
-var EMT_AI_MODELS = [EMT_AI_MODEL_DEFAULT, 'claude-haiku-4-5'];   // v3.13: the chain after EMT_AI_MODEL (emtModelChain)
-var EMT_AI_PER_RUN = 2, EMT_AI_PER_DAY = 6;   // v3.10: quality over quantity
-var EMT_AI_FLOOR = 2, EMT_AI_FLOOR_HOUR = 14, EMT_AI_FLOOR_DAYS = 7;   // v3.29: the daily floor: by 14:00 Chicago a quiet day has 2 voice posts, nothing repeated from the last 7 days
-var EMT_AI_FLOOR_LANES = ['archizio', 'clark', 'malcolm'];           // v3.29: each voice in its own lane, the first lane turning by day
-var EMT_AI_FLOOR_ASK = 'This is a quiet day between gameweeks and the Feed has had nothing from the voices today, so find one thing in FACTS that is real, specific and new, and write one post about it as ' +
-  'VOICE only, in that voice\'s lane. Hard rules: nothing MEMORY already said in its posts of the last 7 days (a different number on the same point is still the same point); every number from FACTS; ' +
-  'no invented quotes. If nothing in FACTS is worth a post today, answer {"posts":[]}: a quiet day stays quiet rather than padded.';
-var EMT_AI_VOICES = ['archizio', 'clark', 'malcolm'];
 /* v3.13 · the house tone (Parker, 8 Oct 2026; it replaces "jokes minimal and dry" and "no swearing"). One block, THE
- * READERS, joined into every writer's system prompt: the AI writer, the show writer, the article writer and both
- * punch-up prompts (EMT_PUNCH_*). Funny means clever: each joke is built on a real fact of the week. The hard limits
+ * READERS, joined into every writer's system prompt: the show writer, the article writer and both punch-up prompts
+ * (EMT_PUNCH_*); the Feed's AI writer had it too until v3.36. Funny means clever: each joke is built on a real fact of the week. The hard limits
  * (nothing about anyone's real life, no slurs, no identity insults, nothing sexual) hold whatever else a prompt says. */
 var EMT_TONE_LINES = [
   'THE READERS. Eight lads in their early twenties who live on football Twitter and in the group chat. Write for them, not for a Sunday paper.',
@@ -2722,32 +2634,12 @@ var EMT_TONE_LINES = [
   '',
   '  Everything about football and this fantasy league is fair game.'
 ];
-var EMT_AI_SYSTEM = [
-  'You write short posts for the Feed of Matchweek, the app of El Matador Tire: a private FPL Draft (fantasy Premier League) league of eight friends. Head to head each gameweek: 3 points a win, 1 a draw.',
-  'Three fictional voices write the posts. They are not real people:',
-  '- archizio: Archizio Poblano, the insider. Every post opens with a caps tag such as EXCLUSIVE. / UNDERSTAND. / HERE WE GO. / DEAL DONE. Clipped transfer-insider style. His comedy is world-exclusive gravity for trivial fantasy news, told in insider jargon. Breaks news and frames beefs between managers.',
-  '- clark: Clark Moldridge of The Terrace, a fan channel. The meltdown: furious, theatrical, calls for sackings, keeps receipts. The comedy is an overreaction to one real, specific decision. His posts are video thumbnails, so also give "thumb": {"t1": big caps line, max 18 characters, "t2": second caps line, max 22, "lo": caps strap, max 22}.',
-  '- malcolm: Malcolm Tyre in the booth, a broadcaster. Commentary-box calm with a knife in it: grave delivery and a deadpan undercut at the end.',
-  'Rules:',
-  '1. Every number you write must appear in FACTS or MEMORY. Never invent a stat, score, odds, record or date.',
-  '2. Only quote managers, word for word, from FACTS or MEMORY. Never invent quotes. Never quote or name real journalists, pundits or YouTubers. Real footballers only as players in someone\'s team.',
-  '3. Banter is about this fantasy league only: picks, benchings, results, quotes, form, the table. THE READERS below sets what is funny and the hard limits.',
-  '4. At most 240 characters per post. British spelling. No emoji, no hashtags, no em dashes.',
-  '5. Call managers by the first name or team name given in FACTS. Describe a club\'s place in the table only as FACTS shows it (pos 1 is top); never guess who leads.',
-  '6. If MEMORY has a related earlier post, quote or note, call back to it (a receipt, a running joke) without repeating it. Never repeat an angle MEMORY already used.',
-  '7. Each post takes a different angle. Answer with JSON only: {"posts":[{"voice":"...","text":"...","teams":["exact team names"],"thumb":{...}}]}',
-  '8. Fewer, better posts. The app already posts the plain facts (results, the table, deals), so only write what a sharp friend in the group chat would: a storyline, a receipt, a callback, a joke that lands. If nothing is worth it, return {"posts":[]}. Never pad.',
-  '9. Rumours come from the rumour mill: managers make them up or pass them on. Always present one as a rumour (hearing, apparently, word is), never as fact, and never say who started or passed it unless FACTS names them.',
-  '10. Numbers are facts, never jokes: no joke built on a model percentage, odds, a score or a margin, and never a bet, a stake or a sum of money. A count you write ("five free agents") must match the list that follows it. Say about a head-to-head only what FACTS says: who leads it and by how much. Every post ends as a complete sentence.',
-  ''
-].concat(EMT_TONE_LINES).join('\n');
-
 function emtAiKey() { return emtProps().getProperty('ANTHROPIC_API_KEY') || ''; }
 function emtAiOn() { return !!emtAiKey() && emtProps().getProperty('EMT_AI_PAUSED') !== 'yes'; }
 function installAiTrigger() {
   ScriptApp.getProjectTriggers().forEach(function (t) { if (t.getHandlerFunction() === 'aiTick') ScriptApp.deleteTrigger(t); });
   ScriptApp.newTrigger('aiTick').timeBased().everyMinutes(15).create();
-  Logger.log(emtAiKey() ? 'AI writer on: aiTick every 15 minutes.' : 'Trigger installed, but add ANTHROPIC_API_KEY in Script Properties before it writes anything.');
+  Logger.log(emtAiKey() ? 'The writers are on: aiTick every 15 minutes.' : 'Trigger installed, but add ANTHROPIC_API_KEY in Script Properties before it writes anything.');
   Logger.log(emtShowKey() ? 'Gameweek Show on: same trigger.' : 'Gameweek Show off until ELEVENLABS_API_KEY is set in Script Properties.');   // v3.11
   Logger.log('The show writer and the hourly Code.gs self-update ride the same trigger.');   // v3.12
 }
@@ -2761,42 +2653,9 @@ function emtRows(name) {
   var v = sh.getDataRange().getValues(), h = v[0].map(String);
   return v.slice(1).map(function (r) { var o = {}; h.forEach(function (k, i) { var x = r[i]; o[k] = x instanceof Date ? x.toISOString() : (x === null || x === undefined ? '' : x); }); return o; });
 }
-function emtPostsSheet() {
-  var ss = SpreadsheetApp.getActive(), sh = ss.getSheetByName('Posts');
-  if (!sh) { sh = ss.insertSheet('Posts'); sh.getRange(1, 1, 1, EMT_AI_HEAD.length).setValues([EMT_AI_HEAD]); sh.setFrozenRows(1); }
-  return sh;
-}
-function aiState() { try { return JSON.parse(emtProps().getProperty('EMT_AI_STATE') || '{}'); } catch (e) { return {}; } }
-function aiSaveState(s) { emtProps().setProperty('EMT_AI_STATE', JSON.stringify(s)); }
 var aiTs = function (v) { var t = Date.parse(String(v || '').replace(/^'/, '')); return isNaN(t) ? 0 : t; };
 
-/* ---------- the league, as facts ---------- */
-function aiLeague() {
-  var st = emtRows('Standings'), fx = emtRows('H2H Fixtures'), mw = emtRows('Matchweeks');
-  var mgr = {}; st.forEach(function (s) { mgr[s.Team] = String(s.Manager || ''); });
-  var first = function (t) { return String(mgr[t] || t).split(' ')[0]; };
-  var table = st.slice().sort(function (a, b) { return Number(b['League Pts']) - Number(a['League Pts']) || Number(b['Pts For']) - Number(a['Pts For']); })
-    .map(function (s, i) { return { pos: i + 1, team: s.Team, manager: first(s.Team), w: Number(s.W), d: Number(s.D), l: Number(s.L), pts: Number(s['League Pts']), pf: Number(s['Pts For']), pa: Number(s['Pts Against']) }; });
-  var done = mw.filter(function (w) { return String(w.Finished).toUpperCase() === 'TRUE'; }).map(function (w) { return Number(w.GW); });
-  var lastDone = done.length ? Math.max.apply(null, done) : 0;
-  var form = {}; table.forEach(function (t) { form[t.team] = []; });
-  fx.filter(function (f) { return String(f.Finished).toUpperCase() === 'TRUE'; }).sort(function (a, b) { return Number(a.GW) - Number(b.GW); }).forEach(function (f) {
-    var h = Number(f['Home pts']), a = Number(f['Away pts']);
-    if (form[f.Home]) form[f.Home].push(h > a ? 'W' : h < a ? 'L' : 'D');
-    if (form[f.Away]) form[f.Away].push(a > h ? 'W' : a < h ? 'L' : 'D');
-  });
-  table.forEach(function (t) { t.last3 = (form[t.team] || []).slice(-3).join(''); });
-  return { table: table, fx: fx, mw: mw, lastDone: lastDone, first: first };
-}
-function aiResults(L, gw) {
-  return L.fx.filter(function (f) { return Number(f.GW) === gw && String(f.Finished).toUpperCase() === 'TRUE'; })
-    .map(function (f) { return { home: f.Home, away: f.Away, score: Number(f['Home pts']) + '-' + Number(f['Away pts']) }; });
-}
-function aiStars(gw, n, started) {
-  return emtRows('GW Log').filter(function (r) { return Number(r.GW) === gw && String(r.Started) === started; })
-    .sort(function (a, b) { return Number(b['GW pts']) - Number(a['GW pts']); }).slice(0, n)
-    .map(function (r) { return { player: r.Player, team: r.Team, pts: Number(r['GW pts']) }; });
-}
+/* the press room's quotes (the Social tab, kept since the Feed went in v3.36): the show writer's quotes of the week */
 function aiQuotes(teams, sinceGw) {
   return emtRows('Social').filter(function (r) { return r.Kind === 'quote' && (!teams || teams.indexOf(r.Team) > -1); }).map(function (r) {
     var x = {}; try { x = JSON.parse(r.Extra || '{}'); } catch (e) { }
@@ -2805,212 +2664,12 @@ function aiQuotes(teams, sinceGw) {
   }).filter(function (q) { return q.said && (!sinceGw || q.gw >= sinceGw); });
 }
 
-/* ---------- what happened since last time ---------- */
-/* the latest deadline that has passed (ms), or 0 */
-function aiPrevDeadline(L, now) {
-  var best = 0;
-  L.mw.forEach(function (w) { var t = aiTs(w['Deadline (UTC)']); if (t && t <= now && t > best) best = t; });
-  return best;
-}
-function aiEvents(S) {
-  var L = aiLeague(), out = [], now = Date.now(), soc = emtRows('Social');
-  var parse = function (r) { try { return JSON.parse(r.Extra || '{}') || {}; } catch (e) { return {}; } };
-  /* 1. new quotes worth a reaction, batched into one post: a call, the manager's own words, or an answer to someone */
-  if (S.socialAt === undefined) S.socialAt = aiPrevDeadline(L, now) || now;   /* first run: this gameweek's quotes */
-  var fresh = soc.filter(function (r) { return r.Kind === 'quote' && aiTs(r['When (UTC)']) > S.socialAt; });
-  var worth = fresh.map(function (r) {
-    var x = parse(r), m = /^(q|qr):(\d+)(?::(.+))?$/.exec(String(r.Target)) || [], gw = Number(m[2] || 0);
-    var f = L.fx.filter(function (z) { return Number(z.GW) === gw && (z.Home === r.Team || z.Away === r.Team); })[0];
-    return { at: aiTs(r['When (UTC)']), team: r.Team, manager: L.first(r.Team), said: emtClean(x.line, 140), calling: x.claim || null, own_words: x.src === 'own',
-      model_chance: x.p != null ? Math.round(x.p * 100) + '%' : null, gameweek: gw, answering: m[3] || null, opponent: f ? (f.Home === r.Team ? f.Away : f.Home) : null };
-  }).filter(function (q) { return q.said && (q.calling || q.own_words || q.answering); });
-  if (worth.length) {
-    var qt = []; worth.forEach(function (q) { [q.team, q.opponent, q.answering].forEach(function (t) { if (t && qt.indexOf(t) < 0) qt.push(t); }); });
-    var lastAt = Math.max.apply(null, worth.map(function (q) { return q.at; }));
-    out.push({ type: 'quotes', key: 'q:' + lastAt.toString(36), at: lastAt, last: lastAt, teams: qt, n: 1,
-      ask: worth.length === 1 ? 'One post about this quote. Use clark if the call is bold (the model gave it under 40%) or it is trash talk, otherwise archizio or malcolm.'
-        : 'One post about these quotes, together: pick the best beef or the boldest call and build the post around it. clark for trash talk, archizio for a beef, malcolm for the scene.',
-      desc: worth.length === 1 ? worth[0].manager + ' went on the record before GW' + worth[0].gameweek + '.' : worth.length + ' managers went on the record.',
-      facts: { quotes: worth.map(function (q) { var o = {}; Object.keys(q).forEach(function (k) { if (k !== 'at' && q[k] !== null && q[k] !== false) o[k] = q[k]; }); return o; }), table: L.table },
-      line: 'The quotes, the table' });
-  } else if (fresh.length) {
-    S.socialAt = Math.max.apply(null, fresh.map(function (r) { return aiTs(r['When (UTC)']); }));   /* nothing worth a post; move on */
-  }
-  /* 2. a gameweek just finished */
-  if (S.doneGw === undefined) S.doneGw = L.lastDone;         /* first run: no backfill */
-  if (L.lastDone > S.doneGw) {
-    var g = L.lastDone;
-    out.push({ type: 'ft', key: 'ft:' + g, gw: g, at: now, teams: L.table.map(function (t) { return t.team; }), n: 2,
-      ask: 'Two posts about gameweek ' + g + ' at full time: one malcolm (the story of the week, not a list of scores), one clark (the take everyone will argue about).',
-      desc: 'Gameweek ' + g + ' has finished.',
-      facts: { gameweek: g, results: aiResults(L, g), top_scorers_started: aiStars(g, 4, 'XI'), best_on_benches: aiStars(g, 2, 'BEN'), table_now: L.table, quotes_before_this_gameweek: aiQuotes(null, g) },
-      line: 'H2H Fixtures, GW Log and the table after GW' + g });
-  }
-  /* 3. the build-up: one post per gameweek, in the last 30 hours before the deadline */
-  var next = L.mw.filter(function (w) { return String(w.Finished).toUpperCase() !== 'TRUE'; }).sort(function (a, b) { return Number(a.GW) - Number(b.GW); })[0];
-  if (next) {
-    var dl = aiTs(next['Deadline (UTC)']), gwN = Number(next.GW);
-    if (S.buildGw !== gwN && emtRows('Posts').some(function (r) { return String(r.Id).indexOf('ai:bu:' + gwN + ':') === 0; })) S.buildGw = gwN;   /* v3.9 already wrote it */
-    if (dl > now && dl - now < 30 * 3600e3 && S.buildGw !== gwN) {
-      var pos = {}; L.table.forEach(function (t) { pos[t.team] = t.pos; });
-      var fxs = L.fx.filter(function (z) { return Number(z.GW) === gwN; }).map(function (z) { return { home: z.Home, home_table_pos: pos[z.Home], away: z.Away, away_table_pos: pos[z.Away] }; });
-      var v = EMT_AI_VOICES[gwN % 3];
-      var flags = emtRows('Rosters').filter(function (p) { return (p.Status === 'd' || p.Status === 'i') && String(p['GW XI'] || p['Best XI']) === 'XI'; })
-        .slice(0, 8).map(function (p) { return { player: p.Player, team: p.Team, news: String(p.News || '') }; });
-      out.push({ type: 'build', key: 'bu:' + gwN, gw: gwN, at: now, teams: L.table.map(function (t) { return t.team; }), n: 1,
-        ask: 'One ' + v + ' post for the build-up to gameweek ' + gwN + '. Pick the single best storyline in the facts and memory.',
-        desc: 'Gameweek ' + gwN + ' deadline is coming.',
-        facts: { gameweek: gwN, fixtures: fxs, table: L.table, flagged_starters: flags, quotes_this_gameweek: aiQuotes(null, gwN) },
-        line: 'Fixtures, the table, injury news' });
-    }
-  }
-  /* 4. the rumour mill: a rumour passed on with a twist gets retold (the starter stays anonymous unless they signed it) */
-  if (S.rumourAt === undefined) S.rumourAt = now;            /* first run: no backfill */
-  var R = {};
-  soc.forEach(function (r) {
-    var id = String(r.Target);
-    if (r.Kind === 'rumour' && !R[id]) { var x = parse(r); if (x.text) R[id] = { id: id, by: r.Team, text: emtClean(x.text, 160), about: x.about || null, anon: x.anon !== false, tw: [], c: 0, d: 0, seen: {} }; }
-  });
-  soc.forEach(function (r) {
-    var g2 = R[String(r.Target)]; if (r.Kind !== 'pass' || !g2 || r.Team === g2.by || g2.seen[r.Team]) return;
-    g2.seen[r.Team] = 1;
-    var x = parse(r), at = aiTs(r['When (UTC)']);
-    if (r.Value === 'confirm') g2.c++; else if (r.Value === 'deny') g2.d++;
-    else if (r.Value === 'twist' && x.text) g2.tw.push({ text: emtClean(x.text, 140), at: at });
-  });
-  Object.keys(R).forEach(function (id) {
-    var g3 = R[id], tw = g3.tw.filter(function (t) { return t.at > S.rumourAt; });
-    if (!tw.length) return;
-    var at = Math.max.apply(null, tw.map(function (t) { return t.at; }));
-    var facts = { rumour: { about: g3.about, first_heard: g3.text, versions_since: g3.tw.map(function (t) { return t.text; }), now_hearing: g3.tw[g3.tw.length - 1].text, times_passed_on: g3.tw.length, confirms: g3.c, denies: g3.d }, table: L.table };
-    if (!g3.anon) facts.rumour.started_by = L.first(g3.by);
-    out.push({ type: 'rumour', key: 'rm:' + id.slice(2) + ':' + g3.tw.length, at: at, teams: g3.about ? [g3.about] : [], n: 1,
-      ask: 'One clark post: the rumour mill is a game of telephone. Retell how this rumour changed as it was passed on, from what was first heard to what people are saying now. It is a rumour, not a fact.',
-      desc: 'A rumour is going round El Matador Tire and it just changed again.',
-      facts: facts, line: 'The rumour mill' });
-  });
-  return out;
-}
-
-/* ---------- v3.29: the daily floor (Parker, 8 Oct 2026: "When will it go away and not be the first thing? I thought
- * they were also writing new articles. [Nothing] written since Wednesday.") ----------
- * The writer posts on four triggers (quotes, full time, the build-up, a rumour), so a quiet stretch posts nothing and the
- * last article sits first in the Feed for days. The floor: on a day that has fewer than EMT_AI_FLOOR voice posts by
- * EMT_AI_FLOOR_HOUR Chicago time, the writer looks for something real and new in the data that changes daily, each
- * voice in its own lane (TONE.md): Archizio on the market (waiver claims, free agents, the waiver deadline), Clark on
- * form, the projections, the fixtures and the table, Malcolm on the build-up (a matchup and its history from the
- * booth). One floor run a day, at most EMT_AI_FLOOR posts, the per-run and per-day caps kept, memory the last 7 days
- * of posts so nothing repeats, and a lane with nothing worth saying answers {"posts":[]}. Off while a gameweek is live
- * (the deadline passed and a fixture unfinished: match days stay as they were) and on the first run after the update. */
-/* Chicago's clock without a time zone library: US daylight time runs from the second Sunday of March, 2:00 CST
- * (08:00 UTC), to the first Sunday of November, 2:00 CDT (07:00 UTC). { day: 'YYYY-MM-DD', hour: 0 to 23.99, offset } */
-function emtChicagoOffset(ms) {
-  var y = new Date(ms).getUTCFullYear();
-  var nthSunday = function (month, n) { var first = new Date(Date.UTC(y, month, 1)).getUTCDay(); return Date.UTC(y, month, 1 + ((7 - first) % 7) + (n - 1) * 7); };
-  var start = nthSunday(2, 2) + 8 * 3600e3, end = nthSunday(10, 1) + 7 * 3600e3;
-  return ms >= start && ms < end ? -5 : -6;
-}
-function emtChicago(ms) {
-  var off = emtChicagoOffset(ms), l = new Date(ms + off * 3600e3);
-  return { day: l.toISOString().slice(0, 10), hour: l.getUTCHours() + l.getUTCMinutes() / 60, offset: off };
-}
-/* the voice posts (Kind ai) written on a Chicago day */
-function aiDayPosts(rows, day) { return rows.filter(function (r) { return r.Kind === 'ai' && aiTs(r['When (UTC)']) && emtChicago(aiTs(r['When (UTC)'])).day === day; }).length; }
-/* a gameweek is live: its deadline has passed and an H2H fixture of it is not finished */
-function aiLiveGw(L, now) {
-  return L.mw.some(function (w) {
-    var dl = aiTs(w['Deadline (UTC)']); if (!dl || dl > now || String(w.Finished).toUpperCase() === 'TRUE') return false;
-    return L.fx.some(function (f) { return Number(f.GW) === Number(w.GW) && String(f.Finished).toUpperCase() !== 'TRUE'; });
-  });
-}
-/* the all-time series between two teams from the finished H2H rows: { a_wins, b_wins, draws, last: 'GW5 Home 44-40 Away' } */
-function aiSeries(L, a, b) {
-  var o = { wins: {}, draws: 0, last: '' }; o.wins[a] = 0; o.wins[b] = 0;
-  L.fx.filter(function (f) { return String(f.Finished).toUpperCase() === 'TRUE' && ((f.Home === a && f.Away === b) || (f.Home === b && f.Away === a)); })
-    .sort(function (x, y) { return Number(x.GW) - Number(y.GW); }).forEach(function (f) {
-      var h = Number(f['Home pts']), w = Number(f['Away pts']);
-      if (h > w) o.wins[f.Home]++; else if (w > h) o.wins[f.Away]++; else o.draws++;
-      o.last = 'GW' + Number(f.GW) + ' ' + f.Home + ' ' + h + '-' + w + ' ' + f.Away;
-    });
-  return o;
-}
-/* the next gameweek's fixtures with each side's table position; the series and last meeting when asked */
-function aiNextFixtures(L, gwN, withSeries) {
-  var pos = {}; L.table.forEach(function (t) { pos[t.team] = t.pos; });
-  return L.fx.filter(function (z) { return Number(z.GW) === gwN; }).map(function (z) {
-    var o = { home: z.Home, home_table_pos: pos[z.Home], away: z.Away, away_table_pos: pos[z.Away] };
-    if (withSeries) { var sr = aiSeries(L, z.Home, z.Away); o.series_wins = sr.wins; o.series_draws = sr.draws; if (sr.last) o.last_meeting = sr.last; }
-    return o;
-  });
-}
-/* the three lanes as events, in today's order; each carries only facts from the sheet (every number real) */
-function aiFloorEvents(S, L, now, day) {
-  var next = L.mw.filter(function (w) { return String(w.Finished).toUpperCase() !== 'TRUE'; }).sort(function (a, b) { return Number(a.GW) - Number(b.GW); })[0];
-  if (!next) return [];
-  var gwN = Number(next.GW), dl = aiTs(next['Deadline (UTC)']), wv = aiTs(next['Waivers (UTC)']), prev = aiPrevDeadline(L, now);
-  var hrs = function (t) { return t ? Math.round((t - now) / 3600e3) : null; };
-  var teams = L.table.map(function (t) { return t.team; }), pos = {}; L.table.forEach(function (t) { pos[t.team] = t.pos; });
-  var players = emtRows('Players'), rosters = emtRows('Rosters'), ep = {};
-  players.forEach(function (p) { ep[String(p.Code)] = Number(p['EP next']) || 0; });
-  var lanes = {};
-  /* Archizio: the market */
-  var moves = emtRows('Transactions').filter(function (r) { return aiTs(r['When (UTC)']) > Math.max(prev, now - 7 * 864e5); })
-    .map(function (r) { return { gameweek: Number(r.GW), team: r.Team, manager: L.first(r.Team), in_: r.In, out: r.Out, type: r.Type, result: r.Result, when: String(r['When (UTC)']).slice(0, 10) }; })
-    .map(function (m) { var o = {}; Object.keys(m).forEach(function (k) { o[k === 'in_' ? 'in' : k] = m[k]; }); return o; });
-  var free = players.filter(function (p) { return String(p.Owner).toUpperCase() === 'FREE' && Number(p.Mins) > 0; })
-    .sort(function (a, b) { return Number(b.Form) - Number(a.Form) || Number(b['Season pts']) - Number(a['Season pts']); }).slice(0, 6)
-    .map(function (p) { return { player: p.Player, pos: p.Pos, club: p.Club, season_pts: Number(p['Season pts']), form: Number(p.Form), ep_next: Number(p['EP next']) }; });
-  var order = emtRows('Standings').filter(function (s) { return s['Waiver pick'] !== '' && s['Waiver pick'] != null; })
-    .sort(function (a, b) { return Number(a['Waiver pick']) - Number(b['Waiver pick']); }).map(function (s) { return { pick: Number(s['Waiver pick']), team: s.Team, manager: L.first(s.Team) }; });
-  lanes.archizio = { facts: { gameweek: gwN, waiver_deadline: wv ? new Date(wv).toISOString() : null, hours_to_waivers: hrs(wv), deadline: dl ? new Date(dl).toISOString() : null, hours_to_deadline: hrs(dl),
-      moves_since_last_deadline: moves, best_free_agents: free, waiver_order: order, table: L.table },
-    lane: 'the market: a waiver claim or pickup that stands out, a free agent nobody has moved for, the waiver order, the clock to the waiver deadline', line: 'Transactions, Players, the waiver order' };
-  /* Clark: form, the projections, the fixtures, the table */
-  var proj = {}; rosters.forEach(function (p) { if (String(p['Best XI']) === 'XI') { var t = p.Team; (proj[t] = proj[t] || { xi: 0, top: [] }); proj[t].xi += ep[String(p.Code)] || 0; proj[t].top.push({ player: p.Player, ep_next: ep[String(p.Code)] || 0 }); } });
-  var projected = Object.keys(proj).map(function (t) { var x = proj[t]; x.top.sort(function (a, b) { return b.ep_next - a.ep_next; }); return { team: t, manager: L.first(t), projected_xi_points: Math.round(x.xi * 10) / 10, top_projected: x.top.slice(0, 2) }; })
-    .sort(function (a, b) { return b.projected_xi_points - a.projected_xi_points; });
-  var flags = rosters.filter(function (p) { return (p.Status === 'd' || p.Status === 'i') && String(p['GW XI'] || p['Best XI']) === 'XI'; }).slice(0, 8)
-    .map(function (p) { return { player: p.Player, team: p.Team, news: String(p.News || '') }; });
-  lanes.clark = { facts: { gameweek: gwN, hours_to_deadline: hrs(dl), table_with_form: L.table.map(function (t) { return { pos: t.pos, team: t.team, manager: t.manager, pts: t.pts, pf: t.pf, pa: t.pa, last3: t.last3 }; }),
-      fixtures: aiNextFixtures(L, gwN, false), projected_for_next_gameweek: projected, flagged_starters: flags, results_last_gameweek: aiResults(L, L.lastDone) },
-    lane: 'form, the projections, the fixtures and the table: one real, specific decision or slide to melt down about', line: 'Standings, H2H Fixtures, Rosters, Players' };
-  /* Malcolm: the build-up from the booth */
-  lanes.malcolm = { facts: { gameweek: gwN, deadline: dl ? new Date(dl).toISOString() : null, hours_to_deadline: hrs(dl), fixtures_with_history: aiNextFixtures(L, gwN, true), table: L.table,
-      results_last_gameweek: aiResults(L, L.lastDone), quotes_this_gameweek: aiQuotes(null, gwN) },
-    lane: 'the build-up: one matchup of the coming gameweek and its history, set up calm from the booth with the knife at the end', line: 'H2H Fixtures, the table, the quotes' };
-  var n = EMT_AI_FLOOR_LANES.length, start = Math.floor(now / 864e5) % n, out = [];
-  for (var i = 0; i < n; i++) {   /* every lane, in today's order; the caller stops once it has what it needs */
-    var v = EMT_AI_FLOOR_LANES[(start + i) % n], ln = lanes[v];
-    out.push({ type: 'floor', key: 'fl:' + day + ':' + v, at: now, teams: teams, n: 1, voice: v, days: EMT_AI_FLOOR_DAYS,
-      ask: 'One ' + v + ' post. ' + EMT_AI_FLOOR_ASK.replace('VOICE', v) + ' The lane for ' + v + ': ' + ln.lane + '.',
-      desc: 'A quiet day before gameweek ' + gwN + (dl ? ', ' + hrs(dl) + ' hours to the deadline' : '') + '.', facts: ln.facts, line: ln.line });
-  }
-  return out;
-}
-
-/* ---------- memory: earlier posts and quotes about the same clubs, and the notes ---------- */
-function aiMemory(ev) {
-  var rows = emtRows('Posts'), notes = rows.filter(function (r) { return r.Kind === 'note'; }).slice(-8);
-  var posts = rows.filter(function (r) { return r.Kind === 'ai'; });
-  var rel = posts.filter(function (r) { var t = String(r.Teams || '').split('|'); return ev.teams.some(function (x) { return t.indexOf(x) > -1; }); }).slice(-10);
-  var recent = posts.slice(-4).filter(function (r) { return rel.indexOf(r) < 0; });
-  if (ev.days) {   /* v3.29: a floor post must not repeat anything from the last days, so every post of them is in memory */
-    var since = Date.now() - ev.days * 864e5;
-    rel = posts.filter(function (r) { return aiTs(r['When (UTC)']) > since; }).slice(-24); recent = [];
-  }
-  var lines = [];
-  notes.forEach(function (r) { lines.push('[note] ' + r.Text); });
-  rel.concat(recent).forEach(function (r) { lines.push('[' + String(r['When (UTC)']).slice(0, 10) + ' ' + r.Voice + '] ' + r.Text); });
-  aiQuotes(ev.teams.length <= 3 ? ev.teams : null, 0).slice(-8).forEach(function (q) { lines.push('[quote GW' + q.gw + '] ' + q.team + ': "' + q.said + '"' + (q.calling ? ' (calling ' + JSON.stringify(q.calling) + (q.model ? ', model ' + q.model : '') + ')' : '')); });
-  return lines.join('\n');
-}
-
 /* ---------- v3.20: what each model needs so a reply is never cut off ----------
  * The Claude 5.5 models think before answering unless told otherwise, and the thinking counts against max_tokens.
- * mode 'quick': a synchronous call that must answer inside UrlFetchApp's minute (the feed writer, the show writer and
- * its punch-up): thinking off, the way each model allows. mode 'batch': the articles through the Batches API, where
+ * mode 'quick': a synchronous call that must answer inside UrlFetchApp's minute (the show writer and its punch-up; the
+ * feed writer until v3.36): thinking off, the way each model allows. mode 'batch': the articles through the Batches API, where
  * time does not matter: the model keeps its thinking and max_tokens leaves room for it. Older models get nothing. */
-var EMT_AI_MAX_TOKENS = 2000, EMT_SHOW_MAX_TOKENS = 4000, EMT_ART_RESEARCH_MAX_TOKENS = 32000, EMT_ART_WRITE_MAX_TOKENS = 32000, EMT_ART_PUNCH_MAX_TOKENS = 32000;   /* v3.23: the batch budgets (8,000 and 16,000 in v3.20 ran out before the notes or the JSON, BUGS #28) */
+var EMT_SHOW_MAX_TOKENS = 4000, EMT_ART_RESEARCH_MAX_TOKENS = 32000, EMT_ART_WRITE_MAX_TOKENS = 32000, EMT_ART_PUNCH_MAX_TOKENS = 32000;   /* v3.23: the batch budgets (8,000 and 16,000 in v3.20 ran out before the notes or the JSON, BUGS #28) */
 function emtModelParams(model, mode) {
   var m = String(model || '');
   if (mode !== 'quick' || !/^claude-(sonnet|haiku|opus|fable)-5/.test(m)) return {};
@@ -3021,158 +2680,6 @@ function emtModelParams(model, mode) {
 /* a 400 that names a thinking or effort parameter: the model does not take it; the call is made once more without */
 function emtParamRefused(code, msg) { return code === 400 && /thinking|output_config|effort/i.test(String(msg || '')); }
 
-/* ---------- v3.32: a post is kept only when nothing is wrong with it (P1, Parker, 11 Oct 2026) ---------- */
-var EMT_AI_COUNT_WORDS = { two: 2, three: 3, four: 4, five: 5, six: 6, seven: 7, eight: 8, nine: 9, ten: 10, eleven: 11, twelve: 12 };
-var EMT_AI_COUNT_NOUNS = /^(?:(?:[a-z-]+\s+){0,2}?)(free agents?|players?|names?|managers?|teams?|sides?|moves?|claims?|pickups?|pick-ups?|signings?|picks?|transfers?|keepers?|goalkeepers?|defenders?|midfielders?|forwards?|strikers?|wingers?|options?|starters?|benchings?|absentees?|doubts?|flags?)\b/i;
-var EMT_AI_ODDS_RE = /(?:\d+(?:\.\d+)?\s?%|%\s?\d+|\bper ?cent\b|\bpercent(?:age)?\b|[$£€]\s?\d+(?:[.,]\d+)?|\d+\s?(?:dollars?|quid|pounds?|bucks?)\b|\bodds\b|\bbet(?:s|ting|ted)?\b|\bwager(?:s|ed)?\b|\bstakes?\b|\bbookies?\b|\bbookmakers?\b|\bpunt(?:s|ers?)?\b|\bacc(?:a|umulator)s?\b|\bparlays?\b|\ba fiver\b|\ba tenner\b)/i;
-/* every name in FACTS worth counting or matching: players, teams and managers (and the league's own teams and first names) */
-function aiFactNames(facts) {
-  var names = {}, keys = { player: 1, team: 1, manager: 1, 'in': 1, out: 1, home: 1, away: 1, started_by: 1, name: 1 };
-  var walk = function (v, k) {
-    if (v == null) return;
-    if (Array.isArray(v)) { v.forEach(function (x) { walk(x, k); }); return; }
-    if (typeof v === 'object') { Object.keys(v).forEach(function (kk) { walk(v[kk], kk); }); return; }
-    if (typeof v === 'string' && keys[k] && v.length > 1 && v.length < 40 && !/^\d+$/.test(v)) names[v] = 1;
-  };
-  walk(facts, '');
-  try { aiLeague().table.forEach(function (t) { names[t.team] = 1; if (t.manager) names[t.manager] = 1; }); } catch (e) { }
-  return Object.keys(names).sort(function (a, b) { return b.length - a.length; });
-}
-function aiNameRe(name) { return new RegExp('(?:^|[^A-Za-zÀ-ɏ])' + name.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '(?=$|[^A-Za-zÀ-ɏ])'); }
-/* the distinct names of the list found in a piece of text */
-function aiNamesIn(text, names) {
-  var t = ' ' + String(text || '') + ' ', found = [];
-  names.forEach(function (n) {
-    if (!aiNameRe(n).test(t)) return;
-    if (found.some(function (f) { return f !== n && f.indexOf(n) > -1; })) return;   /* "Parker" inside "Parker Nolan" counts once */
-    found.push(n); t = t.replace(aiNameRe(n), ' ');
-  });
-  return found;
-}
-/* 1. a post ends a sentence: . ! or ?, with a closing quote or bracket allowed after it */
-function aiSentenceOk(text) { return /[.!?…]["'”’)\]]?$/.test(String(text || '').trim()); }
-/* 2. a count word before a plural noun matches the names it introduces; '' when it does, else the problem */
-function aiCountProblem(text, names) {
-  var t = String(text || ''), re = /\b(two|three|four|five|six|seven|eight|nine|ten|eleven|twelve|[2-9]|1[0-2])\s+([a-z-]+(?:\s+[a-z-]+){0,2})/gi, m;
-  var sentences = [], sre = /[^.!?]+[.!?]*/g, sm;
-  while ((sm = sre.exec(t))) sentences.push({ at: sm.index, end: sm.index + sm[0].length });
-  while ((m = re.exec(t))) {
-    var nm = m[2].match(EMT_AI_COUNT_NOUNS); if (!nm) continue;                    /* the noun within three words of the count */
-    var n = EMT_AI_COUNT_WORDS[m[1].toLowerCase()] || Number(m[1]), seg = '', from = m.index + m[0].length - m[2].length + nm.index + nm[0].length;
-    for (var i = 0; i < sentences.length; i++) {
-      if (m.index < sentences[i].at || m.index >= sentences[i].end) continue;
-      seg = t.slice(from, sentences[i].end);                                        /* the rest of this sentence */
-      if (aiNamesIn(seg, names).length < 2 && sentences[i + 1]) seg += ' ' + t.slice(sentences[i + 1].at, sentences[i + 1].end);   /* the list may follow */
-      break;
-    }
-    var listed = aiNamesIn(seg, names);
-    if (listed.length >= 2 && listed.length !== n) return 'says ' + m[1] + ' ' + nm[1] + ' and names ' + listed.length + ' (' + listed.join(', ') + ')';
-  }
-  return '';
-}
-/* 3. a post agrees with the head-to-head it was given: the fixtures in FACTS that carry series_wins */
-function aiSeriesFixtures(facts) {
-  var out = [], walk = function (v) {
-    if (!v || typeof v !== 'object') return;
-    if (Array.isArray(v)) { v.forEach(walk); return; }
-    if (v.series_wins && typeof v.series_wins === 'object' && v.home && v.away) out.push(v);
-    Object.keys(v).forEach(function (k) { walk(v[k]); });
-  };
-  walk(facts); return out;
-}
-function aiSeriesProblem(text, facts) {
-  var fx = aiSeriesFixtures(facts); if (!fx.length) return '';
-  var t = String(text || ''), L = null, first = function (team) { try { L = L || aiLeague(); return L.first(team); } catch (e) { return team; } };
-  for (var i = 0; i < fx.length; i++) {
-    var f = fx[i], a = f.home, b = f.away, wa = Number(f.series_wins[a]) || 0, wb = Number(f.series_wins[b]) || 0, d = Number(f.series_draws) || 0;
-    var sides = [{ team: a, names: [a, first(a)], w: wa, o: wb }, { team: b, names: [b, first(b)], w: wb, o: wa }];
-    var named = sides.filter(function (sd) { return sd.names.some(function (n) { return n && aiNameRe(n).test(' ' + t + ' '); }); });
-    if (!named.length && fx.length > 1) continue;                         /* a post about another fixture */
-    var played = wa + wb + d, label = a + ' ' + wa + '-' + wb + ' ' + b + (d ? ' (' + d + ' drawn)' : '');
-    if (played && /\b(?:first(?: ever)? meeting|never (?:met|played(?: each other)?)|yet to meet|no history)\b/i.test(t)) return 'calls it a first meeting; the series is ' + label;
-    if ((wa || wb) && /\b(?:neither|nobody|no one|no-one|none of them|no side|neither side|neither of them)\b[^.!?]{0,40}\b(?:won|win|beaten|victory|wins)\b/i.test(t)) return 'says nobody has won; the series is ' + label;
-    if ((wa || wb) && /\b(?:winless|yet to (?:win|be won)|without a win(?:ner)?)\b/i.test(t) && !named.length) return 'says nobody has won; the series is ' + label;
-    if (wa !== wb && /\b(?:all square|honours even|level(?: pegging)?|dead level|tied|even stevens|deadlock(?:ed)?)\b[^.!?]{0,40}\b(?:series|head[- ]to[- ]head|h2h|record|meetings|history|between)\b|\b(?:series|head[- ]to[- ]head|h2h|record|history)\b[^.!?]{0,40}\b(?:all square|honours even|level|tied|even|deadlocked)\b/i.test(t)) return 'calls the series level; it is ' + label;
-    for (var k = 0; k < sides.length; k++) {
-      var sd = sides[k];
-      for (var q = 0; q < sd.names.length; q++) {
-        var n = sd.names[q]; if (!n) continue;
-        var esc = n.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
-        if (sd.w <= sd.o && new RegExp(esc + "(?:'s)?\\b[^.!?]{0,30}\\b(?:leads?|ahead|in front|has the edge|edges?|on top|owns?|unbeaten against|never lost to)\\b", 'i').test(t) && (sd.w < sd.o || /\b(?:leads?|ahead|in front|on top)\b/i.test(t))) return 'puts ' + n + ' in front; the series is ' + label;
-        if (sd.w > 0 && new RegExp(esc + "\\b[^.!?]{0,30}\\b(?:never (?:won|beaten)|yet to (?:win|beat)|winless|without a win|hasn't won|has not won|haven't won|have not won)\\b", 'i').test(t)) return 'says ' + n + ' has never won; the series is ' + label;
-      }
-    }
-    var pair, pre = /\b(\d{1,2})-(\d{1,2})\b/g;
-    while ((pair = pre.exec(t))) {
-      var st = t.lastIndexOf('.', pair.index), sent = t.slice(st < 0 ? 0 : st, t.indexOf('.', pair.index) < 0 ? t.length : t.indexOf('.', pair.index) + 1);
-      if (!/\b(?:series|head[- ]to[- ]head|h2h|record|meetings?|all[- ]time|leads?|lead|derby)\b/i.test(sent)) continue;
-      var x = Number(pair[1]), y = Number(pair[2]);
-      if (JSON.stringify(facts).indexOf(pair[0]) > -1) continue;               /* a match score FACTS carry (the last meeting) */
-      if (!((x === wa && y === wb) || (x === wb && y === wa))) return 'gives the series as ' + pair[0] + '; it is ' + label;
-    }
-  }
-  return '';
-}
-/* 4. no number jokes: a percentage, odds, a stake, money or betting language never appears in a post */
-function aiOddsProblem(text) { var m = String(text || '').match(EMT_AI_ODDS_RE); return m ? 'odds, money or a percentage (' + m[0].trim() + ')' : ''; }
-/* the one answer: '' when the post is fine, else why it is dropped */
-function aiPostProblem(text, ev, names) {
-  if (!aiSentenceOk(text)) return 'does not end a sentence';
-  return aiOddsProblem(text) || aiCountProblem(text, names) || aiSeriesProblem(text, ev && ev.facts) || '';
-}
-
-/* v3.32: a dropped post is logged with its reason and counted for ?health=1 ai.last (EMT_AI_DROPS is this run's list) */
-var EMT_AI_DROPS = [];
-function aiDrop(ev, why, text, raw) {
-  EMT_AI_DROPS.push(((ev && ev.voice) || (ev && ev.type) || 'post') + ': ' + why);
-  Logger.log(raw ? 'AI post dropped: ' + JSON.stringify(raw) + ' (' + why + ')' : 'AI post dropped (' + why + '): ' + String(text || '').slice(0, 300));
-}
-
-/* ---------- one call to Claude, checked before anything is kept ---------- */
-function aiWrite(ev) {
-  var mem = aiMemory(ev), facts = JSON.stringify(ev.facts);
-  var user = 'EVENT: ' + ev.desc + '\nWRITE: ' + ev.ask + '\n\nFACTS (the only numbers you may use):\n' + facts + '\n\nMEMORY (earlier posts, quotes and notes):\n' + (mem || '(nothing yet)');
-  /* v3.13: the model chain; a retired model (404, or a 400 about the model) passes to the next one */
-  var models = emtModelsLive(emtModelChain('EMT_AI_MODEL', EMT_AI_MODELS)), code = 0, body = '';
-  for (var mi = 0; mi < models.length; mi++) {
-    var extra = emtModelParams(models[mi], 'quick');                            /* v3.20 */
-    for (var again = 0; again < 2; again++) {
-      var res = UrlFetchApp.fetch('https://api.anthropic.com/v1/messages', {
-        method: 'post', contentType: 'application/json', muteHttpExceptions: true,
-        headers: { 'x-api-key': emtAiKey(), 'anthropic-version': '2023-06-01' },
-        payload: JSON.stringify(Object.assign({ model: models[mi], max_tokens: EMT_AI_MAX_TOKENS, system: EMT_AI_SYSTEM, messages: [{ role: 'user', content: user }] }, extra))
-      });
-      code = res.getResponseCode(); body = res.getContentText();
-      if (code === 200 || again || !Object.keys(extra).length || !emtParamRefused(code, emtApiErr(body).msg)) break;
-      Logger.log('AI writer: ' + models[mi] + ' refused a parameter (' + emtApiErr(body).msg.slice(0, 100) + '); asking again without it.');
-      extra = {};
-    }
-    if (code === 200) break;
-    var er = emtApiErr(body);
-    if (mi === models.length - 1 || !emtModelMissing(code, er.type, er.msg)) break;
-    emtModelNoteGone(models[mi], er.msg);
-  }
-  if (code !== 200) throw new Error('Claude API ' + code + ': ' + String(body).slice(0, 200));
-  var j = JSON.parse(body), txt = ((j.content || []).filter(function (c) { return c.type === 'text'; })[0] || {}).text || '';
-  if (j.stop_reason === 'max_tokens') { aiDrop(ev, 'the reply was cut off by the token budget', txt.slice(-80)); return []; }   /* v3.32: nothing half-written is kept */
-  var m = txt.match(/\{[\s\S]*\}/); if (!m) return [];
-  var out = (JSON.parse(m[0]).posts || []).slice(0, ev.n);
-  var allowed = facts + '\n' + mem, teams = aiLeague().table.map(function (t) { return t.team; }), names = aiFactNames(ev.facts);
-  var numsOk = function (s) { return (String(s).match(/\d+(?:\.\d+)?/g) || []).every(function (n) { return allowed.indexOf(n) > -1; }); };
-  return out.map(function (p) {
-    var voice = String(p.voice || '').toLowerCase(), text = emtClean(p.text, 300).replace(/[—–]/g, ',');
-    if (EMT_AI_VOICES.indexOf(voice) < 0 || text.length < 15 || !numsOk(text) || (ev.voice && voice !== ev.voice)) { aiDrop(ev, 'voice, length or a number not in FACTS', text, p); return null; }   /* v3.29: a lane post is in its voice */
-    var why = aiPostProblem(text, ev, names);                                      /* v3.32 */
-    if (why) { aiDrop(ev, why, text); return null; }
-    var th = null;
-    if (voice === 'clark' && p.thumb && p.thumb.t1) {
-      th = { t1: emtClean(p.thumb.t1, 22).toUpperCase(), t2: emtClean(p.thumb.t2, 26).toUpperCase(), lo: emtClean(p.thumb.lo, 26).toUpperCase() };
-      if (!numsOk(th.t1 + ' ' + th.t2 + ' ' + th.lo) || aiOddsProblem(th.t1 + ' ' + th.t2 + ' ' + th.lo)) th = null;
-    }
-    return { voice: voice, text: text, teams: (p.teams || []).filter(function (t) { return teams.indexOf(t) > -1; }).slice(0, 4), thumb: th };
-  }).filter(Boolean);
-}
-
 /* v3.11: the 15-minute trigger runs the AI writer, then the Gameweek Show. Each runs on its own: the show runs even
  * when the writer is off, and a show failure is logged, never thrown. A writer error is still thrown (after the show
  * has had its turn) so failed runs keep showing up as before. The writer holds the script lock only while it writes;
@@ -3181,9 +2688,12 @@ function aiWrite(ev) {
  * the show (voices it), the self-update (at most hourly). Only an AI writer error is thrown, after all four ran.
  * v3.13: five parts: the articles (articleTick) run after the show and before the self-update, in their own try/catch.
  * v3.35: while a match is in play (emtAiWait) only the self-update runs (counted as aiWait); the rest waits for the
- * next quiet window, unless the live refresh's plan has room for it. */
+ * next quiet window, unless the live refresh's plan has room for it.
+ * v3.36: four parts: the AI writer is gone with the Feed (Parker, 5 Dec 2026), so no voice post, daily floor, quote
+ * reaction or rumour retelling is written and no per-post call is made; the show writer, the show, the articles and
+ * the self-update run as before, each in its own try/catch, and none of their errors is thrown. */
 function aiTick() {
-  var t0 = Date.now(), err = null, wait = '';
+  var t0 = Date.now(), wait = '';
   emtRepoReset();                                                                   /* v3.15: this run's facts memo */
   try { wait = emtAiWait(t0); } catch (e) { wait = ''; Logger.log('aiTick: the in-play check failed (' + ((e && e.message) || e) + '); running as usual'); }
   if (wait) {
@@ -3192,88 +2702,11 @@ function aiTick() {
     emtRunAdd('aiWait', Date.now() - t0);
     return;
   }
-  try { aiWriterTick(); } catch (e) { err = e; Logger.log('AI writer failed: ' + ((e && e.message) || e)); }
   try { showWriterTick(t0); } catch (e) { Logger.log('Show writer failed: ' + ((e && e.message) || e)); }
   try { showTick(t0); } catch (e) { Logger.log('Gameweek Show failed: ' + ((e && e.message) || e)); }
   try { articleTick(t0); } catch (e) { Logger.log('Articles failed: ' + ((e && e.message) || e)); }
   try { selfUpdateTick(t0); } catch (e) { Logger.log('Self-update failed: ' + ((e && e.message) || e)); }
   emtRunAdd('aiTick', Date.now() - t0);                                             /* v3.34: the day's trigger time */
-  if (err) throw err;
-}
-
-function aiWriterTick() {
-  if (!emtAiOn()) return;
-  var lock = LockService.getScriptLock();
-  if (!lock.tryLock(5000)) return;
-  try {
-    var S = aiState(), day = new Date().toISOString().slice(0, 10);
-    if (S.day !== day) { S.day = day; S.count = 0; }
-    EMT_AI_DROPS = [];                                                               /* v3.32 */
-    aiSeedNotes();
-    var evs = aiEvents(S).sort(function (a, b) { return a.at - b.at; }), made = 0, sh = emtPostsSheet(), err = '';
-    for (var i = 0; i < evs.length; i++) {
-      var ev = evs[i];
-      if (made + ev.n > EMT_AI_PER_RUN || S.count + ev.n > EMT_AI_PER_DAY) break;   /* the rest waits for the next run */
-      var posts = [];
-      try { posts = aiWrite(ev); } catch (e) { err = String((e && e.message) || e).slice(0, 200); Logger.log('AI writer: ' + e); break; }   /* try again next run */
-      posts.forEach(function (p, k) {
-        var media = p.thumb ? JSON.stringify({ type: 'thumb', t1: p.thumb.t1, t2: p.thumb.t2, lo: p.thumb.lo, team: p.teams[0] || '' }) : '';
-        sh.appendRow(["'" + new Date().toISOString(), emtCell('ai:' + ev.key + ':' + k), p.voice, 'ai', emtCell(ev.key), emtCell(p.teams.join('|')), '', emtCell(p.text), emtCell(ev.line), emtCell(media)]);
-      });
-      made += posts.length; S.count += posts.length;
-      if (ev.type === 'quotes') S.socialAt = Math.max(S.socialAt || 0, ev.last);
-      if (ev.type === 'ft') S.doneGw = ev.gw;
-      if (ev.type === 'build') S.buildGw = ev.gw;
-      if (ev.type === 'rumour') S.rumourAt = Math.max(S.rumourAt || 0, ev.at);
-    }
-    /* v3.29: the daily floor, after the events: a quiet day gets its two posts (see aiFloorEvents) */
-    var fl = aiFloorTick(S, made, err);
-    made += fl.made; if (fl.error) err = err || fl.error;
-    /* v3.25: the last run, for ?health=1 ai.last: a quiet day (no event due) and a broken writer read differently */
-    S.last = { at: new Date().toISOString(), events: evs.length, kinds: evs.map(function (e) { return e.type; }).join(','), made: made, error: err, floor: fl.why,
-      dropped: EMT_AI_DROPS.length, drops: EMT_AI_DROPS.slice(0, 4) };          /* v3.32: what the checks refused this run */
-    aiSaveState(S);
-  } finally { lock.releaseLock(); }
-}
-/* v3.29: the floor step of a writer run. S is the writer's state, made the posts this run already wrote, err its
- * error. Writes up to EMT_AI_FLOOR posts (less what the day already has), inside the per-run and per-day caps, once a
- * day (S.floor.day), from EMT_AI_FLOOR_HOUR Chicago time, never while a gameweek is live, never on the first run after
- * the update (no backfill, like every other trigger). { made, why, error }; why is kept in ?health=1 ai.last.floor. */
-function aiFloorTick(S, made, err) {
-  var now = Date.now(), C = emtChicago(now), out = { made: 0, why: '', error: '' };
-  if (!S.floor || typeof S.floor !== 'object') { S.floor = { day: C.day, made: 0, why: 'first run' }; out.why = 'first run'; return out; }
-  if (err) { out.why = 'writer error'; return out; }
-  if (S.floor.day === C.day) { out.why = 'done today: ' + S.floor.why; return out; }
-  if (C.hour < EMT_AI_FLOOR_HOUR) { out.why = 'before ' + EMT_AI_FLOOR_HOUR + ':00 Chicago'; return out; }
-  var rows = emtRows('Posts'), have = aiDayPosts(rows, C.day);
-  var need = Math.min(EMT_AI_FLOOR - have, EMT_AI_PER_RUN - made, EMT_AI_PER_DAY - (Number(S.count) || 0));
-  if (need <= 0) { out.why = have >= EMT_AI_FLOOR ? 'enough today (' + have + ')' : 'caps'; if (have >= EMT_AI_FLOOR) S.floor = { day: C.day, made: 0, why: out.why }; return out; }
-  var L = aiLeague();
-  if (aiLiveGw(L, now)) { out.why = 'live gameweek'; S.floor = { day: C.day, made: 0, why: out.why }; return out; }
-  var evs = aiFloorEvents(S, L, now, C.day), sh = emtPostsSheet(), made2 = 0, quiet = [];
-  for (var i = 0; i < evs.length && made2 < need; i++) {
-    var ev = evs[i], posts = [];
-    try { posts = aiWrite(ev); } catch (e) { out.error = String((e && e.message) || e).slice(0, 200); Logger.log('AI writer (floor): ' + e); break; }   /* try again next run */
-    if (!posts.length) { quiet.push(ev.voice); continue; }
-    posts.forEach(function (p, k) {
-      var media = p.thumb ? JSON.stringify({ type: 'thumb', t1: p.thumb.t1, t2: p.thumb.t2, lo: p.thumb.lo, team: p.teams[0] || '' }) : '';
-      sh.appendRow(["'" + new Date().toISOString(), emtCell('ai:' + ev.key + ':' + k), p.voice, 'ai', emtCell(ev.key), emtCell(p.teams.join('|')), '', emtCell(p.text), emtCell(ev.line), emtCell(media)]);
-    });
-    made2 += posts.length; S.count = (Number(S.count) || 0) + posts.length;
-  }
-  out.made = made2;
-  if (out.error) { out.why = 'error, trying again next run'; return out; }   /* the day is not marked done */
-  out.why = (made2 ? 'wrote ' + made2 : 'quiet day, nothing worth a post') + (quiet.length ? ' (nothing from ' + quiet.join(', ') + ')' : '');
-  S.floor = { day: C.day, made: made2, why: out.why };
-  Logger.log('AI writer floor: ' + out.why);
-  return out;
-}
-/* running jokes and storylines the writer should know about (rows with Kind 'note' are memory only, never shown) */
-function aiSeedNotes() {
-  var sh = emtPostsSheet(), rows = emtRows('Posts');
-  if (rows.some(function (r) { return r.Id === 'note:baha-files'; })) return;
-  sh.appendRow(["'" + new Date().toISOString(), 'note:baha-files', 'archizio', 'note', 'storyline', 'Kobbie Mainoo Fan', '',
-    'Running joke since 7 Oct: Archizio broke a satirical story that UEFA and FPL are investigating Kobbie Mainoo Fan\'s finances (Manchester City comparisons), and Clark ran a video called The Baha Files. The league has a market named after Baha finishing last, yet his team went top after GW5.', 'Commissioner note', '']);
 }
 
 /* =====================================================================================================
@@ -4420,7 +3853,7 @@ function emtShowCore(facts) {
   return o;
 }
 
-/* one call to Claude, same style as aiWrite: { text, stop } or { error, missing } (no answer, nothing billed;
+/* one call to Claude (the style the Feed's writer used until v3.36): { text, stop } or { error, missing } (no answer, nothing billed;
  * missing = the model does not exist or is retired, so the chain moves on). system: EMT_SHOW_SYSTEM unless given
  * (v3.13: the punch-up passes EMT_PUNCH_SHOW_SYSTEM) */
 function emtShowAsk(model, user, system) {
@@ -4916,7 +4349,7 @@ function emtApiErr(body) {
  *   QUOTA: an idle run reads a few narrow columns. An article takes 2 to 6 batches over an hour or so (one or two
  *   URL fetches a run), about 10 web searches and some 40k tokens at batch prices; v3.13: plus the punch-up batch.
  * ===================================================================================================== */
-var EMT_VERSION = 'v3.35';                  // keep in step with the first CHANGELOG entry (?health reports it)
+var EMT_VERSION = 'v3.36';                  // keep in step with the first CHANGELOG entry (?health reports it)
 var EMT_ART_HEAD = ['Id', 'GW', 'Kind', 'Status', 'Written (UTC)', 'Model', 'Facts received (UTC)', 'Research', 'Article', 'Note', 'Approved (UTC)', 'Log'];
 var EMT_ART_COL = { id: 1, gw: 2, kind: 3, status: 4, written: 5, model: 6, factsAt: 7, research: 8, article: 9, note: 10, approved: 11, log: 12 };
 var EMT_WORK_HEAD = ['Id', 'Key', 'Part', 'Parts', 'Data', 'Saved (UTC)'];
@@ -6333,7 +5766,7 @@ function emtShowHealth() {
  * article passes the checks; 'review': EMT_ART_REVIEW = yes), job.live (a rewrite of a live article) and, in last, the
  * rewrite of a live article ('writing' or 'failed') */
 function emtHealth() {
-  var p = emtProps(), A = aiState(), job = emtArtJob(), meta = [];
+  var p = emtProps(), job = emtArtJob(), meta = [];
   try { meta = emtArtMeta(); } catch (e) { meta = []; }
   return { ok: true, version: EMT_VERSION, self: p.getProperty('EMT_SELF_STATE') || 'no check yet', show: emtShowHealth(),
     facts: emtFactsHealth(),                                                        /* v3.15 */
@@ -6350,8 +5783,7 @@ function emtHealth() {
         if (m.status === 'live' && m.pend) o.rewrite = m.pend;
         return o;
       }) },
-    ai: { day: A.day || '', count: Number(A.count) || 0, on: emtAiOn(), last: A.last && typeof A.last === 'object' ? A.last : null,   /* v3.25: last */
-      floor: A.floor && typeof A.floor === 'object' ? A.floor : null } };   /* v3.29: the daily floor's last day: { day (Chicago), made, why } */
+    ai: { on: emtAiOn(), feed: false } };   /* v3.36: the key and the pause (the articles and the show writer); the feed writer is gone (feed false) */
 }
 /* ---------- v3.30 · the Player of the Month card fills itself (Parker's Q7, 10 Oct 2026) ----------
  * The engine's POTM card tier reads the Specials tab ('POTM player', 'POTM month'), which was set by hand, and nobody

@@ -1,53 +1,20 @@
-/* My team: the club header (Overview) and the compact club-coloured header (sub-pages). */
+/* My team: the compact club-coloured title row (every tab) and the context strip under the pill row (Overview).
+   Wave 6 (5 Dec 2026, the second review's item 13): the club hero (the name at 27 px caps, a glass of four figures, the
+   form row) became the one 64 px context strip that the manager sheet and Stats show too (src/context.js): crest,
+   team name, the manager, "8th · 4-0-9", the form. The crest is the way to the club's identity (colours, shape). */
 import * as UI from '../../ui.js';
-import * as K from '../../kit.js';   /* the form is the kit's FormStrip, the app's one form indicator (5 Dec 2026) */
-import { esc, frame, record, stRow, results, mgrName, simCached, ord, rgba } from './bits.js';
+import { contextStrip } from '../../context.js';
+import { frame } from './bits.js';
 
-/* this season's finished results only (formOf pads early weeks with last season's tail) */
-/* at full time (FPL not yet closed) the provisional result joins the run, marked as such */
-export function formRun(team) {
-  return results(team).filter(r => !r.live || D.provOver).slice(-5);
-}
-function lastLine(r) {
-  if (!r) return '';
-  const v = r.res === 'W' ? 'Won' : r.res === 'L' ? 'Lost' : 'Drew';
-  return v + ' ' + r.my + '-' + r.their + ' ' + (r.home ? 'v' : 'at') + ' ' + r.opp + (r.live ? ', provisional' : '');
-}
-
-export function titleCell(team) {
-  const s = simCached();
-  const v = s && s.title ? pctTxt(s.title[team] || 0) : '';
-  return '<b class="n" data-sim="' + esc(team) + '">' + (v || UI.waitN()) + '</b>';
-}
-
-export function clubHead(team) {
-  const F = frame(team), rec = record(team), st = stRow(team), form = formRun(team), last = form[form.length - 1];
-  const under = '<i class="tm-sheen" aria-hidden="true" style="background:linear-gradient(115deg,rgba(255,255,255,0) 40%,' + rgba(F.c.light, .1) + ' 55%,rgba(255,255,255,0) 70%)"></i>'
-    + '<span class="tm-wm" aria-hidden="true">' + UI.crest(team, 260) + '</span>';
-  const name = String(team), long = name.length > 13;
-  const body = '<div class="tm-id">'
-    + '<span class="tm-crest">' + UI.crest(team, 86) + '</span>'
-    + '<div class="tm-idt">'
-    + '<h1 class="wide' + (long ? ' long' : '') + '">' + esc(name) + '</h1>'
-    + '<div class="tm-mrow"><span class="tm-mgr">' + esc(mgrName(team)) + '</span>'
-    + '<button class="tm-clubbtn" data-open="identity" aria-label="Edit club identity">' + UI.icon('edit', 13, '#fff', 2.2) + 'Club</button></div>'
-    + '</div></div>'
-    + '<a class="tm-glass" href="#/league/overview" aria-label="League table">'
-    + '<span class="tm-stt"><b class="n">' + (rec.pos && D.started ? ord(rec.pos) : '-') + '</b><span>in the table</span></span>'
-    + '<span class="tm-stt"><b class="n">' + num(st['League Pts']) + '</b><span>points</span></span>'
-    + '<span class="tm-stt"><b class="n">' + rec.w + '-' + rec.d + '-' + rec.l + '</b><span>W-D-L</span></span>'
-    + '<span class="tm-stt">' + titleCell(team) + '<span>title chance</span></span>'
-    + '</a>'
-    + '<div class="tm-formrow"><span class="k">Form</span>'
-    + (form.length
-      ? K.formStrip(team, { pos: false })
-        + '<span class="tm-lastres">' + esc(lastLine(last)) + '</span>'
-      : '<span class="tm-lastres first">No results yet. GW' + D.gw + ' is the first.</span>')
-    + '</div>';
-  return '<div class="tm-head" style="' + F.vars + '">' + UI.pageHead('My team', { bg: F.head, under, body }) + '</div>';
+const PEN = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
+export function strip(team) {
+  const lead = '<button type="button" class="cx-ed" data-open="identity" aria-label="Edit club identity">' + UI.crest(team, 40) + '<i>' + PEN + '</i></button>';
+  return contextStrip(team, { lead });
 }
 
 export function compactHead(team) {
   const F = frame(team);
-  return '<div class="tm-head tm-head-s" style="' + F.vars + '">' + UI.pageHead('My team', { bg: F.headS, lead: UI.crest(team, 30) }) + '</div>';
+  /* no crest before the title (wave 6): your crest closes the row and leads the strip, and before the deadline the
+     state pill needs the room */
+  return '<div class="tm-head tm-head-s" style="' + F.vars + '">' + UI.pageHead('My team', { bg: F.headS }) + '</div>';
 }

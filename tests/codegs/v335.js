@@ -17,7 +17,7 @@ ctx.Date = FD;
 
 console.log('--- V the version');
 check('V1 EMT_VERSION is v3.35 or later and the CHANGELOG has the entry', ctx.emtSelfVersion(src) === ctx.EMT_VERSION && ctx.emtSelfCmp(ctx.EMT_VERSION, 'v3.35') >= 0 && /\* v3\.35 · 5 Dec 2026\n \*   The live refresh plans its day/.test(src));
-check('V2 the header line names v3.35', /Google Sheet \+ Apps Script · v3\.35 \(the live refresh plans its day; the show's claims checked\) · v3\.34/.test(src));
+check('V2 the header line names v3.35', /Google Sheet \+ Apps Script · (v3\.\d+ \([^)]*\) · )*v3\.35 \(the live refresh plans its day; the show's claims checked\) · v3\.34/.test(src));
 const sect = (a, b) => src.slice(src.indexOf(a), src.indexOf(b));
 check('V3 no em or en dash in the v3.35 entry or its two sections', !/[–—]/.test(sect(' * v3.35 · 5 Dec 2026', ' * v3.34 · 4 Dec 2026')) && !/[–—]/.test(sect(' * v3.35 · THE LIVE REFRESH PLANS ITS DAY', '/* ---------- GW Log: append-only')) &&
   !/[–—]/.test(sect(' * v3.35 · WHAT THE SHOW CLAIMS, CHECKED', 'function emtOrd(')));
@@ -120,7 +120,7 @@ ctx.emtGuardedRefresh = realGuard; ctx.emtLiveRefresh = realLive;
 console.log('--- I aiTick waits while a match is in play');
 {
   const did = [];
-  ['aiWriterTick', 'showWriterTick', 'showTick', 'articleTick', 'selfUpdateTick'].forEach(n => { ctx[n] = () => { did.push(n); }; });
+  ['showWriterTick', 'showTick', 'articleTick', 'selfUpdateTick'].forEach(n => { ctx[n] = () => { did.push(n); }; });   /* v3.36: the Feed's aiWriterTick is gone */
   const run = () => { did.length = 0; ctx.aiTick(); return did.join(','); };
   NOW = at(15, 30); saturday();
   props.EMT_FAST_PLAN = JSON.stringify({ at: NOW - 30e3, gw: 14, fx: KOS.map(k => [k, NOW >= k + 112 * MIN ? 1 : 0]) });
@@ -128,16 +128,16 @@ console.log('--- I aiTick waits while a match is in play');
   props.EMT_RUN_DAY = JSON.stringify(BUSY);
   check('I1 four games on and no room in the plan: only the self-update runs (a fix still arrives within the hour); counted as aiWait', run() === 'selfUpdateTick' && JSON.parse(props.EMT_RUN_DAY).c.aiWait === 1);
   NOW = at(14, 40); props.EMT_FAST_PLAN = JSON.stringify({ at: NOW - 30e3, gw: 14, fx: KOS.map(k => [k, NOW >= k + 112 * MIN ? 1 : 0]) });
-  check('I2 the quiet window between 12:30\'s whistle and the 15:00 kick-offs: everything runs', run() === 'aiWriterTick,showWriterTick,showTick,articleTick,selfUpdateTick');
+  check('I2 the quiet window between 12:30\'s whistle and the 15:00 kick-offs: everything runs', run() === 'showWriterTick,showTick,articleTick,selfUpdateTick');
   NOW = at(15, 47); props.EMT_FAST_PLAN = JSON.stringify({ at: NOW - 30e3, gw: 14, fx: KOS.map(k => [k, NOW >= k + 112 * MIN ? 1 : 0]) });
   check('I3 half time is still in play: it waits', run() === 'selfUpdateTick');
   NOW = at(20, 30); props.EMT_FAST_PLAN = JSON.stringify({ at: NOW - 30e3, gw: 14, fx: KOS.map(k => [k, NOW >= k + 112 * MIN ? 1 : 0]) });
   props.EMT_RUN_DAY = JSON.stringify(day({ d: '2026-12-05', ms: 40 * MIN, n: 500, fl: 6000, fi: 300 }));
-  check('I4 the last match only, with room in the plan for every aiTick left in play: it runs as before', run() === 'aiWriterTick,showWriterTick,showTick,articleTick,selfUpdateTick');
+  check('I4 the last match only, with room in the plan for every aiTick left in play: it runs as before', run() === 'showWriterTick,showTick,articleTick,selfUpdateTick');
   delete props.EMT_FAST_PLAN; NOW = at(15, 30); saturday(); props.EMT_RUN_DAY = JSON.stringify(BUSY);
   check('I5 no light refresh plan (EMT_FAST_OFF, or not yet made): the Club Fixtures tab says a match is in play, so it waits', run() === 'selfUpdateTick');
   const realWait = ctx.emtAiWait; ctx.emtAiWait = () => { throw new Error('boom'); };
-  check('I6 the check failing never stops the writers', run() === 'aiWriterTick,showWriterTick,showTick,articleTick,selfUpdateTick');
+  check('I6 the check failing never stops the writers', run() === 'showWriterTick,showTick,articleTick,selfUpdateTick');
   ctx.emtAiWait = realWait;
   NOW = at(16, 0); delete props.EMT_RUN_DAY;
 }

@@ -59,7 +59,7 @@ const pl = (name, team) => { const c = codeFor(name, team); return '<span class=
 const list = (ns, team) => ns.length ? ns.map(n => pl(n, team)).join(', ') : '<span class="pn">-</span>';
 const when = t => { const d = dt(String(t['When (UTC)'] || '').replace(/^'/, '')); return d && !isNaN(d) ? UI.day(d) : ''; };
 const head = (team, me) => TEAMS[team]
-  ? '<span class="who" data-open="manager:' + esc(team) + '" role="button" tabindex="0" aria-label="' + esc(team + ', open the team') + '">' + UI.crest(team, 22) + '<b' + (team === me ? ' class="me"' : '') + '>' + esc(UI.short(team)) + '</b></span>'
+  ? '<span class="who" data-open="manager:' + esc(team) + '" role="button" tabindex="0" aria-label="' + esc(team + ', open the team') + '">' + UI.crest(team, 22) + '<b class="t-lab' + (team === me ? ' me' : '') + '">' + esc(UI.first(team)) + '</b></span>'
   : '<span class="who"><b>' + esc(team || '') + '</b></span>';
 /* the type, the result and the day; the result only when it is news (the consistency pass, 5 Dec 2026: "Accepted" was
    printed on every move): pending in amber, refused in red, accepted says nothing */
@@ -144,7 +144,7 @@ export function draftBoard() {
     return '<div class="r' + (tm && tm === me ? ' you' : '') + '"' + (c ? ' data-open="player:' + esc(c) + '" role="button" tabindex="0" aria-label="' + esc('Pick ' + r.overall + ', ' + r.player + ', ' + (tm || r.team)) + '"' : '') + '>'
       + '<span class="o n">' + r.overall + '</span>' + UI.face(p || { Code: c, Player: r.player }, 30)
       + '<span class="nm"><b>' + esc(r.player) + '</b><span class="sub">' + meta + '</span></span>'
-      + '<span class="by">' + (tm ? UI.crest(tm, 18) : '') + '<span>' + esc(tm ? UI.short(tm) : r.team) + '</span></span></div>';
+      + '<span class="by">' + (tm ? UI.crest(tm, 18) : '') + '<span>' + esc(tm ? UI.first(tm) : r.team) + '</span></span></div>';
   }).join('') + '</div>').join('');
 }
 

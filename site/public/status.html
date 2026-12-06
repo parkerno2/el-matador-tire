@@ -134,10 +134,10 @@ async function run() {
     const failed = current.some(x => x.status === 'failed');
     add(a.paused ? 'warn' : failed ? 'warn' : 'ok', 'Recaps and previews', artLines, current.map(x => 'GW' + x.gw + ' ' + x.kind + ': ' + esc(x.status) + (x.written ? ', written ' + esc(ago(x.written)) : '') + (x.rewrite ? ', a rewrite ' + (x.rewrite === 'writing' ? 'under way' : 'failed, the live version stayed') : '') + '.')
       .concat(earlier.length ? ['<span style="color:var(--mid);font-size:.84rem">Earlier attempts: ' + earlier.map(x => 'GW' + x.gw + ' ' + x.kind + ' ' + esc(x.status) + ' ' + esc(ago(x.since))).join('; ') + '.</span>'] : []));
-    /* the feed writer */
+    /* the feed writer (until Code.gs v3.36, which retired it with the Feed: ai.feed is false, and there is no card) */
     const ai = H.ai || {};
     const al = ai.last;   /* v3.25: the last run, so a quiet day and a broken writer read differently */
-    add(!ai.on ? 'warn' : al && al.error ? 'warn' : 'ok', 'The feed writer', [ai.on ? 'On. Posts today (UTC): <span class="n">' + (ai.day === new Date().toISOString().slice(0, 10) ? ai.count : 0) + ' of 6</span>.' : 'Off: no key, or paused.',
+    if (ai.feed !== false) add(!ai.on ? 'warn' : al && al.error ? 'warn' : 'ok', 'The feed writer', [ai.on ? 'On. Posts today (UTC): <span class="n">' + (ai.day === new Date().toISOString().slice(0, 10) ? ai.count : 0) + ' of 6</span>.' : 'Off: no key, or paused.',
       al ? 'Last run ' + esc(ago(al.at)) + ': ' + (al.events ? al.events + ' event' + (al.events > 1 ? 's' : '') + ' due (' + esc(al.kinds) + '), ' + al.made + ' post' + (al.made === 1 ? '' : 's') + ' written' : 'nothing was due (no new quote, result, build-up or rumour)') + (al.error ? '; stopped: ' + esc(al.error) : '') + '.' : ''], []);
     /* errors from phones (A4) */
     if (H.errors && typeof H.errors.h24 === 'number') add(H.errors.h24 >= 20 ? 'bad' : H.errors.h24 ? 'warn' : 'ok', 'Errors reported by phones', ['<span class="n">' + H.errors.h24 + '</span> in the last 24 hours' + (H.errors.last ? '; the latest: ' + esc(String(H.errors.last.msg || '').slice(0, 140)) + ' (' + esc(H.errors.last.route || '') + ', build ' + esc(H.errors.last.build || '') + ')' : '') + '.'], []);

@@ -1,7 +1,5 @@
-/* ===== Articles: the native reader (#/feed/articles/<id>), the commissioner's queue and the waiting notes ===== */
-.arr-ttl{min-height:42px;padding-top:0}
-.arr-back{display:inline-flex;align-items:center;gap:6px;min-height:42px;padding-right:14px;font-size:15px;font-weight:700;color:var(--b300)}
-.f-reader{padding-bottom:4px}
+/* ===== Articles: the native reader (#/article/<recap|preview>/<id>, src/pages/article.js) and each article's line on
+   Home and on its gameweek (src/feed/gwarticles.js); the Feed's Articles tab went with the Feed, 5 Dec 2026 ===== */
 .arr{padding-bottom:4px}
 .arr-wait{padding-top:6px}
 .arr-mt{display:flex;justify-content:center;padding:14px 16px 0}
@@ -118,22 +116,6 @@
 .ar-rq{margin:12px 0;font-size:14.5px;line-height:1.5;color:var(--tx2)}
 .ar-rq b{color:#fff}
 
-/* Feed › Articles: the queue and the waiting notes */
-.ar-q{margin-bottom:2px}
-.far-k.dr{background:linear-gradient(160deg,#0B1A5C,#2E5BFF)}
-.far-k.dr em{color:#CFDAFF}
-.far.ar-dr{border-color:rgba(122,149,255,.45);background:color-mix(in oklab,var(--b500) 8%,var(--card))}
-.far.ar-dr.wip{border-style:dashed;border-color:var(--line);background:var(--card)}
-.far.ar-dr.wip .far-k{background:var(--raised)}
-.far.ar-dr.wip .far-k em{color:var(--tx3)}
-.far-t .ar-st,.ar-st{display:inline-flex;align-items:center;gap:6px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--b300)}
-.ar-st i{width:6px;height:6px;border-radius:50%;background:currentColor}
-.far-t .ar-st.run{color:var(--p300)} .ar-st.run i{animation:arp 1.6s infinite}
-.far-t .ar-st.bad{color:var(--loss)}
-.ar-waits{display:flex;flex-direction:column;gap:6px;margin:-2px 16px 12px}
-.ar-wait{display:flex;align-items:baseline;gap:8px;margin:0;font-size:12.5px;line-height:1.45;color:var(--tx2)}
-.ar-wait i{flex:none;width:7px;height:7px;border-radius:50%;background:var(--p300);transform:translateY(-1px)}
-.far-t .btn.ar-again{align-self:flex-start;min-height:40px;margin-top:6px;padding:0 16px;font-size:13px;color:var(--tx)}
 .ar-draft.bad{background:color-mix(in oklab,var(--loss) 10%,var(--card));box-shadow:inset 0 0 0 1px rgba(240,89,94,.4)}
 .ar-draft.bad .ar-dot{background:var(--loss);box-shadow:0 0 0 4px rgba(240,89,94,.16)}
 
@@ -147,3 +129,18 @@
 .ar-rip i{flex:none;width:7px;height:7px;margin-top:6px;border-radius:50%;background:var(--p300);animation:arp 1.6s infinite}
 .ar-rip.top{margin:4px 16px 10px;font-size:12px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--p300)}
 .ar-rip.top i{margin-top:4px}
+.pq-err{margin:2px 2px 0;font-size:12.5px;color:var(--loss)}
+
+/* each article's line (Parker, 5 Dec 2026): under the Show on Home, the newest one; on the Gameweek screen, that week's
+   preview and recap. One line on one baseline: the label (15/700 white) and the title (13/400 grey, the secondary part
+   that gives way at 360 px); the mark and the chevron centred */
+.ar-lines{display:flex;flex-direction:column;gap:8px;margin:12px var(--gutter) 0}
+.ar-line{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 12px 0 10px;background:var(--card);border:1px solid var(--top);border-radius:14px;color:var(--tx)}
+.ar-line:active{background:var(--top)}
+.ar-line-i{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--raised);color:var(--tx2)}
+.ar-line-t{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px}
+.ar-line-t .t-lab{flex:none;font:700 15px/1.25 var(--f-ui);color:var(--tx);white-space:nowrap}
+.ar-line-t .t-meta{flex:1;min-width:0;font:400 13px/1.3 var(--f-ui);color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ar-line-c{flex:none;display:flex;color:var(--tx3)}
+.ar-line-draft .ar-line-i,.ar-line-writing .ar-line-i{color:var(--b300)}
+.ar-line-failed .ar-line-i{color:var(--loss)}

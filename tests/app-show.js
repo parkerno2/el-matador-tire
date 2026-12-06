@@ -1,7 +1,7 @@
 // Gameweek Show app tests (fplgg/tools/matchweek/src/feed/showsync.js): the audio contract with Code.gs v3.23 (only the
 // clips rendered from the current lines are played; a stale or missing line plays as a timed caption), the caption clock
 // (each word at its real start time when the clip carries them, the share of the clip played otherwise), where the
-// show sits on Matchday and in the Feed, and the rule of 9 Oct 2026 (Parker: "I don't want a non-voice preview to be
+// show sits on Matchday (the Feed, which pinned it too, was cut on 5 Dec 2026), and the rule of 9 Oct 2026 (Parker: "I don't want a non-voice preview to be
 // the first thing they see"): a show appears only when every line has a current voiced take; a member sees nothing
 // until then, the commissioner one line; a rewrite that makes the takes stale hides it again. Plain Node: the module
 // is loaded in a vm.   node tests/app-show.js
@@ -49,7 +49,7 @@ console.log('--- where the show sits');
 const s6 = { gw: 6 };
 check('this gameweek, before the deadline: the card', showSlot(s6, { gw: 6, dlPassed: false, provOver: false }) === 'card');
 check('after the deadline, until the gameweek is over: the replay row', showSlot(s6, { gw: 6, dlPassed: true, provOver: false }) === 'replay');
-check('the gameweek over: nothing on Matchday (Feed → Articles keeps it)', showSlot(s6, { gw: 6, dlPassed: true, provOver: true }) === null);
+check('the gameweek over: nothing on Matchday', showSlot(s6, { gw: 6, dlPassed: true, provOver: true }) === null);
 check('another gameweek\'s show, no show, or no data: nothing', showSlot({ gw: 5 }, { gw: 6, dlPassed: false, provOver: false }) === null && showSlot(null, { gw: 6 }) === null && showSlot(s6, null) === null && showSlot(s6, { gw: 0 }) === null);
 
 console.log('--- voiced or hidden (Parker, 9 Oct 2026)');
@@ -97,19 +97,18 @@ check('facts.js: shows() lists only the ready shows, showPending the rest, judge
 check('facts.js asks the server for every sheet-voiced script (not only this gameweek\'s), so an older show stays judged', /if \(repoVoiced\(j\)\) return \{ j, m: null \};/.test(facts) && /return meta\(g\)\.then\(m =>/.test(facts) && /show=' \+ g \+ '&meta=1'/.test(facts));
 const ov = fs.readFileSync(__dirname + '/../fplgg/tools/matchweek/src/pages/matchday/home.js', 'utf8');
 const ren = ov.slice(ov.indexOf('export function render()'));
-check('Matchday: the show is one row under the matchups, not over your matchup (Parker, 5 Dec 2026), with Malcolm\'s picture and the replay row after the deadline', /^\s*return \(featured \? '<button class="md-pick"/m.test(ren) && !/showCard\(\)\s*\+ \(featured/.test(ren) && ren.indexOf("'<div class=\"md-rows\">'") < ren.lastIndexOf('+ showRow()') && ren.lastIndexOf('+ showRow()') < ren.lastIndexOf('+ latest()') && /showSlot\(s, D\)/.test(ov) && /pic\('malcolm', 38\)/.test(ov) && !/md-showc/.test(ov) && /md-show-re/.test(ov) && /Replay the Gameweek/.test(ov) && /The Gameweek ' \+ s\.gw \+ ' Show/.test(ov) && !/showBanner/.test(ov));
+check('Matchday: the show is one row under the matchups, not over your matchup (Parker, 5 Dec 2026), with Malcolm\'s picture and the replay row after the deadline', /^\s*return \(featured \? '<button class="md-pick"/m.test(ren) && !/showCard\(\)\s*\+ \(featured/.test(ren) && ren.indexOf("'<div class=\"md-rows\">'") < ren.lastIndexOf('+ showRow()') && ren.lastIndexOf('+ showRow()') < ren.lastIndexOf('+ articleRow()') && /showSlot\(s, D\)/.test(ov) && /pic\('malcolm', 38\)/.test(ov) && !/md-showc/.test(ov) && /md-show-re/.test(ov) && /Replay the Gameweek/.test(ov) && /The Gameweek ' \+ s\.gw \+ ' Show/.test(ov) && !/showBanner/.test(ov));
 check('Matchday: without a ready show, the commissioner\'s line in its place and nothing for a member', /const p = showPending\(D\.gw\); return p && isCommishTeam\(\) && showSlot\(\{ gw: D\.gw \}, D\) \? showNoteHTML\(p\) : '';/.test(ov));
-const fd = fs.readFileSync(__dirname + '/../fplgg/tools/matchweek/src/pages/feed.js', 'utf8');
-check('Feed: the show pinned at the top of Everyone and For you, once (not again in the stream)', /return pin \+ \(v \? voiceHero/.test(fd) && /return pin \+ inbox \+ UI\.sh\('For ' \+ you\)/.test(fd) && /posts\.filter\(p => p\.id !== 'show:' \+ D\.gw\)/.test(fd) && /latestArticle\(!!pin\)/.test(fd));
-check('Feed: the Show entry leads the voice rail, Malcolm\'s picture with a play badge, one tap opens it', /class="fst fst-show" data-fx="show:' \+ sv\.gw \+ '"/.test(fd) && /avatarInner\('malcolm'\)/.test(fd) && /fst-play/.test(fd) && /aria-label="Watch the Gameweek/.test(fd));
-check('Feed: the commissioner\'s line in the pinned slot and under Articles while the show is being voiced', /function showNoteFor\(\)/.test(fd) && /return p && isCommishTeam\(\) && showSlot\(\{ gw: D\.gw \}, D\) \? showNoteHTML\(p\) : '';/.test(fd) && /if \(!g\) return showNoteFor\(\);/.test(fd) && /S\.length \|\| showNoteFor\(\) \? UI\.sh\('The Gameweek Show'\) \+ showNoteFor\(\) \+ S\.map/.test(fd));
+/* the Feed's pinned show, its voice rail entry and its Articles list went with the Feed (5 Dec 2026): Home's row is the
+   show's one place, and its taps are src/feed/index.js's */
+const fidx = fs.readFileSync(__dirname + '/../fplgg/tools/matchweek/src/feed/index.js', 'utf8');
+check('the show row\'s tap opens the player: data-fx show is handled in feed/index.js; no Feed page and no post sheet are left to pin it', /if \(kind === 'show'\) \{ e\.preventDefault\(\); e\.stopPropagation\(\); GS\.open\(\+arg\); return; \}/.test(fidx) && !fs.existsSync(__dirname + '/../fplgg/tools/matchweek/src/pages/feed.js') && !fs.existsSync(__dirname + '/../fplgg/tools/matchweek/src/feed/post-sheet.js'));
+check('the player\'s last scene has no "Go on the record" (the press room is cut); "Read the preview" stays', !/Go on the record|feed\/messages/.test(play) && /Read the preview/.test(play));
 const arts = fs.readFileSync(__dirname + '/../fplgg/tools/matchweek/src/feed/articles.js', 'utf8');
 check('articles.js: isCommishTeam reads the signed-in team against the commissioner the app already knows (no round trip)', /export function isCommishTeam\(\) \{ const a = auth\(\), c = commish\(\); return !!\(a && c && a\.team === c\); \}/.test(arts));
-const bld = fs.readFileSync(__dirname + '/../fplgg/tools/matchweek/src/feed/build.js', 'utf8');
-check('build.js: the Feed post comes from shows(), so a show being voiced has no post', /shows\(\)\.forEach\(s => \{/.test(bld) && !/showPending/.test(bld));
 const css = fs.readFileSync(__dirname + '/../fplgg/tools/matchweek/src/css/55-show.css', 'utf8');
 check('the styles exist and keep to the purple and blue tokens, no emoji', /\.md-showc\{/.test(css) && /\.fst-play\{/.test(css) && /\.md-show-re\{/.test(css) && /\.show-note\{/.test(css) && /\.show-note i\{[^}]*var\(--p300\)/.test(css) && !/[\u{1F300}-\u{1FAFF}]/u.test(css));
-check('no emoji in the player or the pages', ![play, ov, fd, facts].some(t => /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(t)));
+check('no emoji in the player or the pages', ![play, ov, fidx, facts].some(t => /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(t)));
 
 console.log(fails ? fails + ' FAILED' : 'ALL PASS');
 process.exit(fails ? 1 : 0);

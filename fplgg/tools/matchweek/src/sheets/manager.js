@@ -1,11 +1,16 @@
-/* Manager sheet: data-open="manager:<team>" — another club's profile, dressed in THEIR colours.
-   Header (crest, manager, table strip, form) · Overview / Squad / Results / Season / All-time. */
+/* Manager sheet: data-open="manager:<team>" — another club's profile.
+   Wave 6 (5 Dec 2026, the second review's items 13 and 10): the one context strip at the top (crest, team name, the
+   manager, "8th · 4-0-9", form), then Overview / Squad / Results / All-time. The Season tab (luck, season numbers, his
+   moves) went to the Stats tab: one row on the Overview opens Stats on this manager. His matchup is one 48 px row that
+   opens the Matchup (the scoreboard lives on Home). Managers by first name in every list. */
 import * as UI from '../ui.js';
 import * as K from './kit.js';
 import { allTime, managerOf, nameOf, f1, f2, pct } from '../alltime.js';
 import { mark } from '../pages/league/alltime.js';
 import { formStrip } from '../kit.js';   /* the one form indicator (the consistency pass, 5 Dec 2026) */
-import { matchCard } from '../matchcard.js';   /* the one matchup card, as Home and My team draw it */
+import { matchRow } from '../matchcard.js';   /* his matchup as one row, "GW14 v Ravi 16-17" (wave 6) */
+import { contextStrip, mgrOf } from '../context.js';   /* the one context strip (wave 6) */
+import { pick as pickStats } from '../pages/stats.js';   /* the Stats row opens the tab on this manager */
 
 const esc = UI.esc;
 const gwFx = g => (D.fx || []).filter(f => num(f.GW) === g);
@@ -29,55 +34,21 @@ function resultsFull(team) {
   const agg = (K.luck()[team] || { gws: {} }).gws || {};
   return results(team).map(r => Object.assign({}, r, { pos: posAt(r.g)[team], xp: agg[r.g] ? agg[r.g].x : null }));
 }
-const shortName = t => UI.short(t);
-function titleTxt(team) {
-  if (!K.titleReady()) return UI.waitN();
-  const v = (K.titleOdds().title || {})[team] || 0;
-  return v > 0 && v < 1 ? '<1%' : v > 99 && v < 100 ? '>99%' : Math.round(v) + '%';
-}
-
-/* ---------- header ---------- */
-function formChips(team) {
-  const done = results(team).filter(r => !r.live || D.provOver);
-  return done.length ? formStrip(team, { pos: false }) : '';
-}
-function lastLine(team) {
-  const rs = results(team), r = rs[rs.length - 1];
-  if (!r) return '';
-  const where = (r.home ? 'v ' : 'at ') + shortName(r.opp);
-  if (r.live && !D.provOver) return (r.my > r.their ? 'Leading ' : r.my < r.their ? 'Trailing ' : 'Level ') + r.my + '-' + r.their + ' ' + where + ', live';
-  return (r.res === 'W' ? 'Won ' : r.res === 'L' ? 'Lost ' : 'Drew ') + r.my + '-' + r.their + ' ' + where + (r.live ? ', provisional' : '');
-}
+const shortName = t => UI.first(t);   /* one name per person: the manager's first name in a list */
+/* the one context strip (src/context.js): his crest, team name, the manager and what he is to you, record, form */
 function header(team) {
-  const col = UI.teamColors(team), pr = (PROFILE && PROFILE[team]) || {}, s = K.standOf(team), me = UI.you();
-  const cur = curFixture(team), oppNow = cur ? (cur.Home === team ? cur.Away : cur.Home) : null;
-  const kick = team === me ? 'Your club' : oppNow && oppNow === me ? 'Your opponent, gameweek ' + D.gw : '';
-  const pat = K.patternBg(pr.pattern, col.accent, .12);
-  const bg = 'linear-gradient(180deg,' + col.deep + ' 0%,color-mix(in oklab,' + col.deep + ' 48%,var(--base)) 52%,var(--base) 100%)';
-  const mgr = K.nameOf(team), ph = pr.photo;
-  return '<header class="ms-hd" style="background:' + bg + ';--tl:' + col.light + '">'
-    + '<i class="ms-band" style="background:' + col.accent + '"></i>'
-    + (pat ? '<i class="ms-pat" style="background:' + pat + '"></i>' : '')
-    + '<i class="ms-sheen"></i><span class="ms-wm" aria-hidden="true">' + UI.crest(team, 220) + '</span>'
-    + '<div class="ms-id"><span class="ms-cr">' + UI.glow(team, 'left', .5, 170) + UI.crest(team, 64) + '</span><div class="ms-nm">'
-    + (kick ? '<span class="k" style="color:' + col.light + '">' + esc(kick) + '</span>' : '')
-    + '<h2 class="wide">' + esc(team) + '</h2>'
-    + '<span class="ms-mg">' + (ph ? '<span class="sk-av" style="width:22px;height:22px"><img src="' + esc(ph) + '" alt=""></span>' : '') + esc(mgr) + '</span></div></div>'
-    + '<div class="ms-glass">'
-    + '<div><b class="n">' + (s.has ? K.ord(s.pos) : '-') + '</b><span>in the table</span></div>'
-    + '<div><b class="n">' + (s.has ? s.pts : '-') + '</b><span>points</span></div>'
-    + '<div><b class="n">' + (s.has ? K.rec(s) : '-') + '</b><span>W-D-L</span></div>'
-    + '<div><b class="n" data-title>' + titleTxt(team) + '</b><span>title chance</span></div></div>'
-    + '<div class="ms-form"><span class="k">Form</span>' + (formChips(team) || '<span class="sub">No results yet</span>') + '<span class="sub ms-last">' + esc(lastLine(team)) + '</span></div>'
-    + '</header>';
+  const me = UI.you(), cur = curFixture(team), oppNow = cur ? (cur.Home === team ? cur.Away : cur.Home) : null;
+  const meta = esc(mgrOf(team)) + (team === me ? ' · you' : oppNow && oppNow === me ? ' · your opponent' : '');
+  return '<header class="ms-cx">' + contextStrip(team, { meta }) + '</header>';
 }
 
 /* ---------- overview ---------- */
-/* this gameweek's matchup, or his next once his week is over: the kit's matchup card, as Home and My team draw it */
+/* this gameweek's matchup, or his next once his week is over: one row from his side; then the row that opens Stats */
 function nextMatchCard(team) {
   const f = nextFixture(team);
-  if (!f) return UI.sh('Next match') + UI.empty('Season finished', 'No more fixtures for ' + team + '.');
-  return UI.sh(num(f.GW) === D.gw ? 'This gameweek' : 'Next match') + '<div class="ms-nx">' + matchCard(f) + '</div>';
+  const stats = '<a class="ms-stats" href="#/stats/overview" data-ix-pick="' + esc(team) + '"><b class="t-lab">Stats</b><span class="t-meta">Results, points, lineups, moves</span>' + UI.icon('chev', 14, 'currentColor', 2.2) + '</a>';
+  if (!f) return UI.sh('Next match') + UI.empty('Season finished', 'No more fixtures for ' + team + '.') + stats;
+  return UI.sh(num(f.GW) === D.gw ? 'This gameweek' : 'Next match') + '<div class="ms-nx">' + matchRow(f, team) + stats + '</div>';
 }
 function lineup(team) {
   const as = autoSubs(team, true), xi = as.xi;
@@ -147,7 +118,7 @@ function resultsPanel(team) {
     const rows = rs.slice().reverse().map(r => {
       const lv = r.live && !D.provOver; if (!lv) T[r.res.toLowerCase()]++; T.pf += r.my; T.pa += r.their;
       return '<div class="ms-r' + (r.live ? ' lv' : '') + '"><span class="gw sub">GW' + r.g + '</span>' + UI.crest(r.opp, 24)
-        + '<div class="ms-ro"><b class="ell">' + (r.home ? 'v ' : 'at ') + esc(shortName(r.opp)) + '</b><span class="sub ell">' + esc(r.nm || K.nameOf(r.opp)) + '</span></div>'
+        + '<div class="ms-ro"><b class="ell">' + (r.home ? 'v ' : 'at ') + esc(shortName(r.opp)) + '</b>' + (r.nm ? '<span class="sub ell">' + esc(r.nm) + '</span>' : '') + '</div>'
         + K.res(r.res, r.my + '-' + r.their, lv) + '<span class="ms-rp n">' + (r.pos ? K.ord(r.pos) : '') + (r.live ? '*' : '') + '</span><span class="ms-rx n">' + (r.xp === null ? '-' : K.f1(r.xp)) + '</span></div>';
     }).join('');
     html += UI.sh('Results', { aside: UI.recL(T.w, T.d, T.l) })
@@ -186,58 +157,6 @@ function chartBlock(team) {
     + '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Actual points without bonus against expected points, by gameweek">' + grid
     + (n > 1 ? '<polyline points="' + line('x') + '" class="ln xpe"/><polyline points="' + line('act') + '" class="ln act"/>' : '') + dots('x') + dots('act') + axis + lab + hit + '</svg>'
     + '<div class="ms-ro2 sub" data-readout>Tap a gameweek for its numbers. Season: actual ' + Math.round(tot.act) + ', xP ' + K.f1(tot.x) + '.</div></div>';
-}
-
-/* ---------- season ---------- */
-function luckBlock(team) {
-  const P = K.luck(), S = K.sched(), p = P[team], s = S[team];
-  if (!p && !s) return UI.sh('Luck') + UI.empty('No luck to measure yet', 'It needs a finished gameweek.');
-  const rankOf = (map, f) => { const v = f(map[team]); return 1 + Object.keys(map).filter(t => f(map[t]) > v).length; };
-  let html = UI.sh('Luck') + '<div class="card">';
-  if (p) {
-    const d = p.act - p.x, rk = rankOf(P, o => o.act - o.x);
-    html += '<div class="ms-lk"><div><span class="k">Performance</span><b class="n ' + (d >= 0 ? 'win-c' : 'loss-c') + '">' + K.sgn(d) + '</b></div>'
-      + '<p>Scored <b>' + Math.round(p.act) + '</b> from the XI with bonus taken out, against an xP of <b>' + K.f1(p.x) + '</b>. ' + (d >= 0 ? 'Running hot' : 'Deserved more') + ', ' + K.ord(rk) + ' luckiest of ' + Object.keys(P).length + '.' + '</p></div>';
-  }
-  if (s) {
-    const d = s.pts - s.ap, rk = rankOf(S, o => o.pts - o.ap);
-    html += '<div class="ms-lk"><div><span class="k">Results</span><b class="n ' + (d >= 0 ? 'win-c' : 'loss-c') + '">' + K.sgn(d) + '</b></div>'
-      + '<p>Banked <b>' + s.pts + '</b> league points; playing all seven every week would be worth <b>' + K.f1(s.ap) + '</b>. Their scores beat ' + K.f1(s.beat).replace(/\.0$/, '') + ' of ' + s.opp + ' rivals. '
-      + (d >= 0 ? 'The fixture list has been kind' : 'The fixture list has been unkind') + ', ' + K.ord(rk) + ' of ' + Object.keys(S).length + '.'
-      + ((s.cw + s.cl + s.cd) ? ' Close games (' + CLOSE_MARGIN + ' or fewer): ' + UI.recL(s.cw, s.cd, s.cl) + '.' : '') + '</p></div>';
-  }
-  return html + '</div>';
-}
-function seasonRows(team) {
-  const fgs = tsxFinGws(); if (!fgs.length) return '';
-  const S = tsxCalc()[team]; if (!S) return '';
-  const rows = [], n8 = Object.keys(TEAMS).length;
-  const row = (l, v, c, u) => rows.push('<div class="row ms-sn"><div><b>' + l + '</b><span class="sub">' + c + '</span></div><span class="ms-snv"><b class="n">' + v + '</b>' + (u ? '<span class="sub">' + u + '</span>' : '') + '</span></div>');
-  const st = K.standOf(team), pfRank = 1 + K.standings().filter(x => num(x['Pts For']) > st.pf).length;
-  const mine = results(team).filter(r => !r.live), best = mine.reduce((b, r) => (!b || r.my > b.my ? r : b), null);
-  row('Points for', st.pf, K.ord(pfRank) + ' in the league' + (mine.length ? ' · ' + K.f1(mine.reduce((s, r) => s + r.my, 0) / mine.length) + ' a week' : '') + (best ? ' · best ' + best.my + ' in GW' + best.g : ''));
-  const A = S.ap; if (A.last) row('All-play record', tsxRec(A), 'Would be ' + K.ord(A.rank) + ' against all seven every week' + (A.rank === A.pos ? ', same as the table' : ', actually ' + K.ord(A.pos)) + (A.live ? ' (GW' + A.live + ' live)' : ''), 'W-D-L');
-  const C = S.close; row('Close games', tsxRec(C), C.n ? 'Matchups decided by ' + C.margin + ' or fewer' : 'None decided by ' + C.margin + ' or fewer yet', 'W-D-L');
-  const P = S.pa; row('Points against', P.v, P.rank === 1 ? 'Most in the league: the toughest schedule' : P.rank === n8 ? 'Fewest in the league: the kindest schedule' : K.ord(P.rank) + ' most in the league · average ' + Math.round(P.avg));
-  if (S.pos.n) rows.push('<div class="row ms-sn"><div><b>Points by position</b><span class="sub">XI points a gameweek v the league average</span></div><div class="ms-pp">' + TSX_POS.map(([k]) => { const d = S.pos[k].d; return '<span><i>' + k + '</i><b class="n ' + (Math.abs(d) < .05 ? '' : d > 0 ? 'win-c' : 'loss-c') + '">' + tsxSgn(d, 1) + '</b></span>'; }).join('') + '</div></div>');
-  const B = S.bench; if (B.worst) row('Left on the bench', B.v, tsxLeagueOrd(B.rank, n8) + ' · worst ' + B.worst.v + ' in GW' + B.worst.g);
-  const W = S.wire; row('Waiver pickups', W.v, 'XI points · league average ' + Math.round(W.avg) + (W.best && W.best.v > 0 ? ' · best ' + esc(W.best.name) + ', ' + W.best.v : ''));
-  const Dr = S.draft;
-  if (Dr.hit) row('Best pick: ' + esc(Dr.hit.name), Dr.hit.pts, 'Taken ' + K.ord(Dr.hit.pick) + ', ' + K.ord(Dr.hit.rank) + ' in points of the ' + Dr.n + ' drafted');
-  if (Dr.miss) row((Dr.miss.pick - Dr.miss.rank < 0 ? 'Biggest miss: ' : 'Weakest early pick: ') + esc(Dr.miss.name), Dr.miss.pts, 'Taken ' + K.ord(Dr.miss.pick) + ', ' + K.ord(Dr.miss.rank) + ' in points of the ' + Dr.n + ' drafted' + (Dr.miss.gone ? ' · since dropped' : ''));
-  const span = fgs.length > 1 ? 'GW' + fgs[0] + '-' + fgs[fgs.length - 1] : 'GW' + fgs[0];
-  return UI.sh('Season numbers', { aside: span }) + '<div class="card">' + rows.join('') + '</div>';
-}
-function moves(team) {
-  /* newest first by gameweek, then the time (a row without a time sorted ahead of last week's: GW3 led the list) */
-  const tx = (D.tx || []).filter(t => t.Team === team).slice().sort((a, b) => num(b.GW) - num(a.GW) || String(b['When (UTC)'] || '').localeCompare(String(a['When (UTC)'] || ''))).slice(0, 8);
-  if (!tx.length) return UI.sh('Recent moves') + UI.empty('No moves yet', 'Waivers and free-agent signings show here.');
-  return UI.sh('Recent moves') + '<div class="card">' + tx.map(t => {
-    const ok = /accept|success/i.test(t.Result || ''), pend = /pending/i.test(t.Result || '');
-    /* the result only when it is news: an accepted move is the normal case and says nothing (the consistency pass) */
-    return '<div class="row ms-tx' + (ok || pend ? '' : ' dim') + '"><span class="gw sub">' + (t.GW ? 'GW' + num(t.GW) : '') + '</span><div class="ms-mv"><span class="in"><i class="chip good">IN</i>' + esc(t.In || '-') + '</span><span class="out"><i class="chip bad">OUT</i>' + esc(t.Out || '-') + '</span></div>'
-      + '<span class="ms-tr"><b>' + esc(t.Type || '') + '</b>' + (ok ? '' : '<span class="sub">' + esc(t.Result || '') + '</span>') + '</span></div>';
-  }).join('') + '</div>';
 }
 
 /* ---------- all-time (Parker's Q5, 10 Oct 2026): his line, his records, his finishes by season, his 2025/26 draft, his record against every other manager ---------- */
@@ -285,14 +204,16 @@ export default {
   render(team) {
     if (!TEAMS[team]) return '<div class="sk-miss">' + UI.empty('Team not found', 'That club isn’t in this league.') + '</div>';
     return header(team)
-      + K.tabs([['overview', 'Overview'], ['squad', 'Squad'], ['results', 'Results'], ['season', 'Season'], ['alltime', 'All-time']], 'overview')
+      + K.tabs([['overview', 'Overview'], ['squad', 'Squad'], ['results', 'Results'], ['alltime', 'All-time']], 'overview')
       + K.panel('overview', nextMatchCard(team) + lineup(team) + topScorer(team), true)
-      + K.panel('squad', null) + K.panel('results', null) + K.panel('season', null) + K.panel('alltime', null)
+      + K.panel('squad', null) + K.panel('results', null) + K.panel('alltime', null)
       + '<div class="sk-end"></div>';
   },
   mount(el, team) {
     if (!TEAMS[team]) return;
-    K.wireTabs(el, { squad: () => squadPanel(team), results: () => resultsPanel(team), season: () => luckBlock(team) + seasonRows(team) + moves(team), alltime: () => alltimePanel(team) });
+    K.wireTabs(el, { squad: () => squadPanel(team), results: () => resultsPanel(team), alltime: () => alltimePanel(team) });
+    /* the Stats row: pick this manager, then the row's own link closes the sheet and opens the tab (main.js) */
+    el.addEventListener('click', e => { const a = e.target.closest('[data-ix-pick]'); if (a) pickStats(a.getAttribute('data-ix-pick')); });
     const rp = el.querySelector('[data-panel="results"]');
     if (rp) rp.addEventListener('click', e => {
       const h = e.target.closest('.ms-ch .hit'); if (!h) return;
@@ -300,6 +221,5 @@ export default {
       el.querySelectorAll('.ms-ch .hit').forEach(r => r.classList.toggle('on', r === h));
       if (A && o) o.innerHTML = '<b>GW' + g + '</b>: actual ' + Math.round(A.act) + ', xP ' + K.f1(A.x) + ' (' + K.sgn(A.act - A.x) + ')';
     });
-    if (!K.titleReady()) UI.warmOdds();
   },
 };

@@ -4,7 +4,8 @@
      · rendered by Code.gs v3.11 with ElevenLabs into the Sheet and served by the web app (GET ?show=N).
    A show plays only once every line has a current voiced take (Parker, 9 Oct 2026); until then it is not offered, and a
    tap that still reaches it (a rewrite landed after the page loaded) closes with one line instead of captions alone.
-   The picture is built live from the app's own data: the real XIs, the model's numbers, the press room. */
+   The picture is built live from the app's own data: the real XIs, the model's numbers, what the press room said before
+   it closed with the Feed (5 Dec 2026). */
 import * as UI from '../ui.js';
 import { allArticles } from './articles.js';
 import * as M from '../pages/matchday/model.js';
@@ -152,7 +153,7 @@ function sceneClose(s) {
   const prev = allArticles().find(p => p.kind === 'Preview' && p.gw === s.gw);
   return '<div class="gs-open gs-close"><span class="gs-k">Gameweek ' + s.gw + '</span><h2 class="gs-ttl f-cond">That’s the gameweek</h2>'
     + '<div class="gs-fxs">' + rows + '</div><span class="gs-wl">' + (live ? 'Predicted' : '') + '</span>'
-    + '<div class="gs-cta">' + (live ? '<a class="btn" href="#/feed/messages/archizio" data-gs-go>Go on the record</a>' : '') + (prev ? '<a class="btn ghost" href="' + esc(prev.href) + '" data-gs-go>Read the preview</a>' : '')
+    + '<div class="gs-cta">' + (prev ? '<a class="btn ghost" href="' + esc(prev.href) + '" data-gs-go>Read the preview</a>' : '')
     + '<button class="btn ghost" data-gs-replay>Watch again</button></div></div>';
 }
 

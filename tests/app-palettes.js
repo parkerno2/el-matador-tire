@@ -28,11 +28,15 @@ const TODAY = { '--base': '#0E0A13', '--card': '#17121D', '--raised': '#221A2C',
   '--live-bg': '#10301F', '--win-bg': '#14382A', '--loss-bg': '#3A1A1F', '--doubt-bg': '#2E2410', '--gold-bg': '#2A2310',
   '--you': '#9AB0FF', '--opp': '#D3CADF' };
 /* the contract tokens, mapped to today's look: the accent is today's purple, a win bar today's blue and greys */
-const CONTRACT = { '--acc': '#7B52D3', '--acc-tx': '#FFFFFF', '--draw': '#A398B2', '--bar-you': '#9AB0FF', '--bar-them': '#D3CADF', '--bar-hi': '#D3CADF', '--bar-lo': '#A398B2' };
+const CONTRACT = { '--acc': '#7B52D3', '--acc-tx': '#FFFFFF', '--draw': '#A398B2', '--bar-you': '#9AB0FF', '--bar-them': '#D3CADF' };
+/* the second review (5 Dec 2026): one bar pair, leader v trailer, the same two colours as you v them; --bar-hi and
+   --bar-lo are retired to aliases of the quiet side for the stylesheets that still read them */
+const ALIAS = { '--bar-lead': 'var(--bar-you)', '--bar-trail': 'var(--bar-them)', '--ch-sub': 'var(--bar-lead)', '--ch-rest': 'var(--bar-trail)', '--bar-hi': 'var(--bar-trail)', '--bar-lo': 'var(--bar-trail)' };
 const ROOT = block(TOK, ':root');
 check('D1 01-tokens.css has one :root block', !!ROOT && TOK.split(':root{').length === 2);
 Object.keys(TODAY).forEach(k => check('D2 ' + k + ' is today\'s value', ROOT[k] === TODAY[k], ROOT[k]));
 Object.keys(CONTRACT).forEach(k => check('D3 the contract token ' + k + ' is in :root, mapped to today\'s look', ROOT[k] === CONTRACT[k], ROOT[k]));
+Object.keys(ALIAS).forEach(k => check('D3b ' + k + ' is ' + ALIAS[k] + ' in :root', ROOT[k] === ALIAS[k], ROOT[k]));
 check('D4 01-tokens.css knows no palette (the palettes are one file, so the default\'s own checks read the default)', !/data-pal/.test(TOK));
 /* nothing in the palette file applies without the attribute: every rule's every selector starts at html[data-pal */
 const sels = []; PAL.replace(/([^{}]+)\{[^{}]*\}/g, (m, s) => { s.split(',').forEach(x => sels.push(x.trim())); });
@@ -63,8 +67,9 @@ PALS.forEach(p => {
 const REVIEW = {
   royal: { '--base': '#0C091A', '--card': '#151327', '--raised': '#1E1B33', '--top': '#282540', '--line': '#363355', '--tx': '#FFFFFF', '--tx3': '#A7A4C6', '--num2': '#CBC9E3', '--win': '#3FDC8C', '--loss': '#FF9E9C', '--draw': '#B5B3CF', '--doubt': '#FFC24A', '--acc': '#6E56F0', '--acc-tx': '#FFFFFF' },
   graphite: { '--base': '#0B0C0E', '--card': '#151619', '--raised': '#1E2024', '--top': '#282B30', '--line': '#2E3137', '--tx': '#F5F6F7', '--tx3': '#A3A8B0', '--num2': '#CDD1D7', '--win': '#3DDB86', '--loss': '#FF9D97', '--draw': '#B3B8C0', '--doubt': '#FFC04D', '--acc': '#F2F3F5', '--acc-tx': '#0B0C0E' },
-  matchnight: { '--base': '#06102A', '--card': '#0B1A3F', '--raised': '#12244F', '--top': '#1A2E5E', '--line': '#22386E', '--tx': '#FFFFFF', '--tx3': '#A9B7DD', '--num2': '#C9D4F0', '--win': '#4BE394', '--loss': '#FFA8A7', '--draw': '#B2BFE1', '--doubt': '#FFC85A', '--acc': '#F2F5FA', '--acc-tx': '#06102A' } };   /* matchnight's accent: white, Parker's pick (4 Dec 2026) over the review's cyan */
+  matchnight: { '--base': '#06102A', '--card': '#0B1A3F', '--raised': '#12244F', '--top': '#1A2E5E', '--line': '#22386E', '--tx': '#FFFFFF', '--tx2': '#B8C1D6', '--tx3': '#B8C1D6', '--num2': '#B8C1D6', '--tx4': '#91A0CA', '--opp': '#B8C1D6', '--p100': '#B8C1D6', '--mine-bg': '#132C66', '--bar-you': '#FFFFFF', '--bar-them': '#6F82B5', '--bar-lead': '#FFFFFF', '--bar-trail': '#6F82B5', '--win': '#4BE394', '--loss': '#FFA8A7', '--draw': '#B2BFE1', '--doubt': '#FFC85A', '--acc': '#F2F5FA', '--acc-tx': '#06102A' } };   /* matchnight's accent: white, Parker's pick (4 Dec 2026) over the review's cyan */
 PALS.forEach(p => { const bad = Object.keys(REVIEW[p]).filter(k => (BLK[p] || {})[k] !== REVIEW[p][k]); check('T7 ' + p + ' carries the colour review\'s values', bad.length === 0, bad.join(' ')); });
+check('T8 matchnight: the retired text greys and bar pair are gone from its tokens (#C9D4F0, #A9B7DD, #E1E7F7 as text; --bar-hi, --bar-lo)', !['--tx', '--tx2', '--tx3', '--num2', '--opp', '--p100', '--p700', '--you'].some(k => /^#(C9D4F0|A9B7DD|E1E7F7)$/i.test(BLK.matchnight[k] || '')) && !('--bar-hi' in BLK.matchnight) && !('--bar-lo' in BLK.matchnight));
 
 console.log('--- C contrast in every palette');
 const lin = c => c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4);
@@ -88,9 +93,11 @@ Object.keys(sets).forEach(p => {
   check('C5 ' + p + ': the text on the accent reads 4.5:1', on('--acc-tx', '--acc') >= 4.5, r1(on('--acc-tx', '--acc')) + ':1');
   if (p === 'default') return;
   check('C6 ' + p + ': the accent stands 3:1 off the page, the card and the raised surface (a control)', ['--base', '--card', '--raised'].every(b => on('--acc', b) >= 3), ['--base', '--card', '--raised'].map(b => r1(on('--acc', b))).join(' '));
-  w = worst(['--bar-you', '--bar-them', '--bar-hi', '--bar-lo'], ['--card'], 3);
+  /* the leader and trailer pair: the palette's own, else the you v them pair it aliases */
+  const lead = /^#/.test(t['--bar-lead'] || '') ? '--bar-lead' : '--bar-you', trail = /^#/.test(t['--bar-trail'] || '') ? '--bar-trail' : '--bar-them';
+  w = worst(['--bar-you', '--bar-them', lead, trail], ['--card'], 3);
   check('C7 ' + p + ': every side of a win bar stands 3:1 off the card', w.length === 0, w.join('; '));
-  check('C8 ' + p + ': the two sides of a bar differ (you v them, bright v dim) by 1.5:1 or more', cr(t['--bar-you'], t['--bar-them']) >= 1.5 && cr(t['--bar-hi'], t['--bar-lo']) >= 1.5, r1(cr(t['--bar-you'], t['--bar-them'])) + ' ' + r1(cr(t['--bar-hi'], t['--bar-lo'])));
+  check('C8 ' + p + ': the two sides of a bar differ (you v them, leader v trailer) by 1.5:1 or more', cr(t['--bar-you'], t['--bar-them']) >= 1.5 && cr(t[lead], t[trail]) >= 1.5, r1(cr(t['--bar-you'], t['--bar-them'])) + ' ' + r1(cr(t[lead], t[trail])));
   check('C9 ' + p + ': the count on the active pill reads 7:1 on its badge', cr(t['--acc-ct'], t['--acc-ct-tx']) >= 7 && cr(t['--acc-ct'], t['--acc']) >= 3, r1(cr(t['--acc-ct'], t['--acc-ct-tx'])) + ' ' + r1(cr(t['--acc-ct'], t['--acc'])));
   check('C10 ' + p + ': no "you" colour: your figure is the primary text, the links too', t['--you'] === t['--tx'] && t['--b300'] === t['--tx']);
 });
@@ -168,7 +175,7 @@ check('R5 applyEngine moves the engine\'s TEAMS[t].col and CREST c1, c2 onto the
 P.document = fakeDoc(null);
 const eT2 = { A: { ini: 'AA', col: '#111111' } };
 check('R6 with no palette applyEngine changes nothing', X.applyEngine(eT2, {}, ['A'], own(TEAMS8)) === false && eT2.A.col === '#111111');
-check('R7 a win bar: you against them, or bright against dim for the favourite', Array.from(X.bars(true, false)).join() === 'var(--bar-you),var(--bar-them)' && Array.from(X.bars(false, true)).join() === 'var(--bar-them),var(--bar-you)' && Array.from(X.favour(.3, .6, ...X.bars(false, false))).join() === 'var(--bar-lo),var(--bar-hi)' && Array.from(X.favour(.6, .3, ...X.bars(false, false))).join() === 'var(--bar-hi),var(--bar-lo)' && Array.from(X.favour(.3, .6, ...X.bars(true, false))).join() === 'var(--bar-you),var(--bar-them)');
+check('R7 a win bar: you against them, or bright against dim for the favourite', Array.from(X.bars(true, false)).join() === 'var(--bar-you),var(--bar-them)' && Array.from(X.bars(false, true)).join() === 'var(--bar-them),var(--bar-you)' && Array.from(X.favour(.3, .6, ...X.bars(false, false))).join() === 'var(--bar-trail),var(--bar-lead)' && Array.from(X.favour(.6, .3, ...X.bars(false, false))).join() === 'var(--bar-lead),var(--bar-trail)' && Array.from(X.favour(.3, .6, ...X.bars(true, false))).join() === 'var(--bar-you),var(--bar-them)');
 const UIJS = rd('src/ui.js'), MAIN = rd('src/main.js');
 check('R8 ui.js asks palette.js: teamColors remaps, a glow is nothing, a win bar takes the bar tokens, the crest is the one family', /export function teamColors\(team\) \{\s*const c = ownColors\(team\), s = Pal\.remap\(/.test(UIJS) && /export const glow = [^\n]*\n\s*if \(Pal\.on\(\)\) return '';/.test(UIJS) && /if \(Pal\.on\(\)\) \{ const me = you\(\); return Pal\.bars\(/.test(UIJS) && /if \(Pal\.on\(\)\) return Pal\.crestSVG\(/.test(UIJS));
 check('R9 main.js hands palette.js to ui.js and remaps the engine\'s colours once, before the first render', /UI\.setPalette\(Pal\);/.test(MAIN) && MAIN.indexOf('UI.setPalette(Pal)') < MAIN.indexOf('\nboot();') && !/^import /m.test(UIJS) && /Pal\.applyEngine\(TEAMS, CREST, Object\.keys\(TEAMS\), UI\.ownColors\)/.test(MAIN) && MAIN.indexOf('Pal.applyEngine') < MAIN.indexOf('\nboot();'));

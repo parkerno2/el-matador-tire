@@ -16,16 +16,18 @@ body[data-page="matchday"] .demo-tag span{display:none}
 .md-none{padding:14px 16px}
 
 /* ---------- Home ---------- */
-.md-pick{display:flex;align-items:center;gap:10px;width:calc(100% - 2 * var(--gutter));margin:0 var(--gutter) 8px;padding:10px 14px;min-height:44px;border-radius:12px;background:var(--raised);font-size:13px;color:var(--tx2);text-align:left}
-.md-pick b{color:var(--tx)}
-.md-pick svg:last-child{margin-left:auto;color:var(--tx3)}
+.md-pick{display:flex;align-items:center;gap:10px;width:calc(100% - 2 * var(--gutter));margin:0 var(--gutter) 8px;padding:10px 14px;min-height:44px;border-radius:12px;background:var(--raised);font:400 13px/1.35 var(--f-ui);color:var(--tx2);text-align:left}
+.md-pick b{font-weight:400;color:var(--tx)}
+.md-pick svg:last-child{margin-left:auto;color:var(--tx2)}
 .md-you{position:relative;padding-top:2px}
 /* live: where you would finish if every score held, a small link in your card's foot, only when it is not where you are */
 .md-you.ft .k-mh{padding-bottom:34px}
-.md-ien{position:absolute;right:calc(var(--gutter) + 14px);bottom:11px;z-index:1;display:inline-flex;align-items:center;white-space:pre;font-size:12px;line-height:16px;color:var(--tx2)}
+/* one meta line on one baseline ("If it ended now 7th, up 1"), the place a number in the sentence's own font at 600;
+   only the chevron is centred */
+.md-ien{position:absolute;right:calc(var(--gutter) + 14px);bottom:10px;z-index:1;display:inline-flex;align-items:baseline;white-space:pre;line-height:18px}
 .md-ien::after{content:'';position:absolute;inset:-12px -12px -10px}
-.md-ien b{font-size:15px;line-height:16px;color:var(--tx)}
-.md-ien svg{margin-left:3px;color:var(--tx3)}
+.md-ien b{color:var(--tx)}
+.md-ien svg{align-self:center;margin-left:3px;color:var(--tx2)}
 /* the Gameweek Show, one row under the matchups (Parker, 5 Dec 2026: "move Malcolm Tyre out of the way") */
 .md-shw{padding:12px var(--gutter) 0}
 .md-shw .md-show{margin:0}
@@ -36,15 +38,18 @@ body[data-page="matchday"] .demo-tag span{display:none}
 .md-pn::-webkit-scrollbar{display:none}
 .md-pnc{flex:none;display:flex;align-items:center;gap:8px;min-height:52px;padding:8px 10px;border-radius:12px;background:var(--card);border:1px solid var(--top);cursor:pointer}
 .md-pnc.you{box-shadow:inset 3px 0 0 var(--bar-you)} .md-pnc.them{box-shadow:inset 3px 0 0 var(--bar-them)}
-.md-pnc.hi{box-shadow:inset 3px 0 0 var(--bar-hi)} .md-pnc.lo{box-shadow:inset 3px 0 0 var(--bar-lo)}
+.md-pnc.lead{box-shadow:inset 3px 0 0 var(--bar-lead)} .md-pnc.trail{box-shadow:inset 3px 0 0 var(--bar-trail)}
 .md-pnt{display:flex;flex-direction:column;gap:2px}
-.md-pnt b{font-size:13px;font-weight:700;line-height:1.2;white-space:nowrap}
-.md-pnt .sub{display:flex;align-items:center;gap:4px;font-size:11px;white-space:nowrap}
-/* latest from the feed: one line each */
-.md-hl{display:flex;align-items:center;gap:8px;min-height:44px;padding:6px 16px;border-top:1px solid var(--hair);color:var(--tx);cursor:pointer}
+.md-pnt > b{line-height:1.2;white-space:nowrap}
+.md-pnt .t-meta{display:flex;align-items:baseline;gap:4px;line-height:1.3;white-space:nowrap}
+.md-pnt .t-meta .k-ev{align-self:center}
+.md-pnt .live-c{color:var(--live)}
+/* latest: one line each, the lead a label and the rest a meta line on its baseline; the icon or face centred */
+.md-hl{display:flex;align-items:baseline;gap:8px;min-height:44px;padding:6px 16px;border-top:1px solid var(--hair);color:var(--tx);cursor:pointer}
 .md-hl:first-child{border-top:0}
-.md-hl > b{flex:none;font-size:13px;font-weight:800;white-space:nowrap}
-.md-hl > .sub{flex:1;min-width:0;font-size:13px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.md-hl > .md-hl-i,.md-hl > .sk-av,.md-hl > img,.md-hl > span:first-child:not(.sub){align-self:center}
+.md-hl > b{flex:none;font:700 15px/1.25 var(--f-ui);white-space:nowrap}
+.md-hl > .sub{flex:1;min-width:0;font:400 13px/1.35 var(--f-ui);color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .md-hl-i{flex:none;display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--raised);color:var(--tx2)}
 
 /* ---------- Matchup: controls ---------- */
@@ -52,7 +57,12 @@ body[data-page="matchday"] .demo-tag span{display:none}
    colour, with a rule under it while it is stuck (src/pages/matchday.js sets stuck with the bar) */
 .md-ctl{position:sticky;top:calc(56px + var(--safe-t));z-index:17;display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px var(--gutter);background:var(--base)}
 .md-ctl.stuck{box-shadow:0 1px 0 var(--top)}
-.md-sides button{padding:0 10px}
+/* the side switch carries each side's score ("Dec 16"): the segments close up, and when a narrow phone or a long name
+   leaves no room the side switch takes a row of its own, never wider than the page */
+.md-ctl{flex-wrap:wrap;row-gap:8px}
+.md-ctl .k-seg button{padding:0 11px}
+.md-ctl .md-sides{margin-left:auto}
+.md-ctl .md-sides button{padding:0 8px}
 
 /* ---------- Matchup: the pitch, one XI ---------- */
 .md-pw{margin:0 var(--gutter);border-radius:var(--r-l);overflow:hidden;border:1px solid var(--top)}
@@ -69,7 +79,7 @@ body[data-page="matchday"] .demo-tag span{display:none}
 .md-lines{overflow:hidden}
 /* the formation, and "Likely XI" until the lineups lock, in the pitch's top corners */
 .md-pk{position:relative;z-index:1;display:flex;justify-content:space-between;padding:6px 18px 0;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--md-chip-tx)}
-.md-pk .n{font-size:13px;letter-spacing:.02em}
+.md-pk .n{font-size:13px;font-weight:700;letter-spacing:.02em}   /* Barlow ships 500 to 700: never a faked 800 */
 .md-half{position:relative;z-index:1}
 /* the XI on small Plates (UI.plateMini), 72 px where a row has room and shrinking evenly to fit five across; a row
    grows with its cards. The cards themselves are untouched. */
@@ -83,6 +93,8 @@ body[data-page="matchday"] .demo-tag span{display:none}
    marks on their own line under it (md-ev), in every card of a row once one has any, so a row stays level */
 .md-sl{display:inline-flex;align-items:center;justify-content:center;gap:3px;height:20px;max-width:calc(100% + 4px);margin:2px -2px 0;padding:0 5px;border-radius:10px;background:var(--md-chip);color:var(--md-chip-tx);font-size:11px;font-weight:600;line-height:1;text-align:center;white-space:nowrap}
 .md-sl b{font-weight:800}
+/* one font in the pill, so the code and the minute share a baseline (the second review: "CRY 60'" sat 1 px apart) */
+.md-sl-t b.n{font-family:var(--f-ui)!important;font-size:11px!important;font-weight:800!important;letter-spacing:0}
 .md-sl-o,.md-sl-t{display:inline-flex;align-items:center;gap:3px}
 .md-sl-o .sk-cb{flex:none}
 .md-sl i{font-style:normal;font-weight:500;color:var(--md-chip-q)}
@@ -108,67 +120,73 @@ body[data-page="matchday"] .demo-tag span{display:none}
 .md-bench{margin-top:6px}
 .md-bench .k-hh-h{border-top:1px solid var(--hair)}
 .md-if .k-pp:first-child{border-top:0}
-.md-ift{display:flex;flex-direction:column;align-items:center}
-.md-ift b{font-size:22px;font-weight:700;line-height:1}
-.md-ift em{font-style:normal;font-size:11px;line-height:1.2;color:var(--tx3)}
-/* auto-subs */
+/* the points over the last five on the names' baseline: a small figure and its unit */
+.md-ift{display:inline-flex;align-items:baseline;gap:3px;white-space:nowrap}
+.md-ift b{color:var(--tx)}
+.md-ift em{font-style:normal}
+/* auto-subs: one meta line each, the players named in white (the subject), nothing bold inside the line */
 .md-asl{display:flex;flex-direction:column;gap:8px;margin-top:8px;padding:10px 16px 2px;border-top:1px solid var(--hair)}
-.md-asr{display:flex;align-items:flex-start;gap:8px;font-size:13px;line-height:1.4}
-.md-asr .sub{display:inline;font-size:12px}
-.md-asi{flex:none;width:18px;height:18px;margin-top:1px;border-radius:50%;background:var(--win);display:flex;align-items:center;justify-content:center}
+.md-asr{display:flex;align-items:flex-start;gap:8px}
+.md-asr .t-meta b{font-weight:400;color:var(--tx)}
+.md-asi{flex:none;width:18px;height:18px;margin-top:0;border-radius:50%;background:var(--win);display:flex;align-items:center;justify-content:center}
 .md-asi svg path{fill:var(--base)}
 .md-asr.lk .md-asi{background:var(--doubt)}
-.md-asr.no .md-asi{background:var(--loss)} .md-asr.no .md-asi b{font:900 12px/1 var(--f-ui);color:var(--base)}   /* did not play, no cover: the red "!" with a dark glyph, as on the card */
+.md-asr.no .md-asi{background:var(--loss)} .md-asr.no .md-asi i{font:800 12px/1 var(--f-ui);font-style:normal;color:var(--base)}   /* did not play, no cover: the red "!" with a dark glyph, as on the card */
 
 /* ---------- Matchup: still to come (live) ---------- */
-.md-sbg{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:8px 10px;padding:2px 16px 10px;font-size:13px;font-weight:700;color:var(--tx2)}
-.md-sbg b{font-size:17px;color:var(--tx);text-align:right}
-.md-sb{display:flex;height:10px;border-radius:3px;overflow:hidden;background:var(--card)}
+/* a quiet chart: each name and its figure on one baseline, the bar centred between them; you (or the side with more in
+   hand) white, the other #6F82B5 */
+.md-sbg{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline;gap:8px 10px;padding:2px 16px 10px}
+.md-sbg b{text-align:right}
+.md-sb{display:flex;align-self:center;height:10px;border-radius:3px;overflow:hidden;background:var(--card)}
 .md-sb i{display:block;height:100%;background:var(--c)}
 .md-sb i.h{background:repeating-linear-gradient(135deg,var(--c) 0 3px,transparent 3px 6px)}
-.md-sb.you{--c:var(--bar-you)} .md-sb.them{--c:var(--bar-them)} .md-sb.hi{--c:var(--bar-hi)} .md-sb.lo{--c:var(--bar-lo)}
+.md-sb.you{--c:var(--bar-you)} .md-sb.them{--c:var(--bar-them)} .md-sb.lead{--c:var(--bar-lead)} .md-sb.trail{--c:var(--bar-trail)}
 .md-tc .k-pr:first-of-type{border-top:1px solid var(--hair)}
 
 /* ---------- Matchup: head to head ---------- */
 .md-ser{display:flex;align-items:baseline;gap:10px;padding:0 16px}
-.md-ser b{font-size:15px;font-weight:800}
-.md-ser-n{font-size:22px;font-weight:700;line-height:1;margin-left:auto}
+.md-ser-n{line-height:1;margin-left:auto}
 .md-ser-b{display:flex;padding:8px 16px 8px}
-.md-mt{display:flex;align-items:center;gap:10px;min-height:36px;padding:6px 16px;border-top:1px solid var(--hair);font-size:13px}
-.md-gw{flex:none;width:40px;font-size:13px;font-weight:600;color:var(--num2)}
-.md-mtx{flex:1;min-width:0}
-.md-mtx b{margin:0 4px;font-size:17px}
+/* a meeting on one baseline: the gameweek, the names and the score (the winner's figure white); the result circle centred */
+.md-mt{display:flex;align-items:baseline;gap:10px;min-height:40px;padding:8px 16px;border-top:1px solid var(--hair)}
+.md-mt > .k-fs{align-self:center}
+.md-gw{flex:none;width:44px}
+.md-mtx{flex:1;min-width:0;display:flex;align-items:baseline;flex-wrap:wrap;column-gap:4px}
+.md-mtx .t-sfig.w{color:var(--tx)}
+.md-mtx i{font:600 17px/1 var(--f-num);font-style:normal;color:var(--tx4)}
+.md-mtx .t-meta:first-child{margin-right:2px} .md-mtx .t-sfig + i + .t-sfig + .t-meta{margin-left:2px}
 
 /* ---------- Matchup: the numbers behind it, folded ---------- */
 .md-fold{display:flex;align-items:center;gap:8px;width:100%;margin-top:12px;padding:0 16px;min-height:48px;border-top:1px solid var(--hair);text-align:left}
-.md-fold h2{margin:0;font-size:13px;letter-spacing:.09em;text-transform:uppercase;font-weight:800;color:var(--tx2)}
-.md-fold svg{margin-left:auto;color:var(--tx3);transition:transform .2s}
+.md-fold h2{margin:0}
+.md-fold svg{margin-left:auto;color:var(--tx2);transition:transform .2s}
 .md-fold.open svg{transform:rotate(90deg)}
-.md-shd{display:flex;justify-content:space-between;padding:2px 16px 6px;font-size:12px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2)}
-.md-wh{padding:14px 16px 4px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--tx3);text-align:center}
+.md-shd{display:flex;justify-content:space-between;align-items:baseline;padding:2px 16px 6px}
+.md-wh{padding:14px 16px 4px;text-align:center}
 
 /* ---------- Gameweek ---------- */
-.md-gwl{padding:12px 16px 0;font-size:13px;line-height:1.3;color:var(--tx3);text-align:center}
-.md-gwl b{font-weight:700;color:var(--tx2)}
-.md-gwl b.n{font-size:15px;color:var(--tx)}
+/* one meta line: the numbers in it at 600, nothing in another font */
+.md-gwl{padding:12px 16px 0;text-align:center}
 .md-gwl u{text-decoration:none;color:var(--tx4);margin:0 7px}
-.md-gwl .live-c b{color:var(--live)}
-/* live: the table if every live score held */
-.md-th,.md-tr{display:grid;grid-template-columns:16px 26px 20px minmax(0,1fr) 52px 36px 26px;gap:8px;align-items:center;padding:0 16px}
-.md-th{min-height:24px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--tx3)}
+.md-gwl .live-c,.md-gwl .live-c b{color:var(--live)}
+/* live: the table if every live score held, each row on one baseline (the crest and the arrow centred) */
+.md-th,.md-tr{display:grid;grid-template-columns:18px 28px 20px minmax(0,1fr) 54px 36px 28px;gap:8px;align-items:baseline;padding:0 16px}
+.md-th{min-height:28px;align-items:center}
 .md-th span:nth-child(n+5){text-align:right}
-.md-tr{min-height:40px;border-top:1px solid var(--hair);cursor:pointer}
+.md-tr{min-height:48px;padding-top:12px;padding-bottom:12px;border-top:1px solid var(--hair);cursor:pointer}
+.md-tr > .cr{display:block;align-self:baseline;font:400 15px/1 var(--f-ui)}
+.md-tr > .cr svg{display:inline-block;vertical-align:middle}
 .md-tr.me{background:var(--card);box-shadow:inset 3px 0 0 var(--acc)}
-.md-tp2{font-size:15px;color:var(--num2);text-align:center}
-.md-tn{font-size:14px;font-weight:700}
-.md-tw{text-align:right;font-size:14px;color:var(--num2)}
-.md-tpf{text-align:right;font-size:15px;color:var(--num2)}
-.md-tlp{text-align:right;font-size:17px}
-.md-mv{display:inline-flex;align-items:center;gap:1px;font:700 12px/1 var(--f-num);color:var(--tx4)}
-.md-mv.up{color:var(--win)} .md-mv.dn{color:var(--loss)} .md-mv.dn svg{transform:rotate(180deg)}
+.md-tp2{text-align:center}
+.md-tw,.md-tpf,.md-tlp{text-align:right}
+.md-tlp{color:var(--tx)}
+.md-mv{display:inline-flex;align-items:baseline;gap:1px;color:var(--tx4)}
+.md-mv svg{align-self:center}
+.md-mv.up,.md-mv.up b{color:var(--win)} .md-mv.dn,.md-mv.dn b{color:var(--loss)} .md-mv.dn svg{transform:rotate(180deg)}
 /* Premier League fixtures */
 .md-pls button{padding:0 12px}
-.md-day{padding:10px 16px 4px;font-size:12px;font-weight:700;color:var(--tx3)}
+.md-day{padding:10px 16px 4px}
 .md-pr{border-top:1px solid var(--hair)}
 .md-pl .md-pr:first-child{border-top:0}
 .md-pr.open > .k-fx > svg{transform:rotate(90deg)}
@@ -177,13 +195,14 @@ body[data-page="matchday"] .demo-tag span{display:none}
    each group led by its manager's crest */
 .md-plms{display:grid;grid-template-columns:minmax(0,1fr) 1px minmax(0,1fr);gap:0 10px;padding:6px 16px 7px;background:var(--bar);border-top:1px solid var(--hair)}
 .md-pld{background:var(--top)}
-.md-plm{display:flex;align-items:flex-start;gap:6px;min-width:0;font-size:12px;font-weight:600;line-height:16px;color:var(--tx2)}
-.md-plm .cr{flex:none}
-.md-plm b{font:700 14px/16px var(--f-num);color:var(--tx)}
+.md-plm{display:flex;align-items:flex-start;gap:6px;min-width:0;line-height:18px}
+.md-plm .cr{flex:none;margin-top:1px}
+.md-plm b{color:var(--tx)}
 .md-plx{padding-bottom:6px;background:var(--bar)}
 .md-plx .k-pr{padding-top:6px;padding-bottom:6px;min-height:48px}
 
 /* ---------- narrow phones ---------- */
+@media (max-width:389px){.md-ctl .md-sides .cr{display:none}}   /* a narrow phone keeps both switches on one row: the names and scores say whose side */
 @media (max-width:374px){
   .md-pitch{--rowh:84px}
   .md-tk{flex-basis:66px}

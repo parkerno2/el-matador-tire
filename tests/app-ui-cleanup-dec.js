@@ -42,7 +42,7 @@ check('every element takes touch-action manipulation, so a double tap never zoom
 const ta = RULES.filter(([, b]) => /touch-action\s*:/.test(b)).map(([s, b]) => s + '{' + /touch-action\s*:\s*([^;}]+)/.exec(b)[1].trim() + '}');
 check('nothing else changes it but the Gameweek Show (full screen, its own gestures) and the Stats chart (a finger drags along it, the page still scrolls up and down)', ta.sort().join(' ') === '*{manipulation} .gs{none} .lg-chart svg{pan-y}', ta.join(' '));
 const scrollers = RULES.filter(([, b]) => /overflow-x\s*:\s*auto/.test(b));
-check('the sideways scrollers keep scrolling: none carries a touch-action of its own', scrollers.length >= 5 && scrollers.every(([, b]) => !/touch-action/.test(b)), scrollers.map(x => x[0]).join(' '));
+check('the sideways scrollers keep scrolling: none carries a touch-action of its own (the Feed\'s rails went with it, 5 Dec 2026)', scrollers.length >= 4 && scrollers.every(([, b]) => !/touch-action/.test(b)), scrollers.map(x => x[0]).join(' '));
 check('the text size never adjusts by itself (a rotation, a zoom)', /html\{[^}]*-webkit-text-size-adjust:100%/.test(TOK));
 
 console.log('--- zoom: a typing field under 16 px makes iOS zoom the page on focus');
@@ -73,7 +73,7 @@ const vh = RULES.filter(([, b]) => /:\s*[^;]*\b100vh\b/.test(b)).filter(([, b]) 
 check('every height written in vh has its dvh twin (the page, the boot screen, the sheets)', vh.length === 0, vh.join(' | '));
 check('ancestors of the bar never transform, filter or contain it (a fixed bar would hang off them, not off the screen)', !/transform|filter|contain\s*:|will-change/.test(rule('#app')) && !RULES.some(([s, b]) => /^(html|body)$/.test(s) && /transform|filter\s*:|contain\s*:/.test(b)));
 const scrollL = SRCJS.map(([f, s]) => [f, [...s.matchAll(/addEventListener\('scroll',[^\n]*/g)].map(m => m[0])]).filter(x => x[1].length);
-check('no scroll listener shows, hides or moves the bar (the five there are: the saved position, the Feed\'s carousel dots, the Results grid, the Players table, the Matchup header\'s pinned bar)', scrollL.length === 5 && scrollL.every(([, l]) => l.every(x => !/\.nav|classList\.(add|remove|toggle)\('(hide|up|down)/.test(x))) && !SRCJS.some(([f, s]) => f !== path.join('src', 'ui.js') && /querySelector\('\.nav'\)/.test(s)), scrollL.map(x => x[0]).join(' '));
+check('no scroll listener shows, hides or moves the bar (the four there are: the saved position, the Results grid, the Players table, the Matchup header\'s pinned bar; the Feed\'s carousel dots went with it)', scrollL.length === 4 && scrollL.every(([, l]) => l.every(x => !/\.nav|classList\.(add|remove|toggle)\('(hide|up|down)/.test(x))) && !SRCJS.some(([f, s]) => f !== path.join('src', 'ui.js') && /querySelector\('\.nav'\)/.test(s)), scrollL.map(x => x[0]).join(' '));
 {
   /* setPageY in a fake window: a redraw that left the page where it was must not call scrollTo */
   const w = { scrollY: 640, calls: [] };

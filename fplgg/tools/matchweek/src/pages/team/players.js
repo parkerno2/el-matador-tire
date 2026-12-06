@@ -1,5 +1,8 @@
-/* League › Players (the FPL-parity push, 4 Dec 2026): every player in the league's data, like the FPL app's player list.
-   Sorted by any column, filtered by position, club, availability (all, free agents, owned, the followed team's squad) and
+/* My team › Players (wave 6, 5 Dec 2026: League > Players moved here, the second review's lanes; it took in what My
+   team > Transfers showed for free agents: the claim window at the top, a search by name, your own moves at the foot).
+   First built as League › Players (the FPL-parity push, 4 Dec 2026): every player in the league's data, like the FPL
+   app's player list. Sorted by any column, filtered by availability (All / Free agents / Owned, the pill row at the top),
+   position, club and
    minutes, over the season or the last 6 or 4 gameweeks played (summed from GW Stats, which add up to the Players tab's
    season totals), as totals or per 90. I, C, T and ICT show only when the data has them: the Players tab's season totals
    and GW Stats per gameweek, read by name (src/data/tabs.js SEEN), so old data and the demo simply leave them out. The
@@ -11,9 +14,9 @@ const esc = UI.esc;
 const KEY = 'emt-lg-pl', PAGE = 50;
 export const RANGES = [['season', 'Season'], ['l6', 'Last 6'], ['l4', 'Last 4']];
 export const POSS = [['ALL', 'All'], ['GKP', 'GK'], ['DEF', 'DEF'], ['MID', 'MID'], ['FWD', 'FWD']];
-export const AVAIL = [['all', 'All players'], ['free', 'Free agents'], ['owned', 'Owned'], ['mine', 'My squad']];
+export const AVAIL = [['all', 'All'], ['free', 'Free agents'], ['owned', 'Owned']];
 export const MINS = [0, 1, 90, 180, 270, 360, 540, 720, 900];
-export const PL = { range: 'season', per90: false, pos: 'ALL', club: '', avail: 'all', min: 0, sort: 'pts', dir: -1, n: PAGE };
+export const PL = { range: 'season', per90: false, pos: 'ALL', club: '', avail: 'all', min: 0, sort: 'pts', dir: -1, n: PAGE, q: '', focus: false };
 let PLX = 0, JUMP = false;   /* the table's sideways scroll, kept across redraws; after a sort, the sorted column is brought into view */
 try {
   const j = JSON.parse(localStorage.getItem(KEY) || 'null');
@@ -122,6 +125,8 @@ const owned = p => !!(p && TEAMS[p.Owner]);
 export function plRows(st = PL) {
   const R = rangeStats(st.range), cols = activeCols(st.range), me = UI.you();
   let list = (D.plr || []).filter(p => p && p.Code !== undefined && String(p.Code) !== '' && p.Player);
+  const q = String(st.q || '').trim();
+  if (q) { const hit = list.filter(p => typeof nameRank !== 'function' || nameRank(p, q) < Infinity); list = typeof nameRank === 'function' ? hit : list.filter(p => String(p.Player).toLowerCase().includes(q.toLowerCase())); }
   if (st.pos !== 'ALL') list = list.filter(p => p.Pos === st.pos);
   if (st.club) list = list.filter(p => p.Club === st.club);
   if (st.avail === 'free') list = list.filter(p => !owned(p));
@@ -143,20 +148,19 @@ export function plRows(st = PL) {
 }
 /* the column sorted on: the state's when this range shows it, else points */
 export const sortKey = (st, cols) => st.sort === 'name' || cols.some(c => c.k === st.sort) ? st.sort : 'pts';
-/* the followed team's squad is a choice only while a team is followed */
-const availNow = () => (PL.avail === 'mine' && !UI.you() ? 'all' : PL.avail);
+const availNow = () => (AVAIL.some(a => a[0] === PL.avail) ? PL.avail : 'all');
 
 /* ---------- the page ---------- */
 const seg = (attr, cur, items, lab) => '<span class="seg" role="group" aria-label="' + lab + '">' + items.map(([k, l]) => '<button type="button" data-' + attr + '="' + k + '" aria-pressed="' + (cur === k) + '"' + (cur === k ? ' class="on"' : '') + '>' + l + '</button>').join('') + '</span>';
 const select = (attr, cur, items, lab) => '<label class="lg-sel"><select data-' + attr + ' aria-label="' + lab + '">' + items.map(([k, l]) => '<option value="' + esc(k) + '"' + (String(cur) === String(k) ? ' selected' : '') + '>' + esc(l) + '</option>').join('') + '</select>' + UI.icon('chev', 14, 'var(--tx3)', 2.4) + '</label>';
 function clubs() { return [...new Set((D.plr || []).map(p => p.Club).filter(Boolean))].sort((a, b) => String(UI.club(a)).localeCompare(String(UI.club(b)))); }
 function controls() {
-  const me = UI.you(), av = availNow();
   return '<div class="lg-plctl">'
+    + '<div class="r">' + seg('plav', availNow(), AVAIL, 'Availability') + '</div>'
+    + '<label class="tm-search">' + UI.icon('search', 16, 'var(--tx2)', 2.2) + '<input type="search" id="tm-plq" placeholder="Search players" autocomplete="off" autocapitalize="off" spellcheck="false" value="' + esc(PL.q) + '" aria-label="Search players"></label>'
     + '<div class="r">' + seg('plrange', PL.range, RANGES, 'Gameweeks') + seg('pl90', PL.per90 ? 'p90' : 'tot', [['tot', 'Total'], ['p90', 'Per 90']], 'Totals or per 90') + '</div>'
     + '<div class="r">' + seg('plpos', PL.pos, POSS, 'Position') + '</div>'
-    + '<div class="r sl">' + select('plav', av, AVAIL.filter(a => a[0] !== 'mine' || me), 'Availability')
-    + select('plclub', PL.club, [['', 'All clubs']].concat(clubs().map(c => [c, UI.club(c)])), 'Club')
+    + '<div class="r sl">' + select('plclub', PL.club, [['', 'All clubs']].concat(clubs().map(c => [c, UI.club(c)])), 'Club')
     + select('plmin', PL.min, MINS.map(m => [m, m === 0 ? 'Any minutes' : m + '+ min']), 'Minimum minutes') + '</div>'
     + '</div>';
 }
@@ -180,7 +184,7 @@ function row(r, cols, key, me) {
 }
 export function playersPage() {
   if (!(D.plr || []).length) return '<div style="height:12px"></div>' + UI.empty('No players yet', 'The player list fills in with the league data.');
-  if (PL.avail === 'mine' && !UI.you()) PL.avail = 'all';
+  if (!AVAIL.some(a => a[0] === PL.avail)) PL.avail = 'all';
   if (PL.club && !clubs().includes(PL.club)) PL.club = '';   /* a kept club that is no longer in the data (a new season) */
   const cols = activeCols(PL.range), key = sortKey(PL, cols), R = rangeStats(PL.range), rows = plRows(PL), show = rows.slice(0, PL.n), me = UI.you();
   const lab = rangeLabel(R.gws);
@@ -204,6 +208,7 @@ export function setPer90(on) {
   if (PL.per90 && PL.min < 90) PL.min = 90;   /* a one-minute cameo with a goal is 90 a game: per 90 starts at 90 minutes */
 }
 export function mountPlayers(root) {
+  if (PL.focus) { const i = document.getElementById('tm-plq'); if (i) { i.focus({ preventScroll: true }); const n = i.value.length; try { i.setSelectionRange(n, n); } catch (e) { } } }
   const sc = root.querySelector('.lg-pl .sc');
   if (sc) {
     /* a sideways scroll settles with a whole column against the names (the name column's width is the snap padding) */
@@ -233,7 +238,7 @@ export function mountPlayers(root) {
   }
   if (root.__lgPl) return;
   root.__lgPl = 1;
-  const here = () => document.body.dataset.page === 'league' && document.body.dataset.sub === 'players';
+  const here = () => document.body.dataset.page === 'team' && document.body.dataset.sub === 'players';
   root.addEventListener('click', e => {
     if (!here()) return;
     let b;
@@ -241,13 +246,16 @@ export function mountPlayers(root) {
     if ((b = e.target.closest('[data-plrange]'))) { PL.range = b.dataset.plrange; PL.n = PAGE; redraw(); return; }
     if ((b = e.target.closest('[data-pl90]'))) { setPer90(b.dataset.pl90 === 'p90'); PL.n = PAGE; redraw(); return; }
     if ((b = e.target.closest('[data-plpos]'))) { PL.pos = b.dataset.plpos; PL.n = PAGE; redraw(); return; }
+    if ((b = e.target.closest('[data-plav]'))) { PL.avail = b.dataset.plav; PL.n = PAGE; redraw(); return; }
     if (e.target.closest('[data-plmore]')) { PL.n += PAGE; redraw(); }
   });
+  /* the search box: the list follows each letter; a redraw keeps the box focused with the caret at the end */
+  root.addEventListener('input', e => { if (!here() || e.target.id !== 'tm-plq') return; PL.q = e.target.value; PL.n = PAGE; PL.focus = true; window.MW.render({ keepScroll: true }); });
+  root.addEventListener('focusout', e => { if (e.target.id !== 'tm-plq') return; const t = e.target; queueMicrotask(() => { if (t.isConnected) PL.focus = false; }); });
   root.addEventListener('change', e => {
     if (!here()) return;
     const s = e.target;
-    if (s.matches('[data-plav]')) PL.avail = s.value;
-    else if (s.matches('[data-plclub]')) PL.club = s.value;
+    if (s.matches('[data-plclub]')) PL.club = s.value;
     else if (s.matches('[data-plmin]')) PL.min = +s.value || 0;
     else return;
     PL.n = PAGE; redraw();

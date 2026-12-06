@@ -44,11 +44,12 @@ function duplicates(codes) {
 }
 
 /* ---------- the findings ---------- */
-/* a finding: { kind, screen, browser, state, detail }; kinds: duplicate, text, dash, overflow, clipped, broken, console, ea, sheet, screen */
+/* a finding: { kind, screen, browser, state, detail }; kinds: duplicate, text, dash, overflow, clipped, broken, console, ea, sheet, screen, baseline, type */
 const KIND_WORDS = {
   duplicate: 'a player twice in one team view', text: 'NaN, undefined or null shown', dash: 'an em or en dash in UI text',
   overflow: 'horizontal overflow', clipped: 'clipped text', broken: 'a word broken across lines', console: 'a console error', ea: 'an EA asset requested',
   sheet: 'a sheet that did not render', screen: 'a screen that did not render',
+  baseline: 'one line on two baselines (more than 1 px apart)', type: 'text outside the five roles',
 };
 /* the readable list: one line per finding, grouped by kind, the kinds in a fixed order */
 function lines(findings) {
@@ -101,8 +102,155 @@ function indexHtml(shots, meta) {
     + sections + '</body></html>\n';
 }
 
+/* ---------- type: one line, one baseline; the five text roles (the second review, 5 Dec 2026) ----------
+   Parker: "If it ended now, 7th up 1: the 7th is not on the same line as everything else. That would be one of my
+   biggest overarching things"; "sometimes things are bold, sometimes they aren't; sometimes we use gray, sometimes we use
+   white". Two checks on every screen, from what the page really draws:
+   - baseline: on any line that mixes fonts or sizes, the glyph baselines of neighbouring texts agree within 1 px. A
+     text's baseline is the top of its line box fragment plus its font's ascent (canvas fontBoundingBoxAscent, the
+     metric the browser lays the line out with), so it is the baseline as drawn, not as styled. Two texts are on one line
+     when the second starts right of the first, within BASE_GAP px, and they overlap vertically by 60% of the shorter.
+     Only crests, circles, chips and chevrons are centred, so a text inside a chip (a filled, rounded box under 34 px) is
+     read against the texts of the same chip only. BASELINE_ALLOW lists the blocks that are deliberately two lines beside
+     one figure (the scoreboard's sides beside its score).
+   - roles: every text outside the chrome is one of the five roles (02-components.css .t-sec, .t-lab, .t-meta, .t-fig,
+     .t-sfig) in white, the one grey or a status colour, else it is reported with its font, size, weight and colour.
+     The chrome (CHROME_SEL) is the page title, the pills and segments, the chips, circles and bubbles, the bottom bar
+     and the Plate cards, which do not change, and the player sheet's hero (its name and owner pill: a big header Parker
+   kept as it is).
+   TYPE_SCOPE: the screens (names starting with one of these) on which either check fails the gallery; on the others
+   it is counted and listed, not failed, until their pass lands (--type-scope all|<list> overrides it). */
+const BASE_TOL = 1, BASE_GAP = 160;
+/* wave 6 follow-up (5 Dec 2026): My team, League, Stats and the manager sheet joined. Left out: the menu, How it works,
+   search and the identity sheet (another lane; their own pass will bring them in) */
+const TYPE_SCOPE = ['matchday', 'matchup', 'player sheet', 'team', 'league', 'stats', 'manager sheet'];
+/* the roles: [name, family, size, weight]; the colours each may take are ROLE_COLOURS */
+const ROLES = [
+  ['section', 'Archivo', 12, 800], ['label', 'Archivo', 15, 700], ['meta', 'Archivo', 13, 400], ['meta figure', 'Archivo', 13, 600],
+  ['figure', 'Barlow Condensed', 28, 700], ['scoreboard', 'Barlow Condensed', 46, 700], ['small figure', 'Barlow Condensed', 17, 600],
+  ['page title', 'Archivo', 22, 800],
+  /* the table cells (wave 6 follow-up, 02-components.css .t-cell and .t-th): a dense grid's figure and its column head,
+     where the five do not fit (the Results grid, Players, the manager sheet's results and seasons, the fixtures grid) */
+  ['cell figure', 'Barlow Condensed', 15, 600], ['column head', 'Archivo', 11, 800],
+];
+/* white, the one grey, and the status colours (live and won, lost, a doubt, gold): Matchnight's values. A separator
+   ("-" in a score, "·" in a meta line, "v" between two figures) takes the font of what it separates and may also be the
+   separator grey, #91A0CA (--tx4), the one place that grey is text */
+const ROLE_COLOURS = ['#FFFFFF', '#B8C1D6', '#4BE394', '#FFA8A7', '#FFC85A', '#FFD23F'];
+const SEP_RE = /^(?:[-·|/:,–]|v)$/, SEP_COLOUR = '#91A0CA';
+/* boxes whose content is centred whatever its size (a pill taller than 34 px, a segment, a button): read like a chip.
+   .tm-fd and .ms-fd i: a fixture's difficulty box (the club over H or A), 36 px tall in the fixtures grid (wave 6 follow-up) */
+const CENTRED_SEL = '.k-pg-a, .k-seg button, .seg button, .pills a, .pills button, .btn, .k-mh-a, .sk-cb, .sk-pc, .ps-rb, .fc-i, .cr, .tm-fd, .ms-fd i';
+/* tiles: a grid of small cards side by side (the Stats cells, the money tiles, the podium's steps, the all-time lines).
+   Two texts in two different tiles are never one line, however close they sit: each tile is read on its own */
+const TILE_SEL = '.ix-cell, .tile, .lg-pt, .lg-step, .at-line > div';
+/* layers of their own: a fixed bar is read apart from the page it floats over */
+const LAYER_SEL = '.nav, .toast';
+/* not a role: the chrome. Text inside any of these is not read by the roles check (the baseline check still reads it,
+   inside its own chip). .lg-step .blk: the podium's gold steps, dark type on gold like a chip; .fjb: the gaffer's
+   chalkboard (50-voices.css), a voice in its own lettering (chalk and mono), a picture like the Plate cards (wave 6 follow-up) */
+const CHROME_SEL = '.fc, .ps-name, .ps-own, .nav, .state, .k-pill, .pills, .k-seg, .seg, .k-pg-a, .chip, .k-rt, .k-fs i, .k-rd, .k-fc, .pb, .k-et, .k-ev, .sk-cb, .sk-pc, .ps-rb, .md-sl, .md-pk, .btn, .toast, .demo-tag, .sheet-x, .grab, .cr, .fc-i, .boot, .err, .stale, .lg-step .blk, .fjb, header.k-mh .k-mh-n';
+/* the blocks that are deliberately two lines beside one figure: [selector of the first text's block, selector of the
+   second's, why]. A pair is allowed when the first text sits in the first block and the second in the second (either way round) */
+const BASELINE_ALLOW = [
+  ['.k-mh-t', '.k-mh-s', 'the scoreboard: each side is the manager, the team name and the form, three lines beside one score'],
+  ['.k-pin-t', '.k-pin-s', 'the pinned bar: each side is the name over the players to play, two lines beside one score'],
+];
+/* a text's role from what is drawn: '' when it is none of them */
+function roleOf(t) {
+  const fam = String(t.fam || '').replace(/['"]/g, '').split(',')[0].trim(), size = Math.round(+t.size * 2) / 2, w = +t.weight, col = String(t.color || '').toUpperCase();
+  if (ROLE_COLOURS.indexOf(col) < 0 && !(col === SEP_COLOUR && SEP_RE.test(String(t.text || '').trim()))) return '';
+  for (let i = 0; i < ROLES.length; i++) { const r = ROLES[i]; if (r[1] === fam && r[2] === size && r[3] === w) return r[0]; }
+  return '';
+}
+/* neighbours on one line whose baselines disagree. pieces: [{ i, text, fam, size, ctx (the chip it sits in, or -1),
+   allow: [block indexes of BASELINE_ALLOW it sits in, as 'k:0' first / 'k:1' second], frags: [{ x, y, w, h, base }] }]
+   tile: the tile (TILE_SEL) it sits in, or -1; two texts in two different tiles are not neighbours
+   → [{ a, b, d }] (d: how much lower b's baseline is, px) */
+function baselineMisses(pieces, tol, gap) {
+  tol = tol == null ? BASE_TOL : tol; gap = gap == null ? BASE_GAP : gap;
+  const frags = [];
+  (pieces || []).forEach(p => (p.frags || []).forEach(f => frags.push({ p, f })));
+  const out = [];
+  frags.forEach(A => {
+    let best = null;
+    frags.forEach(B => {
+      if (A.p === B.p || A.p.ctx !== B.p.ctx) return;
+      if (A.p.tile > -1 && B.p.tile > -1 && A.p.tile !== B.p.tile) return;
+      const ar = A.f.x + A.f.w; if (B.f.x < ar - 2) return;
+      const g = B.f.x - ar; if (g > gap) return;
+      const ov = Math.min(A.f.y + A.f.h, B.f.y + B.f.h) - Math.max(A.f.y, B.f.y);
+      if (ov < 0.6 * Math.min(A.f.h, B.f.h)) return;
+      if (!best || g < best.g) best = { B, g };
+    });
+    if (!best) return;
+    const B = best.B;
+    if (String(A.p.fam) === String(B.p.fam) && Math.abs(A.p.size - B.p.size) < 0.5) return;
+    const al = A.p.allow || [], bl = B.p.allow || [];
+    if (al.some(k => { const n = k.split(':'); return bl.indexOf(n[0] + ':' + (n[1] === '0' ? '1' : '0')) > -1; })) return;
+    const d = Math.round((B.f.base - A.f.base) * 10) / 10;
+    if (Math.abs(d) > tol) out.push({ a: A.p, b: B.p, d });
+  });
+  return out;
+}
+/* in the page: every visible text as pieces for both checks. rootSel '' for the page, else the open sheet */
+function typePieces(rootSel) {
+  const root = rootSel ? document.querySelector(rootSel) : document.body;
+  const out = []; if (!root) return out;
+  const cv = document.createElement('canvas').getContext('2d'), AC = new Map();
+  const asc = cs => { const f = cs.fontStyle + ' ' + cs.fontWeight + ' ' + cs.fontSize + ' ' + cs.fontFamily; let v = AC.get(f); if (v == null) { cv.font = f; v = cv.measureText('Hx').fontBoundingBoxAscent; AC.set(f, v); } return v; };
+  const hex = c => { const m = /rgba?\(([^)]+)\)/.exec(c); if (!m) return c; const p = m[1].split(/[ ,/]+/).filter(Boolean).map(Number); const h = '#' + p.slice(0, 3).map(v => Math.round(v).toString(16).padStart(2, '0')).join('').toUpperCase(); return p.length > 3 && p[3] < 1 ? h + '@' + Math.round(p[3] * 100) : h; };
+  const sig = el => { const parts = []; let a = el, n = 0; while (a && a !== document.body && n < 3) { const c = String(a.className && a.className.baseVal !== undefined ? a.className.baseVal : a.className || '').trim().split(/\s+/).filter(x => x && !/^(on|in|open|live|lv|dim|th|r|t|b|last|prov|long)$/.test(x)).slice(0, 3); if (c.length || n === 0) { parts.unshift(a.tagName.toLowerCase() + (c.length ? '.' + c.join('.') : '')); n++; } a = a.parentElement; } return parts.join(' '); };
+  const chips = [], chipOf = el => {
+    const ly = el.closest(LAYER_SEL); if (ly) { let i = chips.indexOf(ly); if (i < 0) { chips.push(ly); i = chips.length - 1; } return i; }
+    let b = el;
+    for (let k = 0; k < 3 && b && b !== root; k++, b = b.parentElement) {
+      const s = getComputedStyle(b);
+      if (b.matches(CENTRED_SEL) || ((s.backgroundColor !== 'rgba(0, 0, 0, 0)' || s.backgroundImage !== 'none' || /inset/.test(s.boxShadow)) && parseFloat(s.borderTopLeftRadius) >= 3 && b.getBoundingClientRect().height < 34)) { let i = chips.indexOf(b); if (i < 0) { chips.push(b); i = chips.length - 1; } return i; }
+    }
+    return -1;
+  };
+  const tiles = [], tileOf = el => { const t = el.closest(TILE_SEL); if (!t) return -1; let i = tiles.indexOf(t); if (i < 0) { tiles.push(t); i = tiles.length - 1; } return i; };
+  const walker = document.createTreeWalker(root, NodeFilter.SHOW_TEXT);
+  let node, i = 0;
+  while ((node = walker.nextNode())) {
+    const t = node.nodeValue; if (!t || !t.trim()) continue;
+    const el = node.parentElement; if (!el || el.closest('script,style,noscript,template,svg,.sr,.fc')) continue;   /* the Plate cards are pictures: their type does not change */
+    /* a closed <details> keeps its content's boxes (Chromium lays it out under the summary without painting it): that
+       text is not on screen, and read as if it were it paired with the next card's lines (League > Results, wave 6) */
+    { const dt = el.closest('details'); if (dt && !dt.open && !el.closest('summary')) continue; }
+    if (!el.getClientRects().length) continue;
+    const cs = getComputedStyle(el); if (cs.visibility !== 'visible' || parseFloat(cs.fontSize) < 6) continue;
+    let op = 1, a = el; while (a && a !== document.documentElement) { op *= parseFloat(getComputedStyle(a).opacity || 1); a = a.parentElement; }
+    if (op < 0.05) continue;
+    const r = document.createRange(); r.selectNodeContents(node);
+    const fa = asc(cs), frags = [...r.getClientRects()].filter(q => q.width > 0.5).map(q => ({ x: q.left, y: q.top + scrollY, w: q.width, h: q.height, base: q.top + scrollY + fa }));
+    if (!frags.length) continue;
+    const allow = []; BASELINE_ALLOW.forEach((p, k) => { if (el.closest(p[0])) allow.push(k + ':0'); if (el.closest(p[1])) allow.push(k + ':1'); });
+    out.push({ i: i++, text: t.trim().replace(/\s+/g, ' ').slice(0, 40), sel: sig(el), fam: cs.fontFamily.split(',')[0].replace(/['"]/g, '').trim(), size: parseFloat(cs.fontSize), weight: +cs.fontWeight, color: hex(cs.color),
+      chrome: !!el.closest(CHROME_SEL), ctx: chipOf(el), tile: tileOf(el), allow, frags });
+  }
+  return out;
+}
+/* the roles check over pieces: the texts outside the chrome and the roles, as combinations with a count and an example */
+function roleMisses(pieces) {
+  const by = new Map();
+  (pieces || []).forEach(p => {
+    if (p.chrome || p.ctx > -1 || roleOf(p)) return;
+    const k = p.fam + ' ' + (Math.round(p.size * 10) / 10) + '/' + p.weight + ' ' + p.color;
+    const o = by.get(k) || { combo: k, n: 0, text: p.text, sel: p.sel }; o.n++; by.set(k, o);
+  });
+  return [...by.values()].sort((a, b) => b.n - a.n);
+}
+/* a screen in the scope of the type checks (fails) or not (counted) */
+function inTypeScope(screen, scope) {
+  const sc = scope || TYPE_SCOPE; if (sc === 'all' || (Array.isArray(sc) && sc[0] === 'all')) return true;
+  return sc.some(s => String(screen).toLowerCase().indexOf(String(s).toLowerCase()) === 0);
+}
+
 /* ---------- in the page ---------- */
 /* the functions injected into the page by gallery.js (as source): they use only each other */
-const PAGE_FNS = { BAD_WORD_RE, badWords, dashKind, TEAM_VIEW_SEL };
+const PAGE_FNS = { BAD_WORD_RE, badWords, dashKind, TEAM_VIEW_SEL, BASE_TOL, BASE_GAP, CHROME_SEL, CENTRED_SEL, LAYER_SEL, TILE_SEL, BASELINE_ALLOW, ROLES, ROLE_COLOURS, SEP_RE, SEP_COLOUR, roleOf, baselineMisses, typePieces, roleMisses };
 
-module.exports = { BAD_WORD_RE, badWords, dashKind, TEAM_VIEW_SEL, duplicates, KIND_WORDS, lines, indexHtml, esc, PAGE_FNS };
+module.exports = { BAD_WORD_RE, badWords, dashKind, TEAM_VIEW_SEL, duplicates, KIND_WORDS, lines, indexHtml, esc, PAGE_FNS,
+  BASE_TOL, BASE_GAP, TYPE_SCOPE, ROLES, ROLE_COLOURS, SEP_RE, SEP_COLOUR, CHROME_SEL, CENTRED_SEL, LAYER_SEL, TILE_SEL, BASELINE_ALLOW, roleOf, baselineMisses, typePieces, roleMisses, inTypeScope };

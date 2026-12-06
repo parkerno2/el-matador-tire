@@ -57,8 +57,10 @@ function simulate(opts) {
     return { at: NOW, gw: 14, play, rows: 700, fx, fetchMs: Math.round(l / 2), sheetMs: Math.round(l / 2), cells: 1 };
   };
   let lastSelf = -1e15, aiWhat = '';
-  ctx.aiWriterTick = () => { adv(C.ai); aiWhat = 'ran'; };
-  ctx.showWriterTick = () => { }; ctx.showTick = () => { }; ctx.articleTick = () => { };
+  /* the writers' 11.7 s as measured on the day ride the first part aiTick runs (v3.36: the show writer; the Feed's
+     aiWriterTick, gone, is a no-op for a source that still calls it) */
+  ctx.aiWriterTick = () => { }; ctx.showWriterTick = () => { adv(C.ai); aiWhat = 'ran'; };
+  ctx.showTick = () => { }; ctx.articleTick = () => { };
   ctx.selfUpdateTick = () => { if (NOW - lastSelf >= HR) { adv(C.self); lastSelf = NOW; } };
   const run = (t, f) => { NOW = Math.max(NOW, t); try { f(); } catch (e) { } };
   const ledger = () => { const d = JSON.parse(props.EMT_RUN_DAY || '{"ms":0,"n":0,"by":{}}'); return d; };

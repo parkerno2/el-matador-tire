@@ -141,14 +141,12 @@ delete props.ELEVENLABS_API_KEY; reset(); st = ctx.showTick(Date.now());
 check('F3 no key: nothing read', st.stopped === 'nokey' && subs.length === 0);
 props.ELEVENLABS_API_KEY = 'el-test';
 
-console.log('--- G the feed writer\'s last run in health');
-props.ANTHROPIC_API_KEY = 'sk-test'; reset();
-ctx.aiWriterTick(); h = get({ health: '1' });
-check('G1 a build-up event due (GW6 in 20 hours) and the writer\'s call failing: ai.last says 1 event, kind build, 0 made, the error', h.ai.last && h.ai.last.events === 1 && h.ai.last.kinds === 'build' && h.ai.last.made === 0 && /no Claude reply queued/.test(h.ai.last.error) && /^\d{4}-/.test(h.ai.last.at) && h.ai.count === 0, JSON.stringify(h.ai));
-const A = JSON.parse(props.EMT_AI_STATE); A.buildGw = 6; props.EMT_AI_STATE = JSON.stringify(A); ctx.aiWriterTick(); h = get({ health: '1' });
-check('G2 a quiet run: 0 events, 0 made, no error (a quiet day reads differently from a broken writer)', h.ai.last.events === 0 && h.ai.last.made === 0 && h.ai.last.error === '' && h.ai.last.kinds === '', JSON.stringify(h.ai.last));
-delete props.ANTHROPIC_API_KEY; props.EMT_AI_STATE = JSON.stringify({ day: '2026-10-08', count: 0 }); h = get({ health: '1' });
-check('G3 no last run recorded: ai.last null', h.ai.last === null);
+console.log('--- G the writers in health');
+/* v3.36: the feed writer's last run (v3.25's ai.last) went with the Feed; ai keeps the key and the pause */
+props.ANTHROPIC_API_KEY = 'sk-test'; reset(); h = get({ health: '1' });
+check('G1 ai is { on, feed: false }: no last run, no count (the feed writer is gone)', h.ai.on === true && h.ai.feed === false && !('last' in h.ai) && !('count' in h.ai) && typeof ctx.aiWriterTick === 'undefined', JSON.stringify(h.ai));
+delete props.ANTHROPIC_API_KEY; h = get({ health: '1' });
+check('G3 no key: ai.on false', h.ai.on === false);
 check('G4 health carries no key', !/el-test|sk-test/.test(JSON.stringify(h)));
 
 T.done();

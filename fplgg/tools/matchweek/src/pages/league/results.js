@@ -1,7 +1,12 @@
-/* League › Results: scores by gameweek, every gameweek's four results, season records. */
+/* League › Results: scores by gameweek, every gameweek's four results with that week's recap and past Gameweek Show on
+   its card where they exist (wave 6, 5 Dec 2026: the Feed went; the articles and the shows stay, on their gameweek),
+   season records. Managers by first name (one name per person). */
 import * as UI from '../../ui.js';
 import { table, grid, resultGws, scoreOf, records } from './data.js';
 import { tap } from './overview.js';
+import { allArticles } from '../../feed/articles.js';   /* the recaps (the sheet's and the built-in pages) */
+import { shows, showsWanted } from '../../feed/facts.js';   /* the voiced Gameweek Shows */
+import { open as openShow } from '../../feed/showplay.js';
 
 const esc = UI.esc;
 const OPEN = new Set();       // which gameweeks are expanded (kept across refreshes)
@@ -9,8 +14,8 @@ let TOUCHED = false;          // once the viewer opens or closes one, their choi
 let GRIDX = null;             // the grid's horizontal scroll, kept across refreshes
 
 const RES = { w: 'Won', d: 'Drew', l: 'Lost' };
-/* full name, or the short one on the narrowest phones */
-const nm2 = t => '<span class="t"><span class="full">' + esc(t) + '</span><span class="shrt">' + esc(UI.short(t)) + '</span></span>';
+/* the manager's first name (one name per person in a list) */
+const nm2 = t => '<span class="t">' + esc(UI.first(t)) + '</span>';
 
 function gridCard() {
   const G = grid(), rows = table(), me = UI.you();
@@ -26,7 +31,7 @@ function gridCard() {
       const lab = 'GW' + g + ': ' + c.p + ' against ' + c.opp + ' ' + c.op + (showRes ? ', ' + RES[c.r].toLowerCase() : ', live') + (hi ? ', top score of the week' : lo ? ', lowest score of the week' : '');
       return '<td aria-label="' + esc(lab) + '"><span class="c ' + (showRes ? c.r : 'lv') + (hi ? ' hi' : '') + (lo ? ' lo' : '') + '"><b class="n">' + c.p + '</b>' + (showRes ? '<i>' + c.r.toUpperCase() + '</i>' : '') + '</span></td>';
     }).join('');
-    return '<tr class="' + (t === me ? 'you' : '') + '"><th scope="row" class="tm"' + tap(t, t + ', open the team') + '>' + UI.crest(t, 18) + '<span>' + esc(UI.short(t)) + '</span></th>' + tds + '<td class="pf n">' + r.pf + '</td><td class="pf pa n">' + r.pa + '</td></tr>';
+    return '<tr class="' + (t === me ? 'you' : '') + '"><th scope="row" class="tm"' + tap(t, t + ', open the team') + '>' + UI.crest(t, 18) + '<span>' + esc(UI.first(t)) + '</span></th>' + tds + '<td class="pf n">' + r.pf + '</td><td class="pf pa n">' + r.pa + '</td></tr>';
   }).join('');
   return UI.sh('Scores by gameweek', { aside: G.gws.filter(x => !x.live).length + ' played' })
     + '<div class="card lg-grid"><div class="sc" tabindex="0" role="region" aria-label="Scores by gameweek, scrolls sideways"><table><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>'
@@ -45,7 +50,7 @@ function gwCards() {
     let top = '';
     if (!live && G.top[g] != null) {
       const who = Object.keys(TEAMS).filter(t => (G.cell[t + '|' + g] || {}).p === G.top[g]);
-      top = 'Top score ' + G.top[g] + ' · ' + who.map(UI.short).join(', ');
+      top = 'Top score ' + G.top[g] + ' · ' + who.map(UI.first).join(', ');
     } else top = prov ? 'Full time, provisional' : 'Live now';
     const rows = fs.map(f => {
       const s = scoreOf(f), hw = s.h > s.a, aw = s.a > s.h, nm = derbyName(f.Home, f.Away);
@@ -57,11 +62,21 @@ function gwCards() {
         + '<b class="n' + (done && aw ? ' dim' : '') + '">' + s.h + '</b><i>-</i><b class="n' + (done && hw ? ' dim' : '') + '">' + s.a + '</b>'
         + '</span>';
       return '<div class="lg-res">' + side(f.Home, hw, 'h') + sc + side(f.Away, aw, 'a') + '</div>' + (nm ? '<div class="lg-dn">' + esc(nm) + '</div>' : '');
-    }).join('');
+    }).join('') + extras(g, live);
     return '<details class="card lg-gw" data-gw="' + g + '"' + (OPEN.has(g) ? ' open' : '') + '><summary><span class="g"><b>Gameweek ' + g + '</b><span>' + (dl ? esc(UI.day(dl)) + ' · ' : '') + esc(top) + '</span></span>'
       + (live ? '<span class="chip lg-tag ' + (prov ? 'prov' : 'live') + '">' + (prov ? 'Provisional' : '<i></i>Live') + '</span>' : '') + UI.icon('chev', 16, 'var(--tx3)', 2.4) + '</summary>'
       + '<div class="body">' + rows + '</div></details>';
   }).join('');
+}
+
+/* a gameweek's recap and its past Show, where they exist: one row each under the four results */
+function extras(g, live) {
+  let arts = [], sh = null;
+  try { arts = allArticles().filter(a => a.gw === g && a.kind === 'Recap'); } catch (e) { }
+  try { sh = live ? null : shows().find(x => x.gw === g) || null; } catch (e) { }
+  const rows = arts.slice(0, 1).map(a => '<a class="lg-ex" href="' + esc(a.href) + '"><span class="t-sec">Recap</span><b class="t-lab">' + esc(a.title || 'Gameweek ' + g + ' recap') + '</b>' + UI.icon('chev', 14, 'currentColor', 2.4) + '</a>');
+  if (sh && sh.j && Array.isArray(sh.j.chapters)) rows.push('<button type="button" class="lg-ex" data-lg-show="' + g + '"><span class="t-sec">Show</span><b class="t-lab">The Gameweek ' + g + ' Show</b>' + UI.icon('play', 14, 'currentColor') + '</button>');
+  return rows.length ? '<div class="lg-exs">' + rows.join('') + '</div>' : '';
 }
 
 function recordTiles() {
@@ -70,14 +85,14 @@ function recordTiles() {
   const who = (list, fmt) => {
     const by = {}; list.forEach(x => { (by[x.t] = by[x.t] || []).push(x); });
     const ks = Object.keys(by);
-    return ks.slice(0, 3).map(t => '<span class="w">' + UI.crest(t, 16) + '<span>' + esc(UI.short(t)) + ' · ' + by[t].map(fmt).join(', ') + '</span></span>').join('') + (ks.length > 3 ? '<span class="w more">and ' + (ks.length - 3) + ' more</span>' : '');
+    return ks.slice(0, 3).map(t => '<span class="w">' + UI.crest(t, 16) + '<span>' + esc(UI.first(t)) + ' · ' + by[t].map(fmt).join(', ') + '</span></span>').join('') + (ks.length > 3 ? '<span class="w more">and ' + (ks.length - 3) + ' more</span>' : '');
   };
   const tile = (lab, v, body) => '<div class="tile lg-rec"><span class="lb">' + lab + '</span><b class="n">' + v + '</b>' + body + '</div>';
   return UI.sh('Season records') + '<div class="tiles lg-recs">'
     + tile('Highest score', R.hi.v, who(R.hi.who, x => 'GW' + x.g))
     + tile('Lowest score', R.lo.v, who(R.lo.who, x => 'GW' + x.g))
-    + (R.big ? tile('Biggest win', 'by ' + R.big.v, who(R.big.who, x => x.s + '-' + x.os + ' v ' + esc(UI.short(x.o)) + ', GW' + x.g)) : '')
-    + (R.close ? tile('Closest win', 'by ' + R.close.v, who(R.close.who, x => x.s + '-' + x.os + ' v ' + esc(UI.short(x.o)) + ', GW' + x.g)) : '')
+    + (R.big ? tile('Biggest win', 'by ' + R.big.v, who(R.big.who, x => x.s + '-' + x.os + ' v ' + esc(UI.first(x.o)) + ', GW' + x.g)) : '')
+    + (R.close ? tile('Closest win', 'by ' + R.close.v, who(R.close.who, x => x.s + '-' + x.os + ' v ' + esc(UI.first(x.o)) + ', GW' + x.g)) : '')
     + '</div><p class="lg-cap">Finished gameweeks only.</p>';
 }
 
@@ -87,6 +102,11 @@ export function results() {
 }
 
 export function mountResults(root) {
+  try { showsWanted(); } catch (e) { }
+  if (!root.__lgShow) {
+    root.__lgShow = 1;
+    root.addEventListener('click', e => { const b = e.target.closest('[data-lg-show]'); if (!b) return; e.preventDefault(); try { openShow(+b.getAttribute('data-lg-show')); } catch (er) { console.error(er); } });
+  }
   const sc = root.querySelector('.lg-grid .sc');
   if (sc) {
     /* the grid opens on the latest gameweeks with a whole column against the team names, never a sliver of one

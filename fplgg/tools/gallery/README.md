@@ -23,6 +23,8 @@ invariants checked on every one of them by a machine, with a readable list when 
 | EA assets | Any request for `faces/`, `fc27` or `ea-map` (the demo carries none; Parker, 9 Oct 2026). | |
 | Em and en dashes | An em dash anywhere, or an en dash in prose (a word on either side of it) in UI text. | An en dash inside a figure (`14–29`, `W–D–L`, `37.8 – 45.2`, a minus, the blank value) is BUGS.md #43 and waits for Parker's word. |
 | A screen that did not render | A page with fewer than five pieces of text, a sheet that shows no text or does not open, the walk stopping. | |
+| One line, one baseline | On a line that mixes fonts or sizes, two neighbouring texts whose glyph baselines are more than 1 px apart (the second review, 5 Dec 2026; Parker: "If it ended now, 7th up 1: the 7th is not on the same line as everything else"). A text's baseline is the top of its line box fragment plus its font's ascent (canvas `fontBoundingBoxAscent`), so it is read as drawn. Two texts are on one line when the second starts to the right of the first within 160 px and they overlap vertically by 60%. A text inside a chip (a filled, rounded box under 34 px, a pill, a segment, a crest or face circle) is read against its own chip only; the bottom bar is a layer of its own. Two texts in two different tiles (`TILE_SEL`: the Stats cells, the money tiles, the podium's steps, the all-time line) are never one line. The text of a closed `<details>` is not read (Chromium lays it out without painting it). `BASELINE_ALLOW` in `lib.js` lists the blocks that are deliberately two lines beside one figure (the scoreboard's sides, the pinned bar's sides). | Outside `--type-scope`: counted per screen. |
+| The five text roles | A text outside the chrome that is not one of the roles of `02-components.css` (section 12/800, label 15/700, meta 13/400 and its figures 13/600, figure Barlow 28/700, the scoreboard Barlow 46/700, small figure Barlow 17/600, the page title 22/800; and for a dense grid the cell pair `.t-cell` Barlow 15/600 and `.t-th` 11/800) in white, the one grey `#B8C1D6` or a status colour; a separator ("-", "·", "v") may also be the separator grey `#91A0CA`. The chrome is `CHROME_SEL`: the Plate cards, pills and segments, chips, circles, bubbles, the bottom bar, the player sheet's hero. Reported as font, size, weight and colour with a count and an example. | Outside `--type-scope`: counted per screen. |
 
 The contrast rules are the contrast audit's business (`fplgg/tools/contrast/audit.js`), which runs beside the gallery
 in both workflows and is not repeated here.
@@ -39,6 +41,13 @@ A demo build is needed (from the committed snapshot, no Sheet read):
   the workflow run), `--states pre,snap`, `--width 390` (the workflows run 390 and then 360 into `shots/360/`; `--alt
   <path>` puts a link to the other width on the index page), `--quality 70` (the JPEG quality), `--only sheets`, `--pal NAME` (the screens in one of the trial palettes, `royal`, `graphite` or `matchnight`: the choice is written to `emt-pal` before the page's first script runs), `MWG_DEBUG=1` logs every step.
 - About 90 seconds per browser for the 42 screens in two states; 84 screenshots of about 1.7 MB per browser and state.
+- `--type-scope all|<prefixes>`: the screens on which the two type checks (one baseline, the five roles) fail the run.
+  The default is `TYPE_SCOPE` in `lib.js` (`matchday`, `matchup`, `player sheet`: the screens the second review's
+  wave 6 rebuilt; `team`, `league`, `stats`, `manager sheet` since its follow-up); every other screen is counted, not failed, and listed after the findings and in `report.json`
+  (`type`: each screen's baseline misses and texts outside the roles, with the detail). Widen the default as each
+  area's pass lands; `all` reads every screen.
+- `--at ISO`: the snapshot state's clock (a demo turned into another match state by
+  `tests/fixtures/matchday-states.js` carries its own time: live, full time).
 
 ## In CI
 

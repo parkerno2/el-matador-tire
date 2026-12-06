@@ -139,5 +139,5 @@ export function lineupPage(team) {
   const callHtml = call ? safe(() => mediaHTML(call, false), '') : '';
   return toolbar(team, L) + body + likely
     + benchBlock(L, asList)
-    + (callHtml ? UI.sh('From Jive', { more: 'Messages', href: '#/feed/messages' }) + '<div class="tm-post">' + callHtml + '</div>' : '');
+    + (callHtml ? UI.sh('From Jive') + '<div class="tm-post">' + callHtml + '</div>' : '');
 }
