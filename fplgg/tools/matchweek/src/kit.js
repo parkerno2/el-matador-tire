@@ -206,6 +206,19 @@ export function matchupRow(d, opt = {}) {
     + (d.kicker ? '<span class="k-mr-k t-sec">' + esc(d.kicker) + '</span>' : '') + body
     + '</' + tag + '>';
 }
+/* the Matchup page's team name on two lines whenever it has two words or more, split where the two lines come out most
+   even, the top line the longer on a tie (Parker, 6 Dec 2026: "Isak" and "Newton" on the first and second line even
+   though they would fit on one, "unless you have a one word name"); a one-word name stays one line, centred in the box */
+export function twoLines(name) {
+  const w = String(name || '').trim().split(/\s+/).filter(Boolean);
+  if (w.length < 2) return esc(String(name || '').trim());
+  let at = 1, worst = Infinity;
+  for (let i = 1; i < w.length; i++) {
+    const a = w.slice(0, i).join(' ').length, b = w.slice(i).join(' ').length, m = Math.max(a, b);
+    if (m < worst || (m === worst && a >= b)) { worst = m; at = i; }
+  }
+  return esc(w.slice(0, at).join(' ')) + '<br>' + esc(w.slice(at).join(' '));
+}
 export function matchupHeader(d, opt = {}) {
   const nav = opt.nav;
   /* the Matchup page: the crest, the full team name, the manager under it with the record (Parker, 4 Dec 2026: the
@@ -214,7 +227,7 @@ export function matchupHeader(d, opt = {}) {
   const side = (s, r) => '<div class="k-mh-t' + (r ? ' r' : '') + '"' + (opt.card ? '' : ' data-open="manager:' + esc(s.team) + '" role="button" tabindex="0" aria-label="' + esc(s.team) + ', manager sheet"') + '><span class="k-mh-c">' + UI.crest(s.team, 26)
     + (opt.card && s.you ? '<span class="t-meta">You</span>' : '') + '</span>'
     + (opt.card ? nameLine(s.name, recFor(s))
-      : '<b class="k-mh-n t-lab">' + esc(s.full || s.name) + '</b><span class="k-nm k-mh-m"><span class="t-meta">' + esc(s.mgr) + '</span>' + (recFor(s) ? '<u>·</u><span class="t-sfig">' + esc(recFor(s)) + '</span>' : '') + '</span>')
+      : '<span class="k-mh-nb"><b class="k-mh-n t-lab">' + twoLines(s.full || s.name) + '</b></span><span class="k-nm k-mh-m"><span class="t-meta">' + esc(s.mgr) + '</span>' + (recFor(s) ? '<u>·</u><span class="t-sfig">' + esc(recFor(s)) + '</span>' : '') + '</span>')
     + formStrip(s.team, { side: r ? 'r' : '' }) + '</div>';
   /* the kicker may come in parts ([the derby, the series]): a line breaks between them, never inside the last */
   const kparts = (Array.isArray(d.kicker) ? d.kicker : [d.kicker]).filter(Boolean);
