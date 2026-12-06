@@ -265,9 +265,48 @@ function houseOvr(p){
   for(let i=1;i<C.length;i++)if(r<=C[i][0]){const x0=C[i-1][0],y0=C[i-1][1],x1=C[i][0],y1=C[i][1];return Math.round(y0+(y1-y0)*(r-x0)/(x1-x0))}
   return 62;
 }
-function ovrOf(p){
+function baseOvr(p){ // the rating before ICT: the FC27-based OVR (Rosters, Code.gs) where the league keeps it ('ea'), else the house rating
   if(!HOUSE&&p.OVR!==''&&p.OVR!==undefined&&p.OVR!==null&&p.OVR!=0)return Math.round(num(p.OVR));
   return houseOvr(p);
+}
+/* the card rating tied to ICT (Dec, 6 Dec 2026: "the ratings could probably be closer tied to ICT ... we should scale
+   it proportionally"). His season ICT index (the Players tab) is placed among his position's players with ICT_MIN
+   minutes or more, and the place is read off the same players' base ratings (quantile mapping: the best ICT of the
+   position takes the best base rating, the k-th the k-th, ties at their middle), so the ICT rating sits on the base's
+   own scale and the tiers keep their meaning. The card blends the two, ICT_W of the base and the rest the ICT rating,
+   the ICT share growing in step with his minutes up to ICT_FULL (a few games of ICT move a card little). The card is the
+   base alone under ICT_MIN minutes, when the data has no ICT, and for a keeper unless ICT_GKP (a keeper's ICT is mostly
+   saves, so the busiest keepers on the weakest sides rank first). One table per data load (ICT_KEY): ovrOf runs for
+   every card and stays a lookup. */
+const ICT_W=0.5,ICT_MIN=270,ICT_FULL=900,ICT_GKP=false;
+let ICT_TAB=null,ICT_KEY=null;
+function ictTable(){ // {code: {r: the ICT rating, s: the ICT share's scale, 0 to 1 by minutes}}
+  if(ICT_KEY&&ICT_KEY[0]===D.plr&&ICT_KEY[1]===D.ro&&ICT_KEY[2]===D.fc27)return ICT_TAB;
+  const ros={},fc=D.fc27||{},by={},t={};
+  (D.ro||[]).forEach(r=>{ros[String(r.Code)]=r});
+  (D.plr||[]).forEach(q=>{
+    const k=String(q.Code),m=num(q.Mins);
+    if(q.ICT===''||q.ICT===undefined||q.ICT===null||m<ICT_MIN||(q.Pos==='GKP'&&!ICT_GKP))return;
+    (by[q.Pos]=by[q.Pos]||[]).push({k,m,v:num(q.ICT),b:baseOvr(ros[k]||{Pos:q.Pos,Proj:q.Proj,OVR:(fc[k]||{}).ovr||''})});
+  });
+  Object.keys(by).forEach(pos=>{
+    const a=by[pos],n=a.length;if(n<2)return;
+    const bs=a.map(x=>x.b).sort((x,y)=>x-y),vs=a.map(x=>x.v).sort((x,y)=>x-y);
+    a.forEach(x=>{
+      let lo=0;while(vs[lo]<x.v)lo++;let hi=lo;while(hi<n&&vs[hi]===x.v)hi++;
+      const at=(lo+hi-1)/2,i=Math.floor(at);
+      t[x.k]={r:i+1<n?bs[i]+(bs[i+1]-bs[i])*(at-i):bs[i],s:Math.min(1,x.m/ICT_FULL)};
+    });
+  });
+  ICT_TAB=t;ICT_KEY=[D.plr,D.ro,D.fc27];return t;
+}
+function ovrParts(p){ // what the card rating is made of: {base, ict: his ICT rating or null when it does not count, w: the base's share}
+  const b=baseOvr(p),e=p&&p.Code!==undefined&&p.Code!==null&&p.Code!==''?ictTable()[String(p.Code)]:null;
+  return e?{base:b,ict:e.r,w:1-(1-ICT_W)*e.s}:{base:b,ict:null,w:1};
+}
+function ovrOf(p){
+  const o=ovrParts(p);
+  return o.ict===null?o.base:Math.round(o.w*o.base+(1-o.w)*o.ict);
 }
 function tierOf(p){
   if(D.potm&&normN(p.Player)===D.potm)return'potm';
@@ -1008,7 +1047,8 @@ const resOrd=n=>n+(n%10===1&&n!==11?'st':n%10===2&&n!==12?'nd':n%10===3&&n!==13?
 
 /* ===== from v12 ===== */
 const HPP={decay:.6,priorStart:.35,priorW:.5,priorMin:270,teamK:5,home:1.08,subPrior:.3,nbK:3,q60Prior:.75,fdrSlope:.25,
-  liftSub:.45,liftProj:.18,xiFactor:1.09,eMinSub:20,eMinStart:78,leagueXg:1.35};
+  liftSub:.45,liftProj:.18,xiFactor:1.09,eMinSub:20,eMinStart:78,leagueXg:1.35,
+  xiLock:1,dnp0:1,dnpMin:100,preWide:1.4,wideExp:2};
 let HPC={};
 function hpReset(){HPC={}}
 function hpMemo(k,f){if(HPC.__g!==D.gwsByGw||HPC.__r!==D.ro||HPC.__c!==D.cf){HPC={__g:D.gwsByGw,__r:D.ro,__c:D.cf}}return k in HPC?HPC[k]:(HPC[k]=f())}
@@ -1059,10 +1099,15 @@ function hpSel(p,gw){
   const was=hpMemo('was|'+D.gwsDone,()=>{const s={};(D.gl||[]).forEach(r=>{if(num(r.GW)===D.gwsDone&&r.Started==='XI')s[String(r.Code)+'|'+r.Team]=1});return s});
   return was[String(p.Code)+'|'+p.Team]?HPP.liftProj:0;
 }
+const HP_DNP={Mins:0,xG:0,xA:0,Bonus:0,YC:0,Saves:0,Starts:0,DefCon:0,Pos:''};
 function hpHist(code,club,upto){return hpMemo('h|'+code+'|'+club+'|'+upto,()=>{
   let wSum=0,ws=0,wSubN=0,wSub=0,mst=0,mstW=0,q=0,qW=0,M=0,xg=0,xa=0,bon=0,yc=0,sv=0,n60=0,dc=0;
   Object.keys(D.gwsByGw||{}).map(Number).filter(g=>g<upto).sort((a,b)=>a-b).forEach(g=>{
-    const r=(D.gwsByGw[g]||{})[String(code)];if(!r)return;
+    const wk=D.gwsByGw[g]||{};let r=wk[String(code)];
+    if(!r){                                                            /* no row: the sheet keeps 0-minute rows only for owned players (6 Dec 2026) */
+      const reg=D.predByGw&&(D.predByGw[g]||(g===1?D.predByGw[2]:null));
+      if(!HPP.dnp0||!reg||!(String(code) in reg)||hpMemo('wkn|'+g,()=>Object.keys(wk).length)<HPP.dnpMin)return;  /* a week whose rows are not all in yet */
+      r=HP_DNP;}
     M+=r.Mins;xg+=r.xG;xa+=r.xA;bon+=r.Bonus;yc+=r.YC;sv+=r.Saves;
     if(r.Mins>=60){n60++;if(r.DefCon>=DCTH[r.Pos])dc++;}
     const nfx=hpNfx(g,club);if(!nfx)return;
@@ -1109,9 +1154,12 @@ function hpPlayer(p,gw,opt){
     out.eMin+=emin;out.pStart=ps;
   });
   /* managers' picks outscore the raw numbers: XIs beat the model by 8-10% on GW2-5 even after the start lift
-     (they pick form, not just minutes). Selected players carry that factor so the bubbles add up to the team line. */
-  if(lift>0)Object.keys(out.parts).forEach(k=>{out.parts[k]*=HPP.xiFactor});
-  out.sel=lift>0;
+     (they pick form, not just minutes). Selected players carry that factor so the bubbles add up to the team line.
+     Once the XIs are locked it is HPP.xiLock (1): on GW2-13 the factor left locked team totals 3.2 points too high
+     (MAE 8.7, 7.8 without it), while a guessed XI before the deadline still needs it (6 Dec 2026 backtest). */
+  const xf=lift<=0?1:gw===D.gw&&typeof lineupsLocked==='function'&&lineupsLocked()?HPP.xiLock:HPP.xiFactor;
+  if(xf!==1)Object.keys(out.parts).forEach(k=>{out.parts[k]*=xf});
+  out.sel=lift>0;out.xf=xf;
   out.pts=Object.values(out.parts).reduce((a,b)=>a+b,0);
   out.r=r;out.eSt=eSt;out.q60=q60;out.pSub=pSub;out.pS=pS;
   return out;});
@@ -1201,7 +1249,7 @@ function hpLnkPlan(f,opt){opt=opt||{};
      and xA rate over his club's. mu: each side's shown projection (hpTeam: projOf over the effective XI this week, the
      XI's hpPlayer later), bank: the points already in. */
   const gw=num(f.GW),cur=gw===D.gw,pre=!!opt.pre||!cur,C=hpCtx(Math.min(gw,D.gw)),ha=HPP.home;
-  const F=[],L=[],fi={},mu=[0,0],bank=[0,0];
+  const F=[],L=[],fi={},mu=[0,0],bank=[0,0];let nX=0,nC=0;
   const fxOf=(x,tag)=>{const key=x.Home+'|'+x.Away+'|'+x['Kickoff (UTC)']+tag;if(key in fi)return fi[key];
     const lv=!pre&&fin(x.Started),m=lv?Math.min(90,Math.max(0,num(x.Mins))):0,left=(90-m)/90;
     const aH=C.lg*(C.att[x.Home]||1),aA=C.lg*(C.att[x.Away]||1);
@@ -1209,7 +1257,7 @@ function hpLnkPlan(f,opt){opt=opt||{};
     return fi[key]=F.length-1;};
   [f.Home,f.Away].forEach((t,s)=>{
     (cur?effXiOf(t,true):xiOf(t)).forEach(p=>{
-      const code=String(p.Code),pos=p.Pos,st=!pre&&fxStarted(p.Club);
+      const code=String(p.Code),pos=p.Pos,st=!pre&&fxStarted(p.Club);nX++;if(!st)nC++;
       mu[s]+=pre?hpPlayer(p,gw).pts:projOf(p);
       if(st)bank[s]+=num(p['GW pts'])+((D.pbonus||{})[code]||0);
       const h=hpPlayer(p,gw),R=h.r;if(!R||!GOALPTS[pos])return;
@@ -1218,7 +1266,7 @@ function hpLnkPlan(f,opt){opt=opt||{};
         if(!pre&&fin(x.Finished))return;                                  /* his points from it are banked */
         const j=fxOf(x,opt.indep?'#'+L.length:''),c=x.Home===p.Club?0:1,X=F[j],m=X.t0;
         const aF=(C.dfn[c?x.Home:x.Away]||1)*(c?1/ha:ha);
-        const l={s,c,pos,code,j,k:0,f:h.sel?HPP.xiFactor:1,sg:Math.min(.95,R.xg/X.att[c]),sa:Math.min(.95,R.xa/X.att[c]/Math.max(.05,1-Math.min(.95,R.xg/X.att[c]))),yc:R.yc,sv:pos==='GKP'?R.sv/3:0,c0:0,m0:0,dc:0,cs:0};
+        const l={s,c,pos,code,j,k:0,f:h.xf||1,sg:Math.min(.95,R.xg/X.att[c]),sa:Math.min(.95,R.xa/X.att[c]/Math.max(.05,1-Math.min(.95,R.xg/X.att[c]))),yc:R.yc,sv:pos==='GKP'?R.sv/3:0,c0:0,m0:0,dc:0,cs:0};
         let em;
         if(!pre&&fin(x.Started)&&!(mins<=0&&m<3)){l.f=1;
           if(mins<=0){                                                    /* did not start: a cameo is still possible */
@@ -1242,7 +1290,11 @@ function hpLnkPlan(f,opt){opt=opt||{};
         L.push(l);X.legs[c].push(L.length-1);
       });
     });});
-  return {F,L,mu,bank,gw,key:gw+'|'+f.Home+'|'+f.Away+'|'+(opt.pre?'pre':'')};
+  /* before kick-off the chance is humbler: on GW2-13 favourites at the lock averaged 60% and won 51% of 48 matchups
+     (the projected margin explains little of the real one), so the margin's spread is widened by HPP.preWide while
+     nobody has played, easing to 1 as the XIs' matches start (6 Dec 2026). The means stay the shown projections. */
+  const wide=1+(HPP.preWide-1)*Math.pow(nX?nC/nX:1,HPP.wideExp);
+  return {F,L,mu,bank,gw,wide,key:gw+'|'+f.Home+'|'+f.Away+'|'+(opt.pre?'pre':'')};
 }
 function hpLnkRun(P,opt){opt=opt||{};
   /* N draws of every match in the plan: each side's goals still to come are negative binomial (a Poisson whose rate is
@@ -1302,9 +1354,9 @@ function hpLnkRun(P,opt){opt=opt||{};
       if(tr){tr.pts[s*nL+i]=x;tr.cs[s*nL+i]=cs;tr.mins[s*nL+i]=mn;}}
     T0[s]=t0;T1[s]=t1;}
   let m0=0,m1=0;for(let s=0;s<N;s++){m0+=T0[s];m1+=T1[s];}m0/=N;m1/=N;
-  const cal=[P.mu[0]-m0,P.mu[1]-m1],sh=cal[0]-cal[1];
+  const cal=[P.mu[0]-m0,P.mu[1]-m1],sh=cal[0]-cal[1],W=P.wide||1,ym=P.mu[0]-P.mu[1];
   let h=0,d=0,a=0,y1=0,y2=0,v0=0,v1=0;
-  for(let s=0;s<N;s++){const y=T0[s]-T1[s]+sh;
+  for(let s=0;s<N;s++){let y=T0[s]-T1[s]+sh;if(W!==1)y=ym+W*(y-ym);                  /* the margin about its mean, widened before kick-off */
     if(y>=1)h++;else if(y<=-1)a++;else if(y>0){h+=y;d+=1-y;}else{a-=y;d+=1+y;}   /* within a point of level: the nearer whole score, in proportion */
     y1+=y;y2+=y*y;v0+=(T0[s]-m0)*(T0[s]-m0);v1+=(T1[s]-m1)*(T1[s]-m1);}
   return {h:h/N,d:d/N,a:a/N,sd:Math.sqrt(Math.max(0,y2/N-(y1/N)*(y1/N))),sdT:[Math.sqrt(v0/N),Math.sqrt(v1/N)],mean:[m0,m1],cal,n:N,T:[T0,T1],tr};
