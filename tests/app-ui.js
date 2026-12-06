@@ -135,7 +135,7 @@ check('the Matchup page: the header, the controls, Head to head or the pitch wit
 check('the obvious captions are gone from the Matchup page', !/Tap a player for the Plate card|Projected points per player|Points now, projected final underneath|tap a line for the players|in auto-sub order|Locked auto-subs already count|Likely subs assume|Projected points by source|Starters the model gives|Premier League games with starters|Switch the pitch bubbles/.test(MATCHUP));
 
 console.log('--- the player sheet');
-check('the Overview order: the season card, form, the next five, this match and the gameweek breakdown, More', /K\.panel\('overview', seasonCard\(x\) \+ formBlock\(x\) \+ nextFiveBlock\(x\) \+ thisMatch\(x\) \+ gwBlock\(x\) \+ moreBlock\(x\), true\)/.test(PLAYER));
+check('the Overview order: the season card, the ICT card, form, this match and the gameweek breakdown, Upcoming (the next five\'s place, 6 Dec 2026), More', /K\.panel\('overview', seasonCard\(x\) \+ ictBlock\(x\) \+ formBlock\(x\) \+ thisMatch\(x\) \+ gwBlock\(x\) \+ PP\.upcomingBlock\(x\) \+ moreBlock\(x\), true\)/.test(PLAYER));
 check('the header: name, club, nation, position and the next fixture; the rating moved to the season card', /factChips\(x\)/.test(PLAYER) && /const fx = nx \? '<span class="ps-fc ps-nx/.test(PLAYER) && !/OVR <b class="n">/.test(PLAYER));
 {
   const K = { cb: (c, px) => '[' + c + ']', kickoff: f => f.ko ? new Date(f.ko) : null, clubName: c => c, POSNAME: { DEF: 'Defender' }, POSPL: {}, f1: v => (Math.round(v * 10) / 10).toFixed(1), pc: (v, o) => '<span class="sk-pc ' + (o.dnp ? 'z' : v >= 6 ? 'p3' : v >= 3 ? 'p2' : 'p1') + '">' + v + '</span>', ord: n => n + 'th', FDRWORD: {}, fdrColor: () => '' };
