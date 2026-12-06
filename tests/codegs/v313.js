@@ -487,7 +487,7 @@ check('a job still open 36 hours after it started -> given up (failed)', S.stopp
 console.log('--- C11 model chains');
 check('emtModelChain: the property first, then the defaults, no repeats', JSON.stringify(ctx.emtModelChain('EMT_ARTICLE_MODEL', ctx.EMT_ART_MODELS)) === '["claude-sonnet-5-5","claude-opus-5-5","claude-sonnet-4-5"]' &&
   (props.EMT_ARTICLE_MODEL = 'claude-opus-5-5', JSON.stringify(ctx.emtModelChain('EMT_ARTICLE_MODEL', ctx.EMT_ART_MODELS)) === '["claude-opus-5-5","claude-sonnet-5-5","claude-sonnet-4-5"]') &&
-  JSON.stringify(ctx.EMT_SHOW_MODELS) === '["claude-sonnet-5-5","claude-sonnet-4-5"]' && JSON.stringify(ctx.EMT_AI_MODELS) === '["claude-haiku-5-5","claude-haiku-4-5"]' && ctx.EMT_SHOW_WRITER_DEFAULT === 'claude-sonnet-5-5');
+  JSON.stringify(ctx.EMT_SHOW_MODELS) === '["claude-sonnet-5-5","claude-sonnet-4-5"]' && ctx.EMT_SHOW_WRITER_DEFAULT === 'claude-sonnet-5-5');   /* v3.36: EMT_AI_MODELS went with the Feed's writer */
 delete props.EMT_ARTICLE_MODEL;
 clearArticles(); delete cache['EMT_RF_Team Jacob']; rpost('Team Jacob', tokTJ);
 const gone404 = { create: { code: 404, body: { type: 'error', error: { type: 'not_found_error', message: 'model: claude-sonnet-5-5' } } } };
@@ -519,16 +519,8 @@ delete props.EMT_MODEL_GONE;
   const W2 = ctx.emtShowWrite(6, PREV, Date.now() + 20 * H);
   check('show writer: a 500 is not a missing model -> no fallthrough, the error kept', msgs.length === 1 && W2.error && /Claude API 500/.test(W2.error) && !props.EMT_MODEL_GONE);
 }
-// the AI writer: 404 on claude-haiku-5-5 -> claude-haiku-4-5
-MSG = [{ code: 404, body: JSON.stringify({ type: 'error', error: { type: 'not_found_error', message: 'model: claude-haiku-5-5' } }) }, { text: JSON.stringify({ posts: [{ voice: 'malcolm', text: 'Derby week. Kobbie Mainoo Fan sit top and The Nolan Derby awaits.', teams: ['Cold Palmers'] }] }) }];
-reset(); const posts = ctx.aiWrite({ desc: 'x', ask: 'One malcolm post.', facts: { table: [] }, teams: ['Cold Palmers'], n: 1 });
-check('AI writer: 404 on claude-haiku-5-5 -> claude-haiku-4-5, the post kept', msgs.length === 2 && msgs[0].model === 'claude-haiku-5-5' && msgs[1].model === 'claude-haiku-4-5' && posts.length === 1);
-delete props.EMT_MODEL_GONE;
-MSG = [{ code: 429, body: '{"type":"error","error":{"type":"rate_limit_error","message":"slow down"}}' }]; reset(); let thrown = null;
-try { ctx.aiWrite({ desc: 'x', ask: 'y', facts: {}, teams: [], n: 1 }); } catch (e) { thrown = e; }
-check('AI writer: a 429 still throws as before (no fallthrough)', thrown && /Claude API 429/.test(thrown.message) && msgs.length === 1);
-props.EMT_AI_MODEL = 'claude-custom-1'; MSG = [{ text: '{"posts":[]}' }]; reset(); ctx.aiWrite({ desc: 'x', ask: 'y', facts: {}, teams: [], n: 1 }); delete props.EMT_AI_MODEL;
-check('AI writer: EMT_AI_MODEL is tried first', msgs[0].model === 'claude-custom-1');
+/* v3.36: the Feed's AI writer (aiWrite, its model chain and EMT_AI_MODEL) is gone; the show writer's and the articles'
+   chains are checked above */
 
 /* ===================== C12 · the check, case by case ===================== */
 console.log('--- C12 emtArticleCheck');
@@ -587,9 +579,9 @@ props.EMT_AI_STATE = JSON.stringify({ day: '2026-10-08', count: 3, socialAt: 1 }
 clearArticles(); delete cache['EMT_RF_Team Jacob']; rpost('Team Jacob', tokTJ);
 PLAN = [{ result: ok(F.recapResearch()).result, after: 9 }]; reset(); tick();
 const hz = get({ health: '1' }), hzs = JSON.stringify(hz);
-check('?health=1: ok, version, self, show, articles {job, last}, ai {day, count}', hz.ok === true && hz.version === ctx.emtSelfVersion(src) && ctx.emtSelfCmp(hz.version, 'v3.14') >= 0 && hz.self === 'current: v3.13 (checked x)' &&
+check('?health=1: ok, version, self, show, articles {job, last}, ai {on, feed false} (v3.36: the feed writer\'s day and count went with it)', hz.ok === true && hz.version === ctx.emtSelfVersion(src) && ctx.emtSelfCmp(hz.version, 'v3.14') >= 0 && hz.self === 'current: v3.13 (checked x)' &&
   hz.show && hz.show.gw === 6 && 'facts' in hz.show && 'clips' in hz.show && hz.articles.job && hz.articles.job.kind === 'recap' && hz.articles.job.phase === 'research' && hz.articles.last.length === 1 &&
-  hz.articles.last[0].status === 'research' && hz.ai.day === '2026-10-08' && hz.ai.count === 3 && Object.keys(hz).sort().join() === 'ai,articles,data,errors,facts,ok,potm,self,show,version', hzs.slice(0, 300));
+  hz.articles.last[0].status === 'research' && hz.ai.on === true && hz.ai.feed === false && !('count' in hz.ai) && Object.keys(hz).sort().join() === 'ai,articles,data,errors,facts,ok,potm,self,show,version', hzs.slice(0, 300));
 check('?health=1 carries no secrets (keys, PIN hashes, tokens, the batch id, article text)', !/sk-test|el-secret-key|pin-secret|msgbatch|EMT_PIN|Brobbey/.test(hzs) && !Object.values(props).filter(v => /^[0-9a-f]{64}$/.test(v)).some(v => hzs.includes(v)));
 reset(); const st = ctx.articlesStatus();
 check('articlesStatus logs the job and the latest rows', /Job: the recap of GW5 \(recap-gw5-/.test(st) && /researching, batch sent 0 minutes ago to claude-sonnet-5-5/.test(st) && /recap-gw5-[0-9a-f]{6}: research/.test(st) && logs.some(l => l === st), st);
@@ -762,19 +754,16 @@ console.log('--- C17 tone prompts and the punch-up');
 delete props.EMT_PUNCH_OFF;
 // T · the prompts
 const TONE = ctx.EMT_TONE_LINES.join('\n');
-const P5 = { EMT_AI_SYSTEM: ctx.EMT_AI_SYSTEM, EMT_SHOW_SYSTEM: ctx.EMT_SHOW_SYSTEM, EMT_ART_SYSTEM: ctx.EMT_ART_SYSTEM, EMT_PUNCH_ART_SYSTEM: ctx.EMT_PUNCH_ART_SYSTEM, EMT_PUNCH_SHOW_SYSTEM: ctx.EMT_PUNCH_SHOW_SYSTEM };
-check('T1 the tone block (THE READERS, with its hard limits) is in all five prompts; none says "No swearing"; no em or en dashes', Object.values(P5).every(x => x.includes(TONE)) && Object.values(P5).every(x => !/no swearing/i.test(x)) &&
+const P5 = { EMT_SHOW_SYSTEM: ctx.EMT_SHOW_SYSTEM, EMT_ART_SYSTEM: ctx.EMT_ART_SYSTEM, EMT_PUNCH_ART_SYSTEM: ctx.EMT_PUNCH_ART_SYSTEM, EMT_PUNCH_SHOW_SYSTEM: ctx.EMT_PUNCH_SHOW_SYSTEM };
+check('T1 the tone block (THE READERS, with its hard limits) is in all four prompts (v3.36: the AI writer\'s went with the Feed); none says "No swearing"; no em or en dashes', Object.values(P5).every(x => x.includes(TONE)) && Object.values(P5).every(x => !/no swearing/i.test(x)) &&
   Object.values(P5).every(x => !/[–—]/.test(x)) && TONE.startsWith('THE READERS. Eight lads in their early twenties') && TONE.includes('- Hard limits, whatever else this prompt says:') && TONE.includes('  - nothing sexual.') &&
   TONE.includes('there are at most two in a whole piece.') && TONE.endsWith('  Everything about football and this fantasy league is fair game.'), Object.keys(P5).filter(k => !P5[k].includes(TONE) || /no swearing/i.test(P5[k])).join());
 const before = (x, a, b) => x.indexOf(a) > -1 && x.indexOf(b) > -1 && x.indexOf(a) < x.indexOf(b);
-check('T2 where it goes: after the rules in the AI writer; after STYLE and before REPLY in the show and article writers; after the brief in both punch-ups', ctx.EMT_AI_SYSTEM.endsWith(TONE) && before(ctx.EMT_AI_SYSTEM, '9. Rumours come from', TONE) &&
+check('T2 where it goes: after STYLE and before REPLY in the show and article writers; after the brief in both punch-ups', typeof ctx.EMT_AI_SYSTEM === 'undefined' &&
   before(ctx.EMT_SHOW_SYSTEM, 'STYLE.', TONE) && before(ctx.EMT_SHOW_SYSTEM, TONE, 'REPLY with JSON only') && before(ctx.EMT_ART_SYSTEM, 'STYLE.', TONE) && before(ctx.EMT_ART_SYSTEM, TONE, 'REPLY with one JSON object only') &&
   ctx.EMT_PUNCH_ART_SYSTEM.endsWith(TONE) && ctx.EMT_PUNCH_SHOW_SYSTEM.endsWith(TONE) && ctx.EMT_PUNCH_ART_SYSTEM.startsWith('You are the punch-up writer for Matchweek, the app of El Matador Tire') &&
   ctx.EMT_PUNCH_ART_SYSTEM.includes('Keep each field within about 15 percent of its length.') && ctx.EMT_PUNCH_SHOW_SYSTEM.startsWith('You are the punch-up writer for the Gameweek Show') && ctx.EMT_PUNCH_SHOW_SYSTEM.includes('Each beat stays 6 to 18 words.'));
-check('T3 the new lines: the three personas, rule 3, the booth voice, 6 to 18 words (v3.28), the style beats from the approved show (the old ones gone), the article voice and banter', ctx.EMT_AI_SYSTEM.includes('His comedy is world-exclusive gravity for trivial fantasy news, told in insider jargon.') &&
-  ctx.EMT_AI_SYSTEM.includes('The meltdown: furious, theatrical, calls for sackings, keeps receipts. The comedy is an overreaction to one real, specific decision.') && ctx.EMT_AI_SYSTEM.includes('"thumb": {"t1": big caps line, max 18 characters, "t2": second caps line, max 22, "lo": caps strap, max 22}') &&
-  ctx.EMT_AI_SYSTEM.includes('Commentary-box calm with a knife in it: grave delivery and a deadpan undercut at the end.') && ctx.EMT_AI_SYSTEM.includes('3. Banter is about this fantasy league only: picks, benchings, results, quotes, form, the table. THE READERS below sets what is funny and the hard limits.') &&
-  ctx.EMT_SHOW_SYSTEM.includes('the show should make the group chat laugh at least five times.') && ctx.EMT_SHOW_SYSTEM.includes('\n- 6 to 18 words per beat: a setup, then the turn.\n') && !ctx.EMT_SHOW_SYSTEM.includes('10 to 16') && !ctx.EMT_SHOW_SYSTEM.includes('10 to 22') &&
+check('T3 the new lines: 6 to 18 words (v3.28), the style beats from the approved show (the old ones gone), the article voice and banter (v3.36: the three personas went with the AI writer)', ctx.EMT_SHOW_SYSTEM.includes('the show should make the group chat laugh at least five times.') && ctx.EMT_SHOW_SYSTEM.includes('\n- 6 to 18 words per beat: a setup, then the turn.\n') && !ctx.EMT_SHOW_SYSTEM.includes('10 to 16') && !ctx.EMT_SHOW_SYSTEM.includes('10 to 22') &&
   ctx.EMT_SHOW_SYSTEM.includes("Kobbie Mainoo Fan. Top of the league, pending an independent commission.") && ctx.EMT_SHOW_SYSTEM.includes("Not a flag among PJ\'s starters. Fully fit. Just shite.") && !ctx.EMT_SHOW_SYSTEM.includes('Gibbs-White tops the eleven') &&
   ctx.EMT_SHOW_SYSTEM.includes("Team Jacob. Kostoulas has made team of the week twice. From the bench. Twice.") && !ctx.EMT_SHOW_SYSTEM.includes('The model says 9%') &&
   ctx.EMT_SHOW_SYSTEM.includes('- Banter only about the league: picks, form, the table, quotes, and the running jokes in NOTES. THE READERS below sets what is funny and the hard limits.') &&
@@ -937,24 +926,25 @@ sfAge(13); showReset(); setDeadline(20); MSG = []; clearArticles();
 
 /* ===================== C14 · aiTick ===================== */
 console.log('--- C14 aiTick');
-const real = { aiWriterTick: ctx.aiWriterTick, showWriterTick: ctx.showWriterTick, showTick: ctx.showTick, articleTick: ctx.articleTick, selfUpdateTick: ctx.selfUpdateTick }, order = [];
+/* v3.36: four parts, the Feed's AI writer gone (Parker, 5 Dec 2026) */
+const real = { showWriterTick: ctx.showWriterTick, showTick: ctx.showTick, articleTick: ctx.articleTick, selfUpdateTick: ctx.selfUpdateTick }, order = [];
 Object.keys(real).forEach(k => { ctx[k] = (t0) => { order.push(k + (typeof t0 === 'number' ? '(t0)' : '')); }; });
 ctx.aiTick();
-check('aiTick runs articleTick after showTick and before selfUpdateTick, with the run\'s start time', order.join(',') === 'aiWriterTick,showWriterTick(t0),showTick(t0),articleTick(t0),selfUpdateTick(t0)', order.join(','));
+check('aiTick runs articleTick after showTick and before selfUpdateTick, with the run\'s start time', order.join(',') === 'showWriterTick(t0),showTick(t0),articleTick(t0),selfUpdateTick(t0)', order.join(','));
 order.length = 0; reset();
 Object.keys(real).forEach(k => { ctx[k] = () => { order.push(k); throw new Error(k + ' down'); }; });
 let threw = null; try { ctx.aiTick(); } catch (e) { threw = e; }
-check('every part throwing: all five still run; articleTick\'s error is logged, never thrown; the AI writer\'s surfaces', order.join(',') === 'aiWriterTick,showWriterTick,showTick,articleTick,selfUpdateTick' && threw && threw.message === 'aiWriterTick down' &&
+check('every part throwing: all four still run; articleTick\'s error is logged, never thrown, and nothing is (v3.36: no AI writer)', order.join(',') === 'showWriterTick,showTick,articleTick,selfUpdateTick' && threw === null &&
   logs.some(l => l === 'Articles failed: articleTick down'));
-order.length = 0; ctx.aiWriterTick = () => { order.push('ai'); }; ctx.showWriterTick = () => { order.push('sw'); }; ctx.showTick = () => { order.push('st'); }; ctx.selfUpdateTick = () => { order.push('su'); };
+order.length = 0; ctx.showWriterTick = () => { order.push('sw'); }; ctx.showTick = () => { order.push('st'); }; ctx.selfUpdateTick = () => { order.push('su'); };
 ctx.articleTick = real.articleTick;
 clearArticles(); sheets.RecapFacts.rows.slice(1).forEach(r => { r[1] = "'" + iso(Date.now() - 1 * H); });
 PLAN = [{ result: ok(F.recapResearch()).result }];
 threw = null; reset(); try { ctx.aiTick(); } catch (e) { threw = e; }
-check('the real articleTick inside aiTick: the recap starts, the others still run', threw === null && order.join(',') === 'ai,sw,st,su' && creates.length === 1 && /^recap-gw5-/.test(job().id));
+check('the real articleTick inside aiTick: the recap starts, the others still run', threw === null && order.join(',') === 'sw,st,su' && creates.length === 1 && /^recap-gw5-/.test(job().id));
 ctx.UrlFetchApp.fetch = () => { throw new Error('Address unavailable: api.anthropic.com'); };
 order.length = 0; threw = null; reset(); try { ctx.aiTick(); } catch (e) { threw = e; }
-check('UrlFetchApp throwing inside articleTick (no network): caught, the job waits, the others run, the busy flag is released', threw === null && order.join(',') === 'ai,sw,st,su' && job() && !props.EMT_ART_BUSY && logs.some(l => /trying again next run/.test(l)));
+check('UrlFetchApp throwing inside articleTick (no network): caught, the job waits, the others run, the busy flag is released', threw === null && order.join(',') === 'sw,st,su' && job() && !props.EMT_ART_BUSY && logs.some(l => /trying again next run/.test(l)));
 Object.keys(real).forEach(k => { ctx[k] = real[k]; });
 
 console.log(fails ? fails + ' FAILED' : 'ALL PASS');

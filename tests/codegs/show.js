@@ -201,10 +201,12 @@ check('j) a thrown showTick is caught by aiTick', threw === null && logs.some(l 
 reset(); props.EMT_SHOW_PAUSED = 'yes'; ctx.aiTick();
 check('j) EMT_SHOW_PAUSED=yes: no fetch', ghCalls.length === 0 && calls.length === 0 && logs.some(l => /paused/.test(l)));
 delete props.EMT_SHOW_PAUSED;
-reset(); props.ANTHROPIC_API_KEY = 'x'; let wrote = 0; const realWriter = ctx.aiWriterTick; ctx.aiWriterTick = () => { wrote++; throw new Error('writer down'); };
+/* v3.36: the Feed's AI writer is gone, so with the key set aiTick still runs the show and throws nothing (a show writer
+   error is logged) */
+reset(); props.ANTHROPIC_API_KEY = 'x'; const realSw = ctx.showWriterTick; ctx.showWriterTick = () => { throw new Error('writer down'); };
 try { ctx.aiTick(); threw = null; } catch (e) { threw = e; }
-ctx.aiWriterTick = realWriter; delete props.ANTHROPIC_API_KEY;
-check('j) writer error still surfaces, but only after the show had its turn', wrote === 1 && threw && /writer down/.test(threw.message) && ghCalls.length === 1);
+ctx.showWriterTick = realSw; delete props.ANTHROPIC_API_KEY;
+check('j) v3.36: no feed writer; a show writer error is logged, never thrown, and the show still had its turn', typeof ctx.aiWriterTick === 'undefined' && threw === null && logs.some(l => /Show writer failed: writer down/.test(l)) && ghCalls.length === 1);
 
 /* next unfinished GW with no script (404) -> nothing */
 reset(); sheets.Matchweeks.rows[2][2] = 'TRUE';   // GW6 finished, next is GW7, no json

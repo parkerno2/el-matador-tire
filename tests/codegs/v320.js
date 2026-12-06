@@ -21,7 +21,7 @@ props.ANTHROPIC_API_KEY = 'sk-test';
 
 console.log('--- V the release');
 check('V1 EMT_VERSION is v3.20 or later and the CHANGELOG has the entry', ctx.emtSelfVersion(src) === ctx.EMT_VERSION && ctx.emtSelfCmp(ctx.EMT_VERSION, 'v3.20') >= 0 && /\* v3\.20 · 8 Oct 2026\n \*   The writers work again on the Claude 5\.5 models\./.test(src));
-check('V2 the budgets: feed 2000, show 4000, research at least 8000, writing and punch-up at least 16000 (v3.23 raised the batch ones; never lower them)', ctx.EMT_AI_MAX_TOKENS === 2000 && ctx.EMT_SHOW_MAX_TOKENS === 4000 && ctx.EMT_ART_RESEARCH_MAX_TOKENS >= 8000 && ctx.EMT_ART_WRITE_MAX_TOKENS >= 16000 && ctx.EMT_ART_PUNCH_MAX_TOKENS >= 16000);
+check('V2 the budgets: show 4000, research at least 8000, writing and punch-up at least 16000 (v3.23 raised the batch ones; never lower them; the feed writer\'s 2000 went with it in v3.36)', typeof ctx.EMT_AI_MAX_TOKENS === 'undefined' && ctx.EMT_SHOW_MAX_TOKENS === 4000 && ctx.EMT_ART_RESEARCH_MAX_TOKENS >= 8000 && ctx.EMT_ART_WRITE_MAX_TOKENS >= 16000 && ctx.EMT_ART_PUNCH_MAX_TOKENS >= 16000);
 
 console.log('--- P the parameters per model');
 const P = (m, mode) => JSON.stringify(ctx.emtModelParams(m, mode));
@@ -32,24 +32,8 @@ check('P3 batch: nothing extra for any model (the model keeps its own thinking, 
 check('P4 emtParamRefused: a 400 naming thinking, output_config or effort; not other 400s, not a 404', ctx.emtParamRefused(400, 'thinking.type: between_tools is not supported') && ctx.emtParamRefused(400, 'output_config.effort is not valid for this model') &&
   !ctx.emtParamRefused(400, 'model: claude-x does not exist') && !ctx.emtParamRefused(404, 'thinking'));
 
-console.log('--- A the feed writer');
-const ev = { id: 'test-1', kind: 'test', desc: 'test', ask: 'write', facts: { x: 1 }, n: 1, teams: ['Cold Palmers'], players: [] };
-MSG = [{ text: '{"posts":[]}' }]; msgs.length = 0;
-let out = ctx.aiWrite(ev);
-check('A1 Haiku 5.5: max_tokens 2000 and thinking disabled; the reply (empty posts) handled', msgs.length === 1 && msgs[0].model === 'claude-haiku-5-5' && msgs[0].max_tokens === 2000 && JSON.stringify(msgs[0].thinking) === '{"type":"disabled"}' && Array.isArray(out) && out.length === 0, JSON.stringify(msgs[0]).slice(0, 200));
-props.EMT_AI_MODEL = 'claude-haiku-4-5'; MSG = [{ text: '{"posts":[]}' }]; msgs.length = 0; ctx.aiWrite(ev);
-check('A2 Haiku 4.5 (EMT_AI_MODEL): no thinking parameter at all', msgs[0].model === 'claude-haiku-4-5' && !('thinking' in msgs[0]) && !('output_config' in msgs[0]) && msgs[0].max_tokens === 2000);
-delete props.EMT_AI_MODEL;
-MSG = [{ code: 400, body: { type: 'error', error: { type: 'invalid_request_error', message: 'thinking: this model does not take thinking.type disabled' } } }, { text: '{"posts":[]}' }]; msgs.length = 0; T.reset();
-out = ctx.aiWrite(ev);
-check('A3 the model refuses the thinking parameter: asked once more without it, on the same model, logged', msgs.length === 2 && msgs[0].thinking && !('thinking' in msgs[1]) && msgs[1].model === 'claude-haiku-5-5' && Array.isArray(out) && T.logs.some(l => /refused a parameter/.test(l)), T.logs.join(' | '));
-MSG = [{ code: 400, body: { type: 'error', error: { type: 'invalid_request_error', message: 'messages: text content blocks must be non-empty' } } }]; msgs.length = 0;
-let threw = null; try { ctx.aiWrite(ev); } catch (e) { threw = e; }
-check('A4 another 400 is not retried: one call, the error surfaces as before', msgs.length === 1 && threw && /Claude API 400/.test(threw.message));
-MSG = [{ code: 404, body: { type: 'error', error: { type: 'not_found_error', message: 'model: claude-haiku-5-5' } } }, { text: '{"posts":[]}' }]; msgs.length = 0; delete props.EMT_MODEL_GONE;
-ctx.aiWrite(ev);
-check('A5 a retired model still falls through the chain: Haiku 4.5 next, without a thinking parameter', msgs.length === 2 && msgs[1].model === 'claude-haiku-4-5' && !('thinking' in msgs[1]));
-delete props.EMT_MODEL_GONE;
+/* A, the feed writer (aiWrite on Haiku): gone with the Feed in v3.36. The quick-call rules it shared are P1 to P4 above and
+   S1 to S5 below (the show writer and its Haiku punch-up) */
 
 console.log('--- S the show writer');
 MSG = [{ text: '{"ok":1}' }]; msgs.length = 0;

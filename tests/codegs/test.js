@@ -26,26 +26,14 @@ vm.createContext(ctx); vm.runInContext(src, ctx);
 const H = r => ctx.emtHandle(r);
 const tok = H({ action: 'claim', team: 'Cold Palmers', pin: '1234' }).token;
 const ok = (label, r, want) => console.log((JSON.stringify(r).includes(want) ? 'PASS ' : 'FAIL ') + label, JSON.stringify(r));
-ok('no auth', H({ action: 'social', team: 'Cold Palmers', token: 'x', kind: 'react', target: 'ft:5:a|b', value: 'fire' }), 'auth');
-ok('quote', H({ action: 'social', team: 'Cold Palmers', token: tok, kind: 'quote', target: 'q:6', extra: JSON.stringify({ line: '  We <b>win</b> this one.  ', claim: { type: 'win', gw: 6, opp: 'Devils U21s' }, p: 0.5621, src: 'own' }) }), '"ok":true');
-ok('dup quote', H({ action: 'social', team: 'Cold Palmers', token: tok, kind: 'quote', target: 'q:6', extra: JSON.stringify({ line: 'again' }) }), 'already');
-ok('closed quote', H({ action: 'social', team: 'Cold Palmers', token: tok, kind: 'quote', target: 'q:5', extra: JSON.stringify({ line: 'late' }) }), 'closed');
-ok('empty quote', H({ action: 'social', team: 'Cold Palmers', token: tok, kind: 'quote', target: 'qr:6:Devils U21s', extra: JSON.stringify({ line: '   ' }) }), 'empty');
-ok('react', H({ action: 'social', team: 'Cold Palmers', token: tok, kind: 'react', target: '=HYPERLINK("x")', value: 'clown' }), '"ok":true');
-ok('bad react', H({ action: 'social', team: 'Cold Palmers', token: tok, kind: 'react', target: 'p1', value: 'heart' }), 'badvalue');
-ok('vote', H({ action: 'social', team: 'Cold Palmers', token: tok, kind: 'vote', target: 'poll:6:Cold Palmers|Devils U21s', value: 'h' }), '"ok":true');
-ok('late vote', H({ action: 'social', team: 'Cold Palmers', token: tok, kind: 'vote', target: 'poll:5:a|b', value: 'h' }), 'closed');
-ok('bad kind', H({ action: 'social', team: 'Cold Palmers', token: tok, kind: 'delete', target: 'x' }), 'badkind');
-console.log(JSON.stringify(sheets.Social.rows, null, 0));
-let last; for (let i = 0; i < 45; i++) last = H({ action: 'social', team: 'Cold Palmers', token: tok, kind: 'react', target: 'p' + i, value: 'fire' });
-ok('rate limit', last, 'slow');
-
-console.log('--- v3.10 rumour + pass'); Object.keys(cache).forEach(k => delete cache[k]);
-ok('rumour', H({ action: 'social', team: 'Cold Palmers', token: tok, kind: 'rumour', target: 'r:abc123', extra: JSON.stringify({ text: 'Baha is cheating and FPL should investigate', about: 'Devils U21s', anon: true }) }), '"ok":true');
-ok('own pass refused', (cache['EMT_RL_Cold Palmers'] = '0', H({ action: 'social', team: 'Cold Palmers', token: tok, kind: 'pass', target: 'r:abc123', value: 'confirm' })), 'yours');
+/* v3.36: the Feed is cut, so the social log takes no writes: a reaction, a vote, a quote, a rumour or a pass from a phone
+   still on the old app is answered closed, signed in or not, and no Social tab is made or written */
+console.log('--- v3.36 the social action is closed');
 const tok2 = H({ action: 'claim', team: 'Devils U21s', pin: '4321' }).token;
-ok('pass twist', H({ action: 'social', team: 'Devils U21s', token: tok2, kind: 'pass', target: 'r:abc123', value: 'twist', extra: JSON.stringify({ text: 'FPL took points off him' }) }), '"ok":true');
-ok('second pass refused', H({ action: 'social', team: 'Devils U21s', token: tok2, kind: 'pass', target: 'r:abc123', value: 'deny' }), 'already');
-ok('pass on nothing', H({ action: 'social', team: 'Devils U21s', token: tok2, kind: 'pass', target: 'r:zzz999', value: 'deny' }), 'norumour');
-ok('future kind stored', H({ action: 'social', team: 'Devils U21s', token: tok2, kind: 'cheer', target: 'x:1', value: 'y', extra: '<b>hi</b>' }), '"ok":true');
-console.log(JSON.stringify(sheets.Social.rows.slice(-3)));
+ok('no auth', H({ action: 'social', team: 'Cold Palmers', token: 'x', kind: 'react', target: 'ft:5:a|b', value: 'fire' }), '"error":"closed"');
+ok('quote', H({ action: 'social', team: 'Cold Palmers', token: tok, kind: 'quote', target: 'q:6', extra: JSON.stringify({ line: 'We win this one.', claim: { type: 'win', gw: 6, opp: 'Devils U21s' }, p: 0.5621, src: 'own' }) }), '"error":"closed"');
+ok('react', H({ action: 'social', team: 'Cold Palmers', token: tok, kind: 'react', target: '=HYPERLINK("x")', value: 'clown' }), '"error":"closed"');
+ok('vote', H({ action: 'social', team: 'Cold Palmers', token: tok, kind: 'vote', target: 'poll:6:Cold Palmers|Devils U21s', value: 'h' }), '"error":"closed"');
+ok('rumour', H({ action: 'social', team: 'Cold Palmers', token: tok, kind: 'rumour', target: 'r:abc123', extra: JSON.stringify({ text: 'Something is going on', about: 'Devils U21s', anon: true }) }), '"error":"closed"');
+ok('pass twist', H({ action: 'social', team: 'Devils U21s', token: tok2, kind: 'pass', target: 'r:abc123', value: 'twist', extra: JSON.stringify({ text: 'it changed' }) }), '"error":"closed"');
+ok('nothing written: no Social tab', { social: !!sheets.Social }, '"social":false');
