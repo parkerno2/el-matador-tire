@@ -59,7 +59,7 @@ export function matchRow(f, team) {
     try { const x = hpTeam(team, g), y = hpTeam(opp, g); if (isFinite(x) && isFinite(y)) { a = M.f1(x); b = M.f1(y); kind = 'proj'; } } catch (e) { }
   }
   if (kind === 'final') res = K.resultDot(+a > +b ? 'W' : +a < +b ? 'L' : 'D');
-  const lead = (x, y) => (kind === 'proj' || +x >= +y ? '' : ' lo');
+  const lead = () => '';   /* both scores white, whoever leads (Parker, 6 Dec 2026: "keep both scores light") */
   const fig = kind === 'vs' ? '' : kind === 'proj'
     ? '<span class="mrw-f pj"><span class="t-meta">proj</span><b class="t-sfig">' + esc(a) + '-' + esc(b) + '</b></span>'
     : '<span class="mrw-f"><b class="t-fig' + lead(a, b) + '">' + esc(a) + '</b><b class="t-fig mrw-dash">-</b><b class="t-fig' + lead(b, a) + '">' + esc(b) + '</b></span>';
