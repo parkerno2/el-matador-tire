@@ -6,6 +6,7 @@ import * as UI from '../../ui.js';
 import * as K from '../../kit.js';   /* the one form indicator, the kit's FormStrip (the consistency pass, 5 Dec 2026) */
 import { motmHistory, market, pot } from './money.js';   /* the old Money tab's sections, now under the table */
 import { table, movement, tableSummary, odds, oddsReady, pctTxt, motm, payouts, halfway, wk, ord, money, perName, PAY, FINAL, POT, dayWord, dayMonth, koOf, begun } from './data.js';
+import { tables as apTables } from '../../data/insights.js';   /* the all-play table under the table (6 Dec 2026) */
 
 const esc = UI.esc;
 export const tap = (team, label) => ' data-open="manager:' + esc(team) + '" role="button" tabindex="0" aria-label="' + esc(label) + '"';
@@ -57,8 +58,30 @@ export function tableBlock() {
   const notes = [];
   if (w.live) notes.push('The table moves when GW' + D.gw + ' is over.');
   if (w.prov) notes.push('GW' + D.gw + ' is in at full time and provisional until FPL confirms it.');
-  h += '<div class="foot lg-foot">' + (notes.length ? '<p>' + notes.join(' ') + '</p>' : '') + '<a class="lg-more" href="#/league/results">Every result ' + UI.icon('chev', 14, 'currentColor', 2.4) + '</a></div></section>';
+  h += (notes.length ? '<div class="foot lg-foot"><p>' + notes.join(' ') + '</p></div>' : '') + '</section>';   /* every result is right under the table now */
   return h;
+}
+
+/* ---------- block 1b: the all-play table ----------
+   Parker, 6 Dec 2026: "add a section in the table tab to see the all play record and explain what it means". Every
+   finished gameweek, each manager's score against all seven others (src/data/insights.js tables(), the same numbers as
+   Stats): W-D-L, the share won (a draw half), and his place in the real table to compare. Ranked as Stats ranks it. */
+export function allPlayBlock() {
+  const TB = apTables(), gws = TB.gws || [];
+  if (!gws.length || !TB.order || !TB.order.ap.length) return '';
+  const me = UI.you(), pos = {}; table().forEach(r => { pos[r.team] = r.pos; });
+  const span = gws.length === 1 ? 'GW' + gws[0] : 'GW' + gws[0] + '-' + gws[gws.length - 1];
+  let h = '<section class="lg-hero lg-ap" aria-labelledby="lg-ap-h"><div class="lg-ap-hd"><h2 id="lg-ap-h" class="t-sec">All-play</h2><span class="t-meta">' + span + '</span></div>'
+    + '<p class="t-meta lg-ap-x">Every gameweek, your score against all seven other managers, not just the one you drew. The table with the fixture luck taken out.</p>'
+    + '<div class="lg-aph" aria-hidden="true"><span class="t-sec">#</span><span></span><span class="t-sec">Manager</span><span class="t-sec">W-D-L</span><span class="t-sec">Won</span><span class="t-sec">Table</span></div>';
+  TB.order.ap.forEach((t, i) => {
+    const a = TB.teams[t].ap, n = a.w + a.d + a.l, pc = n ? Math.round((a.w + a.d / 2) / n * 100) : 0, you = t === me, p = pos[t];
+    const lab = ord(i + 1) + ' in all-play, ' + UI.first(t) + ', ' + a.w + ' won ' + a.d + ' drawn ' + a.l + ' lost against the league, ' + pc + ' percent' + (p ? ', ' + ord(p) + ' in the table' : '');
+    h += '<div class="lg-apr' + (you ? ' you' : '') + '"' + tap(t, lab) + '><b class="t-sfig i">' + (i + 1) + '</b>' + UI.crest(t, 28)
+      + '<b class="t-lab nm">' + esc(UI.first(t)) + '</b><span class="t-sfig rec">' + a.w + '-' + a.d + '-' + a.l + '</span>'
+      + '<b class="t-fig pc">' + pc + '%</b><span class="t-sfig tbl">' + (p ? ord(p) : '-') + '</span></div>';
+  });
+  return h + '<p class="t-meta lg-ap-f">Higher here than in the table: your fixtures have been unkind. Lower: they have been generous.</p></section>';
 }
 
 /* ---------- block 2: Manager of the Month ----------
@@ -167,6 +190,11 @@ export function poolBlock() {
 }
 function periodStarted(p) { return D.gw > p[1] || (D.gw === p[1] && D.dlPassed) || D.gwsDone >= p[1]; }
 
-export function overview() {
-  return tableBlock() + motmBlock() + motmHistory() + poolBlock() + market() + pot();
+/* the Table tab: the table, the results under it (Parker, 6 Dec 2026), the all-play table, the prizes; the Manager of
+   the Month has its own tab */
+export function overview(resultsHtml) {
+  return tableBlock() + (resultsHtml || '') + allPlayBlock() + poolBlock() + market() + pot();
+}
+export function motmPage() {
+  return motmBlock() + motmHistory();
 }
