@@ -178,7 +178,8 @@ export function alltimePanel(team) {
   if (m.bigLoss) rec += row('Heaviest defeat', m.bigLoss.my + '-' + m.bigLoss.their, 'by ' + m.bigLoss.m + ', ' + whenAt(m.bigLoss.season, m.bigLoss.gw) + ' v ' + nameOf(m.bigLoss.opp));
   if (m.winRun) rec += row('Longest winning run', m.winRun.n, whenAt(m.winRun.from.season, m.winRun.from.gw) + ' to ' + whenAt(m.winRun.to.season, m.winRun.to.gw));
   if (m.lossRun) rec += row('Longest losing run', m.lossRun.n, whenAt(m.lossRun.from.season, m.lossRun.from.gw) + ' to ' + whenAt(m.lossRun.to.season, m.lossRun.to.gw));
-  rec += row('All-play record', m.allplay.w + '-' + m.allplay.l + '-' + m.allplay.t, 'W-L-T against every manager every gameweek');
+  /* W-D-L like every record in the app (Parker, 6 Dec 2026: "why is it win loss draw and not wdl"): a tie is a draw */
+  rec += row('All-play record', m.allplay.w + '-' + m.allplay.t + '-' + m.allplay.l, 'Against all seven every week');
   html += UI.sh('Records') + '<div class="card">' + rec + '</div>';
   /* finishes by season */
   html += UI.sh('Seasons') + '<div class="card"><div class="at-sr hd"><span>Season</span><span>Team</span><span>Finish</span><span>W-D-L</span><span>Pts</span></div>'
