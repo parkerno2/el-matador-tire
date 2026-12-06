@@ -250,6 +250,7 @@ Rules:
   2. Add `collisions`, `slate`, `rosters`, `moves` and `kind:'preview'` to `computeFacts()`, and widen its window to 54 h.
   3. Use the app's own engine, the same functions the matchup page and League pages use, for points, xP, auto-subs, bonus and series, so the recap's numbers equal what the app shows.
   4. Hook it the same way `maybeSendFacts` is hooked in main.js.
+- **Since 5 Dec 2026 the Feed is cut** (Parker): the reader is the article page `#/article/<recap|preview>/<id>` (src/pages/article.js), each article has a line on its gameweek's Gameweek screen and the newest one sits under the Show on Home (src/feed/gwarticles.js), and the commissioner's drafts and failed ones show on their gameweek for him alone; an old `#/feed/articles/<id>` address lands on the article. The build notes below are as first written.
 - **Articles in the Feed:** Feed → Articles is `articles()` in src/pages/feed.js.
   - Merge the built-in RECAPS/PREVIEWS, which keep linking to their HTML pages, with **live sheet articles** from `D.api + '?articles=1'`. Cache the response in localStorage with try/catch and refresh it on Feed mount (`warm`).
   - A sheet article opens the native reader at the route `#/feed/articles/<id>`. Follow the router conventions in main.js and pages/feed.js.
