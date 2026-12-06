@@ -1,6 +1,7 @@
 /* league/data.js — every number the League page shows, computed from the engine (core.js globals) and memoised.
    Render code never computes; it reads these. Nothing here touches the DOM. */
 import * as UI from '../../ui.js';
+import { pastMeetings } from '../../alltime.js';
 
 /* ---------- memo: one store per data load (pages re-render from D on every refresh) ---------- */
 const M = { at: -1, v: {} };
@@ -303,22 +304,42 @@ export function records() {
 export function winOf(f) { return memo('win|' + num(f.GW) + f.Home + f.Away, () => fastXi(() => hpWin(f))); }
 
 /* ---------- derbies ---------- */
+/* newest first: this season before the earlier ones, a later season before an older, then the later gameweek */
+const newest = (p, q) => (q.cur - p.cur) || String(q.season || '').localeCompare(String(p.season || '')) || q.g - p.g;
 export function derbies() {
   return memo('derbies', () => { buildH2H(); return derbyRows().map(r => {
     const meet = D.fx.filter(f => (f.Home === r.a && f.Away === r.b) || (f.Home === r.b && f.Away === r.a)).sort((p, q) => num(p.GW) - num(q.GW));
     const played = meet.filter(f => fin(f.Finished));
-    let big = null;
-    played.forEach(f => {
-      const h = num(f['Home pts']), a = num(f['Away pts']); if (h === a) return;
-      const m = Math.abs(h - a); if (!big || m > big.m) big = { m, g: num(f.GW), w: h > a ? f.Home : f.Away, ws: Math.max(h, a), ls: Math.min(h, a) };
-    });
+    const x = TEAMS[r.a].ini, y = TEAMS[r.b].ini;
+    /* every meeting of all time, { season, cur, g, ta, sa, sb, tb } with the current teams: the earlier seasons from the
+       HISTORY files, matched by manager code as the series is (Parker, 6 Dec 2026: "Shouldn't the biggest wins in the
+       Derbies be all time? Not just this year."), then this season's finished meetings */
+    const ever = pastMeetings(x, y).map(m => ({ season: m.season, cur: false, g: m.gw, ta: m.a === x ? r.a : r.b, sa: m.as, sb: m.bs, tb: m.b === x ? r.a : r.b }))
+      .concat(played.map(f => ({ season: null, cur: true, g: num(f.GW), ta: f.Home, sa: num(f['Home pts']), sb: num(f['Away pts']), tb: f.Away })));
+    /* the biggest win of all time: every win at the top margin (joint when there are two or more), newest first */
+    const wins = ever.filter(m => m.sa !== m.sb).map(m => ({ m: Math.abs(m.sa - m.sb), season: m.season, cur: m.cur, g: m.g, w: m.sa > m.sb ? m.ta : m.tb, l: m.sa > m.sb ? m.tb : m.ta, ws: Math.max(m.sa, m.sb), ls: Math.min(m.sa, m.sb) }));
+    const top = wins.reduce((v, w) => Math.max(v, w.m), 0), bigs = wins.filter(w => w.m === top).sort(newest);
+    const big = bigs.length ? { m: top, wins: bigs, joint: bigs.length > 1 } : null;
     /* all-time series record, a's wins first: SEED (past seasons) + this season's finished meetings */
-    const x = TEAMS[r.a].ini, y = TEAMS[r.b].ini, k = [x, y].sort().join('|'), sd = SEED[k] || [0, 0, 0];
+    const k = [x, y].sort().join('|'), sd = SEED[k] || [0, 0, 0];
     let aw = (k.split('|')[0] === x ? sd[0] : sd[1]), bw = (k.split('|')[0] === x ? sd[1] : sd[0]), dr = sd[2];
     played.forEach(f => { const h = num(f['Home pts']), a = num(f['Away pts']); if (h === a) dr++; else if ((h > a ? f.Home : f.Away) === r.a) aw++; else bw++; });
     const fxIdx = r.thisGw ? D.fx.filter(f => num(f.GW) === D.gw).indexOf(r.thisGw) : -1;
-    return { ...r, meet, playedFx: played, big, aw, bw, dr, fxIdx };
+    return { ...r, meet, playedFx: played, ever, big, aw, bw, dr, fxIdx };
   }); });
+}
+/* the named rivalries' records of all time: the biggest win and the highest score in any of their meetings, every
+   holder of a shared record listed, newest first ({ v, who: [...] }, null before a meeting) */
+export function derbyRecords() {
+  return memo('drecs', () => {
+    const rows = derbies().filter(r => r.nm), wins = [], scores = [];
+    rows.forEach(r => {
+      if (r.big) wins.push(...r.big.wins);
+      r.ever.forEach(m => { scores.push({ t: m.ta, s: m.sa, o: m.tb, os: m.sb, season: m.season, cur: m.cur, g: m.g }, { t: m.tb, s: m.sb, o: m.ta, os: m.sa, season: m.season, cur: m.cur, g: m.g }); });
+    });
+    const top = (list, k) => { if (!list.length) return null; const v = Math.max(...list.map(x => x[k])); return { v, who: list.filter(x => x[k] === v).sort(newest) }; };
+    return { big: top(wins, 'm'), hi: top(scores, 's') };
+  });
 }
 
 /* ---------- stats ---------- */
