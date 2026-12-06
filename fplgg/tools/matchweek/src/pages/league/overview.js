@@ -1,13 +1,16 @@
-/* League › Overview: the table (hero), the Manager of the Month race, the prize pool. Three blocks, nothing else. */
+/* League › Table (wave 6, 5 Dec 2026): the table, then the Manager of the Month (the race and the months so far) and the
+   prizes (the pool, the Baha market outside the demo, the pot) as sections under it, from the old Money tab. Managers by
+   first name in every line (one name per person); the team name stays in the table's team column with the manager
+   under it. */
 import * as UI from '../../ui.js';
 import * as K from '../../kit.js';   /* the one form indicator, the kit's FormStrip (the consistency pass, 5 Dec 2026) */
-import { DEMO } from '../../data/tabs.js';   /* no market in the demo (S1, 11 Oct 2026) */
+import { motmHistory, market, pot } from './money.js';   /* the old Money tab's sections, now under the table */
 import { table, movement, tableSummary, odds, oddsReady, pctTxt, motm, payouts, halfway, wk, ord, money, perName, PAY, FINAL, POT, dayWord, dayMonth, koOf, begun } from './data.js';
 
 const esc = UI.esc;
 export const tap = (team, label) => ' data-open="manager:' + esc(team) + '" role="button" tabindex="0" aria-label="' + esc(label) + '"';
 /* "the Gulls" reads right; "the Palmers" doesn't: the article only for clubs whose full name has one */
-export const theShort = t => (/^The /.test(t) ? 'the ' : '') + UI.short(t);
+export const theShort = t => UI.first(t);   /* one name per person: the manager's first name (never the last word of a team name) */
 
 /* a row's form: the kit's FormStrip at the table's size (15 px circles, the letter in white), the same letters as
    formOf(team); the position is the row's own first column */
@@ -31,23 +34,23 @@ export function tableBlock() {
   const after = w.basis ? 'After gameweek ' + w.basis + ' of 38' : 'Before gameweek 1 of 38';
   const tag = w.prov ? '<span class="chip lg-tag prov">Provisional</span>' : '';   /* live: the pill at the top says it, once (11 Oct 2026) */
   let h = '<section class="lg-hero lg-tbl" aria-labelledby="lg-tbl-h">'
-    + '<div class="lg-tbl-hd"><div class="l"><h2 id="lg-tbl-h" class="wide">The table</h2><span>' + after + '</span>' + tag + '</div>'
-    + '<div class="r"><b class="n">' + esc(sum.big) + '</b><span>' + esc(sum.sub) + '</span></div></div>'
+    + '<div class="lg-tbl-hd"><div class="l"><h2 id="lg-tbl-h" class="t-sec">The table</h2><span class="t-meta">' + after + '</span>' + tag + '</div>'
+    + '<div class="r"><b class="t-lab">' + esc(sum.big) + '</b><span class="t-meta">' + esc(sum.sub) + '</span></div></div>'
     + '<div class="lg-th" aria-hidden="true"><span>#</span><span></span><span>Team</span><span>W-D-L</span><span>PF</span><span>Pts</span><span>Title</span></div>';
   rows.forEach((r, i) => {
     const you = r.team === me;
     const v = od ? od.title[r.team] || 0 : null;
     const lab = ord(r.pos) + ', ' + r.team + ', ' + r.pts + ' points, ' + r.w + ' won ' + r.d + ' drawn ' + r.l + ' lost, ' + r.pf + ' points for' + (v != null ? ', title chance ' + pctTxt(v) : '');
     h += '<div class="lg-tr' + (you ? ' you' : '') + '" style="--tc:' + UI.tc(r.team) + '"' + tap(r.team, lab) + '>'
-      + '<span class="pos"><b class="n">' + r.pos + '</b>' + moveTag(mv ? mv.by[r.team] : null) + '</span>'
+      + '<span class="pos"><b class="t-sfig">' + r.pos + '</b>' + moveTag(mv ? mv.by[r.team] : null) + '</span>'
       + UI.crest(r.team, 32)
-      + '<span class="nm"><span class="tn">' + esc(r.team) + '</span><span class="l2">'
-      + (you ? '<b class="me">You</b>' : '<span class="mg">' + esc(UI.first(r.team)) + '</span>') + formDots(r.team) + '</span></span>'
-      + '<span class="rec n">' + r.w + '-' + r.d + '-' + r.l + '</span>'
-      + '<span class="pf n">' + r.pf + '</span>'
-      + '<span class="pts n">' + r.pts + '</span>'
-      + '<span class="tc">' + (od ? '<b class="n">' + pctTxt(v) + '</b><span class="tb"><i style="width:' + Math.max(2, v / maxT * 100).toFixed(1) + '%"></i></span>'
-        : '<b class="n">' + UI.waitN() + '</b><span class="tb wait"><i></i></span>') + '</span>'
+      + '<span class="nm"><span class="tn t-lab">' + esc(r.team) + '</span><span class="l2">'
+      + '<span class="mg t-meta">' + esc(UI.first(r.team)) + (you ? ' · you' : '') + '</span>' + formDots(r.team) + '</span></span>'
+      + '<span class="rec t-sfig">' + r.w + '-' + r.d + '-' + r.l + '</span>'
+      + '<span class="pf t-sfig">' + r.pf + '</span>'
+      + '<span class="pts t-fig">' + r.pts + '</span>'
+      + '<span class="tc">' + (od ? '<b class="t-sfig">' + pctTxt(v) + '</b><span class="tb"><i style="width:' + Math.max(2, v / maxT * 100).toFixed(1) + '%"></i></span>'
+        : '<b class="t-sfig">' + UI.waitN() + '</b><span class="tb wait"><i></i></span>') + '</span>'
       + '</div>';
     if (i === 2) h += '<div class="lg-zone" aria-hidden="true"></div>';   /* the prize places end here: a line, no text */
   });
@@ -79,9 +82,9 @@ export function motmBlock() {
   if (live) bits.push('GW' + D.gw + ' live');
   if (prov) bits.push('GW' + D.gw + ' at full time');
   let state;
-  if (m.st.complete) state = UI.short(leader.t) + ' win it with ' + leader.banked;
+  if (m.st.complete) state = UI.first(leader.t) + ' wins it with ' + leader.banked;
   else if (!m.anyBanked) state = played + ' of ' + m.gws.length + ' played · no points yet';
-  else state = bits.join(', ') + ' · ' + UI.short(leader.t) + ' lead on ' + leader.banked;
+  else state = bits.join(', ') + ' · ' + UI.first(leader.t) + ' leads on ' + leader.banked;
   const last = m.last ? pn(m.last.per) + ' went to ' + m.last.who.map(theShort).join(' and ') + ' (' + m.last.pts + ')' : '';
   const maxV = Math.max(1, ...m.rows.map(r => r.hi)) * 1.04;
   const pc = v => Math.max(0, Math.min(100, v / maxV * 100)).toFixed(1);
@@ -100,7 +103,7 @@ export function motmBlock() {
     const lab = r.t + ': ' + Math.round(r.banked) + ' points, ' + Math.round(r.proj) + ' projected, likely ' + Math.round(r.lo) + ' to ' + Math.round(r.hi) + ', win chance ' + winTxt;
     h += '<div class="lg-mr' + (you ? ' you' : '') + '" style="--tc:' + UI.tc(r.t) + '"' + tap(r.t, lab) + '>'
       + '<span class="rk n">' + (i + 1) + '</span>' + UI.crest(r.t, 24)
-      + '<span class="ln"><span class="tn">' + esc(r.t) + '</span><span class="lane" aria-hidden="true">'
+      + '<span class="ln"><span class="tn t-lab">' + esc(UI.first(r.t)) + '</span><span class="lane" aria-hidden="true">'
       + (r.sd > 0.01 ? '<span class="rg" style="left:' + pc(r.lo) + '%;width:' + (pc(r.hi) - pc(r.lo)).toFixed(1) + '%"></span>' : '')
       + (r.proj > r.banked + 0.05 ? '<span class="pj" style="left:' + pc(r.banked) + '%;width:' + (pc(r.proj) - pc(r.banked)).toFixed(1) + '%"></span>' : '')
       + (r.banked > 0 ? '<span class="bk" style="width:' + pc(r.banked) + '%"></span>' : '')
@@ -108,8 +111,7 @@ export function motmBlock() {
       + '<span class="pv"><b class="n pr">' + main + '</b>' + (byPts && !m.st.complete ? '<small class="n sm">' + Math.round(r.proj) + ' proj</small>' : '') + '</span>'
       + '<b class="n wn' + (r.win === favWin && r.win > 0 ? ' fav' : '') + '">' + winTxt + '</b></div>';
   });
-  h += '<div class="lg-key" aria-hidden="true"><span><i class="k-bk"></i>points</span><span><i class="k-mk"></i>projected</span><span><i class="k-rg"></i>likely range</span></div>'
-    + '<div class="foot lg-foot"><a class="lg-more" href="#/league/money">Every month so far ' + UI.icon('chev', 14, 'currentColor', 2.4) + '</a></div></section>';
+  h += '<div class="lg-key" aria-hidden="true"><span><i class="k-bk"></i>points</span><span><i class="k-mk"></i>projected</span><span><i class="k-rg"></i>likely range</span></div></section>';
   return h;
 }
 
@@ -120,7 +122,7 @@ export function poolBlock() {
   const on = begun();
   const step = (i, cls, amt, lab) => {
     const t = on ? holder(i) : null;
-    return '<div class="lg-step ' + cls + '"' + (t ? ' data-open="manager:' + UI.esc(t) + '"' : '') + '>' + (t ? UI.crest(t, i === 0 ? 48 : 40) : '<span class="lg-ghost"><svg width="' + (i === 0 ? 48 : 40) + '" height="' + Math.round((i === 0 ? 48 : 40) * 1.08) + '" viewBox="0 0 100 108" aria-hidden="true"><path d="' + UI.SHAPES.shield + '"/></svg></span>') + '<span class="who"><b>' + esc(t ? UI.short(t) : 'Up for grabs') + '</b><span>' + (t ? (over ? 'champions' : 'for now') : '&nbsp;') + '</span></span>'
+    return '<div class="lg-step ' + cls + '"' + (t ? ' data-open="manager:' + UI.esc(t) + '"' : '') + '>' + (t ? UI.crest(t, i === 0 ? 48 : 40) : '<span class="lg-ghost"><svg width="' + (i === 0 ? 48 : 40) + '" height="' + Math.round((i === 0 ? 48 : 40) * 1.08) + '" viewBox="0 0 100 108" aria-hidden="true"><path d="' + UI.SHAPES.shield + '"/></svg></span>') + '<span class="who"><b>' + esc(t ? UI.first(t) : 'Up for grabs') + '</b><span>' + (t ? (over ? 'champions' : 'for now') : '&nbsp;') + '</span></span>'
       + '<div class="blk"><b class="n">' + money(amt) + '</b><span>' + lab + '</span></div></div>';
   };
   const pos = g => (g / 38 * 100).toFixed(2);
@@ -135,10 +137,10 @@ export function poolBlock() {
     + track
     + '<div class="lg-tlab"><span class="c" style="left:' + pos(19) + '%">GW19<br><b>' + money(PAY.half) + ' halfway</b></span><span class="r" style="left:100%">GW38<br><b>' + money(FINAL + PAY.motm) + ' final day</b></span></div>';
   /* halfway tile */
-  const hwTxt = hw.decided ? UI.short(hw.team) + ' took it' : on ? UI.short(hw.team) + ', for now' : 'Top of the table after GW19';
+  const hwTxt = hw.decided ? UI.first(hw.team) + ' took it' : on ? UI.first(hw.team) + ', for now' : 'Top of the table after GW19';
   /* Manager of the Month tile: this month's leader once points are banked, else the favourite */
   const fav = m.anyBanked ? m.rows.slice().sort((p, q) => q.banked - p.banked)[0].t : m.rows.slice().sort((p, q) => q.win - p.win)[0].t;
-  const mTxt = m.st.complete ? UI.short(fav) + ' took ' + perName(m.per) : m.anyBanked ? UI.short(fav) + ' lead ' + perName(m.per) : UI.short(fav) + ' favourites for ' + perName(m.per);
+  const mTxt = m.st.complete ? UI.first(fav) + ' took ' + perName(m.per) : m.anyBanked ? UI.first(fav) + ' leads ' + perName(m.per) : UI.first(fav) + ' the favourite for ' + perName(m.per);
   /* next payout */
   let next = '';
   if (P.next) {
@@ -161,11 +163,10 @@ export function poolBlock() {
     + '<div class="lg-pt"><span class="k">Halfway · GW19</span><b class="n">' + money(PAY.half) + '</b><span class="h">' + (on ? UI.crest(hw.team, 18) : '') + '<span>' + esc(hwTxt) + '</span></span></div>'
     + '<div class="lg-pt"><span class="k">Manager of the Month</span><b class="n">' + money(PAY.motm) + ' <small>× 9</small></b><span class="h">' + UI.crest(fav, 18) + '<span>' + esc(mTxt) + '</span></span></div>'
     + '</div>' + next
-    + '<div class="lg-pool-more"><a class="lg-more" href="#/league/money">' + (DEMO ? 'Every prize ' : 'Every prize and the Baha market ') + UI.icon('chev', 14, 'currentColor', 2.4) + '</a></div>'
     + '</section>';
 }
 function periodStarted(p) { return D.gw > p[1] || (D.gw === p[1] && D.dlPassed) || D.gwsDone >= p[1]; }
 
 export function overview() {
-  return tableBlock() + motmBlock() + poolBlock();
+  return tableBlock() + motmBlock() + motmHistory() + poolBlock() + market() + pot();
 }
