@@ -1,7 +1,8 @@
-/* My team · Overview: the club header (in head.js), To do from Jive, This gameweek. */
+/* My team · Overview: the context strip (in head.js), This gameweek (your matchup as the one 48 px row that opens the
+   Matchup, wave 6: the scoreboard is Home's; then your XI's faces), To do from Jive. */
 import * as UI from '../../ui.js';
 import { jiveTodo } from '../../feed/index.js';
-import { matchCard } from '../../matchcard.js';   /* the one matchup card, as Home draws it (the consistency pass, 5 Dec 2026) */
+import { matchRow } from '../../matchcard.js';   /* your matchup as one row, "GW14 v Ravi 16-17" (wave 6, 5 Dec 2026) */
 import { esc, safe, memo, chanceOf, curFx, dlText, dayTime, dayDate, f1, mgrName, chev, asOf, projOfTeam } from './bits.js';
 
 const DRAFT = 'https://draft.premierleague.com/';
@@ -83,14 +84,14 @@ function xiStrip(team, live) {
   /* the players to play are the matchup card's figure (one home per figure): this strip is the way to the Lineup */
   return '<a class="card tm-xi" href="#/team/lineup" aria-label="Lineup' + (live ? ', ' + toPlay + ' to play' : '') + '"><span class="tm-xif">' + faces + '</span><span class="tm-xil">Lineup ' + chev + '</span></a>';
 }
-/* your matchup as the kit's card, the scoreboard Home draws (no caption under it), then your XI's faces as the way to
-   the Lineup: a green ring is on the pitch now, a dimmed face has played */
+/* your matchup as one row that opens the Matchup (the scoreboard lives on Home), then your XI's faces as the way to the
+   Lineup: a green ring is on the pitch now, a dimmed face has played */
 export function gwBlock(team) {
   const f = curFx(team);
   if (!f) return UI.sh('This gameweek') + UI.empty('No match this gameweek', 'Your next matchup shows here when the fixtures list has one.');
   const o = gwState(team, f);
-  return UI.sh('This gameweek', { more: 'Matchup', href: '#/matchday/matchup' })
-    + '<div class="tm-gw">' + matchCard(f) + xiStrip(team, o.st === 'live' || o.st === 'prov') + '</div>';
+  return UI.sh('This gameweek')
+    + '<div class="tm-gw">' + matchRow(f, team) + xiStrip(team, o.st === 'live' || o.st === 'prov') + '</div>';
 }
 
 export function switchLine(team) {

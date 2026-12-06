@@ -33,7 +33,7 @@ function grid(team) {
   return '<div class="card tm-grid" style="--cols:' + gws.length + '">'
     + '<div class="tm-gr tm-gh"><span></span>' + gws.map(g => '<span class="n">GW' + g + '</span>').join('') + '</div>'
     + clubs.map(r => '<div class="tm-gr"><span class="tm-gcl"><b>' + esc(r.c) + '</b><span class="sub">' + r.ps.map(p => '<span' + (xi.has(p.Code) ? '' : ' class="bn"') + '>' + esc(p.Player) + '</span>').join(', ') + '</span></span>' + r.cells.map(fs => cell(r.c, fs)).join('') + '</div>').join('')
-    + '<div class="tm-leg">' + [['e', 'Easy'], ['n', 'Medium'], ['h', 'Hard'], ['x', 'Very hard']].map(([k, l]) => '<span><i class="fd-' + k + '"></i>' + l + '</span>').join('') + '<span class="tm-legn">Faded names are on your bench</span></div>'
+    + '<div class="tm-leg">' + [['e', 'Easy'], ['n', 'Medium'], ['h', 'Hard'], ['x', 'Very hard']].map(([k, l]) => '<span><i class="fd-' + k + '"></i>' + l + '</span>').join('') + '<span class="tm-legn">Grey names are on your bench</span></div>'
     + '</div>';
 }
 
@@ -53,7 +53,7 @@ function matchupsBlock(team) {
       const dl = gwDeadline(r.g);
       return '<button class="row tap tm-nmr" data-open="manager:' + esc(r.opp) + '">'
         + '<span class="tm-nmg n">GW' + r.g + '</span>' + UI.crest(r.opp, 32)
-        + '<span class="tm-nmm"><b>' + (r.home ? 'v ' : 'at ') + esc(r.opp) + '</b><span class="sub ell">' + (dl ? esc(dayDate(dl)) + ' · ' : '') + esc(r.nm || mgrName(r.opp)) + '</span>'
+        + '<span class="tm-nmm"><b class="t-lab">' + (r.home ? 'v ' : 'at ') + esc(UI.first(r.opp)) + '</b><span class="t-meta">' + esc([dl ? dayDate(dl) : '', r.nm || ''].filter(Boolean).join(' · ')) + '</span>'
         + (r.me !== null ? UI.wbar(r.me / 100, r.d / 100, r.them / 100, ...UI.pairCols(team, r.opp), true) : '') + '</span>'
         + '<span class="tm-nmp"><b class="n">' + (r.me !== null ? r.me + '%' : '-') + '</b><span class="sub n">' + (r.muMe !== null ? f1(r.muMe) + '-' + f1(r.muThem) : '') + '</span></span>'
         + '</button>';
