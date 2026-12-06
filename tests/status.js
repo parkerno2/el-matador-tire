@@ -93,6 +93,8 @@ const base = () => ({ ok: true, version: 'v3.25', self: 'current: v3.25 (checked
   check('W3 posts written', t.includes('Posts today (UTC): 2 of 6.') && t.includes('Last run 5 min ago: 2 events due (quotes,build), 2 posts written.') && dot(c) === 'ok', t);
   HEALTH = base(); HEALTH.ai.last = null; await ctx.run(); c = cardOf('The feed writer'); t = text(c);
   check('W4 no last run yet (an older Code.gs): the card still reads', t.includes('Posts today (UTC): 0 of 6.') && !/Last run/.test(t) && dot(c) === 'ok', t);
+  HEALTH = base(); HEALTH.ai = { on: true, feed: false }; await ctx.run();
+  check('W5 Code.gs v3.36 (the Feed\'s writer retired, ai.feed false): no feed writer card', !cardOf('The feed writer'));
 
   console.log('--- the page as a whole');
   HEALTH = base(); HEALTH.show.hold = null; HEALTH.show.render.ok = true; HEALTH.show.credits.left = 6900; await ctx.run();

@@ -2,7 +2,8 @@
 // his approval): the explanatory subtitles gone from the menu, the team picker, the club identity sheet and the pages
 // (labels that name things, data states and empty states stay); the one-time intro (src/intro.js: three screens, one
 // line each, only on a device that has never used the app, skippable, never shown again, nothing added elsewhere); the
-// Feed's reaction buttons labelled with no trash can, the voice line "Written by Claude for <voice>" alone, the demo's
+// Feed's reaction buttons labelled with no trash can, the voice line "Written by Claude for <voice>" alone (the Feed was
+// cut on 5 Dec 2026, so those two are checked as gone), the demo's
 // article cards opening real pages or not shown; content text at 11 px or larger and pinch-to-zoom back on; the Q4
 // review's three findings (a surname never broken, the gallery's first screen in one state, the 360 px cuts). Plain Node.
 //   node tests/app-polish.js
@@ -61,10 +62,8 @@ const introElsewhere = Object.keys(SRC).filter(f => f.endsWith('.js') && !/^src\
 check('I9 nothing else in the app mentions the intro (How it works stays where it is)', introElsewhere.length === 0 && /data-open="menu:how"/.test(MENU), introElsewhere.join(', '));
 
 console.log('--- F the Feed');
-const RENDER = rd('src/feed/render.js'), SOCIAL = rd('src/feed/social.js'), AIP = rd('src/feed/ai-posts.js'), FEEDCSS = rd('src/css/50-feed.css');
-check('F1 every reaction button carries its word (frx-l) and the aria-label; the thumbs-down replaces the trash can', /<span class="frx-l">' \+ x\.label \+ '<\/span>/.test(RENDER) && /aria-label="' \+ x\.label/.test(RENDER) && !/M4 6\.8h16/.test(RENDER) && /M17 13\.6l-3\.6 6\.4/.test(RENDER) && /\.frx-l\{font-size:11px/.test(FEEDCSS));
-check('F2 the five reactions keep their words in the log (fire, laugh, clown, eyes, bin) and their labels', /k: 'fire', label: 'Fire'/.test(SOCIAL) && /k: 'laugh', label: 'Funny'/.test(SOCIAL) && /k: 'clown', label: 'Clown'/.test(SOCIAL) && /k: 'eyes', label: 'Watching'/.test(SOCIAL) && /k: 'bin', label: 'Bin it'/.test(SOCIAL));
-check('F3 the line under a voice post is "Written by Claude for <voice>" alone, no tab names', /facts: 'Written by Claude for ' \+ \(\{ archizio: 'Archizio', clark: 'Clark', malcolm: 'Malcolm' \}\[voice\]\),/.test(AIP) && !/· from/.test(AIP));
+/* F1 to F3 (the reaction buttons, the reactions' words, the voice post's line) went with the Feed (5 Dec 2026) */
+check('F1 to F3 the reactions and the voice posts are gone: no reaction bar, no reactions list, no AI post module', !/frx-l|reactBar/.test(rd('src/feed/render.js')) && !/REACTS/.test(rd('src/feed/social.js')) && !fs.existsSync(path.join(MW, 'src/feed/ai-posts.js')));
 const demo = require(path.join(ROOT, 'fplgg/tools/demo/build-demo.js'));
 const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'mw-polish-')); fs.writeFileSync(path.join(tmp, 'recap-gw1.html'), '<!doctype html>');
 const sample = "const RECAPS=[\n  {gw:1,href:'recap-gw1.html',title:'One',\n   sub:'a'},\n  {gw:2,href:'recap-gw2.html',title:'Two',\n   sub:'b'}\n];\nconst PREVIEWS=[\n  {gw:2,href:'preview-gw2.html',title:'P',\n   sub:'c'}\n];\nconst X=1;";
@@ -87,9 +86,9 @@ const TPL = rd('index.template.html'), TOK = rd('src/css/01-tokens.css');
 check('R2 pinch-to-zoom is on: no user-scalable=no or maximum-scale in the viewport, no gesture handler in main.js, touch-action manipulation', !/user-scalable|maximum-scale/.test(TPL) && /<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">/.test(TPL) && !/gesturestart/.test(MAIN) && /\*\{touch-action:manipulation\}/.test(TOK) && !/touch-action:pan-x pan-y/.test(CSS));
 
 console.log('--- Q the Q4 review findings');
-const MDCSS = rd('src/css/20-matchday.css'), KITCSS = rd('src/css/15-kit.css'), MATCHUP = rd('src/pages/matchday/matchup.js'), SHEETCSS = rd('src/css/60-sheets.css'), SEARCH = rd('src/sheets/search.js'), LGCSS = rd('src/css/40-league.css'), FEED = rd('src/pages/feed.js');
+const MDCSS = rd('src/css/20-matchday.css'), KITCSS = rd('src/css/15-kit.css'), MATCHUP = rd('src/pages/matchday/matchup.js'), SHEETCSS = rd('src/css/60-sheets.css'), SEARCH = rd('src/sheets/search.js'), LGCSS = rd('src/css/40-league.css');
 check('Q1 a player name in the kit\'s rows and two-sided cells keeps a word whole (overflow-wrap normal, keep-all) and is never clamped or cut', /\.k-pc-n b\{[^}]*overflow-wrap:normal;word-break:keep-all\}/.test(KITCSS) && /\.k-pr-n b\{[^}]*overflow-wrap:normal;word-break:keep-all\}/.test(KITCSS) && !/line-clamp|text-overflow/.test(KITCSS));
-check('Q2 the 360 px cuts: the search name wraps with its chip on the line under it, the stats leader line wraps, the auto-pick team name takes two lines, the thread preview is a secondary line, the mini strip label wraps', /\.sr-m b\{[^}]*-webkit-line-clamp:2[^}]*word-break:keep-all\}/.test(SHEETCSS) && /<span class="sr-m"><b>' \+ esc\(p\.Player\) \+ '<\/b><span class="sr-m2">' \+ UI\.statusChip\(status\)/.test(SEARCH) && !/\.lg-mt \.tx span\{[^}]*nowrap/.test(LGCSS) && /\.od-n\{[^}]*-webkit-line-clamp:2/.test(FEEDCSS) && /class="fth-t"><b>[^\n]*<span class="sub ell">/.test(FEED) && !/\.mini-ap>\.f-mono\{[^}]*nowrap/.test(FEEDCSS));
+check('Q2 the 360 px cuts: the search name wraps with its chip on the line under it, the stats leader line wraps (the Feed\'s auto-pick name, thread preview and mini strip went with it, 5 Dec 2026)', /\.sr-m b\{[^}]*-webkit-line-clamp:2[^}]*word-break:keep-all\}/.test(SHEETCSS) && /<span class="sr-m"><b>' \+ esc\(p\.Player\) \+ '<\/b><span class="sr-m2">' \+ UI\.statusChip\(status\)/.test(SEARCH) && !/\.lg-mt \.tx span\{[^}]*nowrap/.test(LGCSS));
 const GAL = fs.readFileSync(path.join(ROOT, 'fplgg/tools/gallery/gallery.js'), 'utf8');
 check('Q3 the gallery writes the followed team before the page loads (an init script), so Chromium and WebKit photograph the same state', /context\.addInitScript\(t => \{ try \{ if \(t && !localStorage\.getItem\('emt-myteam'\)\)/.test(GAL) && !/page\.reload\(/.test(GAL));
 

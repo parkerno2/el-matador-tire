@@ -47,7 +47,7 @@ function modFn(src) {
 const STUB = {
   'feed/index.js': { jiveTodo: () => [], buildPosts: () => [], shows: () => [], showPending: () => null, mmss: () => '', warm: () => { } },
   'feed/articles.js': { allArticles: () => [], isCommishTeam: () => false }, 'feed/voices.js': { pic: () => '', avatar: () => '', VOICES: {} },
-  'feed/showsync.js': { showSlot: () => null, showNoteHTML: () => '' }, 'feed/curate.js': { artLeads: () => false, railOrder: (a, cards) => cards },
+  'feed/showsync.js': { showSlot: () => null, showNoteHTML: () => '' }, 'feed/gwarticles.js': { newest: () => null, linesHTML: () => '', gwArticles: () => '' },   /* the Feed cut, 5 Dec 2026: Home's article line, the Gameweek screen's */
   'data/tabs.js': { DEMO: false, PREVIEW: false }, 'usage.js': { usageHTML: () => '', usageWanted: () => false },
 };
 async function boot(state) {
@@ -71,8 +71,8 @@ async function boot(state) {
     return mods[file];
   };
   const M = {};
-  ['ui.js', 'data/form.js', 'kit.js', 'sheets/kit.js', 'pages/matchday/model.js', 'pages/matchday/home.js', 'matchcard.js', 'pages/team/head.js', 'pages/team/overview.js', 'pages/team/squad.js', 'pages/team/season.js',
-    'pages/league/overview.js', 'pages/league/moves.js', 'pages/league/chart.js', 'sheets/manager.js', 'sheets/menu.js'].forEach(f => { M[f.replace(/\.js$/, '')] = load(f); });
+  ['ui.js', 'data/form.js', 'kit.js', 'sheets/kit.js', 'pages/matchday/model.js', 'pages/matchday/home.js', 'matchcard.js', 'pages/team/head.js', 'pages/team/overview.js', 'pages/team/squad.js',
+    'pages/league/overview.js', 'pages/league/moves.js', 'sheets/manager.js', 'sheets/menu.js'].forEach(f => { M[f.replace(/\.js$/, '')] = load(f); });
   return { M, ctx, D: vm.runInContext('D', ctx), g: x => vm.runInContext(x, ctx) };
 }
 
@@ -118,16 +118,15 @@ const NIGHT = Object.assign({}, ROOTT, tokens((CSS.pal.match(/html\[data-pal="ma
       check('F2 one result alone is the same circle (resultDot): W, D, L, nothing for anything else', K.resultDot('W') === '<i class="k-rd w" role="img" aria-label="won">W</i>' && K.resultDot('l') === '<i class="k-rd l" role="img" aria-label="lost">L</i>' && K.resultDot('D') === '<i class="k-rd d" role="img" aria-label="drew">D</i>' && K.resultDot('') === '');
       const tb = M['pages/league/overview'].tableBlock(), rows = tb.match(/<div class="lg-tr[^]*?<span class="tc">/g) || [];
       check('F3 the League table: every row\'s form is the FormStrip at the table size, the team\'s own last five', rows.length === teams.length && rows.every(r => { const t = (/data-open="manager:([^"]+)"/.exec(r) || [])[1]; return r.includes(K.formStrip(t.replace(/&amp;/g, '&'), { pos: false, sm: true })); }) && !/fdots/.test(tb));
-      const head = M['pages/team/head'].clubHead(me);
-      check('F4 My team\'s header: the FormStrip without the position (it is the stat beside it), no pastel squares', head.includes(K.formStrip(me, { pos: false })) && !/class="fm /.test(head));
+      const head = M['pages/team/head'].strip(me);
+      check('F4 My team\'s context strip (wave 6, in place of the header): the FormStrip without the position (the record line carries it), no pastel squares', head.includes(K.formStrip(me, { pos: false })) && !/class="fm /.test(head));
       const opp = (D.fx.find(f => +f.GW === D.gw && (f.Home === me || f.Away === me)) || {});
       const other = opp.Home === me ? opp.Away : opp.Home;
       const sheet = M['sheets/manager'].default.render(other);
       check('F5 the manager sheet\'s header: the same FormStrip, no pastel squares', sheet.includes(K.formStrip(other, { pos: false })) && !/class="fm /.test(sheet));
       const SK = M['sheets/kit'];
       check('F6 a result with its score (the manager\'s Results, a match log): the circle and the score; a match still on the green LIVE chip', SK.res('W', '41-37') === '<span class="sk-res"><i class="k-rd w" role="img" aria-label="won">W</i><b class="n">41-37</b></span>' && /<span class="chip live">LIVE<\/span><b class="n">17-16<\/b>/.test(SK.res('L', '17-16', true)));
-      const season = M['pages/team/season'];
-      check('F7 no form or result anywhere in the app is a pastel square or a dot: no fdots, no tm-fms, no "fm last"', !/fdots|tm-fms|' last'/.test(rd('src/pages/league/overview.js') + rd('src/pages/team/head.js') + rd('src/sheets/manager.js') + rd('src/pages/team/season.js') + rd('src/sheets/kit.js')) && !/\.fdots|\.tm-fms|\.fm\.[wld]\.last/.test(Object.values(CSS).join('')) && /<span class="tm-rk">' \+ chip/.test(rd('src/pages/team/season.js')) && !!season);
+      check('F7 no form or result anywhere in the app is a pastel square or a dot: no fdots, no tm-fms, no "fm last"', !/fdots|tm-fms|' last'/.test(rd('src/pages/league/overview.js') + rd('src/pages/team/head.js') + rd('src/sheets/manager.js') + rd('src/pages/stats/views.js') + rd('src/sheets/kit.js')) && !/\.fdots|\.tm-fms|\.fm\.[wld]\.last/.test(Object.values(CSS).join('')) && /K\.resultDot\(x\.res\)/.test(rd('src/pages/stats/views.js')));
     }
 
     /* ----- C (markup) ----- */
@@ -139,20 +138,21 @@ const NIGHT = Object.assign({}, ROOTT, tokens((CSS.pal.match(/html\[data-pal="ma
       const ok = MV.moveRow(t0, me), no = MV.moveRow(Object.assign({}, t0, { Result: 'Denied (invalid)' }), me), pend = MV.moveRow(Object.assign({}, t0, { Result: 'Pending' }), me);
       check('C8 a move\'s IN and OUT are chips (green and red, the same size); an accepted move does not say Accepted, a refused one says why in red, a pending one in amber',
         /<i class="chip good">IN<\/i>/.test(ok) && /<i class="chip bad">OUT<\/i>/.test(ok) && !/Accepted/.test(ok) && /<span class="sub">Waiver<\/span>/.test(ok) && /<span class="loss-c">Denied<\/span> \(invalid\)/.test(no) && /<span class="doubt-c">Pending<\/span>/.test(pend));
-      check('C9 the same in My team\'s activity and the manager sheet\'s moves: chips for IN and OUT, the result only when it is not accepted', /<i class="chip good" aria-label="In">IN<\/i>/.test(rd('src/pages/team/transfers.js')) && /\(R\.ok \? '' : ' · <span class="'/.test(rd('src/pages/team/transfers.js'))
-        && /<i class="chip good">IN<\/i>/.test(rd('src/sheets/manager.js')) && /\(ok \? '' : '<span class="sub">' \+ esc\(t\.Result/.test(rd('src/sheets/manager.js')));
+      check('C9 the same in My team\'s moves (wave 6: under My team > Players; the manager sheet\'s Season tab, and its moves, went to Stats): chips for IN and OUT, the result only when it is not accepted', /<i class="chip good" aria-label="In">IN<\/i>/.test(rd('src/pages/team/transfers.js')) && /\(R\.ok \? '' : '<span class="t-meta"><span class="'/.test(rd('src/pages/team/transfers.js')) && !/chip good">IN/.test(rd('src/sheets/manager.js')));
       check('C10 the other tags are the chip too: TO DO, Provisional and Live in League, and statusChip\'s classes are the tones', /'<span class="chip tm-count">' \+ items\.length \+ ' TO DO<\/span>/.test(rd('src/pages/team/overview.js')) && /<span class="chip lg-tag prov">Provisional<\/span>/.test(rd('src/pages/league/overview.js')) && /'<span class="chip lg-tag '/.test(rd('src/pages/league/results.js'))
         && UI.statusChip({ Status: 'i' }) === '<span class="chip out">OUT</span>' && UI.statusChip({ Status: 'd', News: '75% chance of playing' }) === '<span class="chip doubt">75%</span>');
     }
 
     /* ----- S ----- */
     const home = M['pages/matchday/home'].render(), hero = (home.match(/<a class="k-mh[^]*?<\/a>/) || [''])[0].replace(/ id="md-hero"/, '');
-    const gw = M['pages/team/overview'].gwBlock(me), card = (gw.match(/<a class="k-mh[^]*?<\/a>/) || [''])[0];
-    check(st + ' S1 My team\'s Overview draws your matchup as Home does: the same card, once', !!hero && same(card) === same(hero) && n(gw, /class="k-mh /g) === 1, card.slice(0, 160));
+    /* wave 6 (the second review's inventory): My team and the manager sheet draw the matchup as one 48 px row that opens the
+       Matchup; the scoreboard is Home's alone */
+    const gw = M['pages/team/overview'].gwBlock(me), mi = M['pages/matchday/model'].gwFx().findIndex(x => x.Home === me || x.Away === me);
+    check(st + ' S1 My team\'s Overview draws your matchup as one row that opens its Matchup, from your side, and no second scoreboard', !!hero && n(gw, /<a class="mrw" href="#\/matchday\/matchup\/\d+"/g) === 1 && gw.includes('href="#/matchday/matchup/' + mi + '"') && !/class="k-mh/.test(gw), gw.slice(0, 200));
     check(st + ' S2 nothing under it but the way to your Lineup: no caption, no win-chance line, no projected final, no "home"', !/win chance|proj final|Projected final|tm-wlc|tm-lab|>home</i.test(gw) && /<a class="card tm-xi" href="#\/team\/lineup"/.test(gw) && />Lineup <span class="tm-ch"/.test(gw));
     const f = D.fx.find(x => +x.GW === D.gw && (x.Home === me || x.Away === me)), opp = f.Home === me ? f.Away : f.Home;
-    const ms = M['sheets/manager'].default.render(opp), mcard = (ms.match(/<a class="k-mh[^]*?<\/a>/) || [''])[0];
-    check(st + ' S3 the manager sheet draws the same card, as Home does; no "home", no table place and points, no caption under it', same(mcard) === same(hero) && !/ms-nxr|ms-tm|>home<|\d+ pts<\/span>|win chance ·|Projected final/.test(ms.slice(ms.indexOf('data-panel="overview"'), ms.indexOf('class="card ms-pitch"'))), mcard.slice(0, 160));
+    const ms = M['sheets/manager'].default.render(opp), ov = ms.slice(ms.indexOf('data-panel="overview"'), ms.indexOf('class="card ms-pitch"'));
+    check(st + ' S3 the manager sheet draws the same row from his side, and the row that opens Stats on him; no scoreboard, no "home", no caption', n(ov, /<a class="mrw" href="#\/matchday\/matchup\/\d+"/g) === 1 && !/class="k-mh/.test(ov) && /<a class="ms-stats" href="#\/stats\/overview" data-ix-pick="/.test(ov) && !/ms-nxr|ms-tm|>home<|\d+ pts<\/span>|win chance ·|Projected final/.test(ov), ov.slice(0, 200));
     const third = teams.find(t => t !== me && t !== opp), tf = D.fx.find(x => +x.GW === D.gw && (x.Home === third || x.Away === third));
     const tcard = M.matchcard.matchCard(tf), ti = M['pages/matchday/model'].gwFx().indexOf(tf);
     check(st + ' S4 a matchup without you is the same component (the home side on the left), linked to its Matchup page', /^<a class="k-mh card-link" href="#\/matchday\/matchup\/\d"/.test(tcard) && tcard.includes('href="#/matchday/matchup/' + ti + '"'));
@@ -171,21 +171,16 @@ const NIGHT = Object.assign({}, ROOTT, tokens((CSS.pal.match(/html\[data-pal="ma
       check('Y1 Search once: the top row\'s button; the menu no longer repeats it', !/data-open="search"/.test(menu) && /data-open="menu:how"/.test(menu) && /data-open="search"/.test(UI.appbar({ title: 'League' })) && /data-open="search"/.test(K.appBar({ title: 'GW' + D.gw })));
       const sq = M['pages/team/squad'].squadPage(me);
       check('Y2 counts in numerals: the squad says "15 players", the Lineup strip says no word number', /<span class="aside">\d+ players<\/span>/.test(sq) && !/\b(One|Two|Three|Four|Five|Six|Seven|Eight|Nine|Ten|Eleven|Twelve|Thirteen|Fourteen|Fifteen) (players|to play)\b/.test(sq + M['pages/team/overview'].gwBlock(me)));
-      const LC = M['pages/league/chart'].lineChart;
-      const xs = Array.from({ length: 14 }, (_, i) => i + 1), vals = xs.map(g => ({ g, v: g === 14 ? 16 : 30 + (g * 7) % 28, live: g === 14 }));
-      const ch = LC({ id: 't', xs, fmt: String, series: [{ key: 'a', label: 'A', color: '#fff', on: true, vals }, { key: 'b', label: 'B', color: '#ccc', on: false, vals: xs.map(g => ({ g, v: g === 4 ? 84 : 40, live: g === 14 })) }] });
-      const ticks = (ch.match(/class="yt"[^>]*>([\d.-]+)</g) || []).map(x => +x.replace(/.*>/, '').replace('<', ''));
-      check('Y3 the Stats chart fits the lines drawn: the axis tops out at the first step over the highest drawn point (an unpicked 84 does not stretch it)', Math.max(...ticks) === 60 && Math.min(...ticks) <= 16, ticks.join(','));
-      check('Y4 the live week is drawn as unfinished: a solid line through the finished weeks, a dashed lighter step into a hollow dot', n(ch, /class="on lvs"/g) === 1 && n(ch, /class="lvd"/g) === 1 && /<path d="M[^"]*" class="on" style/.test(ch) && /\.lg-chart \.on\.lvs\{stroke-dasharray:3 4;opacity:\.6\}/.test(CSS.lg));
+      check('Y3 League > Stats and its line chart went to the Stats tab (wave 6): its charts are the Stats views\' own', !fs.existsSync(path.join(MW, 'src/pages/league/chart.js')) && /function marginChart\(R\)/.test(rd('src/pages/stats/views.js')));
     }
   }
 
   console.log('--- Y the CSS');
   check('Y5 your row in the League table takes the white stripe (--you), as your matchup and your moves do; never your team colour', /html\[data-pal\] \.lg-tr\.you::before\{width:3px;background:var\(--you\)\}/.test(CSS.pal) && !/\.lg-tr\.you::before\{[^}]*--tc/.test(CSS.pal + CSS.lg));
-  check('Y6 League > Players and Stats sit on the palette\'s navy (every stats-scope token handed back), and the player sheet loses the light blue', /html\[data-pal\] main\.lgx-stats,html\[data-pal\] main\.lgx-players\{--base:inherit;--bar:inherit;--card:inherit;--raised:inherit;--top:inherit;--hair:inherit;--line:inherit;\s*--tx:inherit;--tx2:inherit;--tx3:inherit;--tx4:inherit;--you:inherit;--num2:inherit\}/.test(CSS.pal) && /html\[data-pal\] \.sheet\.sk-player\{--you:inherit\}/.test(CSS.pal));
-  check('Y7 the Squad\'s rating is quieter than the season points: no box, the quiet number and the quiet label', /\.tm-ovr b\{font-size:15px;line-height:1;font-weight:600;color:var\(--num2\)\}/.test(CSS.team) && /\.tm-ovr \.k\{font:700 11px\/1 var\(--f-ui\);letter-spacing:\.04em;color:var\(--tx3\)/.test(CSS.team) && !/\.tm-ovr\{[^}]*background/.test(CSS.team) && /\.tm-spt b\{font-size:22px/.test(CSS.team));
+  check('Y6 League > Players and Stats sit on the palette\'s navy (every stats-scope token handed back), and the player sheet loses the light blue', /html\[data-pal\] main\.lgx-stats,html\[data-pal\] main\.lgx-players(?:,html\[data-pal\] \.md-stats)?\{--base:inherit;--bar:inherit;--card:inherit;--raised:inherit;--top:inherit;--hair:inherit;--line:inherit;\s*--tx:inherit;--tx2:inherit;--tx3:inherit;--tx4:inherit;--you:inherit;--num2:inherit\}/.test(CSS.pal) && /html\[data-pal\] \.sheet\.sk-player\{--you:inherit[;}]/.test(CSS.pal));
+  check('Y7 the Squad\'s rating is quieter than the season points: no box, a small figure in the one grey (wave 6: on the name\'s baseline) and the grey label', /\.tm-ovr b\{font-size:17px;line-height:1\.2;font-weight:600;color:var\(--tx2\)\}/.test(CSS.team) && /\.tm-ovr \.k\{font:700 11px\/1 var\(--f-ui\);letter-spacing:\.04em;color:var\(--tx2\)/.test(CSS.team) && !/\.tm-ovr\{[^}]*background/.test(CSS.team) && /\.tm-spt b\{font-size:22px/.test(CSS.team));
   check('Y8 the League table at 360 px keeps its rows even: the form under the first name on every row', /@media \(max-width:374px\)\{\.lg-tr \.l2 \.k-fs\{flex-basis:100%\}\}/.test(CSS.lg));
-  check('Y9 My team\'s Season tab keeps its name (it holds the season so far as well as the fixtures) and #/team/fixtures still lands on it', /\{ id: 'season', label: 'Season' \}/.test(rd('src/pages/team.js')) && /alias: \{ fixtures: 'season' \}/.test(rd('src/pages/team.js')));
+  check('Y9 My team\'s Season tab is Fixtures now (wave 6: the season so far went to Stats, Parker\'s call) and #/team/season lands on it', /\{ id: 'fixtures', label: 'Fixtures' \}/.test(rd('src/pages/team.js')) && /season: 'fixtures'/.test(rd('src/pages/team.js')));
 
   console.log(fails ? fails + ' FAILED' : 'ALL PASS');
   process.exit(fails ? 1 : 0);

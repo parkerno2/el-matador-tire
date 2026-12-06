@@ -12,5 +12,7 @@ const g = m && m[1];
 check('H1 the haul figure has one colour for the full and the small card, and it is the last word on it', !!g && !/\.pts\.haul b/.test(CSS.slice(CSS.indexOf(m[0]) + m[0].length)), g);
 const BG = { 'gold bubble': '#4A3306', 'silver bubble': '#363C4A', 'bubble edge on the pitch (CI 5 Dec)': '#40501B', 'pitch': '#1A4029', 'pitch stripe': '#1D472D' };
 Object.entries(BG).forEach(([k, b]) => check('H2 7:1 on the ' + k, g && cr(g, b) >= 7, g && cr(g, b).toFixed(2)));
+const tg = (CSS.match(/\.fc\.totw\{--sub:#E9D98C;--bubn:(#[0-9A-Fa-f]{6})\}/) || [])[1];
+check('H3 the Team of the Week figure keeps 7:1 on its bubble and where the bubble meets the gold card (#50431C, the audit of 5 Dec 2026)', !!tg && cr(tg, '#0C0C10') >= 7 && cr(tg, '#50431C') >= 7, tg && cr(tg, '#50431C').toFixed(2));
 console.log(fails ? fails + ' FAILED' : 'ALL PASS');
 process.exit(fails ? 1 : 0);

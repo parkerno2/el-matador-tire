@@ -78,7 +78,7 @@ function engine(opt = {}) {
   ctx.window = ctx; ctx.MW = { render: () => { ctx.__renders = (ctx.__renders || 0) + 1; } }; ctx.window.MW = ctx.MW;
   ctx.UI = {
     esc: s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
-    you: () => (opt.you === undefined ? 'Alpha FC' : opt.you), short: t => String(t).split(' ')[0], club: c => ({ ARS: 'Arsenal', LIV: 'Liverpool', MCI: 'Man City' }[c] || c),
+    you: () => (opt.you === undefined ? 'Alpha FC' : opt.you), short: t => String(t).split(' ')[0], first: t => 'M' + String(t).split(' ')[0], club: c => ({ ARS: 'Arsenal', LIV: 'Liverpool', MCI: 'Man City' }[c] || c),
     crest: (t, px) => (TEAMS[t] ? '<i class="cr" data-t="' + t + '" data-px="' + px + '"></i>' : ''), face: (p, px) => '<span class="fc-i" data-c="' + ((p && p.Code) || '') + '"></span>',
     icon: (n, px) => '<svg data-icon="' + n + '" width="' + px + '"></svg>', day: d => d.toISOString().slice(0, 10),
     player: c => plr.find(p => String(p.Code) === String(c)) || null,
@@ -87,13 +87,13 @@ function engine(opt = {}) {
   vm.createContext(ctx);
   /* each module in its own scope (they share names such as esc), its exports put on the context */
   const load = (f, names) => vm.runInContext('(function () {\n' + strip(rd(f)) + '\n;Object.assign(globalThis, { ' + names + ' });\n})();', ctx);
-  load('src/pages/league/players.js', 'PL, COLS, RANGES, POSS, AVAIL, MINS, save, plrHas, gwsHas, activeCols, playedGws, rangeGws, rangeLabel, rangeStats, value, fmt, plRows, sortKey, playersPage, setSort, setPer90, mountPlayers');
+  load('src/pages/team/players.js', 'PL, COLS, RANGES, POSS, AVAIL, MINS, save, plrHas, gwsHas, activeCols, playedGws, rangeGws, rangeLabel, rangeStats, value, fmt, plRows, sortKey, playersPage, setSort, setPer90, mountPlayers');
   load('src/pages/league/moves.js', 'names, isTrade, result, moveRows, codeFor, tradeOther, moveRow, DB, BOARD_COLS, boardOf, draftWanted, draftBoard, movesPage, mountMoves');
   load('src/usage.js', 'HIT_KEY, countOpen, U, usageWanted, usageHTML');
   ctx.__posts = posts; ctx.__authPosts = authPosts; ctx.__session = session; ctx.__store = store;
   return ctx;
 }
-const st = (o = {}) => Object.assign({ range: 'season', per90: false, pos: 'ALL', club: '', avail: 'all', min: 0, sort: 'pts', dir: -1, n: 50 }, o);
+const st = (o = {}) => Object.assign({ range: 'season', per90: false, pos: 'ALL', club: '', avail: 'all', min: 0, sort: 'pts', dir: -1, n: 50, q: '' }, o);
 const row = (rows, code) => rows.find(r => r.code === code);
 const tick = () => new Promise(r => setImmediate(r));
 
@@ -152,11 +152,12 @@ console.log('--- F filters');
 const codes = o => E.plRows(st(o)).map(r => r.code).sort().join();
 check('F1 position', codes({ pos: 'FWD' }) === '4,6' && codes({ pos: 'GKP' }) === '1' && codes({ pos: 'MID' }) === '3,5');
 check('F2 club', codes({ club: 'ARS' }) === '1,3' && codes({ club: 'MCI' }) === '4,6');
-check('F3 availability: free agents are the players no club of the league owns, owned the rest, my squad the followed team\'s', codes({ avail: 'free' }) === '2,5,6' && codes({ avail: 'owned' }) === '1,3,4' && codes({ avail: 'mine' }) === '1,4');
+check('F3 availability: free agents are the players no club of the league owns, owned the rest (wave 6: My squad went, the Squad tab is yours)', codes({ avail: 'free' }) === '2,5,6' && codes({ avail: 'owned' }) === '1,3,4' && codes({ avail: 'all' }) === '1,2,3,4,5,6');
 check('F4 minimum minutes over the range', codes({ min: 1 }) === '1,2,3,4,6' && codes({ min: 90 }) === '1,2,3,4' && codes({ min: 600 }) === '1,3,4' && codes({ min: 300, range: 'l4' }) === '1,2,3,4');
 check('F5 filters combine', codes({ pos: 'FWD', avail: 'free' }) === '6' && codes({ club: 'LIV', min: 1 }) === '2');
 const Enone = engine({ you: null });
-check('F6 without a followed team there is no My squad: the choice is not offered and a kept one reads as everyone', !/value="mine"/.test(Enone.playersPage()) && /value="mine"/.test(E.playersPage()) && (() => { Enone.PL.avail = 'mine'; Enone.playersPage(); return Enone.PL.avail === 'all'; })());
+check('F6 availability is one pill row, All / Free agents / Owned (My team > Players, wave 6); a kept "My squad" from before reads as All', /data-plav="all"[^>]*>All<\/button><button type="button" data-plav="free"[^>]*>Free agents<\/button><button type="button" data-plav="owned"[^>]*>Owned<\/button>/.test(E.playersPage()) && !/value="mine"|>My squad</.test(E.playersPage()) && (() => { Enone.PL.avail = 'mine'; Enone.playersPage(); return Enone.PL.avail === 'all'; })());
+check('F7 the search box (from the old Transfers list) narrows the table by name', codes({ q: 'stri' }) === '4' && codes({ q: 'ba' }) === '2' && codes({ q: '' }) === '1,2,3,4,5,6' && /id="tm-plq"/.test(E.playersPage()));
 
 /* ---------- I, C, T and ICT only when the data has them ---------- */
 console.log('--- I the ICT columns');
@@ -181,7 +182,7 @@ E.PL.range = 'season'; E.PL.per90 = false; E.PL.pos = 'ALL'; E.PL.club = ''; E.P
 let H = E.playersPage();
 check('H1 one table in a sideways-scrolling region, the name column held in place (class nm), a sortable header per column', /class="card lg-pl"><div class="sc" tabindex="0" role="region" aria-label="Players, scrolls sideways">/.test(H) && count(H, /<th scope="row" class="nm">/g) === 6 && count(H, /data-plsort="/g) === 15 && /<th scope="col" class=" on" aria-sort="descending"><button type="button" data-plsort="pts"/.test(H));
 check('H2 every row opens the player sheet, the row and the name alike', PLR.every(p => H.includes('<tr data-open="player:' + p.Code + '"') && H.includes('<button type="button" data-open="player:' + p.Code + '"')));
-check('H3 the controls: Season, Last 6, Last 4; Total, Per 90; the positions; availability, club and minutes', ['data-plrange="season"', 'data-plrange="l6"', 'data-plrange="l4"', 'data-pl90="tot"', 'data-pl90="p90"', 'data-plpos="GKP"', 'data-plpos="FWD"', 'data-plav', 'data-plclub', 'data-plmin', '>Free agents<', '>My squad<', '>Arsenal<', '>90+ min<'].every(x => H.includes(x)));
+check('H3 the controls: Season, Last 6, Last 4; Total, Per 90; the positions; availability, club and minutes', ['data-plrange="season"', 'data-plrange="l6"', 'data-plrange="l4"', 'data-pl90="tot"', 'data-pl90="p90"', 'data-plpos="GKP"', 'data-plpos="FWD"', 'data-plav', 'data-plclub', 'data-plmin', '>Free agents<', '>Owned<', '>Arsenal<', '>90+ min<'].every(x => H.includes(x)));
 check('H4 the range is named in the header, the count above the table', /<h2>Players<\/h2><span class="aside">GW1-8<\/span>/.test(H) && /<p class="lg-plc"><span class="n">6<\/span> players<\/p>/.test(H));
 check('H5 the followed team\'s players are marked, a free agent says so', count(H, /<tr data-open="player:\d+" tabindex="-1" class="you">/g) === 2 && /· Free<\/span>/.test(H));
 check('H6 nothing unworked or dashed in the page: no NaN, undefined or null, no em or en dash', !HOLE.test(H.replace(/data-[a-z0-9]+="[^"]*"/g, '')) && !DASH.test(H));
@@ -300,18 +301,20 @@ console.log('--- W the wiring');
 const LEAGUE = rd('src/pages/league.js'), MAIN = rd('src/main.js'), MENU = rd('src/sheets/menu.js'), TABS = rd('src/data/tabs.js');
 const STATS = rd('src/css/65-stats.css'), LCSS = rd('src/css/40-league.css');
 const AUD = fs.readFileSync(ROOT + 'fplgg/tools/contrast/audit.js', 'utf8'), GAL = fs.readFileSync(ROOT + 'fplgg/tools/gallery/gallery.js', 'utf8');
-check('W1 League has the sub-pages Players and Moves, after Results, rendered and mounted', /\{ id: 'results', label: 'Results' \}, \{ id: 'players', label: 'Players' \}, \{ id: 'moves', label: 'Moves' \}/.test(LEAGUE) && /case 'players': body = playersPage\(\); break;/.test(LEAGUE) && /case 'moves': body = movesPage\(args\); break;/.test(LEAGUE) && /if \(sub === 'players'\) mountPlayers\(root\);/.test(LEAGUE) && /if \(sub === 'moves'\) mountMoves\(root\);/.test(LEAGUE));
+const TEAMJS = rd('src/pages/team.js');
+check('W1 League has Moves after Results; Players is My team\'s since wave 6 (rendered and mounted there, #/league/players lands on it)', /\{ id: 'results', label: 'Results' \}, \{ id: 'moves', label: 'Moves' \}/.test(LEAGUE) && !/playersPage/.test(LEAGUE) && /case 'moves': body = movesPage\(args\); break;/.test(LEAGUE) && /if \(sub === 'moves'\) mountMoves\(root\);/.test(LEAGUE)
+  && /players: t => claimCard\(\) \+ playersPage\(\) \+ yourMoves\(t\)/.test(TEAMJS) && /if \(sub === 'players'\) mountPlayers\(root\);/.test(TEAMJS) && /'league\/players': \['team', 'players'\]/.test(MAIN));
 check('W2 main.js counts the open once the data (and so the web app\'s address) has loaded', /import \{ countOpen \} from '\.\/usage\.js';/.test(MAIN) && /loadData\(quiet\)\.then\(\(\) => \{ BUSY = false; flushErrors\(\); render\(\{ keepScroll: true \}\); showIntro\(FRESH\); countOpen\(\);/.test(MAIN));
 check('W3 the menu holds the commissioner\'s card and asks for it when it opens', /import \{ usageHTML, usageWanted \} from '\.\.\/usage\.js';/.test(MENU) && /'<div data-usage>' \+ usageHTML\(\) \+ '<\/div>'/.test(MENU) && /usageWanted\(\(\) => \{ const u = el\.querySelector\('\[data-usage\]'\); if \(u\) u\.innerHTML = usageHTML\(\); \}\);/.test(MENU));
 check('W4 the tab reader keeps each tab\'s columns and the GW Stats rows as read (SEEN)', /export const SEEN = \{\};/.test(TABS) && /SEEN\[name\] = \{ cols: \(cols \|\| \[\]\)\.map\(String\), rows: name === 'GW Stats' \? rows : null \};/.test(TABS));
 check('W5 the Draft Board tab is read by the engine\'s tab reader, not added to the guarded list (TABS) the Supabase function and the parity report mirror', /readTab\('Draft Board'\)/.test(rd('src/pages/league/moves.js')) && !/'Draft Board'/.test(TABS));
-check('W6 Players sits on the stats surfaces (65-stats.css scope)', /main\.lgx-stats,main\.lgx-players,/.test(STATS));
-check('W7 the contrast audit and the gallery walk Players, Moves and the Draft board', ["for (const s of ['players', 'moves', 'moves/draft']) { await go('#/league/' + s); await scan('league ' + s); }"].every(x => AUD.includes(x) && GAL.includes(x)));
+check('W6 Players reads in My team on the palette\'s own surfaces (the 65-stats.css scope is handed back under a palette in any case)', /html\[data-pal\] main\.lgx-stats,html\[data-pal\] main\.lgx-players(?:,html\[data-pal\] \.md-stats)?\{--base:inherit/.test(rd('src/css/03-palettes.css')) && /class="card lg-pl"/.test(E.playersPage()));
+check('W7 the contrast audit and the gallery walk Players (in My team), Moves and the Draft board', ["for (const s of ['moves', 'moves/draft']) { await go('#/league/' + s); await scan('league ' + s); }", "for (const s of ['squad', 'players', 'fixtures'])"].every(x => AUD.includes(x) && GAL.includes(x)));
 const block = LCSS.slice(LCSS.indexOf('League › Players (4 Dec 2026)'));
 check('W8 the new styles: no type under 11 px, no purple on a figure, the name column sticky, names never broken inside a word', !/font-size:(?:[0-9]|10(?:\.\d+)?)px|font:[^;}]*\b(?:[0-9]|10(?:\.\d+)?)px/.test(block) && !/--p[0-9]{3}[^;]*;?[^}]*\}/.test(block.replace(/outline:2px solid var\(--p300\)/g, '')) && /\.lg-pl \.nm\{position:sticky;left:0/.test(block) && /word-break:keep-all/.test(block));
-const src = ['src/pages/league/players.js', 'src/pages/league/moves.js', 'src/usage.js'].map(rd).join('\n');
+const src = ['src/pages/team/players.js', 'src/pages/league/moves.js', 'src/usage.js'].map(rd).join('\n');
 check('W9 no em or en dash and no emoji in the new modules', !DASH.test(src) && !/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(src));
-check('W11 My team > Transfers shows a trade as League > Moves does (both sides, every name whole)', /import \{ moveRow, isTrade \} from '\.\.\/league\/moves\.js';/.test(rd('src/pages/team/transfers.js')) && /function txRow\(t, mine\) \{\n  if \(isTrade\(t\)\) return moveRow\(t, UI\.you\(\)\);/.test(rd('src/pages/team/transfers.js')));
+check('W11 My team > Players, your moves, shows a trade as League > Moves does (both sides, every name whole)', /import \{ moveRow, isTrade \} from '\.\.\/league\/moves\.js';/.test(rd('src/pages/team/transfers.js')) && /function txRow\(t\) \{\n  if \(isTrade\(t\)\) return moveRow\(t, UI\.you\(\)\);/.test(rd('src/pages/team/transfers.js')));
 check('W10 the hit carries no team, token or device id', !/action: 'hit'[^}]*(team|token|device|id:)/.test(rd('src/usage.js')));
 
 console.log(fails ? '\n' + fails + ' FAILED' : '\nALL PASS');
