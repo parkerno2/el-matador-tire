@@ -48,7 +48,7 @@ function toViewTop() {
 }
 /* a team name in the Matchup header takes two lines at most: a longer one steps down a pixel at a time (never cut) */
 function fitNames(md) {
-  md.querySelectorAll('.k-mh-t > b').forEach(b => {
+  md.querySelectorAll('.k-mh-t .k-mh-n').forEach(b => {
     b.style.fontSize = '';
     for (let px = parseFloat(getComputedStyle(b).fontSize); px > 13; px--) {
       const lh = parseFloat(getComputedStyle(b).lineHeight) || px * 1.12;
