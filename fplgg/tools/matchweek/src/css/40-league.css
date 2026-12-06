@@ -684,3 +684,16 @@ main.lgx .lg-derby .vs > .mid{grid-column:2;grid-row:1}
 main.lgx .lg-derby .vs > .sd.r{grid-column:3;grid-row:1}
 main.lgx .lg-derby .vs > .mb{grid-column:2;grid-row:2;display:flex;flex-direction:column;align-items:center;gap:3px;min-width:0;text-align:center}
 main.lgx .lg-derby .mid b{font-size:15px;font-weight:700;line-height:1.25}
+/* a derby's biggest win of all time when it is shared (6 Dec 2026): the label "Joint biggest win" on its line, each win
+   on a line of its own under it, the newest first */
+main.lgx .lg-derby .meta .m.jt{display:flex;flex-direction:column;gap:2px}
+main.lgx .lg-derby .meta .m.jt em{margin-right:0}
+/* the named rivalries' records of all time, at the top of Derbies: a row per record, its label and figure on one
+   baseline, a line per holder under it (the crest centred on the line) */
+main.lgx .lg-drecs{padding:0 14px}
+main.lgx .lg-drec{display:flex;flex-direction:column;gap:4px;padding:12px 0}
+main.lgx .lg-drec + .lg-drec{border-top:1px solid var(--hair)}
+main.lgx .lg-drec .r1{display:flex;align-items:baseline;justify-content:space-between;gap:12px}
+main.lgx .lg-drec .r1 .t-fig{flex:none}
+main.lgx .lg-drec .w{display:flex;align-items:baseline;gap:6px}
+main.lgx .lg-drec .w .cr{flex:none;align-self:center}
