@@ -337,7 +337,10 @@ function ictTab(x) {
   let league = '';
   if (x.own) {
     const { p } = x, s = leagueStats(x.own), pool = (D.ro || []).filter(r => r.Pos === p.Pos), avg = plrAvg(x.own), apc = pctRank(avg, pool.map(r => plrAvg(r)));
-    const bar = (l, v, pc) => '<div class="ps-lp"><span>' + l + '</span><b class="n">' + v + '</b><i><u style="width:' + Math.max(2, pc) + '%"></u></i><em>' + K.ord(pc) + '</em></div>';
+    /* the percentile as a share of the league, never as a place (BUGS #57: "1st" read as the best when it meant the
+       bottom): top 10% at the 90th percentile, bottom 30% at the 30th */
+    const share = pc => pc >= 50 ? 'Top ' + Math.max(1, 100 - pc) + '%' : 'Bottom ' + Math.max(1, pc) + '%';
+    const bar = (l, v, pc) => '<div class="ps-lp"><span>' + l + '</span><b class="n">' + v + '</b><i><u style="width:' + Math.max(2, pc) + '%"></u></i><em>' + share(pc) + '</em></div>';
     league = UI.sh('In this league') + '<div class="card pad ps-lps">'
       + bar('Points', s.pts, s.pc.pts) + bar('Per game', avg.toFixed(1), apc) + bar('Team of the Week', s.totw, s.pc.totw) + bar('Impact', s.imp, s.imp)
       + '<div class="sub ps-lpn">Against the league’s ' + s.n + ' rostered ' + (K.POSPL[p.Pos] || 'players').toLowerCase() + '.</div></div>';
