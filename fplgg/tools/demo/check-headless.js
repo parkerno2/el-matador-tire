@@ -1,7 +1,7 @@
 /* fplgg/tools/demo/check-headless.js — opens the built demo (site/public/demo) in headless Chromium at phone width and
    checks what Parker asked for (Q2): the demo opens on its home screen, the League table, a team, a player sheet and
    the Feed work, there are no console errors, and no request goes to the Sheet, Apps Script or Supabase; and (9 Oct
-   2026) no request for an EA face (faces/) or an EA data file, and the player sheet's Ratings tab renders. Serves
+   2026) no request for an EA face (faces/) or an EA data file, and the player sheet's ICT tab renders. Serves
    site/public itself on a local port. Needs Playwright with Chromium (as the Facts bot does):
        NODE_PATH=/opt/node22/lib/node_modules node fplgg/tools/demo/check-headless.js [--shots DIR]
    Exits 1 on any failure. Not part of the CI gate (it needs a browser); run it before shipping a demo change. */
@@ -74,10 +74,10 @@ function serve() {
   if (opener) { await opener.click(); await page.waitForSelector('.sheet.in', { timeout: 5000 }).catch(() => {}); await page.waitForTimeout(600); await shot('4-player'); }
   const sheetText = opener ? await page.$eval('.sheet', e => e.innerText).catch(() => '') : '';
   check('the player sheet opens with content', sheetText.length > 40, sheetText.slice(0, 100).replace(/\n/g, ' | '));
-  const ratingsTab = opener ? await page.$('.sheet [data-tab="ratings"], .sheet [role="tab"]:has-text("Ratings")') : null;
-  if (ratingsTab) { await ratingsTab.click().catch(() => {}); await page.waitForTimeout(500); await shot('4b-ratings'); }
+  const ratingsTab = opener ? await page.$('.sheet [data-tab="ict"], .sheet [role="tab"]:has-text("ICT")') : null;
+  if (ratingsTab) { await ratingsTab.click().catch(() => {}); await page.waitForTimeout(500); await shot('4b-ict'); }
   const ratingsText = ratingsTab ? await page.$eval('.sheet', e => e.innerText).catch(() => '') : '';
-  check('the Ratings tab renders without the EA attributes (the demo note, no FC 27)', !!ratingsTab && /demo/i.test(ratingsText) && !/FC 27/.test(ratingsText), ratingsText.slice(-160).replace(/\n/g, ' | '));
+  check('the ICT tab renders, its card rating line from projected points and no FC 27 (house ratings)', !!ratingsTab && /projected points/i.test(ratingsText) && !/FC 27/.test(ratingsText), ratingsText.slice(-160).replace(/\n/g, ' | '));
   if (opener) { await page.goBack().catch(() => {}); await page.waitForTimeout(500); }
 
   /* the Feed was cut on 5 Dec 2026: its old address lands on Home */

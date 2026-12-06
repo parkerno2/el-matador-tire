@@ -25,7 +25,7 @@
    No EA assets (Parker, 9 Oct 2026): the demo uses FPL photos and initials only. faces/ is not copied and the demo's
    core.js has an empty FC_FACES, so every player goes through FPL's photo and then initials; the EA Map and FC27 tabs are
    not read or written, and the Rosters OVR column (an EA-based rating) is blanked, so the engine's rating derived from the
-   FPL projection stands in (ovrOf) and the player sheet's Ratings tab says so (src/sheets/player.js, DEMO). The EA check
+   FPL projection stands in (baseOvr, under ovrOf) and the player sheet's ICT tab says so (src/sheets/player.js, HOUSE). The EA check
    (eaScan) fails the build when a file byte-identical to one in faces/, a faces/ folder, a <code>.png of FC_FACES, or a
    file named fc27 or ea-map lands anywhere under site/public. */
 'use strict';
