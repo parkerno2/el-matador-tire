@@ -47,7 +47,7 @@
 
 /* ---------- cells: two or three figures side by side ---------- */
 .ix-cells{display:grid;gap:8px;margin:12px var(--gutter) 0}
-.ix-cells.c2{grid-template-columns:1fr 1fr} .ix-cells.c3{grid-template-columns:1fr 1fr 1fr}
+.ix-cells.c2,.ix-cells.c4{grid-template-columns:1fr 1fr} .ix-cells.c3{grid-template-columns:1fr 1fr 1fr}
 .ix-cell{display:flex;flex-direction:column;gap:6px;min-width:0;padding:10px 12px 11px;background:var(--card);border:1px solid var(--top);border-radius:14px}
 .ix-ch{display:flex;align-items:baseline;gap:6px}
 .ix-ch .t-sec{flex:1;min-width:0;line-height:1.2}

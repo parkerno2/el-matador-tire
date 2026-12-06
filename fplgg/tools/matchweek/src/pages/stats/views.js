@@ -81,6 +81,8 @@ export function overview(sel) {
   const n = v => '<span class="n">' + v + '</span>';
   const rows = [
     srow({ href: '#/stats/results', label: 'Results', fig: rec(R), rank: TB.real.rank, meta: n(TB.real.pts) + ' league points · close games ' + n(rec(R.close)) }),
+    /* all-play right under the record (Parker, 6 Dec 2026: "elevate it, it's hard to find") */
+    srow({ href: '#/stats/results', label: 'All-play', fig: rec(TB.ap), rank: TB.ap.rank, meta: 'Against all seven every week' }),
     srow({ href: '#/stats/points', label: 'Points', fig: String(R.pf), unit: 'pts', rank: R.pfRank, meta: n(f1(R.avg)) + ' a gameweek · league ' + n(f1(avg)) }),
     srow({ href: '#/stats/results', label: 'Luck', fig: sgn(TB.luck.chances), unit: 'pts', rank: TB.luck.rank, meta: 'Table ' + n(ORDN(TB.real.rank)) + ' · xP table ' + n(ORDN(TB.xp.rank)) }),
     srow({ href: '#/stats/lineups', label: 'Lineups', fig: pct1(L.eff), rank: L.rank, meta: n(L.left) + ' points left on the bench' }),
@@ -110,13 +112,13 @@ function weekRow(x) {
   return '<div class="ix-wk"><span class="t-sfig ix-gw">GW' + x.gw + '</span><span class="t-meta ix-wv">v</span>' + UI.crest(x.opp, 22) + '<b class="t-lab ix-wn">' + esc(first(x.opp)) + '</b>'
     + '<span class="ix-fl"><b class="t-fig' + (x.margin < 0 ? ' q' : '') + '">' + x.me + '</b><b class="t-fig ix-dash">-</b><b class="t-fig' + (x.margin > 0 ? ' q' : '') + '">' + x.op + '</b></span>' + K.resultDot(x.res) + '</div>';
 }
-export const LUCK = { view: 'xp' };
+export const LUCK = { view: 'ap' };
 const LENS = [['real', 'Table'], ['ap', 'All-play'], ['xp', 'xP']];
 export function results(sel) {
   const RS = I.results(), R = RS.teams[sel], TB = I.tables(), X = TB.teams[sel]; if (!RS.gws.length || !R) return empty();
   const n = v => '<span class="n">' + v + '</span>';
   const when = x => 'GW' + x.gw + ' v ' + esc(first(x.opp));
-  let html = cells([{ k: 'Record', v: rec(R), r: X.real.rank }, { k: 'For', v: String(R.pf), r: R.pfRank, m: 'points' }, { k: 'Against', v: String(R.pa), m: ORDN(R.paRank) + ' most' }]);
+  let html = cells([{ k: 'Record', v: rec(R), r: X.real.rank }, { k: 'All-play', v: rec(X.ap), r: X.ap.rank, m: 'against all seven' }, { k: 'For', v: String(R.pf), r: R.pfRank, m: 'points' }, { k: 'Against', v: String(R.pa), m: ORDN(R.paRank) + ' most' }]);
   html += K.section('Week by week', { aside: span(RS.gws) }) + card(marginChart(R) + R.weeks.slice().reverse().map(weekRow).join(''), 'ix-wks');
   const hl = [
     R.hi ? srow({ label: 'Highest score', fig: String(R.hi.me), meta: when(R.hi) + ', ' + RESW[R.hi.res] + ' ' + n(R.hi.me + '-' + R.hi.op) }) : '',
@@ -124,13 +126,12 @@ export function results(sel) {
     R.bigWin ? srow({ label: 'Biggest win', fig: '+' + R.bigWin.margin, meta: when(R.bigWin) + ', ' + n(R.bigWin.me + '-' + R.bigWin.op) }) : '',
     R.bigLoss ? srow({ label: 'Heaviest defeat', fig: nm(R.bigLoss.margin), meta: when(R.bigLoss) + ', ' + n(R.bigLoss.me + '-' + R.bigLoss.op) }) : '',
     srow({ label: 'Close games', fig: rec(R.close), meta: 'Decided by ' + n(RS.close) + ' or fewer · ' + plural(R.close.n, 'game', 'games') }),
-    srow({ label: 'All-play record', fig: rec(X.ap), rank: X.ap.rank, meta: 'Against all seven every week' }),
   ].join('');
   html += K.section('Highs and lows') + card(hl);
   html += K.section('Luck') + card(srow({ label: 'Schedule luck', fig: sgn(X.luck.sched, 1), unit: 'pts', rank: X.luck.schedRank, meta: 'Table ' + n(ORDN(X.real.rank)) + ' · all-play ' + n(ORDN(X.ap.rank)) })
     + srow({ label: 'xP luck', fig: sgn(X.luck.chances), unit: 'pts', rank: X.luck.rank, meta: 'Table ' + n(ORDN(X.real.rank)) + ' · xP table ' + n(ORDN(X.xp.rank)) }));
   /* the three tables */
-  const v = LENS.some(([k]) => k === LUCK.view) ? LUCK.view : 'xp';
+  const v = LENS.some(([k]) => k === LUCK.view) ? LUCK.view : 'ap';
   const seg = K.seg(LENS.map(([k, l]) => ({ id: k, label: l, on: k === v })), { attr: 'ix-lens', label: 'Table' });
   const rows = TB.order[v].map((t, i) => {
     const o = TB.teams[t][v], d = TB.teams[t].real.rank - o.rank;
