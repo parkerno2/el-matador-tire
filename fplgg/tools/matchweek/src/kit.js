@@ -178,9 +178,10 @@ export function recOf(team) {
 }
 
 /* ---------- MatchupRow, MatchupHeader ---------- */
-/* live and at full time the leader's score is white and the trailer's grey (a draw both white); a projection is grey */
+/* live and at full time both scores are white (Parker, 6 Dec 2026: "keep both scores light"; the trailer's had gone grey,
+   which dimmed your own score whenever you were behind); a projection is grey */
 const numHTML = n => n.kind === 'vs' ? '<span class="k-vs">v</span>'
-  : '<span' + (n.kind !== 'proj' && +n.l < +n.r ? ' class="lo"' : '') + '>' + esc(n.l) + '</span><i>-</i><span' + (n.kind !== 'proj' && +n.r < +n.l ? ' class="lo"' : '') + '>' + esc(n.r) + '</span>';
+  : '<span>' + esc(n.l) + '</span><i>-</i><span>' + esc(n.r) + '</span>';
 const numLabel = d => d.num.kind === 'vs' ? '' : (d.num.kind === 'proj' ? 'projected ' : '') + d.num.l + ' to ' + d.num.r;
 /* a score's figures: a projection quiet (pj), a live or final score a figure */
 const numCls = n => 'n' + (n.kind === 'proj' ? ' pj' : '');

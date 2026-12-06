@@ -48,7 +48,8 @@ export function upcoming(club, gw, cf) {
   }
   return out;
 }
-/* FPL's difficulty as a solid chip in its colour (kit.js fdrColor: 1 and 2 green, 3 amber, 4 and 5 red), the figure dark */
+/* FPL's difficulty as a solid chip in its colour (1 and 2 green, 3 amber, 4 red, 5 a deeper red with a white figure;
+   the figure dark on the others) */
 export function fdrChip(n) {
   return '<span class="ps-fdr f' + n + '" title="Difficulty ' + n + ' of 5, ' + (K.FDRWORD[n] || '') + '"><b class="n">' + n + '</b></span>';
 }
