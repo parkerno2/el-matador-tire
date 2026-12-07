@@ -100,6 +100,9 @@ export default {
       if (s) { Matchup.ST.side = s.getAttribute('data-md-side'); window.MW.render({ keepScroll: true }); toViewTop(); return; }
       const f = e.target.closest('[data-md-fold]');
       if (f) { const k = f.getAttribute('data-md-fold'); Matchup.ST.open.has(k) ? Matchup.ST.open.delete(k) : Matchup.ST.open.add(k); window.MW.render({ keepScroll: true }); return; }
+      /* a matchup card's More and Less (design D, Parker's change 1): opens in place, remembered for the visit */
+      const x = e.target.closest('[data-md-more]');
+      if (x) { const k = +x.getAttribute('data-md-more'), card = x.closest('.k-mc'), open = !Home.OPEN.has(k); open ? Home.OPEN.add(k) : Home.OPEN.delete(k); if (card) card.classList.toggle('open', open); x.setAttribute('aria-expanded', String(open)); return; }
       const a = e.target.closest('[data-md-plall]');
       if (a) { Gameweek.PLS.all = a.getAttribute('data-md-plall') === 'all'; Gameweek.PLS.open.clear(); window.MW.render({ keepScroll: true }); return; }
       const p = e.target.closest('[data-md-pl]');

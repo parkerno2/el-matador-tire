@@ -11,7 +11,8 @@ import { derbiesPage } from './league/derbies.js';
 import { alltimePage, mountAlltime } from './league/alltime.js';
 import { movesPage, mountMoves } from './league/moves.js';   /* the moves log and the draft board (4 Dec 2026) */
 
-const SUBS = [{ id: 'overview', label: 'Table' }, { id: 'motm', label: 'MOTM' }, { id: 'moves', label: 'Moves' }, { id: 'derbies', label: 'Derbies' }, { id: 'alltime', label: 'All-time' }];
+/* "MOTM race" (Parker, 7 Dec 2026: MOTM alone read as Man of the Match): the Manager of the Month race */
+const SUBS = [{ id: 'overview', label: 'Table' }, { id: 'motm', label: 'MOTM race' }, { id: 'moves', label: 'Moves' }, { id: 'derbies', label: 'Derbies' }, { id: 'alltime', label: 'All-time' }];
 const NEEDS_ODDS = { overview: 1 };
 
 function season() {
