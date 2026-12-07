@@ -11,7 +11,7 @@ export const COLS = [
   { id: 'p', label: 'P', v: r => r.P },
   { id: 'w', label: 'W-D-L', v: r => r.W },
   { id: 'pts', label: 'Pts', v: r => r.Pts },
-  { id: 'ppm', label: 'PPM', v: r => r.ppm },
+  { id: 'ppm', label: 'Pts a game', v: r => r.ppm },   /* "PPM" stopped a new member (the first-impression pass, 7 Dec 2026) */
   { id: 'avg', label: 'Avg', v: r => r.avg },
 ];
 const S = { sort: 'pts', dir: -1 };
