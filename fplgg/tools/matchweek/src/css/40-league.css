@@ -528,45 +528,7 @@
 /* quiet numbers (DESIGN.md: 7:1): the series count on a derby, the pot's shares and periods, points for and against */
 .srl.n,.lg-hold .pz .k,.per .n,.lg-pot .rows em.n,.sc td.pa.n{color:var(--tx2)}
 
-/* ---------- League › Players (4 Dec 2026): the controls, then every player in one table that scrolls sideways under
-   the names (on the stats surfaces, 65-stats.css) ---------- */
-.lg-plctl{display:flex;flex-direction:column;gap:8px;padding:2px 16px 0}
-.lg-plctl .r{display:flex;flex-wrap:wrap;align-items:center;gap:8px}
-.lg-plctl .r.sl{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
-.lg-plctl .seg button{padding:6px 11px}
-.lg-sel{position:relative;display:inline-flex;align-items:center;flex:1 1 auto;min-width:0}
-.lg-sel select{width:100%;min-height:40px;padding:0 30px 0 12px;border-radius:999px;border:1px solid var(--top);background:var(--raised);color:var(--tx);font:600 16px/1.2 var(--f-ui);-webkit-appearance:none;appearance:none}   /* 16 px: iOS zooms into a smaller field */
-.lg-sel select:focus-visible{outline:2px solid var(--p300);outline-offset:2px}
-.lg-sel svg{position:absolute;right:11px;top:50%;transform:translateY(-50%) rotate(90deg);pointer-events:none}
-.lg-plc{margin:0 16px 8px;font-size:12px;color:var(--tx2)}
-.lg-plc .n{color:var(--tx2)}
-.lg-pl .sc{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch;scroll-snap-type:x proximity}
-.lg-pl thead th{scroll-snap-align:start}
-.lg-pl .sc::-webkit-scrollbar{display:none}
-.lg-pl table{border-collapse:collapse;border-spacing:0;min-width:100%}
-.lg-pl th,.lg-pl td{padding:0;font-weight:400;text-align:right;white-space:nowrap}
-.lg-pl thead th{vertical-align:bottom;border-bottom:1px solid var(--hair)}
-.lg-pl thead th button{display:flex;align-items:center;justify-content:flex-end;gap:3px;width:100%;min-height:40px;padding:12px 8px 8px;font:800 12px/1 var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--tx2);white-space:nowrap}
-.lg-pl thead th.on button{color:var(--tx)}
-.lg-pl thead th.nm button{justify-content:flex-start;padding-left:12px}
-.lg-pl .ar{flex:none;width:0;height:0;border-left:4px solid transparent;border-right:4px solid transparent;border-top:5px solid currentColor}
-.lg-pl .ar.up{border-top:0;border-bottom:5px solid currentColor}
-/* the name column stays put while the figures scroll under it; a fade off its edge hides a half column */
-.lg-pl .nm{position:sticky;left:0;z-index:2;background:var(--card);text-align:left;box-shadow:8px 0 8px -6px rgba(0,0,0,.6)}
-.lg-pl .nm::after{content:'';position:absolute;top:0;bottom:0;left:100%;width:6px;pointer-events:none;background:linear-gradient(90deg,var(--card),transparent)}
-.lg-pl tbody tr{cursor:pointer}
-.lg-pl tbody tr + tr > *{border-top:1px solid var(--hair)}
-.lg-pl tbody th.nm button{display:flex;align-items:center;gap:8px;width:100%;min-height:50px;padding:6px 10px 6px 12px;text-align:left}
-.lg-pl tbody .fc-i{flex:none}
-.lg-pl tbody .tx{display:flex;flex-direction:column;gap:3px;min-width:0}
-.lg-pl tbody .tx b{font-size:13px;font-weight:700;line-height:1.2;color:var(--tx);white-space:normal;overflow-wrap:normal;word-break:keep-all}
-.lg-pl tbody .tx .sub{display:flex;align-items:center;gap:5px;font-size:11px;white-space:nowrap}
-.lg-pl td{min-width:42px;padding:0 8px;font:600 15px/1 var(--f-num);color:var(--tx)}
-.lg-pl td.z{color:var(--tx2)}
-.lg-pl td.on{background:var(--raised)}
-.lg-pl td:last-child,.lg-pl thead th:last-child button{padding-right:14px}
-.lg-pl tr.you .nm{box-shadow:inset 3px 0 0 var(--you),8px 0 8px -6px rgba(0,0,0,.6)}
-.lg-pl tr.you .tx b{color:var(--you)}
+/* the Show all button under League > Moves (League > Players and its table went in wave 8, 6 Dec 2026) */
 .lg-plmore{display:flex;width:calc(100% - 2 * var(--gutter));margin:10px var(--gutter) 0}
 
 /* ---------- League › Moves and the Draft board (4 Dec 2026) ---------- */
