@@ -1,51 +1,37 @@
-/* Stats: the fourth tab (5 Dec 2026, in the Feed's place on the bottom bar). Wave 6 (the second review's lane, Parker's
-   call that evening): why each manager is where he is, for any manager, as five views on one sticky pill row
-   (Overview, Results, Points, Lineups, Moves) with the manager picker over them; switching the view keeps the manager.
-   It took in League > Stats, the manager sheet's Season tab and My team's season so far. The numbers are
-   src/data/insights.js; the views are ./stats/views.js. The picked manager is this phone's convenience (localStorage
-   emt-ix), never shared; the manager sheet's Stats row picks its manager before it opens the tab (pick()). The
-   prototype's addresses still land: #/stats/home on Overview, #/stats/luck on Results, #/stats/finishing on Points. */
+/* Stats: the fourth tab. Wave 8 (6 Dec 2026, Parker: "I would have to go through eight different pages to see who's
+   earned the most points for goals and assists and cards ... people want to see how they stack up against others"):
+   league-first, like the ESPN app's Stat Leaders. One page, #/stats, with no manager picker and nothing saved: you are
+   UI.you(). Your line, then four groups under underline tabs (Results, Positions, Scoring, Decisions), each a few leader
+   cards that open the stat's sheet (src/sheets/stat.js). The group on show is this visit's (module memory, never
+   stored), so a refresh keeps it and a new visit opens on Results. Every old Stats address (#/stats/overview, results,
+   points, lineups, moves, home, luck, finishing) lands on #/stats: the page has no sub-pages (main.js parse). The
+   numbers are src/data/insights.js leaders(); the catalogue ./stats/board.js; the screens ./stats/views.js. */
 import * as UI from '../ui.js';
 import * as K from '../kit.js';
+import * as I from '../data/insights.js';
 import * as V from './stats/views.js';
+import { GROUPS } from './stats/board.js';
 
-const KEY = 'emt-ix';
-const ST = { team: null };
-try { const j = JSON.parse(localStorage.getItem(KEY) || 'null'); if (j && j.team) ST.team = j.team; if (j && j.lens) V.LUCK.view = j.lens; } catch (e) { }
-const save = () => { try { localStorage.setItem(KEY, JSON.stringify({ team: ST.team, lens: V.LUCK.view })); } catch (e) { } };
-/* the manager on show: the one picked here, else you, else the top of the table */
-export function picked() {
-  if (ST.team && TEAMS[ST.team]) return ST.team;
-  const me = UI.you(); if (me && TEAMS[me]) return me;
-  return V.order()[0] || Object.keys(TEAMS)[0];
+const ST = { group: GROUPS[0].id };
+export const group = () => ST.group;
+export function show(root, id) {
+  if (!GROUPS.some(g => g.id === id)) return;
+  ST.group = id;
+  root.querySelectorAll('[data-sx-tab]').forEach(b => { const on = b.getAttribute('data-sx-tab') === id; b.classList.toggle('on', on); b.setAttribute('aria-selected', String(on)); });
+  root.querySelectorAll('[data-sx-grp]').forEach(p => { p.hidden = p.getAttribute('data-sx-grp') !== id; });
 }
-/* pick a manager from elsewhere (the manager sheet's Stats row) before the tab opens */
-export function pick(team) { if (!TEAMS[team]) return; ST.team = team; V.MOVES.all = false; V.PTS.all = false; save(); }
-const VIEWS = { overview: V.overview, results: V.results, points: V.points, lineups: V.lineups, moves: V.moves };
 
 export default {
   title: 'Stats',
-  subs: V.SUBS.map(s => ({ id: s.id, label: s.title })),
-  alias: { home: 'overview', luck: 'results', finishing: 'points' },
-  render(sub) {
-    const s = VIEWS[sub] ? sub : 'overview', sel = picked();
+  subs: [],
+  render() {
     let body;
-    try { body = VIEWS[s](sel); }
+    try { body = I.finishedGws().length ? V.landing(ST.group) : V.empty(); }
     catch (e) { console.error(e); body = '<div class="err">Something went wrong drawing these stats. ' + UI.esc(e.message) + '</div>'; }
-    return '<div class="ix ix-' + s + '">' + K.appBar({ title: 'Stats' })
-      + UI.pills(V.SUBS.map(x => ({ label: x.title, href: '#/stats/' + x.id, on: x.id === s })))
-      + V.picker(sel) + body + '<div class="ix-end"></div></div>';
+    return '<div class="sx">' + K.appBar({ title: 'Stats' }) + body + '<div class="sx-end"></div></div>';
   },
   mount(root) {
-    UI.showOn(root);
-    const ix = root.querySelector('.ix'); if (!ix) return;
-    ix.addEventListener('click', e => {
-      const t = e.target.closest('[data-ix-team]');
-      if (t) { const team = t.getAttribute('data-ix-team'); if (!TEAMS[team]) return; const top = !t.closest('.ix-pk'); pick(team); window.MW.render({ keepScroll: !top }); if (top) scrollTo(0, 0); return; }
-      const l = e.target.closest('[data-ix-lens]');
-      if (l) { V.LUCK.view = l.getAttribute('data-ix-lens'); save(); window.MW.render({ keepScroll: true }); return; }
-      const m = e.target.closest('[data-ix-more]');
-      if (m) { const k = m.getAttribute('data-ix-more'); if (k === 'pts') V.PTS.all = !V.PTS.all; else V.MOVES.all = !V.MOVES.all; window.MW.render({ keepScroll: true }); }
-    });
+    const sx = root.querySelector('.sx'); if (!sx) return;
+    sx.addEventListener('click', e => { const b = e.target.closest('[data-sx-tab]'); if (b) show(sx, b.getAttribute('data-sx-tab')); });
   },
 };
