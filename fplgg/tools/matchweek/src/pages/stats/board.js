@@ -12,7 +12,14 @@
    its small figure, the figure's tone ('up' a signed gain, 'dn' a signed loss) and a player to open.
 
    Managers by first name; no team name below the header line; the numbers are the module's alone (no engine call
-   beyond ORD, mpxRecord and the names). No explanatory subtitles: the definitions are the one line a stat needs. */
+   beyond ORD, mpxRecord and the names). No explanatory subtitles: the definitions are the one line a stat needs.
+
+   The first-impression pass (7 Dec 2026; a new member found every stat, slowly in places): a stat says what it counts
+   ("Points from goals", never "Goals", which the matchup uses for a count of goals) and its figures carry their unit
+   ("137 pts"; Luck stays in league points, a record and a share say theirs already). you(t): the card's line for you
+   when the plain "You 6th, 81 pts" would answer the wrong question: a Decisions card shows the other end of the league
+   too ("Most: Callum 97 pts" under the fewest), and Luck says lucky or unlucky in words beside the figure, as its
+   sheet's line does (gaps()), never a race behind the luckiest. */
 import * as UI from '../../ui.js';
 import * as I from '../../data/insights.js';
 
@@ -28,6 +35,9 @@ export const sgn = (v, d = 0) => { const p = Math.pow(10, d), r = Math.round(v *
 export const f1 = v => { const r = (Math.round(v * 10) / 10).toFixed(1); return r.charAt(0) === '-' ? (r === '-0.0' ? '0.0' : MINUS + r.slice(1)) : r; };
 export const rec = o => o.w + '-' + o.d + '-' + o.l;
 export const pct = v => Math.round(v * 100) + '%';
+/* points with their unit: "137 pts", "1 pt", "−27 pts"; signed: "+68 pts" */
+export const pts = v => nm(v) + (Math.abs(v) === 1 ? ' pt' : ' pts');
+export const spts = v => sgn(v) + (Math.abs(Math.round(v)) === 1 ? ' pt' : ' pts');
 export function span(gws) { return !gws.length ? '' : gws.length === 1 ? 'GW' + gws[0] : 'GW' + gws[0] + '-' + gws[gws.length - 1]; }
 /* "Ravi", "Ravi and Owen", "Ravi, Owen and Callum" */
 export function names(list) { const f = list.map(first); return f.length < 2 ? f.join('') : f.slice(0, -1).join(', ') + ' and ' + f[f.length - 1]; }
@@ -47,22 +57,33 @@ export const groupOf = id => GROUPS.find(g => g.stats.includes(id)) || null;
 const board = () => I.leaders().stats;
 const val = id => t => board()[id].v[t];
 /* the top contributor lines: one player and his points, the row opens him */
-const topLine = p => (p ? [{ html: esc(p.name), fig: nm(p.pts), open: p.code }] : [{ html: 'None' }]);
+const topLine = p => (p ? [{ html: esc(p.name), fig: pts(p.pts), open: p.code }] : [{ html: 'None' }]);
 const posTop = k => t => topLine((I.players().teams[t] || []).filter(p => p.pos === k && p.pts)[0]);
 const srcTop = k => t => topLine(((I.contributors().teams[t] || {})[k] || [])[0]);
 /* a move: who came in and what he scored, who went and what he scored in the same weeks */
 const moveWords = m => esc(m.ins.map(p => p.name).join(', ')) + ' ' + n(nm(m.inPts)) + ' for ' + esc(m.outs.map(p => p.name).join(', ')) + ' ' + n(nm(m.outPts));
 const tone = v => (v > 0 ? 'up' : v < 0 ? 'dn' : '');
+/* luck in words beside the figure (a tenth of a point either way is neither) */
+export const luckWord = v => (Math.round(v * 10) / 10 > 0 ? 'lucky' : Math.round(v * 10) / 10 < 0 ? 'unlucky' : 'neither lucky nor unlucky');
+/* a Decisions card's line: the other end of the league, then you ("Most: Callum 97 pts · You 5th, 40 pts") */
+const otherEnd = (id, word) => t => {
+  const S = board()[id], M = STATS[id], far = S.order[S.order.length - 1], ends = S.order.filter(x => S.v[x] === S.v[far]);
+  const end = word + ': ' + esc(ends.length > 3 ? ends.length + ' tied' : names(ends)) + ' <span class="n">' + M.fmt(far) + '</span>';
+  const me = !t || !(t in S.v) ? '' : S.rank[t] === 1 ? (S.lead.length > 1 ? 'You share the ' + (S.low ? 'fewest' : 'lead') : 'You ' + (S.low ? 'have the fewest' : 'lead'))
+    : ends.includes(t) ? 'You ' + (S.low ? 'have the most' : 'have the least') : 'You ' + ORDN(S.rank[t]) + ', <span class="n">' + M.fmt(t) + '</span>';
+  return end + (me ? ' · ' + me : '');
+};
 
 export const STATS = {
   /* ---------- Results ---------- */
-  pf: { name: 'Points scored', fmt: t => String(val('pf')(t)),
+  pf: { name: 'Points scored', fmt: t => pts(val('pf')(t)), unit: ' pts',
     def: () => 'Your gameweek scores added up, every finished gameweek.',
     detail: { title: 'A gameweek and the best', lines: t => { const R = I.results().teams[t]; return [{ html: n(f1(R.avg)) + ' a gameweek' + (R.hi ? ' · best ' + n(R.hi.me) + ' in GW' + R.hi.gw : '') }]; } } },
   ap: { name: 'All-play', fmt: t => pct(val('ap')(t)), scale: 100, unit: '%',
     def: () => 'The share of games you would have won playing all seven managers every gameweek, a draw counting half.',
     detail: { title: 'All-play record', lines: t => { const a = I.tables().teams[t].ap, r = typeof mpxRecord === 'function' ? mpxRecord(t) : null; return [{ html: n(rec(a)) + ' against the league' + (r && r.played ? ' · ' + n(ORDN(r.pos)) + ' in the table' : '') }]; } } },
   luck: { name: 'Luck', fmt: t => sgn(val('luck')(t), 1), dp: 1, signed: true,
+    you: t => { const S = board().luck; return 'You ' + ORDN(S.rank[t]) + ', <span class="n">' + sgn(S.v[t], 1) + '</span>, ' + luckWord(S.v[t]); },
     def: () => 'League points above or below what your scores would have earned against all seven managers every gameweek.',
     detail: { title: 'Table points v all-play points', lines: t => { const X = I.tables().teams[t]; return [{ html: n(X.real.pts) + ' in the table v ' + n(f1(X.ap.pts)) + ' all-play' }]; } } },
   close: { name: 'Close games', fmt: t => rec(I.results().teams[t].close), unit: ' points',
@@ -70,35 +91,45 @@ export const STATS = {
     detail: { title: 'Every close game', lines: t => { const RS = I.results(), W = RS.teams[t].weeks.filter(w => Math.abs(w.margin) <= RS.close);
       return [{ html: W.length ? W.map(w => 'GW' + w.gw + ' ' + RESW[w.res] + ' ' + n(w.me + '-' + w.op)).join(', ') : 'None' }]; } } },
   /* ---------- Positions ---------- */
-  GKP: { name: 'Goalkeepers' }, DEF: { name: 'Defenders' }, MID: { name: 'Midfielders' }, FWD: { name: 'Forwards' },
+  GKP: { name: 'Points from goalkeepers' }, DEF: { name: 'Points from defenders' }, MID: { name: 'Points from midfielders' }, FWD: { name: 'Points from forwards' },
   /* ---------- Scoring: FPL's own breakdown of the points that counted ---------- */
-  goals: { name: 'Goals', def: () => 'Points your XI earned from goals.', top: 'Top scorer' },
-  assists: { name: 'Assists', def: () => 'Points your XI earned from assists.', top: 'Top provider' },
-  cs: { name: 'Clean sheets', def: () => 'Points your XI earned from clean sheets.', top: 'Top contributor' },
-  bonus: { name: 'Bonus', def: () => 'Bonus points your XI earned.', top: 'Top contributor' },
-  defcon: { name: 'Defensive contributions', def: () => 'Points your XI earned for defensive contributions: tackles, blocks, interceptions and clearances.', top: 'Top contributor' },
-  cards: { name: 'Cards', def: () => 'Points your XI lost to yellow and red cards.', top: 'Most points lost' },
+  goals: { name: 'Points from goals', def: () => 'Points your XI earned from goals.', top: 'Most points from goals' },
+  assists: { name: 'Points from assists', def: () => 'Points your XI earned from assists.', top: 'Most points from assists' },
+  cs: { name: 'Points from clean sheets', def: () => 'Points your XI earned from clean sheets.', top: 'Most points from clean sheets' },
+  bonus: { name: 'Bonus points', def: () => 'Bonus points your XI earned.', top: 'Most bonus points' },
+  defcon: { name: 'Points from defensive contributions', def: () => 'Points your XI earned for defensive contributions: tackles, blocks, interceptions and clearances.', top: 'Most points from defensive contributions' },
+  cards: { name: 'Points lost to cards', def: () => 'Points your XI lost to yellow and red cards.', top: 'Most points lost' },
   /* ---------- Decisions ---------- */
-  bench: { name: 'Points left on the bench', card: 'Fewest left on the bench', fmt: t => String(val('bench')(t)),
+  bench: { name: 'Points left on the bench', card: 'Fewest left on the bench', fmt: t => pts(val('bench')(t)), unit: ' pts', you: otherEnd('bench', 'Most'),
     def: () => 'How many more points the best legal XI from your fifteen would have scored each week, after automatic subs.',
     detail: { title: 'Results it cost', lines: t => { const C = I.lineups().teams[t].cost;
       return C.length ? C.map(w => ({ html: 'GW' + w.gw + ' v ' + esc(first(w.opp)) + ': ' + RESW[w.res] + ' ' + n(w.act + '-' + w.op) + ', the best XI ' + RESW[w.bestRes] + ' ' + n(w.best + '-' + w.op) })) : [{ html: 'No result changed' }]; } } },
-  noshow: { name: 'No-shows', card: 'Fewest no-shows', fmt: t => String(val('noshow')(t)),
+  noshow: { name: 'No-shows', card: 'Fewest no-shows', fmt: t => String(val('noshow')(t)), you: otherEnd('noshow', 'Most'),
     def: () => 'Starters who played no minutes and stayed in your XI because no sub could come on.',
     detail: { title: 'Who and when', lines: t => { const R = I.noShows().teams[t].rows.slice().sort((a, b) => a.gw - b.gw);
       return [{ html: R.length ? R.map(r => esc(r.name) + ' GW' + r.gw).join(', ') : 'None' }]; } } },
-  moves: { name: 'Transfers net', fmt: t => sgn(val('moves')(t)), signed: true,
+  moves: { name: 'Transfers net', fmt: t => spts(val('moves')(t)), signed: true, unit: ' pts', you: otherEnd('moves', 'Lowest'),
     def: () => 'What the players you brought in scored while in your squad, minus what the players you let go scored in those weeks.',
     detail: { title: 'Best and worst move', lines: t => { const M = I.moves().teams[t];
       if (!M.done) return [{ html: M.pending ? 'No move finished yet' : 'No moves yet' }];
-      if (M.done === 1) return [{ html: 'Only move: ' + moveWords(M.best), fig: sgn(M.best.net), tone: tone(M.best.net) }];
-      return [{ html: 'Best: ' + moveWords(M.best), fig: sgn(M.best.net), tone: tone(M.best.net) }, { html: 'Worst: ' + moveWords(M.worst), fig: sgn(M.worst.net), tone: tone(M.worst.net) }]; } } },
+      if (M.done === 1) return [{ html: 'Only move: ' + moveWords(M.best), fig: spts(M.best.net), tone: tone(M.best.net) }];
+      return [{ html: 'Best: ' + moveWords(M.best), fig: spts(M.best.net), tone: tone(M.best.net) }, { html: 'Worst: ' + moveWords(M.worst), fig: spts(M.worst.net), tone: tone(M.worst.net) }]; } } },
 };
 /* the positions and the sources share their shape */
-I.POS.forEach(([k]) => Object.assign(STATS[k], { fmt: t => nm(val(k)(t)), def: () => 'Points your ' + POSW[k] + ' scored that counted for you.', detail: { title: 'Top scorer', lines: posTop(k) } }));
-['goals', 'assists', 'cs', 'bonus', 'defcon', 'cards'].forEach(k => Object.assign(STATS[k], { fmt: t => nm(val(k)(t)), detail: { title: STATS[k].top, lines: srcTop(k) } }));
+I.POS.forEach(([k]) => Object.assign(STATS[k], { fmt: t => pts(val(k)(t)), unit: ' pts', def: () => 'Points your ' + POSW[k] + ' scored that counted for you.', detail: { title: 'Top scorer for you', lines: posTop(k) } }));
+['goals', 'assists', 'cs', 'bonus', 'defcon', 'cards'].forEach(k => Object.assign(STATS[k], { fmt: t => pts(val(k)(t)), unit: ' pts', detail: { title: STATS[k].top, lines: srcTop(k) } }));
 export const label = id => STATS[id].card || STATS[id].name;
 
+/* Luck's line under your figure: lucky or unlucky in plain words and by how many league points, then the two ends of
+   the league (Parker's first-impression list, 7 Dec 2026: "5.8 behind Ravi" made luck a race) */
+function luckLine(S, me) {
+  const v = Math.round(S.v[me] * 10) / 10, by = f1(Math.abs(v)), unit = Math.abs(v) === 1 ? ' league point' : ' league points';
+  const head = v > 0 ? 'Lucky by ' + by + unit : v < 0 ? 'Unlucky by ' + by + unit : 'Neither lucky nor unlucky';
+  const hi = S.order[0], lo = S.order[S.order.length - 1], bits = [head];
+  if (hi !== me) bits.push('luckiest ' + esc(first(hi)) + ' ' + sgn(S.v[hi], 1));
+  if (lo !== me && lo !== hi) bits.push('unluckiest ' + esc(first(lo)) + ' ' + sgn(S.v[lo], 1));
+  return bits.join(' · ');
+}
 /* the average as the chart's marker shows it */
 export function avgText(id) {
   const S = board()[id], M = STATS[id];
@@ -109,8 +140,10 @@ export function avgText(id) {
 export function gaps(id, me) {
   const S = board()[id], M = STATS[id];
   if (!S || !(me in S.v)) return '';
+  if (id === 'luck') return luckLine(S, me);
   const k = M.scale || 1, show = v => (M.scale ? Math.round(v * k) : v), mine = show(S.v[me]);
-  const whole = d => (M.dp ? f1(d) : String(Math.round(d))) + (M.unit || '');
+  const one = (txt, u) => (u === ' pts' && txt === '1' ? ' pt' : u || '');
+  const whole = d => { const x = M.dp ? f1(d) : String(Math.round(d)); return x + one(x, M.unit); };
   const bits = [];
   if (S.rank[me] === 1) {
     const co = S.lead.filter(t => t !== me);
@@ -118,7 +151,7 @@ export function gaps(id, me) {
     else { const next = S.order.find(t => t !== me); if (next) bits.push(whole(Math.abs(mine - show(S.v[next]))) + (S.low ? ' fewer than ' : ' ahead of ') + esc(first(next))); }
   } else bits.push(whole(Math.abs(show(S.v[S.lead[0]]) - mine)) + (S.low ? ' more than ' : ' behind ') + esc(names(S.lead)));
   const avg = M.scale ? Math.round(S.avg * k) : Math.round(S.avg * 10) / 10, d = Math.round((mine - avg) * 10) / 10;
-  const av = v => (M.scale ? String(Math.round(v)) + '%' : f1(v)) + (M.scale ? '' : M.unit || '');
+  const av = v => (M.scale ? String(Math.round(v)) + '%' : f1(v) + (M.unit || ''));
   if (!d) bits.push('on the average');
   else bits.push(av(Math.abs(d)) + (S.low ? (d < 0 ? ' fewer than' : ' more than') : (d > 0 ? ' above' : ' below')) + ' the average');
   return bits.join(' · ');
