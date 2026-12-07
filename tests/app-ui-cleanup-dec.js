@@ -42,7 +42,7 @@ check('every element takes touch-action manipulation, so a double tap never zoom
 const ta = RULES.filter(([, b]) => /touch-action\s*:/.test(b)).map(([s, b]) => s + '{' + /touch-action\s*:\s*([^;}]+)/.exec(b)[1].trim() + '}');
 check('nothing else changes it but the Gameweek Show (full screen, its own gestures) and the Stats chart (a finger drags along it, the page still scrolls up and down)', ta.sort().join(' ') === '*{manipulation} .gs{none} .lg-chart svg{pan-y}', ta.join(' '));
 const scrollers = RULES.filter(([, b]) => /overflow-x\s*:\s*auto/.test(b));
-check('the sideways scrollers keep scrolling: none carries a touch-action of its own (the Feed\'s rails went with it, 5 Dec 2026)', scrollers.length >= 4 && scrollers.every(([, b]) => !/touch-action/.test(b)), scrollers.map(x => x[0]).join(' '));
+check('the sideways scrollers keep scrolling: none carries a touch-action of its own (the Feed\'s rails went with it, 5 Dec 2026; the Players table with My team > Players, wave 8)', scrollers.length >= 3 && scrollers.every(([, b]) => !/touch-action/.test(b)), scrollers.map(x => x[0]).join(' '));
 check('the text size never adjusts by itself (a rotation, a zoom)', /html\{[^}]*-webkit-text-size-adjust:100%/.test(TOK));
 
 console.log('--- zoom: a typing field under 16 px makes iOS zoom the page on focus');
@@ -73,7 +73,7 @@ const vh = RULES.filter(([, b]) => /:\s*[^;]*\b100vh\b/.test(b)).filter(([, b]) 
 check('every height written in vh has its dvh twin (the page, the boot screen, the sheets)', vh.length === 0, vh.join(' | '));
 check('ancestors of the bar never transform, filter or contain it (a fixed bar would hang off them, not off the screen)', !/transform|filter|contain\s*:|will-change/.test(rule('#app')) && !RULES.some(([s, b]) => /^(html|body)$/.test(s) && /transform|filter\s*:|contain\s*:/.test(b)));
 const scrollL = SRCJS.map(([f, s]) => [f, [...s.matchAll(/addEventListener\('scroll',[^\n]*/g)].map(m => m[0])]).filter(x => x[1].length);
-check('no scroll listener shows, hides or moves the bar (the four there are: the saved position, the Results grid, the Players table, the Matchup header\'s pinned bar; the Feed\'s carousel dots went with it)', scrollL.length === 4 && scrollL.every(([, l]) => l.every(x => !/\.nav|classList\.(add|remove|toggle)\('(hide|up|down)/.test(x))) && !SRCJS.some(([f, s]) => f !== path.join('src', 'ui.js') && /querySelector\('\.nav'\)/.test(s)), scrollL.map(x => x[0]).join(' '));
+check('no scroll listener shows, hides or moves the bar (the three there are: the saved position, the Results grid, the Matchup header\'s pinned bar; the Feed\'s carousel dots went with it, and the Players table with My team > Players in wave 8)', scrollL.length === 3 && scrollL.every(([, l]) => l.every(x => !/\.nav|classList\.(add|remove|toggle)\('(hide|up|down)/.test(x))) && !SRCJS.some(([f, s]) => f !== path.join('src', 'ui.js') && /querySelector\('\.nav'\)/.test(s)), scrollL.map(x => x[0]).join(' '));
 {
   /* setPageY in a fake window: a redraw that left the page where it was must not call scrollTo */
   const w = { scrollY: 640, calls: [] };
@@ -151,7 +151,7 @@ console.log('--- the cleanup pass: what the walk at 360 and 390 px found');
 const TEAMCSS = rd('src/css/30-team.css'), LGCSS = rd('src/css/40-league.css'), SHCSS = rd('src/css/60-sheets.css'), MGR = rd('src/sheets/manager.js');
 check('the top row closes up on a phone and the leading crest gives way under 390 px, so the title never runs under the state pill ("My team" at 360 and 375 px)', /@media \(max-width:429px\)\{\.abar,\.abar \.pt\{gap:6px\}\.abar \.pt \.cr svg\{width:26px;height:28px\}\}/.test(CMP) && /@media \(max-width:389px\)\{\.abar \.pt \.cr\{display:none\}\}/.test(CMP) && /\.abar \.pt-t\{[^}]*white-space:nowrap/.test(CMP));
 check('your own crest, the pill and search never shrink or hide', /\.abar \.me\{[^}]*flex:none\}/.test(CMP) && /\.abar \.ib\{[^}]*flex:none\}/.test(CMP) && !/\.abar \.(me|ib|sp)\{[^}]*display:none/.test(CMP));
-check('Star man: the Plate follows its column (it was 112 px in a 96 px column at 360 px)', /\.tm-starc \.plate\{width:100%!important\}/.test(TEAMCSS) && /\.tm-starc\{width:96px\}/.test(TEAMCSS));
+check('Star man went with the old Season page (wave 8: its retired rules are gone from the stylesheet; the new Season draws no Plate)', !/\.tm-starc/.test(TEAMCSS) && !/plate/i.test(rd('src/pages/team/season.js')));
 check('Squad: a status chip wraps under the name instead of cutting it ("Delap" beside SUSPENDED at 360 px)', /\.tm-sn\{display:flex;align-items:center;flex-wrap:wrap;gap:3px 6px;min-width:0\}/.test(TEAMCSS));
 check('the Lineup list\'s score line carries its crest inline, before the club (img is a block by default here)', /\.tm-lsc img\.crest\{display:inline-block;width:14px;object-fit:contain\}/.test(TEAMCSS) && /const CREST = 16, OPP_CREST = 14;/.test(rd('src/pages/team/lineup.js')) && /\.tm-lsc img\.crest\{vertical-align:-3px;margin-right:3px\}/.test(TEAMCSS) && /(^|\n)img\{display:block\}/.test(TOK));
 const stepH = n => +((new RegExp('\\.lg-step\\.s' + n + ' \\.blk\\{height:(\\d+)px\\}').exec(LGCSS) || [])[1] || 0);
