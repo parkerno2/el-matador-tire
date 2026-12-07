@@ -1,8 +1,9 @@
 /* Manager sheet: data-open="manager:<team>" — another club's profile.
    Wave 6 (5 Dec 2026, the second review's items 13 and 10): the one context strip at the top (crest, team name, the
    manager, "8th · 4-0-9", form), then Overview / Squad / Results / All-time. The Season tab (luck, season numbers, his
-   moves) went to the Stats tab: one row on the Overview opens Stats on this manager. His matchup is one 48 px row that
-   opens the Matchup (the scoreboard lives on Home). Managers by first name in every list. */
+   moves) went to the Stats tab: one row on the Overview opens Stats (wave 8: league-first, no manager to pick, so the row
+   carries his Luck and all-play share, the League tab's numbers). His matchup is one 48 px row that opens the Matchup
+   (the scoreboard lives on Home). Managers by first name in every list. */
 import * as UI from '../ui.js';
 import * as K from './kit.js';
 import { allTime, managerOf, nameOf, f1, f2, pct } from '../alltime.js';
@@ -10,7 +11,8 @@ import { mark } from '../pages/league/alltime.js';
 import { formStrip } from '../kit.js';   /* the one form indicator (the consistency pass, 5 Dec 2026) */
 import { matchRow } from '../matchcard.js';   /* his matchup as one row, "GW14 v Ravi 16-17" (wave 6) */
 import { contextStrip, mgrOf } from '../context.js';   /* the one context strip (wave 6) */
-import { pick as pickStats } from '../pages/stats.js';   /* the Stats row opens the tab on this manager */
+import { leaders } from '../data/insights.js';   /* the Stats row: his Luck and all-play share (wave 8) */
+import { STATS as STAT } from '../pages/stats/board.js';
 
 const esc = UI.esc;
 const gwFx = g => (D.fx || []).filter(f => num(f.GW) === g);
@@ -43,10 +45,17 @@ function header(team) {
 }
 
 /* ---------- overview ---------- */
+/* the row that opens Stats: his Luck and his all-play share as the Stats tab and the League tab show them; the label
+   alone before a gameweek has finished */
+export function statsRow(team) {
+  const L = leaders(), has = L.gws.length && L.stats.luck && team in L.stats.luck.v;
+  const meta = has ? 'Luck <span class="n">' + STAT.luck.fmt(team) + '</span> · all-play <span class="n">' + STAT.ap.fmt(team) + '</span>' : '';
+  return '<a class="ms-stats" href="#/stats"><b class="t-lab">Stats</b><span class="t-meta">' + meta + '</span>' + UI.icon('chev', 14, 'currentColor', 2.2) + '</a>';
+}
 /* this gameweek's matchup, or his next once his week is over: one row from his side; then the row that opens Stats */
 function nextMatchCard(team) {
   const f = nextFixture(team);
-  const stats = '<a class="ms-stats" href="#/stats/overview" data-ix-pick="' + esc(team) + '"><b class="t-lab">Stats</b><span class="t-meta">Results, points, lineups, moves</span>' + UI.icon('chev', 14, 'currentColor', 2.2) + '</a>';
+  const stats = statsRow(team);
   if (!f) return UI.sh('Next match') + UI.empty('Season finished', 'No more fixtures for ' + team + '.') + stats;
   return UI.sh(num(f.GW) === D.gw ? 'This gameweek' : 'Next match') + '<div class="ms-nx">' + matchRow(f, team) + stats + '</div>';
 }
@@ -213,8 +222,6 @@ export default {
   mount(el, team) {
     if (!TEAMS[team]) return;
     K.wireTabs(el, { squad: () => squadPanel(team), results: () => resultsPanel(team), alltime: () => alltimePanel(team) });
-    /* the Stats row: pick this manager, then the row's own link closes the sheet and opens the tab (main.js) */
-    el.addEventListener('click', e => { const a = e.target.closest('[data-ix-pick]'); if (a) pickStats(a.getAttribute('data-ix-pick')); });
     const rp = el.querySelector('[data-panel="results"]');
     if (rp) rp.addEventListener('click', e => {
       const h = e.target.closest('.ms-ch .hit'); if (!h) return;
