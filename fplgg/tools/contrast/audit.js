@@ -5,7 +5,7 @@
    snapshot caught (before kick-off, live, full time), walks every page and sub-tab (Matchday's Home, every matchup
    with its pitch, the first one's other side, List and folded numbers, the Gameweek screen, this week, the one before and the next; My team's six pages, the Lineup
    as pitch and as list; the League's five pages; the Feed's four tabs) and opens the sheets (a player who is owned, a
-   free agent and a doubt, with the Matches, History and ICT tabs, a manager, the menu and How it works, search, club
+   free agent, a doubt and a Returning player, with the Matches, History and ICT tabs, a manager, the menu and How it works, search, club
    identity, a Feed post), and on every screen measures each visible piece of text against what is really painted
    behind it: the text is made transparent, the screen is photographed, and the pixels under each text box are read,
    so gradients, photos, hairlines, scrims, overlapping layers and opacity are all accounted for. A number (the numeric
@@ -306,7 +306,7 @@ const gradientColors = s => (String(s).match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)
   /* the sheets: a player who is owned and starts, a free agent, a doubt; a manager; the menu; How it works; search; club
      identity (the Feed and its post sheet were cut on 5 Dec 2026) */
   await go('#/team/lineup');
-  const codes = await page.evaluate(t => { const ro = D.ro || [], plr = D.plr || []; const mine = ro.filter(p => p.Team === t); const owned = ro.find(p => p.Team === t && (p.Status === 'a' || !p.Status)) || mine[0] || ro[0]; const doubt = ro.find(p => p.Status === 'd') || ro.find(p => p.Status === 'i' || p.Status === 's') || null; const ownedCodes = new Set(ro.map(p => String(p.Code))); const fa = plr.find(p => !ownedCodes.has(String(p.Code)) && +(p['Total points'] || p.Pts || 0) > 10) || plr.find(p => !ownedCodes.has(String(p.Code))); return { owned: owned && String(owned.Code), ownedTeam: owned && owned.Team, doubt: doubt && String(doubt.Code), fa: fa && String(fa.Code) }; }, team);
+  const codes = await page.evaluate(t => { const ro = D.ro || [], plr = D.plr || []; const mine = ro.filter(p => p.Team === t); const owned = ro.find(p => p.Team === t && (p.Status === 'a' || !p.Status)) || mine[0] || ro[0]; const doubt = ro.find(p => p.Status === 'd') || ro.find(p => p.Status === 'i' || p.Status === 's') || null; const ownedCodes = new Set(ro.map(p => String(p.Code))); const fa = plr.find(p => !ownedCodes.has(String(p.Code)) && +(p['Total points'] || p.Pts || 0) > 10) || plr.find(p => !ownedCodes.has(String(p.Code))); const ret = ro.find(p => { const r = window.MW && MW.form && MW.form.playerRole(p.Code); return r && r.key === 'returning'; }); return { owned: owned && String(owned.Code), ownedTeam: owned && owned.Team, doubt: doubt && String(doubt.Code), fa: fa && String(fa.Code), ret: ret && String(ret.Code) }; }, team);
   if (codes.owned) {
     await page.evaluate(c => window.MW.openSheet('player', c), codes.owned); await sheetOpen();
     const own = await page.evaluate(() => ({ pill: (document.querySelector('.sk-player .ps-own') || {}).textContent || '', fa: !!document.querySelector('.sk-player .ps-own.fa'), name: (document.querySelector('.sk-player .ps-name') || {}).textContent || '', web: (document.querySelector('.sk-player .ps-web') || {}).textContent || '' }));
@@ -318,6 +318,8 @@ const gradientColors = s => (String(s).match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)
   }
   if (codes.fa) { await page.evaluate(c => window.MW.openSheet('player', c), codes.fa); await sheetOpen(); await scan('player sheet, free agent', { sheet: true }); await closeSheets(); }
   if (codes.doubt) { await page.evaluate(c => window.MW.openSheet('player', c), codes.doubt); await sheetOpen(); await scan('player sheet, a doubt', { sheet: true }); await closeSheets(); }
+  /* a Returning player (7 Dec): the RoleTag and its line under the chips */
+  if (codes.ret) { await page.evaluate(c => window.MW.openSheet('player', c), codes.ret); await sheetOpen(); await scan('player sheet, returning', { sheet: true }); await closeSheets(); }
   await page.evaluate(t => window.MW.openSheet('manager', t), team); await sheetOpen(); await scan('manager sheet', { sheet: true });
   for (const t of ['results', 'squad', 'alltime']) { if (await tap('.sk-manager [data-tab="' + t + '"]')) await scan('manager sheet, ' + t, { sheet: true }); }
   await closeSheets();
