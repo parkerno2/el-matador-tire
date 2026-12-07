@@ -104,7 +104,22 @@
 
    profile(team) -> { lineups: T, tables, sources, moves, finishing, results, picks } for one team (the Overview's tiles).
 
-   Also exported: CATS, FORMATIONS, POS, closeMargin. Tests: tests/app-insights.js. */
+   contributors() -> { gws, teams: { team: { key: [C] } } }   (wave 8, 6 Dec 2026: each stat sheet's "top contributor")
+     C = { code, name, pos, pts }: sources() split by player, the same rows and the same rule (a breakdown that does not
+     add up to the points that counted goes to other), so a team's C.pts for a key add up to sources().teams[team].v[key].
+     Players with 0 in a key are left out; the biggest share first (by size, so the cards' biggest loss leads).
+
+   leaders() -> { gws, stats: { id: S } }   (wave 8: the Stats tab's leader cards and stat sheets, league-first)
+     S = { id, v: { team: n }, rank: { team: n }, order: [team, ...], avg, lead: [team, ...], low }
+     One number a manager per stat: rank 1 the best (low: the fewest is the best), ties shared; order best first, ties in
+     the real table's order (all-play: tables().order.ap, the League tab's order); avg the league's mean (unrounded);
+     lead the teams ranked 1st. The ids (BOARD) and where each number comes from:
+       pf     results() pf                                  ap     all-play share won, (w + d / 2) / games
+       luck   tables() luck.sched (the League tab's Luck)   close  league points in close games, 3 a win and 1 a draw
+       GKP DEF MID FWD                positions() v         goals assists cs bonus defcon cards   sources() v
+       bench  lineups() left (low)    noshow  noShows() n (low)                                   moves  moves() net
+
+   Also exported: CATS, FORMATIONS, POS, BOARD, closeMargin. Tests: tests/app-insights.js, tests/app-stats8.js. */
 
 export const FORMATIONS = (() => { const out = []; for (let d = 3; d <= 5; d++) for (let m = 2; m <= 5; m++) { const f = 10 - d - m; if (f >= 1 && f <= 3) out.push([d, m, f]); } return out; })();
 export const POS = [['GKP', 'Goalkeepers'], ['DEF', 'Defenders'], ['MID', 'Midfielders'], ['FWD', 'Forwards']];
@@ -507,4 +522,55 @@ export function noShows() {
 export function profile(team) {
   if (!TEAMS[team]) return null;
   return { lineups: lineups().teams[team], tables: tables().teams[team], sources: sources().teams[team], moves: moves().teams[team], finishing: finishing().teams[team], results: results().teams[team], picks: picks().teams[team] };
+}
+
+/* ---------- Top contributors: sources() split by player (wave 8) ---------- */
+export function contributors() {
+  return memo('ct', () => {
+    const gws = finishedGws(), fset = new Set(gws), T = teamsOf(), by = {}, teams = {};
+    T.forEach(t => { by[t] = {}; });
+    (D.gl || []).forEach(r => {
+      const g = num(r.GW), t = r.Team; if (!fset.has(g) || r.Started !== 'XI' || !by[t]) return;
+      const c = codeOf(r.Code), row = ((D.gwsByGw || {})[g] || {})[c], pts = num(r['GW pts']);
+      const parts = row && row.Explain ? parseExplain(row.Explain) : null, sum = parts ? Object.keys(parts).reduce((s, k) => s + parts[k], 0) : 0;
+      const use = parts && sum === pts ? parts : { other: pts };   /* the rule of sources() */
+      const o = by[t][c] || (by[t][c] = { code: c, name: r.Player, pos: r.Pos, v: {} });
+      Object.keys(use).forEach(k => { o.v[k] = (o.v[k] || 0) + use[k]; });
+    });
+    T.forEach(t => {
+      const ps = Object.values(by[t]); teams[t] = {};
+      CATS.forEach(([k]) => {
+        teams[t][k] = ps.filter(p => p.v[k]).map(p => ({ code: p.code, name: p.name, pos: p.pos, pts: p.v[k] }))
+          .sort((a, b) => Math.abs(b.pts) - Math.abs(a.pts) || String(a.name).localeCompare(String(b.name)));
+      });
+    });
+    return { gws, teams };
+  });
+}
+
+/* ---------- The leader board: one number a manager per stat (wave 8) ---------- */
+export const BOARD = ['pf', 'ap', 'luck', 'close', 'GKP', 'DEF', 'MID', 'FWD', 'goals', 'assists', 'cs', 'bonus', 'defcon', 'cards', 'bench', 'noshow', 'moves'];
+const LOW = { bench: 1, noshow: 1 };
+export function leaders() {
+  return memo('ld', () => {
+    const gws = finishedGws(), T = teamsOf(), TB = tables(), RS = results(), PO = positions(), SO = sources(), LU = lineups(), NS = noShows(), MV = moves();
+    const at = {}; TB.order.real.forEach((t, i) => { at[t] = i; });
+    const val = {
+      pf: t => RS.teams[t].pf,
+      ap: t => { const a = TB.teams[t].ap, n = a.w + a.d + a.l; return n ? (a.w + a.d / 2) / n : 0; },
+      luck: t => TB.teams[t].luck.sched,
+      close: t => { const c = RS.teams[t].close; return c.w * 3 + c.d; },
+      bench: t => LU.teams[t].left, noshow: t => NS.teams[t].n, moves: t => MV.teams[t].net,
+    };
+    POS.forEach(([k]) => { val[k] = t => PO.teams[t].v[k]; });
+    ['goals', 'assists', 'cs', 'bonus', 'defcon', 'cards'].forEach(k => { val[k] = t => SO.teams[t].v[k]; });
+    const stats = {};
+    BOARD.forEach(id => {
+      const low = !!LOW[id], v = {}; T.forEach(t => { v[t] = val[id](t); });
+      const rank = ranks(v, low);
+      const order = id === 'ap' ? TB.order.ap.filter(t => t in v) : T.slice().sort((a, b) => (low ? v[a] - v[b] : v[b] - v[a]) || at[a] - at[b]);
+      stats[id] = { id, v, rank, order, avg: T.length ? T.reduce((s, t) => s + v[t], 0) / T.length : 0, lead: order.filter(t => rank[t] === 1), low };
+    });
+    return { gws, stats };
+  });
 }
