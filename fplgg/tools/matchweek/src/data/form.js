@@ -16,18 +16,24 @@
      total: the sum of pts. avg: total / gws.length (null for an empty window). apps: the gameweeks with minutes.
 
    playerRole(code) -> { key, label, why, chance, counts } or null
-     key: starter | rotation | fringe | injured | doubt | suspended | unavailable.
-     label: Starter | Rotation | Fringe | Injured | Doubt 75% (FPL's chance from News, else Doubt) | Suspended |
-       Unavailable.
+     key: starter | rotation | fringe | returning | injured | doubt | suspended | unavailable.
+     label: Starter | Rotation | Fringe | Returning | Injured | Doubt 75% (FPL's chance from News, else Doubt) |
+       Suspended | Unavailable.
      why: one short line from real counts or FPL's own news: "Started 5 of Arsenal’s last 6", "Started Chelsea’s last
        3", "Started 4 of Man City’s last 6, 1 of the last 3", "Started 2 of Arsenal’s last 6, 3 sub appearances", "No
        starts in Aston Villa’s last 6, 6 sub appearances", "No minutes in Brentford’s last 3", "Started 3 of 4 since
-       joining Everton", "Came off the bench in Leeds’ last match", or the News text ("Thigh injury - Expected back 20
-       Dec"). No em or en dash ever (FPL's are made hyphens; the possessive is ’ as in the app's copy).
-     chance: the percent a doubt's News gives (a number), else null.
-     counts: for a minutes role, { club, matches, starts, subs, mins, recent: { matches, starts, apps }, gws, since }
-       (recent: the last ROLE.recent matches of the window; gws: the gameweeks read; since: the first gameweek at his
-       club when a move shows in his rows, else 0); null for an availability role.
+       joining Everton", "Came off the bench in Leeds’ last match", "Back from 12 games out: 1 start since", "Back from
+       2 games out: 3 starts, 2 sub appearances since", or the News text ("Thigh injury - Expected back 20 Dec"). No em
+       or en dash ever (FPL's are made hyphens; the possessive is ’ as in the app's copy).
+     chance: the percent a doubt's News gives (a number), else null (a Returning player flagged doubtful keeps it, and
+       his line ends ", 75% chance of playing").
+     counts: for a minutes role and Returning, { club, matches, starts, subs, mins, recent: { matches, starts, apps },
+       gws, since } (recent: the last ROLE.recent matches of the window; gws: the gameweeks read; since: the first
+       gameweek at his club when a move shows in his rows, else 0); Returning adds back: { out, from, gw, starts, subs,
+       matches, before: { matches, starts }, rank } (out: the matches of the absence, from its first gameweek to the
+       one before gw, his return; starts, subs, matches: his since the return, gw included; before: his club's last
+       ROLE.before matches before the absence and his starts in them; rank: posRank(code)); null for an availability
+       role.
      Availability wins: FPL's Status (Players tab, else Rosters) i is injured, d doubt, s suspended, u (left or loaned)
      and n (not eligible) unavailable. Only an available player (a, or no status) gets a minutes role, read from his
      current club's last ROLE.matches finished matches (whole gameweeks, so a double at the edge can make it 7), never
@@ -42,6 +48,29 @@
      and more than 90 minutes is two; a start and more than 90 minutes is one more), as FPL credits at most 90 a match.
      null when nobody has the code, or when an available player's club has no finished match to read (the season not
      yet started, or a signing yet to play a match for his new club).
+
+     Returning (Parker, 7 Dec 2026: "take into account who the player is ... he's rehabbing, I don't think he's a
+     rotation player"): back from an absence with his minutes still managed. It comes before the window's role, and
+     every one of these holds, read from his current club's finished gameweeks since he joined:
+       1. FPL lists him available, or doubtful at ROLE.minChance (75%) or more (a doubt under it, or without a
+          percentage, stays Doubt; injured, suspended and unavailable stay what FPL says).
+       2. An absence: ROLE.absence (2) or more of his club's matches in a row without a minute, the whole season so far
+          included; a single week out (a rest) is passed over. He has played since: in such a run now, he is not back.
+       3. His return falls inside the window the role reads (his club's last ROLE.matches, 6); earlier than that, the
+          window is all since his return and says his role.
+       4. Who he is: a regular starter before the absence (2 of his club's last ROLE.before, 3, matches before it
+          started, the Starter share), or among the ROLE.posRank (20) best at his position in FPL Draft's pre-season
+          ranking (Players' Draft rank). Twenty is one a club; on the demo at GW14, 56 of the 66 top-20s at their
+          position with 3 or more appearances started two thirds of them (85%), against 19 of 30 at 21 to 30 (63%) and
+          28 of 52 at 41 to 60 (54%).
+       5. Not back to full: no run of ROLE.run (3) matches in a row since his return, each started and played
+          ROLE.full (60) minutes or more.
+       6. Not dropped: when ROLE.recent (3) matches or more have gone since his return, he started one of the last 3.
+     Rotation stays for a fit player who lost his place with no absence behind it (or long enough ago that the window
+     says it); Fringe as before.
+
+   posRank(code) -> his place at his position in FPL Draft's pre-season ranking (Players' Draft rank), 1 the best, or
+     null without a rank.
 
    inForm(codes, { n = 4, limit = 6 } = {}) -> [{ code, name, club, pos, owner, pts, gws, mins }]
      The given players (codes: an array or any iterable of player codes, or one code; null or undefined means every
@@ -59,14 +88,17 @@
      gw, me, op and opp are null on those, since the tail has letters only. So teamForm(team).map(r => r.res).join('')
      is always formOf(team) without its leading dashes (n = 5, formOf's length).
 
-   Also exported: ROLE (the thresholds below) and ROLE_KEYS (the seven keys).
-   On window.MW.form for the console. Tests: tests/app-form-roles.js. */
+   Also exported: ROLE (the thresholds below) and ROLE_KEYS (the eight keys).
+   On window.MW.form for the console. Tests: tests/app-form-roles.js, tests/app-players9.js (Returning; it prints the
+   top 20 shares above for the demo it runs on). */
 
 /* the role thresholds (proposal, 4 Dec 2026): the window and its recent part in matches, then ratios [a, b] (a/b of the
-   matches), compared in whole numbers */
-export const ROLE = { matches: 6, recent: 3, starter: [2, 3], rotation: [1, 3], bench: [1, 2] };
-export const ROLE_KEYS = ['starter', 'rotation', 'fringe', 'injured', 'doubt', 'suspended', 'unavailable'];
-const LABEL = { starter: 'Starter', rotation: 'Rotation', fringe: 'Fringe', injured: 'Injured', doubt: 'Doubt', suspended: 'Suspended', unavailable: 'Unavailable' };
+   matches), compared in whole numbers; then Returning's (7 Dec 2026): the absence in matches, a full start's minutes
+   and the run of them, the matches read before the absence, the place at his position, the lowest chance of a doubt */
+export const ROLE = { matches: 6, recent: 3, starter: [2, 3], rotation: [1, 3], bench: [1, 2],
+  absence: 2, full: 60, run: 3, before: 3, posRank: 20, minChance: 75 };
+export const ROLE_KEYS = ['starter', 'rotation', 'fringe', 'returning', 'injured', 'doubt', 'suspended', 'unavailable'];
+const LABEL = { starter: 'Starter', rotation: 'Rotation', fringe: 'Fringe', returning: 'Returning', injured: 'Injured', doubt: 'Doubt', suspended: 'Suspended', unavailable: 'Unavailable' };
 
 const codeOf = c => String(c == null ? '' : c).replace(/\.0$/, '');
 const noDash = s => String(s == null ? '' : s).replace(/\s*[\u2013\u2014]\s*/g, ' - ').replace(/\s+/g, ' ').trim();
@@ -152,32 +184,102 @@ function roleLine(key, c, x, joined) {
   return subs ? 'No starts in ' + span + tail : 'No minutes in ' + span;
 }
 
+/* his place at his position in FPL Draft's pre-season ranking (the Players tab's Draft rank, 1 the best): 1 plus how
+   many players at his position FPL ranked above him; null without a rank. The sorted ranks are kept per Players tab
+   (a reload replaces the tab, and with it this) */
+let POSR = { plr: null, m: {} };
+export function posRank(code) {
+  const p = (D.plr || []).find(x => codeOf(x.Code) === codeOf(code)), r = p ? num(p['Draft rank']) : 0;
+  if (!(r > 0) || !p.Pos) return null;
+  if (POSR.plr !== D.plr) {
+    const m = {};
+    (D.plr || []).forEach(x => { const v = num(x['Draft rank']); if (v > 0 && x.Pos) (m[x.Pos] = m[x.Pos] || []).push(v); });
+    Object.keys(m).forEach(k => m[k].sort((a, b) => a - b));
+    POSR = { plr: D.plr, m };
+  }
+  const a = POSR.m[p.Pos] || []; let i = 0; while (i < a.length && a[i] < r) i++;
+  return i + 1;
+}
+
+/* his current club's last finished matches, never before he joined it, newest first; the first gameweeks read, up to
+   ROLE.recent matches, are the recent part */
+function windowOf(t, ix) {
+  const gws = [], x = { m: 0, s: 0, subs: 0, mins: 0, m3: 0, s3: 0, a3: 0 };
+  let joined = false;
+  for (let g = D.gw; g >= 1 && x.m < ROLE.matches; g--) {
+    if (t.since && g < t.since) { joined = true; break; }
+    const k = doneFor(ix, t.club, g); if (!k) continue;
+    const a = appsOf(t.rows[g], k);
+    if (x.m3 < ROLE.recent) { x.m3 += k; x.s3 += a.st; x.a3 += a.st + a.sub; }
+    gws.unshift(g); x.m += k; x.s += a.st; x.subs += a.sub; x.mins += a.mins;
+  }
+  return { x, gws, joined: joined && x.m < ROLE.matches };
+}
+
+/* Returning (the rule in the header): his current club's finished gameweeks since he joined, oldest first; the
+   absence he is back from, or null */
+function comeback(t, ix, code, gws) {
+  const w = [];
+  for (let g = Math.max(1, t.since); g <= D.gw; g++) { const k = doneFor(ix, t.club, g); if (!k) continue; const a = appsOf(t.rows[g], k); w.push({ g, k, st: a.st, sub: a.sub, mins: a.mins }); }
+  /* the latest run of weeks without a minute that is ROLE.absence matches or more, newest first; none while he is in
+     one (out now), a shorter run (a week rested) is passed over */
+  let ret = -1, from = -1, out = 0;
+  for (let i = w.length - 1; i >= 0;) {
+    if (w[i].mins > 0) { i--; continue; }
+    let j = i, n = 0; while (j >= 0 && w[j].mins === 0) { n += w[j].k; j--; }
+    if (n >= ROLE.absence) { if (i === w.length - 1) return null; ret = i + 1; from = j + 1; out = n; break; }
+    i = j;
+  }
+  /* his return inside the role's window (the gameweeks it reads); earlier, the window is all since and says his role */
+  if (ret < 0 || !gws.includes(w[ret].g)) return null;
+  const since = w.slice(ret);
+  /* back to full: ROLE.run matches in a row started and played ROLE.full minutes or more each (a double: both started,
+     ROLE.full minutes a match) */
+  let run = 0;
+  for (const x of since) { if (x.st === x.k && x.mins >= ROLE.full * x.k) { run += x.k; if (run >= ROLE.run) return null; } else run = 0; }
+  /* dropped since: ROLE.recent matches or more since his return, and no start in the last ROLE.recent of them (he has
+     lost his place, which his minutes role says); off with the recent part (ROLE.recent = 0) */
+  let dm = 0, ds = 0;
+  for (let i = since.length - 1; i >= 0 && dm < ROLE.recent; i--) { dm += since[i].k; ds += since[i].st; }
+  if (ROLE.recent > 0 && dm >= ROLE.recent && !ds) return null;
+  /* who he is: a regular starter before it (ROLE.starter of his club's last ROLE.before matches before the absence),
+     or FPL Draft ranked him among the ROLE.posRank best at his position */
+  let bm = 0, bs = 0;
+  for (let i = from - 1; i >= 0 && bm < ROLE.before; i--) { bm += w[i].k; bs += w[i].st; }
+  const rank = posRank(code), regular = bm > 0 && atLeast(bs, bm, ROLE.starter);
+  if (!regular && !(rank != null && rank <= ROLE.posRank)) return null;
+  return { out, gw: w[ret].g, from: w[from].g, starts: since.reduce((s, x) => s + x.st, 0), subs: since.reduce((s, x) => s + x.sub, 0),
+    matches: since.reduce((s, x) => s + x.k, 0), before: { matches: bm, starts: bs }, rank };
+}
+const plural = (n, w) => n + ' ' + w + (n === 1 ? '' : 's');
+function backLine(b) {
+  const since = [b.starts ? plural(b.starts, 'start') : '', b.subs ? plural(b.subs, 'sub appearance') : ''].filter(Boolean).join(', ');
+  return 'Back from ' + plural(b.out, 'game') + ' out: ' + since + ' since';
+}
+
 export function playerRole(code) {
   code = codeOf(code);
   const p = playerRow(code), t = trail(code); if (!t) return null;
   const st = String((p && p.Status) || 'a').trim().toLowerCase(), news = noDash(p && p.News);
   const out = (key, why, chance) => ({ key, label: key === 'doubt' && chance != null ? 'Doubt ' + chance + '%' : LABEL[key], why, chance: chance == null ? null : chance, counts: null });
   if (st === 'i') return out('injured', news || 'Flagged injured by FPL');
-  if (st === 'd') { const m = /(\d{1,3})\s*% chance/i.exec(news) || /(\d{1,3})\s*%/.exec(news); return out('doubt', news || 'Flagged doubtful by FPL', m ? +m[1] : null); }
   if (st === 's') return out('suspended', news || 'Suspended, per FPL');
   if (st === 'u') return out('unavailable', news || 'Flagged unavailable by FPL');
   if (st === 'n') return out('unavailable', news || 'Not eligible to play, per FPL');
-  /* available: his current club's last finished matches, never before he joined it, newest first; the first
-     gameweeks read, up to ROLE.recent matches, are the recent part */
-  const ix = fixtureIndex(), club = t.club, gws = [], x = { m: 0, s: 0, subs: 0, mins: 0, m3: 0, s3: 0, a3: 0 };
-  let joined = false;
-  for (let g = D.gw; g >= 1 && x.m < ROLE.matches; g--) {
-    if (t.since && g < t.since) { joined = true; break; }
-    const k = doneFor(ix, club, g); if (!k) continue;
-    const a = appsOf(t.rows[g], k);
-    if (x.m3 < ROLE.recent) { x.m3 += k; x.s3 += a.st; x.a3 += a.st + a.sub; }
-    gws.unshift(g); x.m += k; x.s += a.st; x.subs += a.sub; x.mins += a.mins;
+  const ix = fixtureIndex(), club = t.club, W = windowOf(t, ix), x = W.x;
+  const counts = () => ({ club, matches: x.m, starts: x.s, subs: x.subs, mins: x.mins, recent: { matches: x.m3, starts: x.s3, apps: x.a3 }, gws: W.gws, since: t.since });
+  let chance = null;
+  if (st === 'd') {
+    const m = /(\d{1,3})\s*% chance/i.exec(news) || /(\d{1,3})\s*%/.exec(news); chance = m ? +m[1] : null;
+    if (!(chance != null && chance >= ROLE.minChance)) return out('doubt', news || 'Flagged doubtful by FPL', chance);
   }
+  /* back from an absence, his minutes still managed: Returning, whatever the window alone would say */
+  const b = x.m ? comeback(t, ix, code, W.gws) : null;
+  if (b) return { key: 'returning', label: LABEL.returning, why: backLine(b) + (chance != null ? ', ' + chance + '% chance of playing' : ''), chance, counts: Object.assign(counts(), { back: b }) };
+  if (st === 'd') return out('doubt', news || 'Flagged doubtful by FPL', chance);
   if (!x.m) return null;
   const key = roleKey(x);
-  joined = joined && x.m < ROLE.matches;
-  return { key, label: LABEL[key], why: roleLine(key, club, x, joined), chance: null,
-    counts: { club, matches: x.m, starts: x.s, subs: x.subs, mins: x.mins, recent: { matches: x.m3, starts: x.s3, apps: x.a3 }, gws, since: t.since } };
+  return { key, label: LABEL[key], why: roleLine(key, club, x, W.joined), chance: null, counts: counts() };
 }
 
 export function inForm(codes, { n = 4, limit = 6 } = {}) {

@@ -59,11 +59,11 @@ darkest and the lightest part behind it, and the lower ratio counts.
   no tag, frame or swap icon. List views carry one text chip in the same three colours.
 - One chip (the consistency pass, 5 Dec 2026): every status chip and tag is `.chip` (`02-components.css`), 18 px tall,
   11 px caps at 700, a 4 px radius, 6 px each side, in three tones: neutral (FREE, BENCH, FRINGE, TO DO, YOU,
-  Provisional), warn (amber: a doubt's chance, ROTATION, LIKELY SUB) and bad (red: OUT, SUSPENDED, DID NOT PLAY,
+  Provisional), warn (amber: a doubt's chance, ROTATION, RETURNING, LIKELY SUB) and bad (red: OUT, SUSPENDED, DID NOT PLAY,
   SUBBED OFF); IN and SUB ON keep the green tint at the same size. The words are the tone's colour on a 14% tint of it,
   so no chip is the loudest thing on its row. The RoleTag is the same chip (`class="k-rt chip warn"`).
 - The chip under a Matchup card (the redesign of 4 Dec 2026): before his match the opponent and the kick-off
-  ("HUL (H) Sat 3pm"), or the exception that matters more (OUT, DOUBT 75%, ROTATION, FRINGE, from `playerRole` in
+  ("HUL (H) Sat 3pm"), or the exception that matters more (OUT, DOUBT 75%, ROTATION, RETURNING, FRINGE, from `playerRole` in
   `src/data/form.js`; a starter shows no tag); while it is on the minute, after it FT, both with the event marks
   (goal, assist, clean sheet, bonus, yellow, red: small inline SVG, never emoji). A starter whose match finished
   without him and nobody came on says FT with the red "!" badge; the words ("Did not play") live in the card's
@@ -112,7 +112,7 @@ the module's header), and the other tabs follow.
   list, a match log) is its circle alone (`resultDot`). No pastel squares, no dots, no outlined latest.
 - One scoreboard: My team's Overview and the manager sheet draw the matchup as Home does, the MatchupHeader as a card
   (`src/matchcard.js`), with no caption under it.
-- Every player row carries the RoleTag (STARTER, ROTATION, FRINGE, DOUBT 75%, OUT, from `playerRole`) and the FormChips
+- Every player row carries the RoleTag (STARTER, ROTATION, RETURNING, FRINGE, DOUBT 75%, OUT, from `playerRole`) and the FormChips
   (his points in each of his last five gameweeks, from `playerForm(code, 5)`; five everywhere, `FORM_N`).
 - The Plate cards do not change. What sits around them may.
 - Colour inside the kit: team colours on crests only, never on a bar, a glow, a gradient or the pitch. A win bar is

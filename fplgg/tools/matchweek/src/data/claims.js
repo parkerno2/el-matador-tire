@@ -2,8 +2,9 @@
    add to your team"). Pure functions of the engine's data in the style of data/form.js and data/insights.js: no DOM, no
    CSS, no storage; the engine's globals (D, num, fin, TEAMS, fdrOf, FDRLAB in core.js) are read on every call and the
    answer is memoised on the identity of the tabs it reads (a reload replaces them). Every number is a count or a sum of
-   rows: GW Stats (D.gwsByGw: Pts, Mins, Starts, xG, xA), Club Fixtures (D.cf), Players (D.plr: Status, News),
-   Rosters (D.ro), and for the gap, GW Log through insights.positions().
+   rows: GW Stats (D.gwsByGw: Pts, Mins, Starts, xG, xA), Club Fixtures (D.cf), Players (D.plr: Status, News, Draft
+   rank), Rosters (D.ro), Matchweeks (D.mw: the deadlines, for a return date), and for the gap, GW Log through
+   insights.positions(); the roles and the place at a position come from form.js.
 
    THE CONTRACT
 
@@ -12,15 +13,17 @@
        points, then the code), only those who outscored one of your players at their position over the last
        CLAIM.recent gameweeks (rule 6); when none of them plays the gap's position, the best free agent who does takes
        the last place. pool: how many free agents passed every rule before the cut.
-     C.out: the replacement (Parker, 7 Dec: "suggest suitable replacements"): of your players at his position he
-       outscored, the weakest (fewest points over the last CLAIM.recent, then fewest season points) that nobody higher
-       on the list already replaces, else the weakest; squadOf()'s row { code, name, pos, club, status, pts4, m4,
-       starts, matches, season }. C.pts4: his points over his club's last CLAIM.recent finished gameweeks, m4 of them.
+     C.out: the replacement (Parker, 7 Dec: "suggest suitable replacements"; then "it should take into account who
+       the player is"): of your players at his position he outscored, only one he also stands above (rule 7), the
+       first by rule 7's order that nobody higher on the list already replaces, else the first; squadOf()'s row
+       { code, name, pos, club, status, pts4, m4, starts, matches, season, rank, posRank, ppg, apps, mins, role,
+       roleWhy, long, news } with why: 'out' | 'fringe' | 'season', the reason he is the one. C.pts4: his points over
+       his club's last CLAIM.recent finished gameweeks, m4 of them.
      G = { pos, v, avg, d }: the position (GKP, DEF, MID, FWD) where his XI's points are furthest below the league's
        average (d = v - avg, the most negative; the first in POS order on a tie); null when none is below it, or for a
        team that is not in the league.
      C = { code, name, pos, club, status, chance, score, ppg, n, seasonPpg, seasonN, xgi, seasonXgi, starts, matches,
-           startsBefore, matchesBefore, next: [{ gw, opp, home, fdr }], fdr, gap, why }
+           startsBefore, matchesBefore, next: [{ gw, opp, home, fdr }], fdr, rank, mins, gap, why }
        ppg: points a game over the gameweeks with minutes among his club's last CLAIM.recent finished gameweeks (n of
          them); seasonPpg the same over every finished gameweek (seasonN). xgi, seasonXgi: xG plus xA per 90 minutes
          over the same two spans (0 without minutes). starts of matches: his starts in his club's last CLAIM.startsN
@@ -33,6 +36,8 @@
          ("started 2 of the last 3 (9 of 10 before)"; "started all 13" when he started every match; Parker, 7 Dec: "we
          don't want to overclaim things, because then you don't trust it") and the next fixtures by FPL's word for their average
          difficulty, rounded (FDRLAB: easy, medium, hard, very hard); the xG plus xA part of the score is left out of it.
+         rank: FPL Draft's pre-season rank (Players' Draft rank; null without one). mins: his minutes over the same
+         finished gameweeks as seasonPpg.
      A finished gameweek for a club is form.js's: every one of its fixtures that week finished (playerForm).
 
    THE RULES (every one must hold)
@@ -45,6 +50,19 @@
      5. Worth the claim: ppg of CLAIM.minPpg (4) or more.
      6. An upgrade for you (claims(team) only): more points over the last CLAIM.recent gameweeks than one of your
         players at his position.
+     7. Behind him on standing too (claims(team) only; Parker, 7 Dec 2026: "Palmer has 200+ points in two of his last
+        three seasons ... Yes he's in bad form but you have to weigh that differently"): that player of yours is
+          out    out long term: FPL has him injured, suspended, unavailable or not eligible with no return date, or a
+                 return date after the deadlines of more than CLAIM.outGws (2) gameweeks from the one a claim is for
+                 (Saka "Expected back 20 Dec" misses GW15 and GW16: not out long term); or
+          fringe out of the side: his role is Fringe (form.js); or
+          season neither of these holds him: (a) who he is: FPL Draft ranked him among the ROLE.posRank (20) best at
+                 his position (form.js, the Returning rule's one a club) and at least CLAIM.rankX (2) times as high
+                 as the free agent (his rank at most half the free agent's: Palmer 4th, Eze 42nd); (b) his season: his
+                 points a game this season, over the gameweeks he played, at least the free agent's to the one decimal
+                 shown, over at least 1 / CLAIM.minsX (half) of the free agent's minutes.
+        A proven player in a dip is never the suggestion while he is in the side or due back soon; one out long term,
+        or out of the side, is the natural one. A free agent who replaces nobody is not listed for that team.
 
    THE SCORE (points a game, so it reads on the same scale as the form)
      score = ppg + (ppg - seasonPpg) / 2 + 2 x (xgi - seasonXgi) + (3 - fdr)
@@ -52,18 +70,22 @@
      the points: a tenth of a goal involvement per 90 is worth 0.2), and a point for each step the next fixtures sit
      below medium (3) on FPL's scale (a point off for each step above it).
 
-   Also exported: CLAIM (the thresholds), gapOf(team), eligible(p), fixturesAhead(club). Tests: tests/app-team8.js. */
-import { playerForm } from './form.js';
+   Also exported: CLAIM (the thresholds), gapOf(team), eligible(p), fixturesAhead(club), squadOf(team), longOut(p)
+   ({ miss, words } or null: rule 7's out long term, the gameweeks he misses (null without a date) and the words the
+   summary uses: "injured, unknown return", "injured, back 16 Jan", "suspended until 26 Dec"), startsWords(c).
+   Tests: tests/app-team8.js, tests/app-players9.js. */
+import { playerForm, playerRole, posRank, ROLE } from './form.js';
 import { positions, POS } from './insights.js';
 
-export const CLAIM = { recent: 4, minApps: 3, startsN: 3, minStarts: 2, next: 3, minPpg: 4, minChance: 75, limit: 5 };
+export const CLAIM = { recent: 4, minApps: 3, startsN: 3, minStarts: 2, next: 3, minPpg: 4, minChance: 75, limit: 5, outGws: 2, rankX: 2, minsX: 2 };
 
 const codeOf = c => String(c == null ? '' : c).replace(/\.0$/, '');
 const r2 = v => Math.round(v * 100) / 100;
+const r1 = v => Math.round(v * 10) / 10;   /* a season's points a game as the scout shows it, one decimal */
 
 let MEMO = { k: null, m: {} };
 function memo(name, f) {
-  const k = [D.gwsByGw, D.ro, D.plr, D.cf, D.gl, D.fx, D.gw, D.dlPassed];
+  const k = [D.gwsByGw, D.ro, D.plr, D.cf, D.gl, D.fx, D.mw, D.gw, D.dlPassed];
   if (!MEMO.k || k.some((v, i) => v !== MEMO.k[i])) MEMO = { k, m: {} };
   return name in MEMO.m ? MEMO.m[name] : (MEMO.m[name] = f());
 }
@@ -139,7 +161,8 @@ function candidate(p) {
   const next = fixturesAhead(p.Club), fdr = next.length ? next.reduce((s, x) => s + x.fdr, 0) / next.length : 3;
   const score = ppg + (ppg - seasonPpg) / 2 + 2 * (xgi - seasonXgi) + (3 - fdr);
   const c = { code, name: p.Player, pos: p.Pos, club: p.Club, status: statusOf(p), chance: chanceOf(p), score: r2(score), ppg: r2(ppg), n: rp.length,
-    seasonPpg: r2(seasonPpg), seasonN: sp.length, xgi: r2(xgi), seasonXgi: r2(seasonXgi), starts, matches, startsBefore, matchesBefore, pts4, m4, next, fdr: r2(fdr), gap: false, out: null, why: '' };
+    seasonPpg: r2(seasonPpg), seasonN: sp.length, xgi: r2(xgi), seasonXgi: r2(seasonXgi), starts, matches, startsBefore, matchesBefore, pts4, m4, next, fdr: r2(fdr),
+    rank: num(p['Draft rank']) || null, mins: all.gws.reduce((s, x) => s + x.mins, 0), gap: false, out: null, why: '' };
   c.why = whyOf(c);
   return c;
 }
@@ -150,20 +173,77 @@ function pool() {
     .sort((a, b) => b.score - a.score || b.ppg - a.ppg || b.seasonPpg * b.seasonN - a.seasonPpg * a.seasonN || (a.code < b.code ? -1 : a.code > b.code ? 1 : 0)));
 }
 
+/* when FPL expects him back: the date in his News ("Expected back 20 Dec", "Suspended until 19 Dec"), in the year that
+   puts it nearest the deadline of the gameweek a claim is for (t null without the Matchweeks' deadlines); null without
+   a date */
+const MON = { Jan: 0, Feb: 1, Mar: 2, Apr: 3, May: 4, Jun: 5, Jul: 6, Aug: 7, Sep: 8, Oct: 9, Nov: 10, Dec: 11 };
+const dlOf = g => { const w = (D.mw || []).find(x => num(x.GW) === g); const t = w ? Date.parse(w['Deadline (UTC)']) : NaN; return isNaN(t) ? null : t; };
+function backOn(news) {
+  const m = /(?:back|until) (\d{1,2}) (Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec)/i.exec(String(news || ''));
+  if (!m) return null;
+  const g0 = D.dlPassed ? D.gw + 1 : D.gw, ref = dlOf(g0) || dlOf(D.gw), text = +m[1] + ' ' + m[2].charAt(0).toUpperCase() + m[2].slice(1, 3).toLowerCase();
+  if (ref == null) return { t: null, text };
+  const y = new Date(ref).getUTCFullYear(), mo = MON[m[2].charAt(0).toUpperCase() + m[2].slice(1, 3).toLowerCase()];
+  let t = Date.UTC(y, mo, +m[1]); if (t < ref - 120 * 864e5) t = Date.UTC(y + 1, mo, +m[1]);
+  return { t, text };
+}
+/* out long term (rule 7): FPL has him injured, suspended, unavailable or not eligible with no return date, or a return
+   date after the deadlines of more than CLAIM.outGws gameweeks from the one a claim is for; the words say which */
+export function longOut(p) {
+  const s = statusOf(p), news = String((p && p.News) || '').replace(/\s*[\u2013\u2014]\s*/g, ' - ').trim();
+  if (!['i', 's', 'u', 'n'].includes(s)) return null;
+  const b = backOn(news);
+  if (b) {
+    if (b.t == null) return null;   /* a return date and no deadlines to count it against: not out long term */
+    const g0 = D.dlPassed ? D.gw + 1 : D.gw;
+    let miss = 0; for (let g = g0; ; g++) { const t = dlOf(g); if (t == null || t >= b.t) break; miss++; }
+    if (miss <= CLAIM.outGws) return null;
+    return { miss, words: s === 'i' ? 'injured, back ' + b.text : s === 's' ? 'suspended until ' + b.text : s === 'n' ? 'not eligible until ' + b.text : 'unavailable until ' + b.text };
+  }
+  if (s === 'u') return { miss: null, words: news ? news.charAt(0).toLowerCase() + news.slice(1).replace(/\.$/, '') : 'unavailable' };
+  return { miss: null, words: s === 'i' ? 'injured, unknown return' : s === 's' ? 'suspended' : 'not eligible' };
+}
+
 /* your fifteen as the scout compares them: points over his club's last CLAIM.recent finished gameweeks (a week without
-   minutes counts 0), his starts in the last CLAIM.startsN, the season's points (Players) */
+   minutes counts 0), his starts in the last CLAIM.startsN, the season's points (Players); and his standing: FPL Draft's
+   rank (Players' Draft rank) and his place at his position (posRank), his season's points a game over the gameweeks
+   he played (apps of them) and its minutes, his role (form.js playerRole) and whether he is out long term */
 export function squadOf(team) {
   return memo('sq|' + team, () => (D.ro || []).filter(r => r.Team === team).map(r => {
     const code = codeOf(r.Code), p = (D.plr || []).find(x => codeOf(x.Code) === code); if (!p) return null;
-    const f = playerForm(code, 38), rec = f.gws.slice(-CLAIM.recent), l3 = f.gws.slice(-CLAIM.startsN);
+    const f = playerForm(code, 38), rec = f.gws.slice(-CLAIM.recent), l3 = f.gws.slice(-CLAIM.startsN), pl = f.gws.filter(x => x.played);
+    const role = playerRole(code);
     return { code, name: p.Player, pos: p.Pos, club: p.Club, status: statusOf(p), pts4: rec.reduce((s, x) => s + x.pts, 0), m4: rec.length,
-      starts: l3.reduce((s, x) => s + Math.min(x.starts, x.matches), 0), matches: l3.reduce((s, x) => s + x.matches, 0), season: num(p['Season pts']) };
+      starts: l3.reduce((s, x) => s + Math.min(x.starts, x.matches), 0), matches: l3.reduce((s, x) => s + x.matches, 0), season: num(p['Season pts']),
+      rank: num(p['Draft rank']) || null, posRank: posRank(code), ppg: pl.length ? r2(pl.reduce((s, x) => s + x.pts, 0) / pl.length) : 0, apps: pl.length,
+      mins: f.gws.reduce((s, x) => s + x.mins, 0), role: role ? role.key : null, roleWhy: role ? role.why : '', long: longOut(p),
+      news: String(p.News || '').replace(/\s*[\u2013\u2014]\s*/g, ' - ').trim() };
   }).filter(Boolean));
 }
-/* the players of yours at his position he outscored over the last CLAIM.recent gameweeks, the weakest first (fewer
-   points, then fewer season points, then the code): FPL Draft swaps like for like, so only his position */
-const beaten = (c, mine) => mine.filter(m => m.pos === c.pos && m.pts4 < c.pts4)
-  .sort((a, b) => a.pts4 - b.pts4 || a.season - b.season || (a.code < b.code ? -1 : a.code > b.code ? 1 : 0));
+/* rule 7, the one he would replace: of yours at his position he outscored over the last CLAIM.recent gameweeks (FPL
+   Draft swaps like for like), only one who is also behind him on standing, with the reason (why):
+     out    out long term (longOut): a natural suggestion;
+     fringe out of the side (his role is Fringe: no minutes in his club's last 3, or at most 1 start and 2 sub
+            appearances in 6): a natural suggestion;
+     season otherwise both: (a) who he is does not hold him: FPL Draft ranked him outside the ROLE.posRank (20) best at
+            his position, or not at least CLAIM.rankX (2) times as high as the free agent (his rank no more than half
+            the free agent's); and (b) his season does not hold him: his points a game this season are no higher than the
+            free agent's (to the one decimal the scout shows), or he has played under 1 / CLAIM.minsX (half) of the free
+            agent's minutes.
+   So a proven player in a dip (Palmer, 4th in FPL Draft's ranking, with Eze 42nd) is never the one while he is in the
+   side or due back within CLAIM.outGws gameweeks. The natural ones first, then the weakest (fewest points over the last
+   CLAIM.recent, then the fewest points a game this season, then the code) */
+const KIND = { out: 0, fringe: 1, season: 2 };
+function standing(c, m) {
+  if (m.long) return 'out';
+  if (m.role === 'fringe') return 'fringe';
+  const held = m.posRank != null && m.posRank <= ROLE.posRank && m.rank && (!c.rank || CLAIM.rankX * m.rank <= c.rank);
+  if (held) return null;
+  if (r1(m.ppg) >= r1(c.seasonPpg) && m.mins * CLAIM.minsX >= c.mins) return null;
+  return 'season';
+}
+const beaten = (c, mine) => mine.filter(m => m.pos === c.pos && m.pts4 < c.pts4).map(m => Object.assign({}, m, { why: standing(c, m) })).filter(m => m.why)
+  .sort((a, b) => KIND[a.why] - KIND[b.why] || a.pts4 - b.pts4 || a.ppg - b.ppg || (a.code < b.code ? -1 : a.code > b.code ? 1 : 0));
 
 export function claims(team) {
   return memo('cl|' + team, () => {

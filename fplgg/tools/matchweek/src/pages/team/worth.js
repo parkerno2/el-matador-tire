@@ -4,10 +4,12 @@
    "we don't want to overclaim things, because then you don't trust it".
    On Squad, after your fifteen: squad health says who is fading, your fifteen who you would let go, and this who to
    bring in and for whom, so the decision is made on one page. At most five free agents from src/data/claims.js (the
-   rules, the score and the replacement are in its header), each one a summary (who he replaces and the points of both
-   over the last four gameweeks) with Read more for the case: his last five gameweeks, points a game against his
-   season, starts against the rest of his season, xG plus xA per 90, the next three fixtures and your player's own
-   numbers. "Fills your gap" marks a player at the position where your points are furthest below the league's
+   rules, the score and the replacement are in its header), each one a summary (who he replaces and why: out long term
+   in FPL's words, out of the side in his role's line, else the points of both over the last four gameweeks and the
+   season that does not hold yours; 7 Dec: "it should take into account who the player is") with Read more for the
+   case: his last five gameweeks, points a game against his season, starts against the rest of his season, xG plus xA
+   per 90, the next three fixtures, the standing of both (FPL Draft's rank, the season's points a game) and your
+   player's own numbers with FPL's news when he is flagged. "Fills your gap" marks a player at the position where your points are furthest below the league's
    average; when all of them do, the header says it once. The name opens the player sheet; claims are made in FPL
    Draft (a link out). */
 import * as UI from '../../ui.js';
@@ -30,10 +32,27 @@ const CHEV = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke
 const cap = s => s.charAt(0).toUpperCase() + s.slice(1);
 const numbers = s => esc(s).replace(/(\d+(?:\.\d+)?)/g, '<span class="n">$1</span>');
 
-/* the summary: who he replaces and the two totals over the same span */
-export function summary(c) {
-  return '<span class="tm-clr">In for <b class="tm-clo">' + esc(c.out.name) + '</b>,</span> ' + '<span class="tm-clr">' + pts(c.pts4) + ' to ' + n(c.out.pts4) + '</span> <span class="tm-clr">in the last ' + n(CLAIM.recent) + ' gameweeks</span>';
+/* the summary: who he replaces and why, in plain words (claims.js rule 7): out long term, FPL's words ("injured,
+   unknown return"); out of the side, his role's line ("no minutes in Arsenal’s last 6"); else the two totals over the
+   same span and the season that does not hold yours ("4.2 a game to 3.6 this season", or the minutes when he has
+   played under half the free agent's) */
+const low = s => String(s || '').charAt(0).toLowerCase() + String(s || '').slice(1);
+export function reason(c) {
+  const o = c.out;
+  if (o.why === 'out') return o.long.words;
+  if (o.why === 'fringe') return low(o.roleWhy);
+  return c.pts4 + (c.pts4 === 1 ? ' pt' : ' pts') + ' to ' + o.pts4 + ' in the last ' + CLAIM.recent + ' gameweeks, ' + seasonWords(c);
 }
+const seasonWords = c => (byPpg(c) ? f1(c.seasonPpg) + ' a game to ' + f1(c.out.ppg) : c.mins + ' minutes to ' + c.out.mins) + ' this season';
+const byPpg = c => Math.round(c.out.ppg * 10) < Math.round(c.seasonPpg * 10);
+export function summary(c) {
+  const o = c.out, head = '<span class="tm-clr">In for <b class="tm-clo">' + esc(o.name) + '</b>,</span> ';
+  if (o.why === 'out' || o.why === 'fringe') return head + '<span>' + numbers(reason(c)) + '</span>';
+  return head + '<span class="tm-clr">' + pts(c.pts4) + ' to ' + n(o.pts4) + '</span> <span class="tm-clr">in the last ' + n(CLAIM.recent) + ' gameweeks,</span> '
+    + (byPpg(c) ? '<span class="tm-clr">' + n(f1(c.seasonPpg)) + ' a game to ' + n(f1(o.ppg)) + '</span>' : '<span class="tm-clr">' + n(c.mins) + ' minutes to ' + n(o.mins) + '</span>') + ' <span class="tm-clr">this season</span>';
+}
+/* FPL Draft's pre-season rank, or a word when FPL gave none */
+const rankW = r => (r ? n(r) : 'unranked');
 const fact = (k, v) => '<div class="tm-cxr"><span class="t-meta tm-cxk">' + k + '</span><div class="tm-cxv">' + v + '</div></div>';
 const line = s => '<span class="t-meta tm-cxl">' + s + '</span>';
 
@@ -45,12 +64,17 @@ function detail(c) {
   const fx = c.next.length ? '<span class="tm-cxf">' + c.next.map(x => '<span class="tm-cxx"><span class="ps-fdr f' + x.fdr + '" title="Difficulty ' + x.fdr + ' of 5, ' + (FDRW[x.fdr] || '') + '"><b class="n">' + x.fdr + '</b></span>'
     + '<span class="t-meta">' + esc(UI.club(x.opp)) + (x.home ? ' (H)' : ' (A)') + ', GW' + x.gw + '</span></span>').join('') + '</span>' : line('None left');
   const o = c.out, op = UI.player(o.code) || { Code: o.code, Club: o.club };
+  /* FPL's own news for one of yours who is not available (the reason's source when he is out long term) */
+  const news = o.status !== 'a' && o.news ? line(numbers(o.news)) : '';
   const outv = '<span class="tm-pcs">' + lastN(op, 5).map(x => pc(x, 1)).join('') + '</span>'
-    + line(pts(o.pts4) + ' in the last ' + n(o.m4) + ' gameweeks, started ' + (o.starts === o.matches ? 'the last ' + n(o.matches) : n(o.starts) + ' of the last ' + n(o.matches)) + ', ' + pts(o.season) + ' this season');
+    + line(pts(o.pts4) + ' in the last ' + n(o.m4) + ' gameweeks, started ' + (o.starts === o.matches ? 'the last ' + n(o.matches) : n(o.starts) + ' of the last ' + n(o.matches)) + ', ' + pts(o.season) + ' this season') + news;
+  /* standing, both players: FPL Draft's rank and the season's points a game (the free agent first, as in the summary) */
+  const stand = line('Draft rank ' + rankW(c.rank) + ' to ' + rankW(o.rank) + ', ' + n(f1(c.seasonPpg)) + ' a game this season to ' + n(f1(o.ppg)));
   return fact('Form', form)
     + fact('Starts', line(numbers(cap(startsWords(c)))))
     + fact('xG + xA', line(n(f2(c.xgi)) + ' per 90 over the last ' + n(c.m4) + ' gameweeks, ' + n(f2(c.seasonXgi)) + ' this season'))
     + fact('Next ' + c.next.length, fx)
+    + fact('Standing', stand)
     + fact(esc(o.name), outv)
     + '<a class="tm-cxa t-lab" href="https://draft.premierleague.com/" target="_blank" rel="noopener">Claim in FPL Draft' + UI.icon('chev', 13, 'currentColor', 2.4) + '</a>';
 }
@@ -59,7 +83,7 @@ function detail(c) {
 function row(c, tag) {
   const p = UI.player(c.code) || { Code: c.code, Player: c.name, Club: c.club, Pos: c.pos };
   const chips = (c.gap && tag ? '<span class="chip tm-gap">FILLS YOUR GAP</span>' : '') + (c.status === 'd' && c.chance != null ? '<span class="chip warn">' + c.chance + '%</span>' : '');
-  const label = c.name + ', ' + POSW[c.pos] + ', ' + UI.club(c.club) + (c.gap ? ', fills your gap' : '') + ', in for ' + c.out.name + ': ' + c.pts4 + ' points to ' + c.out.pts4 + ' in the last ' + CLAIM.recent + ' gameweeks';
+  const label = c.name + ', ' + POSW[c.pos] + ', ' + UI.club(c.club) + (c.gap ? ', fills your gap' : '') + ', in for ' + c.out.name + ': ' + reason(c);
   const open = OPEN.has(c.code), id = 'tm-cx-' + esc(c.code);
   return '<div class="tm-cl">'
     + '<div class="tm-clh" data-open="player:' + esc(c.code) + '" role="button" tabindex="0" aria-label="' + esc(label) + '">' + UI.face(p, 40)

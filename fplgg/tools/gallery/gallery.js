@@ -251,7 +251,7 @@ function collectSrc(rootSel) {
         }
         /* the sheets */
         await go('#/team/lineup');
-        const codes = await page.evaluate(t => { const ro = D.ro || [], plr = D.plr || []; const mine = ro.filter(p => p.Team === t); const owned = ro.find(p => p.Team === t && (p.Status === 'a' || !p.Status)) || mine[0] || ro[0]; const doubt = ro.find(p => p.Status === 'd') || ro.find(p => p.Status === 'i' || p.Status === 's') || null; const ownedCodes = new Set(ro.map(p => String(p.Code))); const fa = plr.find(p => !ownedCodes.has(String(p.Code)) && +(p['Total points'] || p.Pts || 0) > 10) || plr.find(p => !ownedCodes.has(String(p.Code))); return { owned: owned && String(owned.Code), doubt: doubt && String(doubt.Code), fa: fa && String(fa.Code) }; }, team);
+        const codes = await page.evaluate(t => { const ro = D.ro || [], plr = D.plr || []; const mine = ro.filter(p => p.Team === t); const owned = ro.find(p => p.Team === t && (p.Status === 'a' || !p.Status)) || mine[0] || ro[0]; const doubt = ro.find(p => p.Status === 'd') || ro.find(p => p.Status === 'i' || p.Status === 's') || null; const ownedCodes = new Set(ro.map(p => String(p.Code))); const fa = plr.find(p => !ownedCodes.has(String(p.Code)) && +(p['Total points'] || p.Pts || 0) > 10) || plr.find(p => !ownedCodes.has(String(p.Code))); const ret = ro.find(p => { const r = window.MW && MW.form && MW.form.playerRole(p.Code); return r && r.key === 'returning'; }); return { owned: owned && String(owned.Code), doubt: doubt && String(doubt.Code), fa: fa && String(fa.Code), ret: ret && String(ret.Code) }; }, team);
         const sheet = async (name, open, tabs) => {
           screenState.name = name;
           try { await open(); await sheetOpen(); } catch (e) { find('sheet', name, bname, st, 'the sheet did not open: ' + String(e.message || e).split('\n')[0].slice(0, 100)); await closeSheets(); return; }
@@ -262,6 +262,7 @@ function collectSrc(rootSel) {
         if (codes.owned) await sheet('player sheet, owned', () => page.evaluate(c => window.MW.openSheet('player', c), codes.owned), [{ key: 'matches', label: 'matches' }, { key: 'history', label: 'history' }, { key: 'ict', label: 'ICT' }]);
         if (codes.fa) await sheet('player sheet, free agent', () => page.evaluate(c => window.MW.openSheet('player', c), codes.fa));
         if (codes.doubt) await sheet('player sheet, a doubt', () => page.evaluate(c => window.MW.openSheet('player', c), codes.doubt));
+        if (codes.ret) await sheet('player sheet, returning', () => page.evaluate(c => window.MW.openSheet('player', c), codes.ret));   /* the RoleTag and its line under the chips (7 Dec) */
         await sheet('manager sheet', () => page.evaluate(t => window.MW.openSheet('manager', t), team), [{ key: 'results', label: 'results' }, { key: 'squad', label: 'squad' }, { key: 'alltime', label: 'all-time' }]);
         /* the stat sheets (wave 8): each group's first stat, then its next arrow through the rest of the group */
         for (const [g, ids] of STAT_GROUPS) await sheet('stats sheet, ' + ids[0], () => page.evaluate(i => window.MW.openSheet('stat', i), ids[0]), ids.slice(1).map(i => ({ sel: '.sheet.in [data-sx-go="next"]', label: 'next, ' + i })));

@@ -55,6 +55,10 @@
 .ps-fc.ps-nx i{margin-left:-3px}
 .ps-fc.ps-nx > em{font-style:normal;font-weight:600;color:var(--tx2);padding-left:6px;border-left:1px solid var(--top)}   /* the H or A marker only: the crest circle's own em (the club's letters on white when the crest fails to load) keeps its dark colour */
 .ps-fc.ps-nx.live > em{color:var(--live)}
+/* his role under the chips (Rotation, Returning, Fringe): the RoleTag and its line, centred, wrapping whole, never cut;
+   8 px of the sheet's ground under it, so the line does not sit on the tabs' band */
+.ps-role{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:10px 0 8px}
+.ps-role .t-meta{text-wrap:balance}
 /* the season card: apps, goals, assists, points and the rating in its colour (green from 78, amber from 70, red under) */
 .ps-cells.ps-cells5{grid-template-columns:repeat(5,minmax(0,1fr));border-top:0}
 .ps-cells5 .ps-cell{padding:12px 4px;align-items:center;text-align:center}

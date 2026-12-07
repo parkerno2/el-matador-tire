@@ -1,10 +1,12 @@
-/* Player sheet: data-open="player:CODE" — owned players and free agents.
+/* Player sheet: data-open="player:CODE", owned players and free agents.
    Hero = the locked Plate card under a spotlight; then Overview / Matches / History / ICT (the FPL-app parts,
    4 Dec 2026, and ICT and Upcoming, 6 Dec 2026: player-parity.js). */
 import * as UI from '../ui.js';
 import * as K from './kit.js';
 import * as PP from './player-parity.js';
 import { HOUSE } from '../data/tabs.js';   /* house ratings (ROADMAP C3, 9 Oct 2026): the demo and any league on them show no EA figure */
+import { playerRole } from '../data/form.js';
+import { roleTag } from '../kit.js';
 
 const esc = UI.esc;
 
@@ -89,6 +91,13 @@ export function webName(full, short) {
   let i = 0;
   for (const w of s) { while (i < f.length && !(f[i] === w || (w.length === 1 && f[i][0] === w))) i++; if (i >= f.length) return true; i++; }
   return false;
+}
+/* his role under the chips when it is an exception a list row would flag too (Rotation, Returning, Fringe: the RoleTag
+   and its line, 7 Dec 2026); a starter shows none, and FPL's flags have the banner below */
+const ROLE_NOTE = ['rotation', 'returning', 'fringe'];
+export function roleNote(code) {
+  const r = playerRole(code);
+  return r && ROLE_NOTE.includes(r.key) ? '<div class="ps-role">' + roleTag(r) + '<span class="t-meta">' + esc(r.why) + '</span></div>' : '';
 }
 function sentence(s) { s = String(s || '').trim(); return s ? s.charAt(0).toUpperCase() + s.slice(1).replace(/\.$/, '') + '.' : ''; }
 function banner(x) {
@@ -357,7 +366,7 @@ export default {
     if (!x) return '<div class="sk-miss">' + UI.empty('Player not found', 'He may have left the Premier League or the data is still loading.') + '</div>';
     const nm = (x.full || x.p.Player || '').trim(), size = nm.length > 22 ? 24 : nm.length > 15 ? 28 : 34;
     return hero(x)
-      + '<div class="ps-id"><h2 class="wide ps-name" style="font-size:' + size + 'px">' + esc(nm) + '</h2>' + (webName(x.full, x.p.Player) ? '<div class="sub ps-web">' + esc(x.p.Player) + '</div>' : '') + factChips(x) + '</div>'
+      + '<div class="ps-id"><h2 class="wide ps-name" style="font-size:' + size + 'px">' + esc(nm) + '</h2>' + (webName(x.full, x.p.Player) ? '<div class="sub ps-web">' + esc(x.p.Player) + '</div>' : '') + factChips(x) + roleNote(x.code) + '</div>'
       + banner(x)
       + K.tabs([['overview', 'Overview'], ['matches', 'Matches'], ['history', 'History'], ['ict', 'ICT']], 'overview')
       + K.panel('overview', seasonCard(x) + ictBlock(x) + formBlock(x) + thisMatch(x) + gwBlock(x) + PP.upcomingBlock(x) + moreBlock(x), true)
