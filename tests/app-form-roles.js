@@ -5,7 +5,8 @@
 // signing, every FPL status, the doubt's chance read from News, the live gameweek before and after his club's match,
 // the role thresholds, teamForm against the engine's own formOf), then on the whole engine (core.gen.js with the demo's
 // LEAGUE header, as fplgg/tools/demo/build-demo.js builds it) loaded with the committed demo tabs, where every owned
-// player must get a role and every number in a role's line, a form window and a result must match the rows.
+// player must get a role (Returning, 7 Dec 2026, recomputed from the raw rows too) and every number in a role's line, a
+// form window and a result must match the rows. Returning's own cases are in tests/app-players9.js.
 // Plain Node, no network.   node tests/app-form-roles.js
 const fs = require('fs'), vm = require('vm'), path = require('path');
 let fails = 0;
@@ -165,7 +166,7 @@ const P = (Code, Player, Club, Status = 'a', News = '', extra = {}) => Object.as
 /* U6 the thresholds, one player per rule (Arsenal's GW1 to GW6, oldest first) */
 {
   const cases = [
-    ['20', 'SS..SS', 'starter', 'Started 4 of Arsenal' + AP + 's last 6'],
+    ['20', 'S.SS.S', 'starter', 'Started 4 of Arsenal' + AP + 's last 6'],
     ['21', '...SSS', 'starter', 'Started Arsenal' + AP + 's last 3'],
     ['22', 'SSSS.b', 'rotation', 'Started 4 of Arsenal' + AP + 's last 6, 1 of the last 3'],
     ['23', 'S.S.b.', 'rotation', 'Started 2 of Arsenal' + AP + 's last 6, 1 sub appearance'],
@@ -272,6 +273,29 @@ const P = (Code, Player, Club, Status = 'a', News = '', extra = {}) => Object.as
     x.joined = x.joined && x.m < 6;
     x.key = !x.m ? null : (x.s3 === x.m3 || (3 * x.s >= 2 * x.m && 3 * x.s3 >= 2 * x.m3)) ? 'starter' : (x.a3 === 0 || (3 * x.s < x.m && 2 * x.subs < x.m)) ? 'fringe' : 'rotation';
     x.club = E.clubName(club);
+    /* Returning (7 Dec 2026), from the same raw rows, oldest first this time: the club's finished weeks since he joined,
+       the latest run of 2 or more matches without a minute he came back from, the return inside the window just read,
+       no 3 matches in a row started with 60 minutes or more since, a start in the last 3 once 3 have gone, and 2 of the
+       3 matches before it started or a top 20 Draft rank at his position */
+    const gwsRead = []; { let m = 0; for (let g = D.gw; g >= 1 && m < 6; g--) { if (since && g < since) break; const k = done(club, g); if (!k) continue; gwsRead.push(g); m += k; } }
+    const wk = [];
+    for (let g = Math.max(1, since); g <= D.gw; g++) { const k = done(club, g); if (!k) continue; const r = rows[g], mins = r ? +r.Mins : 0, st = Math.min(r ? +r.Starts : 0, k); wk.push({ g, k, st, mins, sub: Math.min(mins > 0 && st < k ? (st === 0 ? (mins > 90 ? 2 : 1) : (mins > 90 * st ? 1 : 0)) : 0, k - st) }); }
+    let back = null;
+    for (let i = wk.length - 1, run = 0, end = -1; i >= -1; i--) {
+      if (i >= 0 && wk[i].mins === 0) { if (end < 0) end = i; run += wk[i].k; continue; }
+      if (end >= 0 && run >= 2) { if (end < wk.length - 1) back = { from: i + 1, ret: end + 1, out: run }; break; }
+      run = 0; end = -1;
+    }
+    if (back && gwsRead.includes(wk[back.ret].g)) {
+      const aft = wk.slice(back.ret), bef = wk.slice(0, back.from);
+      let full = 0, isFull = false; aft.forEach(w => { if (w.st === w.k && w.mins >= 60 * w.k) { full += w.k; if (full >= 3) isFull = true; } else full = 0; });
+      let lm = 0, ls = 0; for (let i = aft.length - 1; i >= 0 && lm < 3; i--) { lm += aft[i].k; ls += aft[i].st; }
+      let bm = 0, bs = 0; for (let i = bef.length - 1; i >= 0 && bm < 3; i--) { bm += bef[i].k; bs += bef[i].st; }
+      const dr = +p['Draft rank'] || 0, prank = dr ? 1 + TABS.Players.filter(q => q.Pos === p.Pos && +q['Draft rank'] > 0 && +q['Draft rank'] < dr).length : null;
+      if (!isFull && !(lm >= 3 && !ls) && ((bm && 3 * bs >= 2 * bm) || (prank && prank <= 20)))
+        x.back = { out: back.out, starts: aft.reduce((a, w) => a + w.st, 0), subs: aft.reduce((a, w) => a + w.sub, 0), gw: wk[back.ret].g };
+    }
+    if (x.back) x.key = 'returning';
     return x;
   }
   /* every number in a minutes role's line, read back */
@@ -284,6 +308,7 @@ const P = (Code, Player, Club, Status = 'a', News = '', extra = {}) => Object.as
     if ((r = new RegExp('^No starts in ' + C + A + ' last (\\d+), (\\d+) sub appearances?$').exec(why))) return { s: 0, club: r[1], m: +r[2], subs: +r[3] };
     if ((r = new RegExp('^No minutes in ' + C + A + ' last (\\d+)$').exec(why))) return { none: +r[2], club: r[1] };
     if ((r = new RegExp('^(Started|Came off the bench in|No minutes in) ' + C + A + ' last match$').exec(why))) return { one: r[1], club: r[2] };
+    if ((r = /^Back from (\d+) games? out: (?:(\d+) starts?)?(?:, )?(?:(\d+) sub appearances?)? since(?:, (\d+)% chance of playing)?$/.exec(why))) return { back: { out: +r[1], starts: +(r[2] || 0), subs: +(r[3] || 0) }, chance: r[4] ? +r[4] : null };
     return null;
   }
   const dist = {}, flatDist = {}, bad = [], byKey = {};
@@ -296,7 +321,8 @@ const P = (Code, Player, Club, Status = 'a', News = '', extra = {}) => Object.as
     if (/[\u2013\u2014]/.test(r.why) || !r.why) return fail('empty or dashed line');
     const st = p.Status || 'a', news = String(p.News || '').replace(/\s*[\u2013\u2014]\s*/g, ' - ').replace(/\s+/g, ' ').trim();
     const statusKey = { i: 'injured', d: 'doubt', s: 'suspended', u: 'unavailable', n: 'unavailable' }[st];
-    if (statusKey) {
+    const ch = /(\d+)% chance/.exec(news);
+    if (statusKey && !(st === 'd' && ch && +ch[1] >= 75 && expected(code).back)) {
       if (r.key !== statusKey) return fail('status ' + st + ' is not ' + r.key);
       if (news && r.why !== news) return fail('the line is not FPL\'s news');
       if (st === 'd') { const c = /(\d+)% chance/.exec(news); if (r.label !== (c ? 'Doubt ' + c[1] + '%' : 'Doubt') || r.chance !== (c ? +c[1] : null)) return fail('the doubt label'); }
@@ -305,6 +331,12 @@ const P = (Code, Player, Club, Status = 'a', News = '', extra = {}) => Object.as
     const x = expected(code), w = readWhy(r.why);
     if (r.key !== x.key) return fail('key ' + r.key + ', the rule says ' + x.key);
     if (!w) return fail('a line the reader does not know');
+    if (x.back) {
+      const b = r.counts.back;
+      if (!w.back || w.back.out !== x.back.out || w.back.starts !== x.back.starts || w.back.subs !== x.back.subs || b.out !== x.back.out || b.gw !== x.back.gw || b.starts !== x.back.starts || b.subs !== x.back.subs) return fail('the comeback ' + JSON.stringify(w) + ' vs ' + JSON.stringify(x.back));
+      if (r.label !== 'Returning' || (st === 'd') !== (w.chance != null)) return fail('the Returning label or its chance');
+      return;
+    }
     if (w.club !== x.club) return fail('club ' + w.club + ' is not ' + x.club);
     if (w.one) { if (x.m !== 1 || (w.one === 'Started') !== (x.s === 1) || (w.one === 'No minutes in') !== (x.s + x.subs === 0)) return fail('one-match line'); return; }
     if (w.run !== undefined) { if (w.run !== x.m3 || x.s3 !== x.m3 || r.key !== 'starter') return fail('the run'); return; }

@@ -9,8 +9,9 @@
 //     doubtful under 75% or without a percentage, suspended, unavailable, flat, not starting, too few games, too few
 //     points), the score and its order, at most five, the reason line, the gap and its tag, the gap's last place;
 //   E the whole engine on the committed demo tabs, the list recomputed from the raw rows by a second method, for every
-//     manager: the same players in the same order, every one free, available, starting and trending; the gap is the
-//     position furthest below the league average by insights.positions();
+//     manager: the same players in the same order, every one free, available, starting and trending, each with the
+//     replacement rule 7 allows (7 Dec 2026: he stands no higher; its own cases are in tests/app-players9.js); the gap
+//     is the position furthest below the league average by insights.positions();
 //   S the screens drawn in a vm on the demo, in three states (as taken, before the deadline, a finished gameweek
 //     with its GW Log): Season's every number equals insights' (record and place, points for and rank, all-play and
 //     rank, Luck the same figure League > Table shows for him, results newest first, highs and lows, each manager,
@@ -50,7 +51,7 @@ check('C4 the old addresses: #/team/players is Season\'s alias; League > Players
 check('C6 #/team/squad/claims scrolls the Transfer scout into view once the page has settled (its section carries the id)', /if \(sub === 'squad' && args && args\[0\] === 'claims'\) setTimeout\(/.test(TEAMJS) && /K\.section\('Transfer scout', all \? \{ id: 'tm-claims', aside: [^)]+\} : \{ id: 'tm-claims' \}\)/.test(WORTH));
 check('C7 the claim window moved to Overview\'s To do: it shows with or without Jive\'s jobs', /export function claimCard\(\)/.test(OVER) && /if \(!items\.length\) return K\.section\('To do'\) \+ claim;/.test(OVER) && /return K\.section\('To do'\) \+ claim\n/.test(OVER));
 const bareC = CLAIMS.replace(/\/\*[\s\S]*?\*\//g, '');
-check('C8 claims.js imports form.js and insights.js only, and touches no DOM or storage', (CLAIMS.match(/^import .*$/gm) || []).join('|') === "import { playerForm } from './form.js';|import { positions, POS } from './insights.js';" && !/document\.|window\.|localStorage|innerHTML/.test(bareC));
+check('C8 claims.js imports form.js and insights.js only, and touches no DOM or storage', (CLAIMS.match(/^import .*$/gm) || []).join('|') === "import { playerForm, playerRole, posRank, ROLE } from './form.js';|import { positions, POS } from './insights.js';" && !/document\.|window\.|localStorage|innerHTML/.test(bareC));
 check('C9 claims.js documents its contract, its five rules and its score', ['claims(team) -> { list: [C], gap: G | null, pool }', 'THE RULES', '1. A free agent', '2. Available', '3. Secure minutes', '4. Trending up', '5. Worth the claim', 'score = ppg + (ppg - seasonPpg) / 2 + 2 x (xgi - seasonXgi) + (3 - fdr)'].every(s => CLAIMS.includes(s)));
 check('C10 Season reads its numbers from insights alone: no engine sum of its own', /import \* as I from '\.\.\/\.\.\/data\/insights\.js';/.test(SEASON) && !/luckAgg|schedLuck|tsxCalc|xiPtsMap|benchByGw|effPtsOf|mpxRecord|resFixtures/.test(SEASON) && ['I.results()', 'I.tables()', 'I.sources()', 'I.positions()', 'I.players()', 'I.moves()'].every(s => SEASON.includes(s)));
 check('C11 Luck is League > Table\'s: the same name, the same signed figure (the minus sign), and its one-line definition', /export const luckTxt = v => \(v > 0 \? '\+' : v < 0 \? '\u2212' : ''\) \+ Math\.abs\(v\)\.toFixed\(1\);/.test(SEASON) && /cell\('Luck', luckTxt\(X\.luck\.sched\)/.test(SEASON) && /Luck is table points minus all-play points: what the fixture list has given or taken\./.test(SEASON) && /lk = X\.luck\.sched/.test(rd('src/pages/league/overview.js')));
@@ -247,9 +248,27 @@ function claimsByHand(A, team) {
     return weeks;
   };
   const sum4 = ws => ws.slice(-4).reduce((s, w) => s + (w.r ? num(w.r.Pts) : 0), 0);
-  /* your fifteen by hand: the last four weeks' points, the season's points */
+  /* rule 7 by hand (7 Dec 2026): the place at his position by Draft rank, the season's points a game over the weeks he
+     played and its minutes, out long term from his News against the Matchweeks' deadlines, Fringe from form.js */
+  const prank = p => { const r = num(p['Draft rank']); return r > 0 ? 1 + D.plr.filter(q => q.Pos === p.Pos && num(q['Draft rank']) > 0 && num(q['Draft rank']) < r).length : null; };
+  const seasonOf = ws => { const pl = ws.filter(w => w.r && num(w.r.Mins) > 0); return { ppg: pl.length ? Math.round(pl.reduce((s, w) => s + num(w.r.Pts), 0) / pl.length * 100) / 100 : 0, mins: ws.reduce((s, w) => s + (w.r ? num(w.r.Mins) : 0), 0) }; };
+  const MO = 'JanFebMarAprMayJunJulAugSepOctNovDec';
+  const g0 = D.dlPassed ? D.gw + 1 : D.gw, dl = k => { const w = D.mw.find(x => num(x.GW) === k); return w ? Date.parse(w['Deadline (UTC)']) : null; };
+  const longOf = p => {
+    const st = String(p.Status || 'a').toLowerCase(); if (!/^[isun]$/.test(st)) return false;
+    const m = /(?:back|until) (\d+) ([A-Z][a-z]{2})/.exec(p.News || ''); if (!m) return true;
+    const ref = dl(g0), y = new Date(ref).getUTCFullYear(); let t = Date.UTC(y, MO.indexOf(m[2]) / 3, +m[1]); if (t < ref - 120 * 864e5) t = Date.UTC(y + 1, MO.indexOf(m[2]) / 3, +m[1]);
+    let miss = 0; for (let k = g0; dl(k) != null && dl(k) < t; k++) miss++;
+    return miss > 2;
+  };
+  const role = A.M['data/form'].playerRole;
+  /* your fifteen by hand: the last four weeks' points, the season's points, and the standing rule 7 reads */
   const mine = D.ro.filter(r => r.Team === team).map(r => D.plr.find(p => String(p.Code) === String(r.Code))).filter(Boolean)
-    .map(p => ({ code: String(p.Code), pos: p.Pos, pts4: sum4(weeksOf(p)), season: num(p['Season pts']) }));
+    .map(p => { const ws = weeksOf(p), so = seasonOf(ws), rl = role(p.Code); return { code: String(p.Code), pos: p.Pos, pts4: sum4(ws), season: num(p['Season pts']), rank: num(p['Draft rank']) || null, prank: prank(p), ppg: so.ppg, mins: so.mins, long: longOf(p), fringe: !!rl && rl.key === 'fringe' }; });
+  /* the one he may replace: out long term, else Fringe, else neither who he is (top 20 at his position and at most half
+     the free agent's rank) nor his season (as many points a game to one decimal over half the minutes) holds him */
+  const why = (c, m) => m.long ? 'out' : m.fringe ? 'fringe' : (m.prank && m.prank <= 20 && m.rank && (!c.rank || 2 * m.rank <= c.rank)) || (Math.round(m.ppg * 10) >= Math.round(c.sppg * 10) && 2 * m.mins >= c.mins) ? null : 'season';
+  const KO = { out: 0, fringe: 1, season: 2 };
   const pool = [];
   D.plr.forEach(p => {
     const c = String(p.Code); if (owned.has(c) || TEAMS[p.Owner] || !p.Player) return;
@@ -273,8 +292,10 @@ function claimsByHand(A, team) {
     const next = D.cf.filter(f => num(f.GW) >= g0 && !fin(f.Finished) && (f.Home === p.Club || f.Away === p.Club)).map((f, i) => ({ f, i })).sort((a, b) => num(a.f.GW) - num(b.f.GW) || a.i - b.i).slice(0, 3).map(x => fdrOf(p.Club, x.f));
     const fdr = next.length ? next.reduce((s, v) => s + v, 0) / next.length : 3;
     const score = Math.round((ppg + (ppg - sppg) / 2 + 2 * (x90(l4) - x90(weeks)) + (3 - fdr)) * 100) / 100;
-    const pts4 = sum4(weeks), beat = mine.filter(x => x.pos === p.Pos && x.pts4 < pts4).sort((a, b) => a.pts4 - b.pts4 || a.season - b.season || (a.code < b.code ? -1 : 1));
-    if (!beat.length) return;   /* rule 6: an upgrade on one of yours at his position */
+    const pts4 = sum4(weeks), so = seasonOf(weeks), me = { rank: num(p['Draft rank']) || null, sppg: Math.round(sppg * 100) / 100, mins: so.mins };
+    const beat = mine.filter(x => x.pos === p.Pos && x.pts4 < pts4).map(x => Object.assign({}, x, { why: why(me, x) })).filter(x => x.why)
+      .sort((a, b) => KO[a.why] - KO[b.why] || a.pts4 - b.pts4 || a.ppg - b.ppg || (a.code < b.code ? -1 : 1));
+    if (!beat.length) return;   /* rules 6 and 7: an upgrade on one of yours at his position, who stands no higher */
     pool.push({ code: c, pos: p.Pos, score, ppg: Math.round(ppg * 100) / 100, season: Math.round(sppg * 100) / 100 * sp.length, pts4, beat });
   });
   pool.sort((a, b) => b.score - a.score || b.ppg - a.ppg || b.season - a.season || (a.code < b.code ? -1 : 1));
@@ -379,15 +400,19 @@ function outsByHand(list) { const used = new Set(); return list.map(c => { const
       const sq = page.render('squad', []), wl = C.claims(t).list;
       /* each row: the name opens the player, the summary names the replacement and both totals, Read more holds the case */
       const cl = [...sq.matchAll(/<div class="tm-cl"><div class="tm-clh" data-open="player:([^"]+)"[^>]*>[\s\S]*?<span class="tm-cl1">([\s\S]*?)<\/span><span class="t-meta tm-clw">([\s\S]*?)<\/span><\/div><button type="button" class="tm-clm t-meta" data-sc-more="([^"]+)" aria-expanded="false" aria-controls="tm-cx-[^"]+"><span>Read more<\/span>[\s\S]*?<\/button><div class="tm-cx" id="tm-cx-[^"]+" hidden>([\s\S]*?)<\/div><\/div>(?=<div class="tm-cl">|<\/div>)/g)];
-      const sum = c => 'In for ' + c.out.name + ', ' + c.pts4 + (c.pts4 === 1 ? ' pt' : ' pts') + ' to ' + c.out.pts4 + ' in the last 4 gameweeks';
-      if (sq.indexOf('Transfer scout') < sq.indexOf('>Squad<') || cl.length !== wl.length || cl.length > 5 || cl.some((m, i) => m[1] !== wl[i].code || m[4] !== wl[i].code || (/FILLS YOUR GAP/.test(m[2]) || (wl.length > 1 && wl.every(c => c.gap) && /<span class="k-sec-s t-meta">Your gap: (goal|defence|midfield|attack)<\/span>/.test(sq))) !== wl[i].gap || m[3].replace(/<[^>]+>/g, '') !== sum(wl[i]) || !/Form[\s\S]*Starts[\s\S]*xG \+ xA[\s\S]*Next \d[\s\S]*Claim in FPL Draft/.test(m[5]) || m[5].replace(/<[^>]+>/g, ' ').indexOf(wl[i].out.name) < 0)) badW.push(t + ': ' + cl.length + ' v ' + wl.length);
+      /* the summary says why he is the one (rule 7, 7 Dec 2026): out long term in FPL's words, out of the side in his
+         role's line, else both totals and the season that does not hold him */
+      const one = v => (Math.round(v * 10) / 10).toFixed(1);
+      const sum = c => 'In for ' + c.out.name + ', ' + (c.out.why === 'out' ? c.out.long.words : c.out.why === 'fringe' ? c.out.roleWhy.charAt(0).toLowerCase() + c.out.roleWhy.slice(1)
+        : c.pts4 + (c.pts4 === 1 ? ' pt' : ' pts') + ' to ' + c.out.pts4 + ' in the last 4 gameweeks, ' + (Math.round(c.out.ppg * 10) < Math.round(c.seasonPpg * 10) ? one(c.seasonPpg) + ' a game to ' + one(c.out.ppg) : c.mins + ' minutes to ' + c.out.mins) + ' this season');
+      if (sq.indexOf('Transfer scout') < sq.indexOf('>Squad<') || cl.length !== wl.length || cl.length > 5 || cl.some((m, i) => m[1] !== wl[i].code || m[4] !== wl[i].code || (/FILLS YOUR GAP/.test(m[2]) || (wl.length > 1 && wl.every(c => c.gap) && /<span class="k-sec-s t-meta">Your gap: (goal|defence|midfield|attack)<\/span>/.test(sq))) !== wl[i].gap || m[3].replace(/<[^>]+>/g, '') !== sum(wl[i]) || !/Form[\s\S]*Starts[\s\S]*xG \+ xA[\s\S]*Next \d[\s\S]*Standing[\s\S]*Claim in FPL Draft/.test(m[5]) || m[5].replace(/<[^>]+>/g, ' ').indexOf(wl[i].out.name) < 0)) badW.push(t + ': ' + cl.length + ' v ' + wl.length);
       if (/\bNaN\b|\bundefined\b|\bnull\b/.test(text(sq)) || DASH.test(text(sq))) holes.push('squad ' + t);
       /* Overview: the claim window in To do */
       const ov = page.render('overview', []);
       if (!/<h2 class="t-sec">To do<\/h2><\/div><a class="card tm-claim" href="https:\/\/draft\.premierleague\.com\/"/.test(ov)) badW.push(t + ': no claim window in To do');
     }
     check('S1 ' + label + ': Season for every manager equals insights: record and place, points for and rank, all-play and rank, Luck as League > Table draws it, results newest first, highs and lows, each manager, the points v the league, who scored, the transfers', badS.length === 0, badS.slice(0, 4).join(' | '));
-    check('S2 ' + label + ': the Transfer scout on Squad, after the squad, is claims(): at most five, the same players in order, the gap tag where claims() sets it, the summary (the replacement and both totals), Read more closed with the case and the replacement in it; the claim window in Overview\'s To do', badW.length === 0, badW.slice(0, 3).join(' | '));
+    check('S2 ' + label + ': the Transfer scout on Squad, after the squad, is claims(): at most five, the same players in order, the gap tag where claims() sets it, the summary (the replacement and why: out long term, out of the side, or both totals and the season), Read more closed with the case, the standing and the replacement in it; the claim window in Overview\'s To do', badW.length === 0, badW.slice(0, 3).join(' | '));
     check('S3 ' + label + ': nothing unworked or dashed: no NaN, undefined or null, no em or en dash on Season or Squad', holes.length === 0, holes.join());
     if (label === 'a finished gameweek, logged') check('S4 this gameweek finished and logged: its result is on Season and opens the Matchup page (the app has no page for an older matchup, so those open the opponent\'s sheet)', RS.gws.includes(D.gw) && /class="tm-rw" href="#\/matchday\/matchup\/\d+"/.test(page.render('season', [])));
   }
