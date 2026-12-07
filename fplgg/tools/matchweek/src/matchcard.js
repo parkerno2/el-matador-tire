@@ -6,7 +6,7 @@
    gameweek on the Gameweek screen.
    matchRow (wave 6, 5 Dec 2026, the second review's inventory: the scoreboard was drawn in five places) is the 48 px row
    My team and the manager sheet show instead of a second scoreboard: "GW14 v Ravi 16-17", from that team's side, the
-   leader's figure white and the trailer's grey, a projection quiet and labelled; it opens the Matchup (a later week,
+   figures white, the losing one of a result regular weight, a projection quiet and labelled; it opens the Matchup (a later week,
    the Gameweek screen). */
 import * as UI from './ui.js';
 import * as K from './kit.js';
@@ -59,10 +59,12 @@ export function matchRow(f, team) {
     try { const x = hpTeam(team, g), y = hpTeam(opp, g); if (isFinite(x) && isFinite(y)) { a = M.f1(x); b = M.f1(y); kind = 'proj'; } } catch (e) { }
   }
   if (kind === 'final') res = K.resultDot(+a > +b ? 'W' : +a < +b ? 'L' : 'D');
-  const lead = () => '';   /* both scores white, whoever leads (Parker, 6 Dec 2026: "keep both scores light") */
+  /* both scores white, whoever leads (Parker, 6 Dec 2026: "keep both scores light"); in a result the losing score is
+     regular weight and the winner's bold (Parker's change 6, 7 Dec 2026) */
+  const lost = (x, y) => kind === 'final' && +x < +y ? ' lost' : '';
   const fig = kind === 'vs' ? '' : kind === 'proj'
     ? '<span class="mrw-f pj"><span class="t-meta">proj</span><b class="t-sfig">' + esc(a) + '-' + esc(b) + '</b></span>'
-    : '<span class="mrw-f"><b class="t-fig' + lead(a, b) + '">' + esc(a) + '</b><b class="t-fig mrw-dash">-</b><b class="t-fig' + lead(b, a) + '">' + esc(b) + '</b></span>';
+    : '<span class="mrw-f"><b class="t-fig' + lost(a, b) + '">' + esc(a) + '</b><b class="t-fig mrw-dash">-</b><b class="t-fig' + lost(b, a) + '">' + esc(b) + '</b></span>';
   const label = 'Gameweek ' + g + ', ' + (home ? 'v ' : 'at ') + FIRSTOF(opp) + (kind === 'vs' ? '' : (kind === 'proj' ? ', projected ' : ', ') + a + ' to ' + b) + ', open the matchup';
   return '<a class="mrw" href="' + esc(href) + '" aria-label="' + esc(label) + '"><span class="t-sfig mrw-g">GW' + g + '</span><span class="t-meta mrw-v">' + (home ? 'v' : 'at') + '</span>'
     + UI.crest(opp, 24) + '<b class="t-lab mrw-n">' + esc(FIRSTOF(opp)) + '</b>' + fig + res + UI.icon('chev', 14, 'currentColor', 2.2) + '</a>';

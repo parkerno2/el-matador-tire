@@ -65,7 +65,7 @@ export function stepsFromHex(hex) {
 const PROF = t => (PROFILE && PROFILE[t]) || {};
 export function teamColors(team) {
   const c = ownColors(team), s = Pal.remap(team, Object.keys(TEAMS), ownColors);
-  return s ? { ...c, deep: s.deep, accent: s.accent, light: s.light, slot: s.slot } : c;
+  return s ? { ...c, deep: s.deep, accent: s.accent, light: s.light, slot: s.slot, lane: s.lane } : c;   /* lane: the team's accent on the page (design D; kit.js lane()) */
 }
 /* the team's own colour (its preset or custom colour); teamColors is what the screen shows */
 export function ownColors(team) {

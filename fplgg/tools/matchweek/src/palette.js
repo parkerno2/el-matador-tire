@@ -20,10 +20,16 @@ export const SLOTS = {
     red: ['Scarlet', '#E14645', '#621D1C'], orange: ['Tangerine', '#FE7C0C', '#5B2700'], gold: ['Lime', '#AEF767', '#244100'], teal: ['Aqua', '#27CEB9', '#00423A'],
     brown: ['Ice', '#BCE8FF', '#143D4F'], steel: ['Cobalt', '#4F76F2', '#21336B'], orchid: ['Lilac', '#C69DED', '#46275F'], magenta: ['Fuchsia', '#D6449B', '#5B1D41'],
   },
+  /* matchnight's slots carry a fourth colour, the team's lane: its accent on the page (design D, 7 Dec 2026): a stat
+     row's 3 px tab, the team's half of a win bar, the faint wash on a hero card (kit.js lane()). The crest keeps its
+     mark; the lane is that mark one notch quieter for the navy (the volt, the red and the pink were too loud for a bar).
+     White is you (kit.js gives your own side var(--you)), so no other team's lane is white: the White team's is its
+     steel, and Violet's a cool silver-blue (Parker: "makes sense"), a different colour from that steel. A slot without
+     a fourth colour uses its mark */
   matchnight: {
-    light: '#B8C1D6',
-    red: ['Red', '#F8033E', '#621C20'], orange: ['Orange', '#FF903C', '#592900'], gold: ['Volt', '#BDFD19', '#2C3F00'], teal: ['Mint', '#6BCCB4', '#004336'],
-    brown: ['White', '#F2F5FA', '#323843'], steel: ['Cornflower', '#6F85FF', '#28316B'], orchid: ['Violet', '#E3ACF8', '#4C245A'], magenta: ['Pink', '#F826AE', '#5B1D41'],
+    light: '#C2C9D6',
+    red: ['Red', '#F8033E', '#621C20', '#EE4B5F'], orange: ['Orange', '#FF903C', '#592900', '#F0904A'], gold: ['Volt', '#BDFD19', '#2C3F00', '#B3DD4F'], teal: ['Mint', '#6BCCB4', '#004336', '#5CC6AE'],
+    brown: ['White', '#F2F5FA', '#323843', '#9AA6BC'], steel: ['Cornflower', '#6F85FF', '#28316B', '#7B8FF5'], orchid: ['Violet', '#E3ACF8', '#4C245A', '#B8C8F2'], magenta: ['Pink', '#F826AE', '#5B1D41', '#EE5FA0'],
   },
 };
 export const SLOT_KEYS = ['red', 'orange', 'gold', 'teal', 'orchid', 'steel', 'magenta', 'brown'];
@@ -45,10 +51,10 @@ const dist = (a, b) => { const p = rgb(a), q = rgb(b); return Math.hypot(p[0] - 
 /* eight teams onto eight slots. teams: [{ team, key, accent }] in a stable order (key: the team's current colour, a
    preset's name or 'custom'; accent: its hex). A team whose colour has a slot takes it; anyone left (a second team in
    the same colour, a preset the review did not map, a custom colour) takes the free slot nearest its own colour, so
-   the eight stay eight different colours. Returns { team: { slot, key, accent, deep, light } }. */
+   the eight stay eight different colours. Returns { team: { slot, key, accent, deep, light, lane } }. */
 export function assign(pal, teams) {
   const T = SLOTS[pal], out = {}; if (!T) return out;
-  const free = SLOT_KEYS.slice(), take = (t, k) => { free.splice(free.indexOf(k), 1); out[t.team] = { slot: T[k][0], from: k, accent: T[k][1], deep: T[k][2], light: T.light }; };
+  const free = SLOT_KEYS.slice(), take = (t, k) => { free.splice(free.indexOf(k), 1); out[t.team] = { slot: T[k][0], from: k, accent: T[k][1], deep: T[k][2], light: T.light, lane: T[k][3] || T[k][1] }; };
   const later = [];
   teams.forEach(t => { if (free.indexOf(t.key) > -1) take(t, t.key); else later.push(t); });
   later.forEach(t => { if (!free.length) return; take(t, free.slice().sort((a, b) => dist(t.accent, T[a][1]) - dist(t.accent, T[b][1]))[0]); });
