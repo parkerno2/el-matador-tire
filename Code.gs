@@ -1,6 +1,6 @@
 /*******************************************************
  * EL MATADOR TIRE — FPL Draft League 45380 · 2026/27
- * Google Sheet + Apps Script · v3.36 (the Feed's writers retired) · v3.35 (the live refresh plans its day; the show's claims checked) · v3.34 (live scores every minute) · v3.33 (FPL parity data: ICT and the points breakdown, trades, past seasons, app opens) · v3.32 (the feed posts checked: complete, counted, true to the facts, no number jokes) · v3.31 (the Player of the Month month written as text) · v3.30 (the Player of the Month card fills itself) · v3.29 (the feed writer's daily floor) · v3.28 (the Gameweek Show in dry British commentary) · v3.27 (the voicing cap counts per script version) · v3.26 (the Gameweek Show on ElevenLabs v4 Turbo, with audio tags for emotion) · v3.25 (ElevenLabs credits guarded: balance, per-gameweek cap, no retries while out) · v3.24 (the Gameweek Show: only current takes, captions in sync) · v3.23 (the research gets its room and says when it ran out) · v3.22 (the Clubs tab mirrors FPL's difficulty ratings) · v3.21 (per-fixture BPS: provisional bonus in a double gameweek) · v3.20 (the writers and the Claude 5.5 models: no more cut-off replies) · v3.19 (waiver times and order in the sheet) · v3.18 (errors reported by phones) · v3.17 (?health=1 data: the last refresh, the live window) · v3.16 (self-update from the tested release branch) · v3.15 (facts without phones: the Facts bot) · v3.14 (articles publish themselves; live rewrites) · v3.13 (articles write themselves; model chains) · v3.12 (the show writes itself; Code.gs updates itself) · v3.11 (the Gameweek Show: voice clips from ElevenLabs) · v3.10 (the rumour mill; fewer, better AI posts) · v3.9 (the AI writer) · v3.8 (social: quotes, reactions, votes)
+ * Google Sheet + Apps Script · v3.37 (the preview looks back at the week before) · v3.36 (the Feed's writers retired) · v3.35 (the live refresh plans its day; the show's claims checked) · v3.34 (live scores every minute) · v3.33 (FPL parity data: ICT and the points breakdown, trades, past seasons, app opens) · v3.32 (the feed posts checked: complete, counted, true to the facts, no number jokes) · v3.31 (the Player of the Month month written as text) · v3.30 (the Player of the Month card fills itself) · v3.29 (the feed writer's daily floor) · v3.28 (the Gameweek Show in dry British commentary) · v3.27 (the voicing cap counts per script version) · v3.26 (the Gameweek Show on ElevenLabs v4 Turbo, with audio tags for emotion) · v3.25 (ElevenLabs credits guarded: balance, per-gameweek cap, no retries while out) · v3.24 (the Gameweek Show: only current takes, captions in sync) · v3.23 (the research gets its room and says when it ran out) · v3.22 (the Clubs tab mirrors FPL's difficulty ratings) · v3.21 (per-fixture BPS: provisional bonus in a double gameweek) · v3.20 (the writers and the Claude 5.5 models: no more cut-off replies) · v3.19 (waiver times and order in the sheet) · v3.18 (errors reported by phones) · v3.17 (?health=1 data: the last refresh, the live window) · v3.16 (self-update from the tested release branch) · v3.15 (facts without phones: the Facts bot) · v3.14 (articles publish themselves; live rewrites) · v3.13 (articles write themselves; model chains) · v3.12 (the show writes itself; Code.gs updates itself) · v3.11 (the Gameweek Show: voice clips from ElevenLabs) · v3.10 (the rumour mill; fewer, better AI posts) · v3.9 (the AI writer) · v3.8 (social: quotes, reactions, votes)
  *
  * SETUP (one time):
  *   1. Extensions → Apps Script → paste into Code.gs
@@ -9,6 +9,22 @@
  *   4. Deploy → New deployment → Web app · Execute as Me · Anyone → paste the URL into Specials as Setting `API URL`
  *
  * CHANGELOG
+ * v3.37 · 7 Dec 2026
+ *   The preview looks back at the week before (Parker, 7 Dec 2026: "The preview for the next week can talk through a
+ *   few aspects of the week before"). Until now the preview's rule was "last week is one line of seasoning at most".
+ *   1. The facts: the app's preview facts (showfacts, and the Facts bot's, which run the same app code) carry lastWeek,
+ *      the gameweek before in a few aspects, every figure the app's own (src/feed/showfacts.js lastWeekFacts): each
+ *      result with its derby name, star man and 10-point hauls and what each side was projected to score at that
+ *      deadline, the week's top and bottom score, who beat and who missed his projection the most, a loser's bench of
+ *      10 or more, and the table's moves. emtShowFactsOk takes facts without it as before, and refuses facts whose
+ *      lastWeek is not an object about gameweek gw - 1.
+ *   2. The writer: THE PREVIEW opens with a short look back, from lastWeek only, two to four sentences in the lede or in
+ *      a new "Last week" section (EMT_ART_AROUND.preview, first of four; the contract allows 1 to 4 sections for the
+ *      preview, as the checks always have), then looks ahead; the matchups still look ahead. NUMBERS holds as before:
+ *      every figure must be in FACTS, and lastWeek is in FACTS.
+ *   3. The Gameweek Show is written exactly as before: lastWeek joins the article's keys it leaves out
+ *      (EMT_SHOW_ART_KEYS).
+ *   No new setup, no new permission, no Script Property.
  * v3.36 · 5 Dec 2026
  *   The Feed's writers retire with the Feed (Parker, 5 Dec 2026: cut the Feed entirely, the AI voice posts, the polls and
  *   reactions, the rumours and the press room; the Gameweek Show, the recaps and the previews stay). Nothing the app
@@ -3469,6 +3485,8 @@ function emtShowFactsOk(f, gw) {
   if (!f || typeof f !== 'object' || Array.isArray(f)) return false;
   if (f.gw !== undefined && f.gw !== null && f.gw !== '' && Number(f.gw) !== gw) return false;
   if (f.kind !== undefined && f.kind !== null && f.kind !== 'preview') return false;   /* v3.13: recap facts go to artfacts */
+  /* v3.37: the look back is about the week before, or absent */
+  if (f.lastWeek !== undefined && f.lastWeek !== null && (typeof f.lastWeek !== 'object' || Array.isArray(f.lastWeek) || Number(f.lastWeek.gw) !== gw - 1)) return false;
   var fx = f.fixtures, seen = {};
   if (!Array.isArray(fx) || fx.length < 1 || fx.length > 10) return false;
   for (var i = 0; i < fx.length; i++) {
@@ -3845,7 +3863,7 @@ function emtShowPrompt(gw, facts, dl) {
 }
 
 /* v3.13: the show's facts without the preview article's extra keys, so the show is written exactly as before */
-var EMT_SHOW_ART_KEYS = ['kind', 'collisions', 'slate', 'rosters', 'moves'];
+var EMT_SHOW_ART_KEYS = ['kind', 'collisions', 'slate', 'rosters', 'moves', 'lastWeek'];   /* v3.37: lastWeek is the preview's */
 function emtShowCore(facts) {
   if (!facts || typeof facts !== 'object' || Array.isArray(facts)) return facts;
   var o = {};
@@ -4349,7 +4367,7 @@ function emtApiErr(body) {
  *   QUOTA: an idle run reads a few narrow columns. An article takes 2 to 6 batches over an hour or so (one or two
  *   URL fetches a run), about 10 web searches and some 40k tokens at batch prices; v3.13: plus the punch-up batch.
  * ===================================================================================================== */
-var EMT_VERSION = 'v3.36';                  // keep in step with the first CHANGELOG entry (?health reports it)
+var EMT_VERSION = 'v3.37';                  // keep in step with the first CHANGELOG entry (?health reports it)
 var EMT_ART_HEAD = ['Id', 'GW', 'Kind', 'Status', 'Written (UTC)', 'Model', 'Facts received (UTC)', 'Research', 'Article', 'Note', 'Approved (UTC)', 'Log'];
 var EMT_ART_COL = { id: 1, gw: 2, kind: 3, status: 4, written: 5, model: 6, factsAt: 7, research: 8, article: 9, note: 10, approved: 11, log: 12 };
 var EMT_WORK_HEAD = ['Id', 'Key', 'Part', 'Parts', 'Data', 'Saved (UTC)'];
@@ -4375,7 +4393,7 @@ var EMT_ART_BUSY_MS = 390 * 1000;
 var EMT_ART_ACTIVE = ['research', 'writing'];
 var EMT_ART_WAITING = ['research', 'writing', 'draft'];
 var EMT_ART_LABELS = { recap: ['Star of the match', 'The zero'], preview: ['Player to watch', 'The limbo', 'The zero'] };
-var EMT_ART_AROUND = { recap: ['Around the league', 'Waiver watch', 'Next up'], preview: ['The slate', 'Transfer clock', 'Waiver wire'] };
+var EMT_ART_AROUND = { recap: ['Around the league', 'Waiver watch', 'Next up'], preview: ['Last week', 'The slate', 'Transfer clock', 'Waiver wire'] };   /* v3.37: Last week */
 var EMT_ART_FOOT = { recap: 'Scores are provisional until FPL confirms bonus and stat corrections.',
   preview: 'Predicted scores come from each side\'s projected XI; flags can change at Friday\'s pressers.' };
 var EMT_ART_WORDS = [600, 1400];
@@ -4390,7 +4408,7 @@ var EMT_ART_SYSTEM = [
   '',
   'THE RECAP is the official summary of every single game: what happened and why, for someone who did not watch. It is not a stats dump. Football first, numbers as seasoning: use the real football in RESEARCH (the goals and how they came, assists, red cards, missed penalties, VAR, benchings) to explain each fantasy result. xP appears only where it answers "was this real?". Per matchup: the kicker, the star (Star of the match, or The zero for a memorable failure), a story of 2 to 3 sentences, 3 one-line bullets, and the number of the match with its caption.',
   '',
-  'THE PREVIEW is built around who has who: the collisions in FACTS list, for each fixture, the real Premier League games in which both sides have players. Find the same-club stacks, the direct duels (his striker against your keeper), the split back lines. Look ahead; last week is one line of seasoning at most. The star is the Player to watch, or The limbo when the story is a doubt, or The zero. A predicted score is always labelled as predicted ("predicted 43 to 36") and never looks like a real score. Keep numbers that drift (win chances, projections) to a minimum: the screen shows the live figures.',
+  'THE PREVIEW is built around who has who: the collisions in FACTS list, for each fixture, the real Premier League games in which both sides have players. Find the same-club stacks, the direct duels (his striker against your keeper), the split back lines. It opens with a short look back at the week before, from LAST WEEK in FACTS (lastWeek) and nothing else: a few aspects, such as the result that mattered most, who beat or fell short of his projection, the points left on a bench, a move in the table; two to four sentences in the lede or in a "Last week" section, never a recap of every game. Then it looks ahead, and every matchup looks ahead. The star is the Player to watch, or The limbo when the story is a doubt, or The zero. A predicted score is always labelled as predicted ("predicted 43 to 36") and never looks like a real score. Keep numbers that drift (win chances, projections) to a minimum: the screen shows the live figures.',
   '',
   'DERBIES. When a fixture has a derby name in FACTS, the kicker starts with it. Otherwise a plain kicker of a few words.',
   '',
@@ -4986,9 +5004,9 @@ function emtArtContract(kind, facts) {
     rec ? '- story: 2 or 3 sentences: what happened and why, for someone who did not watch.' : '- story: 2 or 3 sentences built on who has who (the collisions in FACTS), looking ahead.',
     '- bullets: exactly 3 strings, one line each.',
     '- number.value: one number from FACTS, written as text (like "23", "4.5" or "61%"). number.caption: one line saying what it is.',
-    '- around: 1 to 3 sections, each heading used once, from: ' + EMT_ART_AROUND[kind].map(q).join(', ') + '. body: one short paragraph. bullets: optional, up to 4 short lines.',
+    '- around: ' + (rec ? '1 to 3' : '1 to 4') + ' sections, each heading used once, from: ' + EMT_ART_AROUND[kind].map(q).join(', ') + '. body: one short paragraph. bullets: optional, up to 4 short lines.',
     rec ? '  Waiver watch names only players from "free" in FACTS (nobody owns them). Next up uses "next" in FACTS.'
-      : '  The slate uses "slate" in FACTS. Transfer clock covers "moves" in FACTS and real transfer news from RESEARCH. Waiver wire names only players who are in no roster.',
+      : '  Last week uses "lastWeek" in FACTS only: a few aspects of the week before, two to four sentences, and only when the lede has not already looked back. The slate uses "slate" in FACTS. Transfer clock covers "moves" in FACTS and real transfer news from RESEARCH. Waiver wire names only players who are in no roster.',
     '- sources: 2 to 12 entries copied from the SOURCES list at the end of RESEARCH (name and url exactly as listed); [] when RESEARCH is empty.',
     '- foot: ' + q(EMT_ART_FOOT[kind]) + (rec ? ', then one more sentence only when FACTS shows a dispute.' : '.'),
     '- 600 to 1,400 words in all; aim for about 1,100.'
