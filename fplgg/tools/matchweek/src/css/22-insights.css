@@ -59,16 +59,16 @@
 .sheet.sk-manager .ms-subs b,.sheet.sk-manager .ms-ro2 b{font-weight:400;color:var(--tx)}   /* the subject white, never bold inside a line */
 .sheet.sk-manager .ms-snv .sub .n,.sheet.sk-manager .at-hr .pf{font-family:var(--f-ui);font-size:13px;font-weight:600;letter-spacing:0;color:var(--tx2)}
 /* section heads 12/800; a narrow column's head 11/800 (.t-th) */
-.sheet.sk-manager .ms-bench .k{font-family:var(--f-ui);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2)}
-.sheet.sk-manager .ms-gr.hd span,.sheet.sk-manager .at-sr .n i{font-family:var(--f-ui);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2)}
+.sheet.sk-manager .ms-bench .k{font-family:var(--f-ui);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--tx2)}
+.sheet.sk-manager .ms-gr.hd span,.sheet.sk-manager .at-sr .n i{font-family:var(--f-ui);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2)}
 /* labels: Archivo 15/700 */
-.sheet.sk-manager .ms-ro b,.sheet.sk-manager .ms-pn b,.sheet.sk-manager .ms-sn > div > b,.sheet.sk-manager .ms-snv b:not(.n),.sheet.sk-manager .at-hr .nm,.sheet.sk-manager .at-sr .tm{font-family:var(--f-ui);font-size:15px;font-weight:700;letter-spacing:0;color:var(--tx)}
+.sheet.sk-manager .ms-ro b,.sheet.sk-manager .ms-pn b,.sheet.sk-manager .ms-sn > div > b,.sheet.sk-manager .ms-snv b:not(.n),.sheet.sk-manager .at-hr .nm,.sheet.sk-manager .at-sr .tm{font-family:var(--f-ui);font-size:15px;font-weight:600;letter-spacing:0;color:var(--tx)}
 /* figures: one per card or row 28/700; a result, a win chance, a season total and a head to head record 17/600; a grid's cells 15/600 */
 .sheet.sk-manager .ms-tn b,.sheet.sk-manager .ms-snv b.n,.sheet.sk-manager .at-line b{font-family:var(--f-num);font-size:28px;font-weight:700;line-height:1}
 .sheet.sk-manager .ms-r .sk-res > b,.sheet.sk-manager .ms-wc b,.sheet.sk-manager .ms-ps b,.sheet.sk-manager .at-hr b.n{font-family:var(--f-num);font-size:17px;font-weight:600;line-height:1.1;color:var(--tx)}
 .sheet.sk-manager .ms-rp,.sheet.sk-manager .ms-rx,.sheet.sk-manager .ms-r.tot .n,.sheet.sk-manager .at-sr .n,.sheet.sk-manager .at-sr b.n{font-family:var(--f-num);font-size:15px;font-weight:600;line-height:1.2;color:var(--tx2)}
 .sheet.sk-manager .ms-r.tot .n,.sheet.sk-manager .at-sr b.n{color:var(--tx)}
-.sheet.sk-manager .ms-r.hd .ms-rp,.sheet.sk-manager .ms-r.hd .ms-rx{font-family:var(--f-ui);font-size:11px;font-weight:800;color:var(--tx2)}
+.sheet.sk-manager .ms-r.hd .ms-rp,.sheet.sk-manager .ms-r.hd .ms-rx{font-family:var(--f-ui);font-size:11px;font-weight:700;color:var(--tx2)}
 /* the all-time line: a figure over its word, the word may take two lines at 360 px */
 .sheet.sk-manager .at-line span{white-space:normal;line-height:1.25}
 /* a squad row: the name and the season total on line one's baseline, the meta line and "season" on line two's; the face

@@ -124,6 +124,8 @@ export function statusLine(x, compact) {
   if (x.blank) return { t: 'No match', live: false };
   if (!x.started) return { t: compact ? tShort(x.ko) : tKo(x.ko), live: false };
   if (x.finished) return { t: 'FT', live: false, dnp: !(x.mins > 0) };
+  /* a suspended player is not on the bench waiting: he cannot play (the first-look review, 7 Dec 2026) */
+  if ((x.st === 'bench' || (x.mins <= 0 && x.minute !== null)) && x.status === 's') return { t: 'suspended', live: false };
   if (x.st === 'bench' || (x.mins <= 0 && x.minute !== null)) return { t: 'not on yet', live: true };
   if (x.st === 'off') return { t: 'off · ' + x.mins + '’', live: false };
   if (x.st === 'pre') return { t: compact ? tShort(x.ko) : tKo(x.ko), live: false }; /* second leg of a double still to come */
@@ -239,9 +241,32 @@ export function rowData(m) {
      full team name with the manager under it */
   const side = t => ({ team: t, name: FIRSTOF(t), full: t, mgr: FIRSTOF(t), you: m.me === t });
   const n = pre ? (hasProj() ? { l: f1(m.tl.proj), r: f1(m.tr.proj), kind: 'proj' } : { kind: 'vs' }) : { l: String(m.sl), r: String(m.sr), kind: m.final ? 'final' : 'live' };
-  return { i: m.i, href: '#/matchday/matchup/' + m.i, mine: m.mine, kicker: m.derby || '', L: side(m.L), R: side(m.R), num: n,
+  const fz = m.final ? [frozenProj(m.tl), frozenProj(m.tr)] : null;
+  return { i: m.i, href: '#/matchday/matchup/' + m.i, mine: m.mine, kicker: m.derby || '', L: side(m.L), R: side(m.R), num: n, ph: m.ph,
     win: m.win ? { l: m.win.l, d: m.win.d, r: m.win.r } : null,
-    live: m.ph === 'live' && hasProj() ? { proj: [f1(m.tl.proj), f1(m.tr.proj)], toPlay: [m.tl.toPlay.length, m.tr.toPlay.length] } : null };
+    live: m.ph === 'live' && hasProj() ? { proj: [f1(m.tl.proj), f1(m.tr.proj)], toPlay: [m.tl.toPlay.length, m.tr.toPlay.length] } : null,
+    frozen: fz && fz[0] !== null && fz[1] !== null ? { l: f1(fz[0]), r: f1(fz[1]) } : null,
+    xt: xtOf(m) };
+}
+/* Parker's change 4 (7 Dec 2026): at provisional and final, what was projected for each side at the deadline: the
+   pre-match projection every player carries (pl().proj, epOf: the app's own model, the PROJ the Matchup page showed
+   before his match) summed over the XI, the same sum Home's projected score was before the deadline (teamProj) and the
+   preview's "Predicted" line (feed/showfacts.js predictedAt) after it. T = team(t); null when no player has one */
+export function frozenProj(T) {
+  const xs = (T && T.players || []).filter(x => x && x.proj !== null && x.proj !== undefined);
+  return xs.length ? xs.reduce((s, x) => s + x.proj, 0) : null;
+}
+/* the rows a matchup card's More opens (Parker's change 1): who is on the pitch now (live), the points the benches have
+   scored (once a ball is kicked), the head-to-head wins over every season (record(), the Matchup page's series line);
+   each [l, r] or null when it says nothing */
+export function benchPts(T) { return T.bench.map(pl).reduce((s, x) => s + (x && x.started ? x.pts : 0), 0); }
+export function xtOf(m) {
+  const rec = record(m.L, m.R), begun = m.ph === 'live' || m.final;
+  return {
+    playing: m.ph === 'live' ? [m.tl.playing.length, m.tr.playing.length] : null,
+    bench: begun ? [int(benchPts(m.tl)), int(benchPts(m.tr))] : null,
+    h2h: rec ? [rec.a, rec.b] : null,
+  };
 }
 /* the series in a few words, from your side when you are in it: "You lead 5-4", "Dec leads 5-4", "Level 4-4" */
 export function seriesLine(m) {

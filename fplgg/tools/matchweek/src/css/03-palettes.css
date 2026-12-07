@@ -43,25 +43,28 @@ html[data-pal="graphite"]{
   --res-w:#15803D; --res-l:#C8333C; --res-d:#55628A; --res-tx:#FFFFFF;
 }
 /* ---------- C. Matchnight: broadcast navy, white as the one signal. The app's palette (Parker, 4 Dec 2026: "I like 3
-   a lot but I don't like the light blue"; of electric blue, white and violet he picked white). The second review (5 Dec
-   2026): one text grey, #B8C1D6, for every secondary text (7:1 or better on every surface up to --top and on your
-   matchup's #132C66), so --tx2, --tx3 and --num2 are the one grey; #91A0CA (--tx4) is for separators only. A bar is
-   white for you or the leader and #6F82B5 for them or the trailer (--bar-hi and --bar-lo are gone) ---------- */
+   a lot but I don't like the light blue"; of electric blue, white and violet he picked white). Design D (7 Dec 2026):
+   the same navy one notch quieter (saturation 75-57% down to 62-44%: "toned down a notch but still blue, not
+   charcoal"), lighter as a surface rises (--card, --raised, --top are the elevation's E1, E2 and the top step), and one
+   text grey, #C2C9D6, a touch more neutral than #B8C1D6 so it never reads as another navy ("hard to read at a pass,
+   especially between gray and navy"): 8:1 or better on every surface up to --top, so --tx2, --tx3 and --num2 are the
+   one grey; #91A0CA (--tx4) is for separators only. A bar is white for you or the leader and #6F82B5 for them or the
+   trailer; your matchup's surface is the hero's E2 (--raised), lifted by its shadow, not tinted ---------- */
 html[data-pal="matchnight"]{
-  --base:#06102A; --card:#0B1A3F; --raised:#12244F; --top:#1A2E5E; --line:#22386E; --hair:#12244F; --bar:#081435;
-  --tx:#FFFFFF; --tx2:#B8C1D6; --tx3:#B8C1D6; --tx4:#91A0CA; --num2:#B8C1D6;
-  --p900:#0B1A3F; --p700:#B8C1D6; --p500:#F2F5FA; --p300:#FFFFFF; --p100:#B8C1D6;
+  --base:#080E21; --card:#101A35; --raised:#182444; --top:#202E53; --line:#26345C; --hair:#1C2747; --bar:#0B142A;
+  --tx:#FFFFFF; --tx2:#C2C9D6; --tx3:#C2C9D6; --tx4:#91A0CA; --num2:#C2C9D6;
+  --p900:#101A35; --p700:#C2C9D6; --p500:#F2F5FA; --p300:#FFFFFF; --p100:#C2C9D6;
   --b700:#F2F5FA; --b500:#F2F5FA; --b300:#FFFFFF; --cyan:#04F5FF;
   --logo:linear-gradient(90deg,#FFFFFF,#FFFFFF);
   --live:#4BE394; --win:#4BE394; --loss:#FFA8A7; --doubt:#FFC85A; --gold:#FFD23F;
   --live-bg:#12363D; --win-bg:#12363D; --loss-bg:#29253C; --doubt-bg:#333133; --gold-bg:#33332E;
-  --you:#FFFFFF; --opp:#B8C1D6;
-  --acc:#F2F5FA; --acc-tx:#06102A; --draw:#B2BFE1;
+  --you:#FFFFFF; --opp:#C2C9D6;
+  --acc:#F2F5FA; --acc-tx:#080E21; --draw:#B2BFE1;
   --bar-you:#FFFFFF; --bar-them:#6F82B5; --bar-lead:#FFFFFF; --bar-trail:#6F82B5;
-  --pal-hi:#C9D4F0; --pal-lo:#56679A; --lc-rim:#FFFFFF; --pal-scrim:6,16,42;
-  --acc-ct:#06102A; --acc-ct-tx:#FFFFFF;
-  --mine-bg:#132C66; --mine-line:#2C4889;
-  --res-w:#15803D; --res-l:#C8333C; --res-d:#55628A; --res-tx:#FFFFFF;
+  --pal-hi:#C9D4F0; --pal-lo:#56679A; --lc-rim:#FFFFFF; --pal-scrim:8,14,33;
+  --acc-ct:#080E21; --acc-ct-tx:#FFFFFF;
+  --mine-bg:#182444; --mine-line:#26345C;
+  --res-w:#1C7D4D; --res-l:#B23A41; --res-d:#56627E; --res-tx:#FFFFFF;
 }
 
 /* ---------- the rules a palette brings (every palette; tokens only) ---------- */
@@ -151,8 +154,9 @@ html[data-pal] .mn-ic{background:var(--raised)}
 html[data-pal] .ps-hero{background:var(--base)}
 html[data-pal] .ps-beam{display:none}
 
-/* a team's colour: the crest, a dot, a 3 px edge and the header of its own page; one green pitch everywhere */
-html[data-pal] .tm-head .phead{background:color-mix(in srgb,var(--tc-acc) 9%,var(--base))!important;box-shadow:inset 0 3px 0 var(--tc-acc)}
+/* a team's colour: the crest and a dot (design D, 7 Dec 2026: no longer a tinted header with a 3 px band over its own
+   page; the page is the page's navy, and a manager's colour is an accent: kit.js lane()); one green pitch everywhere */
+html[data-pal] .tm-head .phead{background:var(--base)!important;box-shadow:none}
 html[data-pal] .tm-pitch{--s1:#1A4029!important;--s2:#1D472D!important;--mk:rgba(255,255,255,.17)!important;--edge:rgba(255,255,255,.12)!important}
 html[data-pal] .ms-hd{background:color-mix(in srgb,var(--card) 100%,transparent)!important}
 html[data-pal] .ms-hd .k{color:var(--tx3)!important}
@@ -179,6 +183,7 @@ html[data-pal] .ar-rev,html[data-pal] .far.ar-dr,html[data-pal] .id-ok{border-co
 
 /* the Gameweek Show: its cards and its stage on the palette's surfaces, the play buttons dark on white as before */
 html[data-pal] .fgs,html[data-pal] .md-show,html[data-pal] .md-showc{background:var(--raised);box-shadow:none}
+html[data-pal] .md-show{background:var(--lit),var(--card);border:0;border-radius:var(--r-l);box-shadow:var(--e1)}   /* design D: an E1 card like the matchups above it */
 html[data-pal] .fgs::before,html[data-pal] .md-show::before,html[data-pal] .md-showc::before,html[data-pal] .gs-bg::before{display:none}
 html[data-pal] .gs{background:var(--base);--ga:var(--bar-you);--gb:var(--bar-them);box-shadow:0 0 0 100vmax rgba(var(--pal-scrim),.92)}
 html[data-pal] .gs-bg{background:var(--base)}
@@ -187,3 +192,41 @@ html[data-pal] .fgs-play,html[data-pal] .md-show-p,html[data-pal] .md-showc-play
 html[data-pal] .gs-hdt em,html[data-pal] .gs-foot,html[data-pal] .gs-k,html[data-pal] .gs-by,html[data-pal] .gs-fxn em,html[data-pal] .gs-mg,html[data-pal] .gs-xih em,html[data-pal] .gs-dn,html[data-pal] .gs-ser,html[data-pal] .fgs-k,html[data-pal] .fgs-by,html[data-pal] .md-show-t .sub,html[data-pal] .md-showc-k,html[data-pal] .md-showc-sub{color:var(--tx2)}
 html[data-pal] .gs-foot #gs-src,html[data-pal] .gs-fxn b i,html[data-pal] .gs-fxw i,html[data-pal] .gs-wl,html[data-pal] .gs-stats em,html[data-pal] .gs-pk,html[data-pal] .gs-pred b i,html[data-pal] .fgs-c i,html[data-pal] .md-showc-c i{color:var(--tx3)}
 html[data-pal] .gs-form .d{background:var(--line)}
+
+/* ---------- design D (7 Dec 2026): depth, quiet chrome, one gutter (Parker: "you hit the card depth feel the most";
+   "the small through lines to differentiate different areas of the space"). Every card is lifted by the elevation's
+   shadow and a lit top edge, never outlined; a hairline splits the rows inside it. The chrome steps back: the section
+   switch is a recessed track with one raised white segment, the bottom bar frosted glass on the page's navy, the
+   sheet the overlay level over a deeper scrim ---------- */
+html[data-pal]{--gutter:16px}
+html[data-pal] .card{background:var(--lit),var(--card);border:0;border-radius:var(--r-l);box-shadow:var(--e1)}
+html[data-pal] .card + .card{margin-top:12px}
+html[data-pal] .card.hero{box-shadow:var(--e2)}
+html[data-pal] .row,html[data-pal] .foot{border-top:var(--hairline)}
+html[data-pal] .demo-tag{margin:0 var(--gutter);padding:10px 0 8px;border:0;border-bottom:var(--hairline);border-radius:0;background:transparent;color:var(--tx2)}
+html[data-pal] .demo-tag b{color:var(--tx2);font-size:11px;letter-spacing:.1em}
+html[data-pal] body[data-page="matchday"] .demo-tag{margin-top:0;padding:8px 0}
+html[data-pal] .abar .ib{background:var(--card);box-shadow:var(--e1)}
+html[data-pal] .state{height:24px;padding:0 9px;font-size:11px;font-weight:700;letter-spacing:.08em;background:var(--card);color:var(--tx2);box-shadow:var(--e1)}
+html[data-pal] .state.live{background:var(--live-bg);color:var(--live);box-shadow:inset 0 0 0 1px color-mix(in srgb,var(--live) 22%,transparent)}
+html[data-pal] .state.live i{width:6px;height:6px}
+html[data-pal] .state.ft{background:var(--gold-bg);color:var(--gold);box-shadow:none}
+/* the section switch: a recessed track, the page you are on a raised white segment */
+html[data-pal] .pills{padding:6px 16px 10px;background:rgba(var(--pal-scrim),.9);isolation:isolate}
+html[data-pal] .pills::before{content:'';position:absolute;left:16px;right:16px;top:6px;bottom:10px;border-radius:12px;background:var(--base);box-shadow:var(--e-in);z-index:-1}
+html[data-pal] .pills a,html[data-pal] .pills button{background:transparent;font-size:13px;font-weight:600;min-height:38px}
+html[data-pal] .pills>:first-child{border-radius:12px 0 0 12px}
+html[data-pal] .pills>:last-child{border-radius:0 12px 12px 0}
+html[data-pal] .pills .on{font-weight:700}
+html[data-pal] .pills .on::before{inset:3px;border-radius:9px;background:var(--acc);box-shadow:0 1px 2px rgba(1,4,14,.6),0 3px 8px rgba(1,4,14,.4)}
+/* the bottom bar: the overlay level, frosted, a lit top edge; the tab you are on a white plate. No shadow cast up over
+   the page (it dimmed a live bubble or a card's name scrolled just above the bar below 7:1 and 4.5:1: the contrast
+   audit, 7 Dec 2026); the glass and the lit edge lift it */
+html[data-pal] .nav{background:rgba(var(--pal-scrim),.88);border-top:0;box-shadow:inset 0 1px 0 rgba(255,255,255,.07)}
+html[data-pal] .nav .on em{background:var(--acc);box-shadow:0 1px 2px rgba(1,4,14,.5),0 4px 10px -2px rgba(1,4,14,.5)}
+/* a sheet: the overlay level, its own solid surface over a deeper scrim */
+html[data-pal] .scrim{background:rgba(2,5,16,.62)}
+html[data-pal] .sheet{background:var(--bar);border-radius:20px 20px 0 0;box-shadow:var(--e3)}
+html[data-pal] .sheet .grab i{width:36px;background:rgba(255,255,255,.22)}
+html[data-pal] .sheet .sheet-x{width:32px;height:32px;margin:-3px 16px -29px auto;background:var(--raised);box-shadow:var(--e1)}
+

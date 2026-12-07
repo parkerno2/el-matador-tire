@@ -2,7 +2,7 @@
    2026: "the scheduled agents seem sloppy, we need a better way to oversee them"). Opens the built demo league (the
    current app on the frozen, anonymised snapshot) at phone width in headless Chromium AND WebKit, in two states where the
    data allows (before kick-off: the page's clock set 2 hours before the gameweek's deadline; and at the snapshot's own
-   time: live or full time, whatever it caught), walks the same screens as the contrast audit (every page and sub-tab,
+   time: live or full time, whatever it caught), walks the same screens as the contrast audit (every page and sub-tab, Home with every matchup card open too,
    every matchup, the player, manager, menu, How it works, search, club identity and Feed post sheets), photographs each
    one and checks on each one:
      - no player twice in one team view (the Matchup pitch, list and bench, the Lineup pitch, bench and list, the manager
@@ -214,7 +214,7 @@ function collectSrc(rootSel) {
       try {
         await page.goto(base + '#/matchday/home', { waitUntil: 'domcontentloaded' }); await settled();
         const team = await page.evaluate(() => { try { return localStorage.getItem('emt-myteam') || ''; } catch (e) { return ''; } }) || teamOnDisk;
-        const followed = await page.evaluate(() => !!document.querySelector('.k-mh.mine, .tm-pk.on') || !/Pick your team to make this page yours/.test(document.body.textContent));
+        const followed = await page.evaluate(() => !!document.querySelector('.k-mc.mine, .k-mh.mine, .tm-pk.on') || !/Pick your team to make this page yours/.test(document.body.textContent));
         if (!followed) find('screen', 'matchday home', bname, st, 'the page opened in the state nobody follows (the init script did not take)');
         const state = await page.evaluate(() => ({ gw: D.gw, phase: (window.MW && window.MW.UI && window.MW.UI.statePill && window.MW.UI.statePill().replace(/<[^>]+>/g, '')) || '', now: new Date().toISOString() }));
         console.log(' state ' + st + ' (' + S.label + '): page clock ' + state.now + ', GW' + state.gw + ' ' + state.phase + ', following ' + team);
@@ -222,6 +222,8 @@ function collectSrc(rootSel) {
 
         if (only !== 'sheets') {
           await scan('matchday home');
+          /* design D (7 Dec 2026, Parker's change 1): every matchup card expands in place; read them all open, then close them */
+          if (await page.$('[data-md-more]')) { await page.evaluate(() => document.querySelectorAll('[data-md-more]').forEach(b => b.click())); await page.waitForTimeout(300); await scan('matchday home, every matchup open'); await page.evaluate(() => document.querySelectorAll('[data-md-more][aria-expanded="true"]').forEach(b => b.click())); await page.waitForTimeout(200); }
           const fx = await page.evaluate(() => (D.fx || []).filter(f => +f.GW === D.gw).map(f => f.Home + ' v ' + f.Away));
           for (let i = 0; i < fx.length; i++) {
             await go('#/matchday/matchup/' + i); await page.evaluate(() => { const b = document.querySelector('[data-md-view="pitch"]'); b && b.click(); }); await page.waitForTimeout(300);

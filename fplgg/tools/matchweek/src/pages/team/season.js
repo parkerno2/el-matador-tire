@@ -3,10 +3,13 @@
    for you individually on that screen; then the Stats tab is where you see those against everyone else." Your own
    season, calm, one idea per card, the headline figure first:
      Season               the record and the table place, points for (rank), all-play (rank), Luck (League > Table's
-                          own number and name, table points minus all-play points) with its one-line definition
-     Results              every finished gameweek, newest first: the opponent, both scores white, the result's circle;
-                          a row opens the opponent's sheet (the app has no page for a past matchup; a finished
-                          matchup of this gameweek opens the Matchup page)
+                          own number and name, table points minus all-play points); no row of its own for Luck's
+                          definition (Parker, 7 Dec 2026: "Don't waste an entire bottom card on luck"; Stats has it)
+     Results              every finished gameweek, newest first: the opponent with his colour's tab, both scores white,
+                          the winning one bold and the losing one regular (Parker's change 6), the result's chip, and
+                          under it your top scorer that week with his points (Parker: "throw in your highest scorer
+                          for that week, just for your team"); a row opens the opponent's sheet (the app has no page
+                          for a past matchup; a finished matchup of this gameweek opens the Matchup page)
      Highs and lows       highest and lowest score, biggest win, heaviest defeat, close games
      Against each manager this season's record against each of the seven, in the table's order
      Your points v the league   by position and by FPL's breakdown: yours, the league average, your rank, a bar (you
@@ -49,7 +52,6 @@ function summary(team) {
     + cell('All-play', rec(X.ap), X.ap.rank, 'Against all seven')
     + cell('Luck', luckTxt(X.luck.sched), 0, 'Table ' + n(ord(X.real.rank)) + ' · all-play ' + n(ord(X.ap.rank)), 'lk' + (X.luck.sched >= 0.05 ? ' up' : X.luck.sched <= -0.05 ? ' dn' : ''))
     + '</div>'
-    + '<p class="t-meta tm-sdef">' + LUCK_DEF + '</p>'
     + '</section>';
 }
 
@@ -64,13 +66,23 @@ function openOf(team, w) {
   return { tag: 'button', attrs: 'type="button" data-open="manager:' + esc(w.opp) + '"' };
 }
 const homeAt = (team, g) => (D.fx || []).some(f => num(f.GW) === g && f.Home === team);
+/* your top scorer of a gameweek: the XI you fielded (GW Log, Started XI) and its best points; two or more tied are
+   all named. null when the week is not logged */
+export function topScorer(team, g) {
+  const xi = (D.gl || []).filter(r => num(r.GW) === g && r.Team === team && r.Started === 'XI');
+  if (!xi.length) return null;
+  const best = Math.max(...xi.map(r => num(r['GW pts'])));
+  return { pts: best, names: xi.filter(r => num(r['GW pts']) === best).map(r => r.Player) };
+}
 function resultRow(team, w) {
-  const v = homeAt(team, w.gw) ? 'v' : 'at';
-  const label = 'Gameweek ' + w.gw + ', ' + v + ' ' + first(w.opp) + ', ' + RESW[w.res] + ' ' + w.me + ' to ' + w.op;
-  const o = openOf(team, w);
-  return '<' + o.tag + ' class="tm-rw" ' + o.attrs + ' aria-label="' + esc(label) + '"><span class="t-sfig tm-rwg">GW' + w.gw + '</span><span class="t-meta tm-rwv">' + v + '</span>'
+  const v = homeAt(team, w.gw) ? 'v' : 'at', top = topScorer(team, w.gw);
+  const label = 'Gameweek ' + w.gw + ', ' + v + ' ' + first(w.opp) + ', ' + RESW[w.res] + ' ' + w.me + ' to ' + w.op + (top ? ', your top scorer ' + top.names.join(' and ') + ' ' + top.pts : '');
+  const o = openOf(team, w), mc = K.lane(w.opp);
+  /* the winning score bold, the losing one regular, both white; a draw bold both sides (Parker's change 6) */
+  return '<' + o.tag + ' class="tm-rw" ' + o.attrs + (mc ? ' style="--mc:' + mc + '"' : '') + ' aria-label="' + esc(label) + '"><span class="t-sfig tm-rwg">GW' + w.gw + '</span><span class="t-meta tm-rwv">' + v + '</span>'
     + UI.crest(w.opp, 24) + '<b class="t-lab tm-rwn">' + esc(first(w.opp)) + '</b>'
-    + '<span class="tm-rwf"><b class="t-fig">' + w.me + '</b><b class="t-fig tm-rwd">-</b><b class="t-fig">' + w.op + '</b></span>' + K.resultDot(w.res) + '</a>';
+    + '<span class="tm-rwf"><b class="t-fig' + (w.res === 'L' ? ' lost' : '') + '">' + w.me + '</b><b class="t-fig tm-rwd">-</b><b class="t-fig' + (w.res === 'W' ? ' lost' : '') + '">' + w.op + '</b></span>' + K.resultDot(w.res)
+    + (top ? '<span class="t-meta tm-rwt">Top scorer ' + esc(top.names.join(', ')) + ' <b>' + minus(top.pts) + '</b></span>' : '') + '</' + o.tag + '>';
 }
 function results(team, RS) {
   const R = RS.teams[team];
@@ -97,10 +109,13 @@ function highs(team, RS) {
 function against(team, RS) {
   const R = RS.teams[team], order = I.tables().order.real.filter(t => t !== team && R.h2h[t]);
   if (!order.length) return '';
-  return K.section('Against each manager') + '<div class="card tm-vss">' + order.map(t => {
+  /* the opponent's colour tab on each row (Parker, 7 Dec 2026: the stat sheets' tab, "you can probably use that in
+     screenshot 4 also"); column heads over the figures */
+  return K.section('Against each manager') + '<div class="card tm-vss"><div class="tm-vsh t-th" aria-hidden="true"><span>Manager</span><span>Points</span><span>W-D-L</span></div>' + order.map(t => {
     const H = R.h2h[t], label = first(t) + ': ' + rec(H) + ', ' + H.pf + ' for, ' + H.pa + ' against';
-    return '<button type="button" class="tm-vs" data-open="manager:' + esc(t) + '" aria-label="' + esc(label) + '">' + UI.crest(t, 24) + '<b class="t-lab tm-vsn">' + esc(first(t)) + '</b>'
-      + '<span class="t-meta tm-vsp">' + n(H.pf + '-' + H.pa) + '</span><b class="t-sfig tm-vsr">' + rec(H) + '</b></a>';
+    const mc = K.lane(t);
+    return '<button type="button" class="tm-vs" data-open="manager:' + esc(t) + '"' + (mc ? ' style="--mc:' + mc + '"' : '') + ' aria-label="' + esc(label) + '">' + UI.crest(t, 24) + '<b class="t-lab tm-vsn">' + esc(first(t)) + '</b>'
+      + '<span class="t-meta tm-vsp">' + n(H.pf + '-' + H.pa) + '</span><b class="t-sfig tm-vsr">' + rec(H) + '</b></button>';
   }).join('') + '</div>';
 }
 
@@ -160,7 +175,7 @@ function transfers(team) {
   const done = mine.filter(m => !m.pending).sort((a, b) => b.net - a.net || b.gw - a.gw), pend = mine.filter(m => m.pending);
   const list = done.concat(pend), shown = SEASON.moves ? list : list.slice(0, MOVE_N);
   const head = '<div class="tm-mvh"><span class="tm-scf"><b class="t-fig tm-mvn' + (T.net > 0 ? ' up' : T.net < 0 ? ' dn' : '') + '">' + signed(T.net) + '</b><span class="t-meta">pts net</span>' + (T.done ? '<span class="t-sfig">' + ord(T.rank) + '</span>' : '') + '</span>'
-    + '<span class="t-meta">' + n(T.n) + ' move' + (T.n === 1 ? '' : 's') + ' · ' + n(minus(T.started)) + ' scored in your XI</span>'
+    + '<span class="t-meta">' + n(T.n) + ' move' + (T.n === 1 ? '' : 's') + ' · ' + n(minus(T.started)) + ' of those points came in your XI</span>'
     + '<p class="t-meta tm-sdef">' + NET_DEF + '</p></div>';
   return K.section('Your transfers', { aside: span(MV.gws) }) + '<div class="card tm-mvs">' + head + shown.map(moveRow).join('')
     + (list.length > MOVE_N ? '<button type="button" class="tm-more2 t-lab" data-tm-more="moves">' + (SEASON.moves ? 'Fewer' : 'All ' + list.length) + '</button>' : '') + '</div>';

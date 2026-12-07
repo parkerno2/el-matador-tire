@@ -13,19 +13,21 @@ body[data-page="matchday"] .demo-tag span{display:none}
 
 /* ---------- shared: lists of matchup rows, quiet lines ---------- */
 .md-rows{padding:0 var(--gutter)}
+/* design D: a 16 px page gutter, so a card's edge, a section's eyebrow and the app bar's title share one line */
+.md{--gutter:16px}
 .md-none{padding:14px 16px}
 
 /* ---------- Home ---------- */
 .md-pick{display:flex;align-items:center;gap:10px;width:calc(100% - 2 * var(--gutter));margin:0 var(--gutter) 8px;padding:10px 14px;min-height:44px;border-radius:12px;background:var(--raised);font:400 13px/1.35 var(--f-ui);color:var(--tx2);text-align:left}
 .md-pick b{font-weight:400;color:var(--tx)}
 .md-pick svg:last-child{margin-left:auto;color:var(--tx2)}
-.md-you{position:relative;padding-top:2px}
+.md-you{position:relative;padding-top:8px}
 /* live: where you would finish if every score held, a small link in your card's foot, only when it is not where you are */
-.md-you.ft .k-mh{padding-bottom:34px}
+/* (design D: the link sits under the card, so the card needs no room kept for it) */
 /* one meta line on one baseline ("If it ended now 7th, up 1"), the place a number in the sentence's own font at 600;
    only the chevron is centred */
-.md-ien{position:absolute;right:calc(var(--gutter) + 14px);bottom:10px;z-index:1;display:inline-flex;align-items:baseline;white-space:pre;line-height:18px}
-.md-ien::after{content:'';position:absolute;inset:-12px -12px -10px}
+.md-ien{position:relative;display:flex;justify-content:flex-end;align-items:baseline;margin:8px calc(var(--gutter) + 4px) 0;white-space:pre;line-height:18px}
+.md-ien::after{content:'';position:absolute;inset:-12px -4px -10px}
 .md-ien b{color:var(--tx)}
 .md-ien svg{align-self:center;margin-left:3px;color:var(--tx2)}
 /* the Gameweek Show, one row under the matchups (Parker, 5 Dec 2026: "move Malcolm Tyre out of the way") */
@@ -48,7 +50,7 @@ body[data-page="matchday"] .demo-tag span{display:none}
 .md-hl{display:flex;align-items:baseline;gap:8px;min-height:44px;padding:6px 16px;border-top:1px solid var(--hair);color:var(--tx);cursor:pointer}
 .md-hl:first-child{border-top:0}
 .md-hl > .md-hl-i,.md-hl > .sk-av,.md-hl > img,.md-hl > span:first-child:not(.sub){align-self:center}
-.md-hl > b{flex:none;font:700 15px/1.25 var(--f-ui);white-space:nowrap}
+.md-hl > b{flex:none;font:600 15px/1.25 var(--f-ui);white-space:nowrap}
 .md-hl > .sub{flex:1;min-width:0;font:400 13px/1.35 var(--f-ui);color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .md-hl-i{flex:none;display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--raised);color:var(--tx2)}
 

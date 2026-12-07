@@ -49,7 +49,7 @@ check('C4 the old addresses: #/team/players is Season\'s alias; League > Players
   check('C5 the router: #/team/players and #/league/players land on My team > Season, #/team/transfers on Squad with claims, #/team/season stays', p('#/team/players') === 'team/season' && p('#/league/players') === 'team/season moved' && p('#/team/transfers') === 'team/squad/claims moved' && p('#/team/season') === 'team/season' && p('#/league/stats') === 'stats/ moved', [p('#/team/players'), p('#/league/players'), p('#/team/transfers'), p('#/team/season')].join(', '));
 }
 check('C6 #/team/squad/claims scrolls the Transfer scout into view once the page has settled (its section carries the id)', /if \(sub === 'squad' && args && args\[0\] === 'claims'\) setTimeout\(/.test(TEAMJS) && /K\.section\('Transfer scout', all \? \{ id: 'tm-claims', aside: [^)]+\} : \{ id: 'tm-claims' \}\)/.test(WORTH));
-check('C7 the claim window moved to Overview\'s To do: it shows with or without Jive\'s jobs', /export function claimCard\(\)/.test(OVER) && /if \(!items\.length\) return K\.section\('To do'\) \+ claim;/.test(OVER) && /return K\.section\('To do'\) \+ claim\n/.test(OVER));
+check('C7 the claim window moved to Overview\'s To do: it shows with or without Jive\'s jobs; its top target opens his case on the scout', /export function claimCard\(team\)/.test(OVER) && /if \(\(b = t\.closest\('\[data-scout\]'\)\)\) \{ scoutOpen\.add\(b\.getAttribute\('data-scout'\)\); return; \}/.test(TEAMJS) && /if \(!items\.length\) return K\.section\('To do'\) \+ claim;/.test(OVER) && /return K\.section\('To do'\) \+ claim\n/.test(OVER));
 const bareC = CLAIMS.replace(/\/\*[\s\S]*?\*\//g, '');
 check('C8 claims.js imports form.js and insights.js only, and touches no DOM or storage', (CLAIMS.match(/^import .*$/gm) || []).join('|') === "import { playerForm, playerRole, posRank, ROLE } from './form.js';|import { positions, POS } from './insights.js';" && !/document\.|window\.|localStorage|innerHTML/.test(bareC));
 check('C9 claims.js documents its contract, its five rules and its score', ['claims(team) -> { list: [C], gap: G | null, pool }', 'THE RULES', '1. A free agent', '2. Available', '3. Secure minutes', '4. Trending up', '5. Worth the claim', 'score = ppg + (ppg - seasonPpg) / 2 + 2 x (xgi - seasonXgi) + (3 - fdr)'].every(s => CLAIMS.includes(s)));
@@ -60,8 +60,11 @@ check('C13 Season and Worth a claim write the five text roles', ['t-sec', 't-lab
 const W8 = CSS.slice(CSS.indexOf('/* ===== wave 8'));
 const w8bare = W8.replace(/\/\*[\s\S]*?\*\//g, '');
 const small = []; w8bare.replace(/font(?:-size)?:[^;}]*?(\d+(?:\.\d+)?)px/g, (m, v) => { if (+v < 11) small.push(m); });
-check('C14 the wave 8 styles: tokens only (no hex, no rgb), no purple, nothing under 11 px; a bar is you in --bar-you with the average as a --bar-them marker, a loss of points --loss', W8.length > 500 && !/#[0-9a-fA-F]{3,8}\b|rgba?\(/.test(w8bare) && !/--p[0-9]{3}|--acc\b/.test(w8bare) && !small.length && /\.tm-pvb i\{[^}]*background:var\(--bar-you\)/.test(W8) && /\.tm-pvb u\{[^}]*background:var\(--bar-them\)/.test(W8) && /\.tm-pvb\.neg i\{background:var\(--loss\)\}/.test(W8), small.join());
-check('C15 one line, one baseline: a result row\'s first text sets its 54 px height, a manager row\'s name its 52 px; crests, circles and faces centre', /\.tm-rwg\{[^}]*line-height:54px\}/.test(W8) && /\.tm-vsn\{line-height:52px\}/.test(W8) && /\.tm-rw > \.cr,\.tm-rw > \.k-rd,\.tm-vs > \.cr\{align-self:center/.test(W8));
+/* design D (7 Dec 2026): the average is a notch above the bar, never a line across its end */
+check('C14 the wave 8 styles: tokens only (no hex, no rgb), no purple, nothing under 11 px; a bar is you in --bar-you in a recessed track with the average as a notch above it, a loss of points --loss', W8.length > 500 && !/#[0-9a-fA-F]{3,8}\b|rgba?\(/.test(w8bare) && !/--p[0-9]{3}|--acc\b/.test(w8bare) && !small.length && /\.tm-pvb i\{[^}]*background:var\(--bar-you\)/.test(W8) && /\.tm-pvb\{[^}]*box-shadow:var\(--e-in\)/.test(W8) && /\.tm-pvb u\{[^}]*top:-7px;height:5px;[^}]*background:var\(--tx2\)/.test(W8) && /\.tm-pvb\.neg i\{background:var\(--loss\)\}/.test(W8), small.join());
+/* design D (7 Dec 2026): a result row is two lines (the result, then your top scorer), a grid on the first line's
+   baseline; its chip sits on that baseline lifted to the figures' ink centre (Parker's change 7, measured by ink) */
+check('C15 one line, one baseline: a result row is a grid on its first line\'s baseline, the crest centred and the chip on the score\'s baseline lifted onto the figures\' ink, your top scorer the second line; a manager row\'s name sets its 48 px', /\.tm-rw\{display:grid;grid-template-columns:44px 22px 24px minmax\(0,1fr\) auto 20px;[^}]*align-items:baseline/.test(W8) && /\.tm-rw > \.cr\{grid-column:3;grid-row:1;align-self:center/.test(W8) && /\.tm-rw > \.k-rd\{grid-column:6;grid-row:1;align-self:baseline;position:relative;top:var\(--rd-drop,-6px\)\}/.test(W8) && /\.tm-rw > \.tm-rwt\{grid-column:4 \/ -1;grid-row:2;/.test(W8) && /\.tm-vsn\{line-height:48px\}/.test(W8) && /\.tm-vs > \.cr\{align-self:center/.test(W8));
 check('C16 no em or en dash and no emoji in the new and changed modules, their stylesheet or this test', ![CLAIMS, SEASON, WORTH, TEAMJS, OVER, W8, fs.readFileSync(__filename, 'utf8')].some(s => DASH.test(s) || EMOJI.test(s)));
 check('C17 the contrast audit and the gallery walk Season in place of Players', ['fplgg/tools/contrast/audit.js', 'fplgg/tools/gallery/gallery.js'].every(f => fs.readFileSync(path.join(ROOT, f), 'utf8').includes("for (const s of ['squad', 'season', 'fixtures'])")));
 
@@ -107,11 +110,17 @@ console.log('--- U the rules on a stub league, every figure by hand');
    (doubtful, no percentage), Ban (suspended), Gone (unavailable), Flat (6 every week: not above his season), Sub
    (one start in the last three, 30-minute cameos), Two (no minutes in GW3 and 4: two games of the last four), Low
    (1 1 3 3 3 3: 3 a game, under 4).
-   The pool is nine: Ace 10, Cee 7, Hal 6.83, Dot 6.67, Fox 6.5, Bee 6.33, Dee 6.17, Eve 5.67, Gus 3.33. The five: Ace,
-   Cee, Hal, Dot, Fox.
+   The pool is nine: Ace 10, Cee 7, Hal 6.83, Dot 6.67, Fox 6.5, Bee 6.33, Dee 6.17, Eve 5.67, Gus 3.33.
+   The pairs, one to one (7 Dec: each free agent and each player of yours once): down the free agents by score, each
+   takes his best remaining target in rule 7's order (the fewer points first, then the code). T1's midfielders Wk1,
+   Wk3 and Wk4 (4 over four each) and Wk2 (8): Ace takes Wk1, Cee Wk3, Hal Wk4, Dot Wk2, and Fox, Bee and Dee have
+   nobody left; Eve takes Wd1 (the only defender); Gus Wf1. Six pairs, the five best none a forward, so Gus>Wf1 takes
+   the last place: Ace>Wk1, Cee>Wk3, Hal>Wk4, Dot>Wk2, Gus>Wf1. T2's Vm goes to Ace, Vm2 (Draft rank 20, first among
+   the ranked midfielders) to Cee: who he is holds him against Ace (Draft rank 200, more than twice his) and the five
+   without a rank, not against Cee (30), and his 2.0 a game is under Cee's 4.0; Vd to Eve (Vf's 40 nobody beats):
+   Ace, Cee, Eve.
    GW Log (each week the same): T1 GK 2, DEF 10, MID 12, FWD 2; T2 GK 2, DEF 8, MID 10, FWD 10. The league average a
-   week: GK 2, DEF 9, MID 11, FWD 6. T1 is 4 a week (24) under at forward: its gap; T2 1 a week (6) under in defence.
-   No forward in T1's five: Gus, the best forward, takes Fox's place; no defender in T2's: Eve takes it. */
+   week: GK 2, DEF 9, MID 11, FWD 6. T1 is 4 a week (24) under at forward: its gap; T2 1 a week (6) under in defence. */
 function stubWorld() {
   const TEAMS = { T1: {}, T2: {} };
   const cf = [], fx = [], gl = [], gws = {}, plr = [], ro = [];
@@ -126,7 +135,7 @@ function stubWorld() {
     }
   }
   const add = (code, name, pos, club, pts, o = {}) => {
-    plr.push({ Code: code, Player: name, Pos: pos, Club: club, Owner: o.owner || 'FREE', Status: o.status || 'a', News: o.news || '', 'Season pts': String(pts.reduce((s, v) => s + v, 0)) });
+    plr.push({ Code: code, Player: name, Pos: pos, Club: club, Owner: o.owner || 'FREE', Status: o.status || 'a', News: o.news || '', 'Draft rank': o.rank ? String(o.rank) : '', 'Season pts': String(pts.reduce((s, v) => s + v, 0)) });
     if (o.owner) ro.push({ Team: o.owner, Player: name, Code: code, Pos: pos, Club: club, Status: 'a' });
     pts.forEach((p, i) => {
       const g = i + 1, mins = o.mins ? o.mins[i] : 90; if (mins === 0) return;
@@ -134,8 +143,8 @@ function stubWorld() {
     });
   };
   const all = v => [v, v, v, v, v, v];
-  add('1', 'Ace', 'MID', 'AAA', [2, 2, 8, 8, 8, 8], { xg: all(0.3), xa: all(0.1) });
-  add('2', 'Cee', 'MID', 'CCC', [0, 0, 6, 6, 6, 6]);
+  add('1', 'Ace', 'MID', 'AAA', [2, 2, 8, 8, 8, 8], { xg: all(0.3), xa: all(0.1), rank: 200 });
+  add('2', 'Cee', 'MID', 'CCC', [0, 0, 6, 6, 6, 6], { rank: 30 });
   add('3', 'Hal', 'MID', 'CCC', [3, 3, 6, 6, 6, 6], { xg: [0, 0, 0.5, 0.5, 0.5, 0.5] });
   add('4', 'Dot', 'MID', 'DDD', [2, 2, 6, 6, 6, 6], { status: 'd', news: 'Knock - 75% chance of playing' });
   add('5', 'Fox', 'MID', 'AAA', [2, 2, 5, 5, 5, 5]);
@@ -159,6 +168,10 @@ function stubWorld() {
   add('40', 'Wk1', 'MID', 'CCC', all(1), { owner: 'T1' }); add('41', 'Wk2', 'MID', 'CCC', all(2), { owner: 'T1' });
   add('42', 'Wd1', 'DEF', 'CCC', all(1), { owner: 'T1' }); add('43', 'Wf1', 'FWD', 'CCC', all(1), { owner: 'T1' });
   add('44', 'Vm', 'MID', 'DDD', all(3), { owner: 'T2' }); add('45', 'Vd', 'DEF', 'DDD', all(2), { owner: 'T2' }); add('46', 'Vf', 'FWD', 'DDD', all(10), { owner: 'T2' });
+  /* the pairs one to one (7 Dec): two more midfielders for T1 (six pairs, so the gap's forward takes the fifth
+     place) and for T2 a midfielder whom the best free agent cannot take */
+  add('47', 'Wk3', 'MID', 'CCC', all(1), { owner: 'T1' }); add('48', 'Wk4', 'MID', 'CCC', all(1), { owner: 'T1' });
+  add('49', 'Vm2', 'MID', 'DDD', all(2), { owner: 'T2', rank: 20 });
   const FDR = { AAA: [2, 2, 2], BBB: [4, 4, 5], CCC: [3, 3, 3], DDD: [3, 3, 3] };
   const ctx = { console, Math, JSON, Object, Array, String, Number, RegExp, Set, Map, Error, isNaN, parseFloat, Infinity,
     num: v => { const n = parseFloat(v); return isNaN(n) ? 0 : n; }, fin: v => String(v).toUpperCase() === 'TRUE', clubName: c => c,
@@ -173,12 +186,12 @@ function stubWorld() {
   const pool = ['Ace', 'Cee', 'Hal', 'Dot', 'Fox', 'Bee', 'Dee', 'Eve', 'Gus'];
   check('U1 the pool is the nine who pass every rule (the ten that fail are kept out: owned, injured, doubtful 50% or without a percentage, suspended, unavailable, flat, not starting, two games of four, three a game); for T2 eight, Gus beating none of its forwards (rule 6)', r1.pool === 9 && r2.pool === 8, r1.pool + ' ' + r2.pool);
   check('U2 only free agents: Own (in T1\'s Rosters) is never listed, for either team', !/Own/.test(names(r1.list) + names(r2.list)));
-  check('U3 only the available: no injured, suspended or unavailable player, no doubt under 75% or without a percentage; a 75% doubt is listed with its chance', !/Hurt|Half|Vague|Ban|Gone/.test(names(r1.list) + names(r2.list)) && r1.list.some(c => c.name === 'Dot' && c.status === 'd' && c.chance === 75));
+  check('U3 only the available: no injured, suspended or unavailable player, no doubt under 75% or without a percentage; a 75% doubt passes with its chance (in the pool, the fourth best)', !/Hurt|Half|Vague|Ban|Gone/.test(names(r1.list) + names(r2.list)) && C.pool().some(c => c.name === 'Dot' && c.status === 'd' && c.chance === 75) && C.pool()[3].name === 'Dot');
   check('U4 only the trending and the starting: not Flat (no rise), Sub (one start in three), Two (two games of four), Low (3 a game)', !/Flat|Sub|Two|Low/.test(names(r1.list) + names(r2.list)));
-  check('U5 at most five, the highest score first: T1 Ace, Cee, Hal, Dot, then Gus for its forward gap', r1.list.length === 5 && names(r1.list) === 'Ace,Cee,Hal,Dot,Gus', names(r1.list));
-  check('U6 the gap: T1 is 24 under the league at forward, T2 6 under in defence; the gap\'s best free agent takes the last place when none of the five plays there (Gus for T1, Eve for T2, both for Fox)', r1.gap && r1.gap.pos === 'FWD' && r1.gap.d === -24 && r2.gap && r2.gap.pos === 'DEF' && r2.gap.d === -6 && names(r2.list) === 'Ace,Cee,Hal,Dot,Eve', JSON.stringify([r1.gap, r2.gap, names(r2.list)]));
+  check('U5 at most five pairs, the free agent\'s score highest first: T1 Ace, Cee, Hal, Dot, then Gus for its forward gap (six pairs, none of the five best a forward; Fox, Bee and Dee have nobody left)', r1.list.length === 5 && names(r1.list) === 'Ace,Cee,Hal,Dot,Gus', names(r1.list));
+  check('U6 the gap: T1 is 24 under the league at forward, T2 6 under in defence; T2\'s pairs Ace, Cee and Eve', r1.gap && r1.gap.pos === 'FWD' && r1.gap.d === -24 && r2.gap && r2.gap.pos === 'DEF' && r2.gap.d === -6 && names(r2.list) === 'Ace,Cee,Eve', JSON.stringify([r1.gap, r2.gap, names(r2.list)]));
   check('U7 the tag: "fills your gap" on the gap\'s position only (Gus for T1, Eve for T2)', r1.list.filter(c => c.gap).map(c => c.name).join() === 'Gus' && r2.list.filter(c => c.gap).map(c => c.name).join() === 'Eve');
-  const ace = r1.list[0], hal = r1.list.find(c => c.name === 'Hal'), gus = r1.list.find(c => c.name === 'Gus');
+  const ace = r1.list[0], hal = C.pool().find(c => c.name === 'Hal'), gus = r1.list.find(c => c.name === 'Gus');
   check('U8 Ace by hand: 8 a game over 4, 6 for the season, xGI 0.4 both, 3 starts of 3, next 3 at 2, score 10', ace.ppg === 8 && ace.n === 4 && ace.seasonPpg === 6 && ace.seasonN === 6 && near(ace.xgi, 0.4) && near(ace.seasonXgi, 0.4) && ace.starts === 3 && ace.matches === 3 && ace.next.map(x => x.fdr).join() === '2,2,2' && ace.next.map(x => x.gw).join() === '7,8,9' && ace.fdr === 2 && ace.score === 10, JSON.stringify(ace));
   check('U9 Hal by hand: the chances count, 2 x (0.5 - 0.333): score 6.83', near(hal.xgi, 0.5) && near(hal.seasonXgi, 0.33) && hal.score === 6.83, JSON.stringify(hal));
   check('U10 Gus by hand: a hard run takes off 1.33: score 3.33, next 3 hard', gus.score === 3.33 && near(gus.fdr, 4.33) && /next 3 hard$/.test(gus.why), JSON.stringify(gus));
@@ -186,9 +199,11 @@ function stubWorld() {
   const SW = C.startsWords, sw = (a, b, c, d) => SW({ starts: a, matches: b, startsBefore: c, matchesBefore: d });
   check('U14 the starts words: all of them, the last three with the rest beside them, a miss, no earlier weeks', sw(3, 3, 10, 10) === 'started all 13' && sw(3, 3, 2, 10) === 'started the last 3 (2 of 10 before)' && sw(2, 3, 9, 10) === 'started 2 of the last 3 (9 of 10 before)' && sw(3, 3, 0, 0) === 'started the last 3' && sw(4, 4, 1, 9) === 'started the last 4 (1 of 9 before)', [sw(3, 3, 10, 10), sw(3, 3, 2, 10), sw(2, 3, 9, 10), sw(3, 3, 0, 0)].join(' | '));
   const outs = r => r.list.map(c => c.name + '>' + c.out.name).join();
-  check('U15 the replacements: the weakest of yours he beat at his position, the next weakest when a higher one took it, else the weakest again (T1 Ace>Wk1, Cee>Wk2, Hal>Wk1, Dot>Wk1, Gus>Wf1; T2 the midfielders all Vm, Eve>Vd)', outs(r1) === 'Ace>Wk1,Cee>Wk2,Hal>Wk1,Dot>Wk1,Gus>Wf1' && outs(r2) === 'Ace>Vm,Cee>Vm,Hal>Vm,Dot>Vm,Eve>Vd' && r1.list[0].pts4 === 32 && r1.list[0].out.pts4 === 4 && r1.list[0].out.m4 === 4, outs(r1) + ' | ' + outs(r2));
-  const order = r2.list.map(c => c.score);
-  check('U12 the order is the score\'s, highest first (T2: 10, 7, 6.83, 6.67, 5.67)', order.join() === '10,7,6.83,6.67,5.67', order.join());
+  check('U15 the pairs one to one: each free agent his best remaining target, each of yours once (T1 Ace>Wk1, Cee>Wk3 (Wk1 taken), Hal>Wk4, Dot>Wk2, Gus>Wf1; T2 Ace>Vm, Cee>Vm2, Eve>Vd)', outs(r1) === 'Ace>Wk1,Cee>Wk3,Hal>Wk4,Dot>Wk2,Gus>Wf1' && outs(r2) === 'Ace>Vm,Cee>Vm2,Eve>Vd' && r1.list[0].pts4 === 32 && r1.list[0].out.pts4 === 4 && r1.list[0].out.m4 === 4, outs(r1) + ' | ' + outs(r2));
+  const vm2 = r2.list.find(c => c.out.name === 'Vm2');
+  check('U16 a target the best free agent cannot take: Vm2 (Draft rank 20, first at his position) is held by who he is against Ace (rank 200) and the five without a rank, so Ace takes Vm and Cee (rank 30, score 7) Vm2', vm2 && vm2.name === 'Cee' && vm2.out.why === 'season' && vm2.out.posRank === 1 && vm2.rank === 30 && r2.list[0].rank === 200, JSON.stringify(vm2 && vm2.out));
+  const order = r1.list.map(c => c.score);
+  check('U12 the order is the score\'s, highest first, the gap\'s pair last (T1: 10, 7, 6.83, 6.67, 3.33)', order.join() === '10,7,6.83,6.67,3.33', order.join());
   check('U13 a team outside the league has no gap and no tag', C.claims('Nobody').gap === null && C.claims('Nobody').list.every(c => !c.gap));
 }
 
@@ -205,7 +220,7 @@ const fileOf = name => String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').re
 const STUB = {
   'feed/index.js': { jiveTodo: () => [], jiveCall: () => null, buildPosts: () => [], shows: () => [], showPending: () => null, mmss: () => '', warm: () => { } },
   'feed/render.js': { mediaHTML: () => '' }, 'feed/articles.js': { allArticles: () => [], isCommishTeam: () => false }, 'feed/voices.js': { pic: () => '', avatar: () => '', VOICES: {} },
-  'feed/showsync.js': { showSlot: () => null, showNoteHTML: () => '' }, 'feed/gwarticles.js': { newest: () => null, linesHTML: () => '', gwArticles: () => '' },
+  'feed/showsync.js': { showSlot: () => null, showNoteHTML: () => '' }, 'feed/gwarticles.js': { newest: () => null, newestPreview: () => null, linesHTML: () => '', gwArticles: () => '' },
   'data/tabs.js': { DEMO: false, PREVIEW: false, SEEN: {} }, 'usage.js': { usageHTML: () => '', usageWanted: () => false },
 };
 async function boot(state, me) {
@@ -301,8 +316,6 @@ function claimsByHand(A, team) {
   pool.sort((a, b) => b.score - a.score || b.ppg - a.ppg || b.season - a.season || (a.code < b.code ? -1 : 1));
   return pool;
 }
-/* the replacements by hand: down the list, the weakest beaten one not yet taken, else the weakest */
-function outsByHand(list) { const used = new Set(); return list.map(c => { const o = c.beat.find(m => !used.has(m.code)) || c.beat[0]; used.add(o.code); return o.code; }); }
 
 (async () => {
   console.log('--- E the engine on the demo: the list by a second method');
@@ -315,18 +328,22 @@ function outsByHand(list) { const used = new Set(); return list.map(c => { const
     const R = C0.claims(t), hand = claimsByHand(A0, t);
     /* the gap by hand: the most negative of yours minus the average, by insights.positions() */
     let gp = null; ['GKP', 'DEF', 'MID', 'FWD'].forEach(k => { const d = P0.teams[t].v[k] - P0.avg[k]; if (d < 0 && (!gp || d < gp.d)) gp = { pos: k, d }; });
-    let want = hand.slice(0, 5);
-    if (gp && want.length === 5 && !want.some(c => c.pos === gp.pos)) { const f = hand.find(c => c.pos === gp.pos); if (f) want = want.slice(0, 4).concat(f); }
+    /* one to one: down the free agents by score, each takes the first of his (rule 7's order) nobody above has taken */
+    const taken = new Set(), pairs = [];
+    hand.forEach(c => { const o = c.beat.find(m => !taken.has(m.code)); if (o) { taken.add(o.code); pairs.push(Object.assign({}, c, { o })); } });
+    let want = pairs.slice(0, 5);
+    if (gp && want.length === 5 && !want.some(c => c.pos === gp.pos)) { const f = pairs.find(c => c.pos === gp.pos); if (f) want = want.slice(0, 4).concat(f); }
     const got = R.list.map(c => c.code + ' ' + c.score).join(), exp = want.map(c => c.code + ' ' + c.score).join();
     if (got !== exp) bad.push(t + ': ' + got + ' v ' + exp);
     if (R.pool !== hand.length) bad.push(t + ' pool ' + R.pool + ' v ' + hand.length);
     if ((R.gap ? R.gap.pos : null) !== (gp ? gp.pos : null)) bad.push(t + ' gap ' + JSON.stringify(R.gap) + ' v ' + JSON.stringify(gp));
     if (R.list.some(c => c.gap !== (!!gp && c.pos === gp.pos))) bad.push(t + ' tags');
-    const outs = outsByHand(want); if (R.list.map(c => c.out && c.out.code).join() !== outs.join()) bad.push(t + ' outs ' + R.list.map(c => c.out && c.out.code).join() + ' v ' + outs.join());
+    const outs = want.map(c => c.o.code); if (R.list.map(c => c.out && c.out.code).join() !== outs.join()) bad.push(t + ' outs ' + R.list.map(c => c.out && c.out.code).join() + ' v ' + outs.join());
     if (R.list.some(c => !(c.out.pos === c.pos && c.out.pts4 < c.pts4))) bad.push(t + ' an out not beaten at his position');
+    if (new Set(R.list.map(c => c.out.code)).size !== R.list.length || new Set(R.list.map(c => c.code)).size !== R.list.length) bad.push(t + ' a player named twice');
     sizes.push(R.list.length); tagged += R.list.filter(c => c.gap).length;
   });
-  check('E1 every manager\'s list is the second method\'s: the same players, scores and order, the same pool (upgrades only), the same gap, tags and replacements (each at his position, outscored over the last four) (' + sizes.join(' ') + ' listed, ' + tagged + ' tagged)', bad.length === 0, bad.slice(0, 3).join(' | '));
+  check('E1 every manager\'s list is the second method\'s: the pairs one to one (each free agent his best remaining target), the same scores and order, the same pool (upgrades only), the same gap, tags and players of yours (each at his position, outscored over the last four), no free agent and none of yours twice (' + sizes.join(' ') + ' listed, ' + tagged + ' tagged)', bad.length === 0, bad.slice(0, 3).join(' | '));
   const anyList = C0.claims(teams[0]).list;
   check('E2 at most five, and the demo has some: every one free (no Rosters row of a league team), available (a, or d at 75% or more), with a reason line', sizes.every(n => n <= 5) && sizes.some(n => n > 0) && teams.every(t => C0.claims(t).list.every(c => {
     const p = A0.D.plr.find(x => String(x.Code) === c.code), ro = A0.D.ro.find(r => String(r.Code) === c.code && A0.g('TEAMS')[r.Team]);
@@ -358,9 +375,11 @@ function outsByHand(list) { const used = new Set(); return list.map(c => { const
       /* Luck: insights' figure, and the one League > Table draws on his row */
       const lk = (cell('Luck') || [])[0], lgRow = new RegExp('data-open="manager:' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&') + '"[^>]*>[\\s\\S]*?<span class="t-sfig lk[^"]*">([^<]*)</span></div>').exec(apHtml);
       if (lk !== signed1(X.luck.sched) || !lgRow || lgRow[1] !== lk) err('luck ' + lk + ' v ' + (lgRow && lgRow[1]) + ' v ' + signed1(X.luck.sched));
-      if (!/Luck is table points minus all-play points: what the fixture list has given or taken\./.test(h)) err('luck line');
+      /* no row of its own for Luck's definition since 7 Dec 2026 (Parker: "Don't waste an entire bottom card on luck") */
+      if (/Luck is table points minus all-play points/.test(h) || /tm-sdef[^>]*>Luck/.test(h)) err('luck line');
       /* results: newest first, both scores, the result's circle, where a row goes */
-      const rows = [...h.matchAll(/<(a|button) class="tm-rw" ([^>]*) aria-label="[^"]*"><span class="t-sfig tm-rwg">GW(\d+)<\/span>[\s\S]*?<b class="t-fig">(\d+)<\/b><b class="t-fig tm-rwd">-<\/b><b class="t-fig">(\d+)<\/b><\/span><i class="k-rd ([wdl])"/g)];
+      /* design D (7 Dec 2026): the opponent's colour tab, and the losing score regular weight (.lost) */
+      const rows = [...h.matchAll(/<(a|button) class="tm-rw" ([^>]*?)(?: style="--mc:#[0-9A-Fa-f]{6}")? aria-label="[^"]*"><span class="t-sfig tm-rwg">GW(\d+)<\/span>[\s\S]*?<b class="t-fig(?: lost)?">(\d+)<\/b><b class="t-fig tm-rwd">-<\/b><b class="t-fig(?: lost)?">(\d+)<\/b><\/span><i class="k-rd ([wdl])"/g)];
       const want = R.weeks.slice().reverse();
       if (rows.length !== want.length || rows.some((m, i) => +m[3] !== want[i].gw || +m[4] !== want[i].me || +m[5] !== want[i].op || m[6] !== want[i].res.toLowerCase())) err('results ' + rows.length + ' v ' + want.length);
       rows.forEach((m, i) => {
@@ -398,6 +417,26 @@ function outsByHand(list) { const used = new Set(); return list.map(c => { const
       }
       /* Worth a claim on Squad, after the squad */
       const sq = page.render('squad', []), wl = C.claims(t).list;
+      /* squad health names who is doubtful and who is out, each opening his sheet; every row labels its rating, its last
+         five and, when they differ, the points he scored for you (the first-impression pass, 7 Dec 2026) */
+      {
+        const D0 = A.g('D'), mineSq = D0.ro.filter(r => r.Team === t), fo = A.g('flaggedOut');
+        const outs = mineSq.filter(p => fo(p)), dbt = mineSq.filter(p => p.Status === 'd' && !fo(p));
+        const av = (sq.match(/<div class="tm-avail">[\s\S]*?<\/div>/) || [''])[0];
+        const named = [...av.matchAll(/<a href="#" data-open="player:([^"]+)">([^<]+)<\/a>/g)].map(m => m[1]);
+        const want = dbt.concat(outs).map(p => String(p.Code));
+        const ok = named.join() === want.join() && (!dbt.length || av.includes(dbt.length + '</b> doubtful:\u00a0<a ')) && (!outs.length || av.includes(outs.length + '</b> out:\u00a0<a '))
+          && outs.every(p => !'isun'.includes(p.Status) || av.includes('>' + p.Player.replace(/&/g, '&amp;').replace(/'/g, '&#39;') + ', ' + { i: 'injured', s: 'suspended', u: 'unavailable', n: 'unavailable' }[p.Status] + '<'));
+        if (!ok) badW.push(t + ': squad health names ' + named.join() + ' v ' + want.join() + ' ' + text(av));
+        const rowsN = (sq.match(/class="row tap tm-sr"/g) || []).length;
+        if ((sq.match(/<span class="k">Rating/g) || []).length !== rowsN || (sq.match(/<span class="t-meta tm-sck">Last 5<\/span>/g) || []).length !== rowsN || /<span class="k">OVR/.test(sq) || !/>Rating<\/button>/.test(sq)) badW.push(t + ': row labels');
+        const fyN = [...sq.matchAll(/<span class="t-meta tm-scy"><span class="n">(-?\d+)<\/span> for you<\/span>/g)].length;
+        const P0 = {}; (I.players().teams[t] || []).forEach(x => { P0[x.code] = x.pts; });
+        const fin0 = I.finishedGws(), done0 = c => fin0.reduce((s0, g0) => s0 + (+((((D0.gwsByGw || {})[g0] || {})[String(c)] || {}).Pts) || 0), 0);
+        const fyWant = mineSq.filter(p => (P0[String(p.Code)] || 0) !== done0(p.Code)).length;
+        if (fyN !== fyWant) badW.push(t + ': for you ' + fyN + ' v ' + fyWant);
+        if (/OVR|a game<\/span><\/span><span class="tm-hd/.test((sq.match(/<div class="card tm-health">[\s\S]*?<\/div><\/div><\/div>/) || [''])[0])) badW.push(t + ': trend label');
+      }
       /* each row: the name opens the player, the summary names the replacement and both totals, Read more holds the case */
       const cl = [...sq.matchAll(/<div class="tm-cl"><div class="tm-clh" data-open="player:([^"]+)"[^>]*>[\s\S]*?<span class="tm-cl1">([\s\S]*?)<\/span><span class="t-meta tm-clw">([\s\S]*?)<\/span><\/div><button type="button" class="tm-clm t-meta" data-sc-more="([^"]+)" aria-expanded="false" aria-controls="tm-cx-[^"]+"><span>Read more<\/span>[\s\S]*?<\/button><div class="tm-cx" id="tm-cx-[^"]+" hidden>([\s\S]*?)<\/div><\/div>(?=<div class="tm-cl">|<\/div>)/g)];
       /* the summary says why he is the one (rule 7, 7 Dec 2026): out long term in FPL's words, out of the side in his
@@ -405,11 +444,15 @@ function outsByHand(list) { const used = new Set(); return list.map(c => { const
       const one = v => (Math.round(v * 10) / 10).toFixed(1);
       const sum = c => 'In for ' + c.out.name + ', ' + (c.out.why === 'out' ? c.out.long.words : c.out.why === 'fringe' ? c.out.roleWhy.charAt(0).toLowerCase() + c.out.roleWhy.slice(1)
         : c.pts4 + (c.pts4 === 1 ? ' pt' : ' pts') + ' to ' + c.out.pts4 + ' in the last 4 gameweeks, ' + (Math.round(c.out.ppg * 10) < Math.round(c.seasonPpg * 10) ? one(c.seasonPpg) + ' a game to ' + one(c.out.ppg) : c.mins + ' minutes to ' + c.out.mins) + ' this season');
-      if (sq.indexOf('Transfer scout') < sq.indexOf('>Squad<') || cl.length !== wl.length || cl.length > 5 || cl.some((m, i) => m[1] !== wl[i].code || m[4] !== wl[i].code || (/FILLS YOUR GAP/.test(m[2]) || (wl.length > 1 && wl.every(c => c.gap) && /<span class="k-sec-s t-meta">Your gap: (goal|defence|midfield|attack)<\/span>/.test(sq))) !== wl[i].gap || m[3].replace(/<[^>]+>/g, '') !== sum(wl[i]) || !/Form[\s\S]*Starts[\s\S]*xG \+ xA[\s\S]*Next \d[\s\S]*Standing[\s\S]*Claim in FPL Draft/.test(m[5]) || m[5].replace(/<[^>]+>/g, ' ').indexOf(wl[i].out.name) < 0)) badW.push(t + ': ' + cl.length + ' v ' + wl.length);
+      if (sq.indexOf('Transfer scout') < sq.indexOf('>Squad<') || cl.length !== wl.length || cl.length > 5 || cl.some((m, i) => m[1] !== wl[i].code || m[4] !== wl[i].code + '-' + wl[i].out.code || (/FILLS YOUR GAP/.test(m[2]) || (wl.length > 1 && wl.every(c => c.gap) && /<span class="k-sec-s t-meta">Your gap: (goal|defence|midfield|attack)<\/span>/.test(sq))) !== wl[i].gap || m[3].replace(/<[^>]+>/g, '').replace(/&#39;/g, "'").replace(/&amp;/g, '&') !== sum(wl[i]) || !/Form[\s\S]*Starts[\s\S]*xG \+ xA[\s\S]*Next \d[\s\S]*Standing[\s\S]*Claim in FPL Draft/.test(m[5]) || m[5].replace(/<[^>]+>/g, ' ').replace(/&#39;/g, "'").replace(/&amp;/g, '&').indexOf(wl[i].out.name) < 0)) badW.push(t + ': ' + cl.length + ' v ' + wl.length);
       if (/\bNaN\b|\bundefined\b|\bnull\b/.test(text(sq)) || DASH.test(text(sq))) holes.push('squad ' + t);
       /* Overview: the claim window in To do */
       const ov = page.render('overview', []);
-      if (!/<h2 class="t-sec">To do<\/h2><\/div><a class="card tm-claim" href="https:\/\/draft\.premierleague\.com\/"/.test(ov)) badW.push(t + ': no claim window in To do');
+      /* the claim window names the scout's top target, opening the scout with his case, and links out to FPL Draft apart
+         (the first-impression pass, 7 Dec 2026) */
+      const top = wl[0], cw = (ov.match(/<div class="card tm-claim">[\s\S]*?<\/span><\/div>/) || [''])[0];
+      if (!/<h2 class="t-sec">To do<\/h2><\/div><div class="card tm-claim">/.test(ov) || !/<a class="tm-cxa t-lab" href="https:\/\/draft\.premierleague\.com\/" target="_blank" rel="noopener">Claim in FPL Draft /.test(cw)) badW.push(t + ': no claim window in To do');
+      if (top ? !cw.includes('<a class="t-meta tm-claimtop" href="#/team/squad/claims" data-scout="' + top.code + '">Top target: <b>' + top.name.replace(/&/g, '&amp;').replace(/'/g, '&#39;') + '</b> for ' + top.out.name.replace(/&/g, '&amp;').replace(/'/g, '&#39;') + ' ') : /tm-claimtop/.test(cw)) badW.push(t + ': top target ' + (top ? top.name : 'none') + ' not named: ' + cw.slice(0, 300));
     }
     check('S1 ' + label + ': Season for every manager equals insights: record and place, points for and rank, all-play and rank, Luck as League > Table draws it, results newest first, highs and lows, each manager, the points v the league, who scored, the transfers', badS.length === 0, badS.slice(0, 4).join(' | '));
     check('S2 ' + label + ': the Transfer scout on Squad, after the squad, is claims(): at most five, the same players in order, the gap tag where claims() sets it, the summary (the replacement and why: out long term, out of the side, or both totals and the season), Read more closed with the case, the standing and the replacement in it; the claim window in Overview\'s To do', badW.length === 0, badW.slice(0, 3).join(' | '));

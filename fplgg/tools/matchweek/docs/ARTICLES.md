@@ -40,6 +40,7 @@ The new pipeline works like the Gameweek Show pipeline that already runs in the 
 
 ### Facts, from app to server
 - **Preview facts:** these reuse the existing `showfacts` action and payload, i.e. `computeFacts()` in `src/feed/showfacts.js`, extended with the extra keys below.
+  - Since Code.gs v3.37 (7 Dec 2026) they also carry `lastWeek`, the gameweek before in a few aspects (`lastWeekFacts()`): each result with its derby name, star man, 10-point hauls and both sides' projections at that deadline; the week's top and bottom score; who beat and who missed his projection the most; a loser's bench of 10 or more; the table's moves. `null` before a gameweek has finished. The server refuses a `lastWeek` that is not about gameweek gw - 1, and the Gameweek Show's facts leave it out.
   - The app's send window widens from 30 h to **54 h** before the deadline. Keep it at one post per 3-hour slot.
   - On the server, `emtShowFacts` must accept posts up to 54 h before the deadline. Check whether it limits timing today.
   - `showWriterTick` keeps its own 22 h, 6 h-fresh rules.
@@ -127,7 +128,7 @@ Rules:
 - `number.value` must be a number that appears in the facts.
 - `around` has 1 to 4 sections:
   - recap: "Around the league", "Waiver watch", "Next up";
-  - preview: "The slate", "Transfer clock", "Waiver wire".
+  - preview: "Last week" (since v3.37), "The slate", "Transfer clock", "Waiver wire".
 - There are 2 to 12 sources, with real URLs from the research. The research may come back empty (see Writer below); then sources can be empty.
 - Total words across all text fields: 600 to 1400.
 
@@ -232,7 +233,7 @@ Rules:
 - An objective third-person narrator. Never first person, never "we" or "our". Managers are named by first name (`mgr`), clubs by team name.
 - Use the league's derby names; they lead the kicker. With no derby name, use a plain kicker.
 - Recap per matchup: kicker, then the star (or "The zero" for a memorable failure), a 2 to 3 sentence story, 3 one-line bullets, and a "Number of the match" with caption.
-- Preview per matchup: built around **who has who**, from the collisions: same-club stacks, direct duels (his striker against your keeper), split back lines. Forward-looking, with last week only as one-line seasoning. "Player to watch", or "The limbo" when the story is a doubt. Predicted scores are labelled as predicted and never look like real scores. Keep numbers that drift (win %, projections) to a minimum; the screen shows the live figures.
+- Preview per matchup: built around **who has who**, from the collisions: same-club stacks, direct duels (his striker against your keeper), split back lines. Forward-looking; since v3.37 the preview opens with a short look back at the week before (two to four sentences, from `lastWeek` only, in the lede or a "Last week" section), then every matchup looks ahead. "Player to watch", or "The limbo" when the story is a doubt. Predicted scores are labelled as predicted and never look like real scores. Keep numbers that drift (win %, projections) to a minimum; the screen shows the live figures.
 - Jokes are minimal and dry. No forced bits, no repeated pet phrase, no cute unexplained coinages.
 - **No contradictions.** Check player ownership against rosters: never suggest picking up a rostered player and never imply one is a free agent. Each fact is stated once. Scorelines stay consistent.
 - Banter stays inside the league: picks, form, table, quotes, trades. Nothing about looks, family, health, money, work or anyone's life outside the league. Quotes come only from managers' real press-room lines in the facts, never invented. Real footballers appear only as footballers.

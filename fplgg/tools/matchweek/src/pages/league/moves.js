@@ -5,9 +5,15 @@
    received in the gameweek before (GW Log), else the one that holds them now. The Draft Board tab is optional and read
    once, when the board is first opened, the way the engine reads its optional tabs (a missing tab is an empty board);
    gviz answers an unknown tab with the first sheet, so rows without the board's own columns are refused. The demo's
-   snapshot has no board, so the demo shows the empty board and asks for nothing. */
+   snapshot has no board, so the demo shows the empty board and asks for nothing.
+   The first-impression pass (7 Dec 2026): the Draft switch shows only once there is a board to show (a new member met
+   "No draft board yet" while every player card named his round and pick), so the board is read when Moves opens; an
+   old link to #/league/moves/draft still lands, with the switch to go back. And the log starts with one row of the
+   league's Transfers net, the Stats sheet's numbers ("Transfers net: Luca +137 pts · You 5th, +68 pts"), opening it. */
 import * as UI from '../../ui.js';
 import { DEMO } from '../../data/tabs.js';
+import { leaders } from '../../data/insights.js';   /* the Transfers net row: the Stats tab's own numbers */
+import { STATS, names as namesOf } from '../stats/board.js';
 
 const esc = UI.esc;
 const PAGE = 40;
@@ -86,6 +92,15 @@ export function moveRow(t, me) {
   return '<div class="' + cls + ' tr"><div class="hd">' + head(a, me) + state(t) + '</div>'
     + '<div class="io"><span class="in"><i class="chip good">IN</i>' + list(ins, R.ok ? a : '') + '</span><span class="out"><i class="chip bad">OUT</i>' + list(outs, a) + '</span></div></div>';
 }
+/* the league's Transfers net in one row, as Stats ranks it: the leader, then you; it opens the stat's sheet */
+export function netRow() {
+  let L = null; try { L = leaders(); } catch (e) { L = null; }
+  const S = L && L.gws && L.gws.length ? L.stats.moves : null; if (!S || !S.order.length) return '';
+  const me = UI.you(), F = STATS.moves.fmt, lead = S.lead.length ? S.lead : S.order.slice(0, 1);
+  const ORDN = v => (typeof ORD === 'function' ? ORD(v) : v + 'th');
+  const you = me && me in S.v ? (S.rank[me] === 1 ? (S.lead.length > 1 ? 'You share the lead' : 'You lead') : 'You ' + ORDN(S.rank[me]) + ', <span class="n">' + F(me) + '</span>') : '';
+  return '<a class="ms-stats lg-mvnet" href="#/stats" data-open="stat:moves"><b class="t-lab">Transfers net</b><span class="t-meta">' + esc(lead.length > 3 ? lead.length + ' tied' : namesOf(lead)) + ' <span class="n">' + F(lead[0]) + '</span>' + (you ? ' · ' + you : '') + '</span>' + UI.icon('chev', 14, 'currentColor', 2.2) + '</a>';
+}
 function movesLog() {
   const tx = moveRows(), me = UI.you();
   if (!tx.length) return UI.sh('Moves') + UI.empty('No moves yet', 'Every waiver, free-agent signing and trade lands here.');
@@ -97,7 +112,7 @@ function movesLog() {
     html += moveRow(t, me);
   });
   if (g !== null) html += '</div>';
-  return UI.sh('Moves', { aside: tx.length + ' move' + (tx.length === 1 ? '' : 's') + (trades ? ', ' + trades + ' trade' + (trades === 1 ? '' : 's') : '') }) + html
+  return netRow() + UI.sh('Moves', { aside: tx.length + ' move' + (tx.length === 1 ? '' : 's') + (trades ? ', ' + trades + ' trade' + (trades === 1 ? '' : 's') : '') }) + html
     + (show.length < tx.length ? '<button type="button" class="btn ghost lg-plmore" data-mvall>Show all ' + tx.length + '</button>' : '');
 }
 
@@ -135,7 +150,7 @@ export function draftBoard() {
   draftWanted();
   if (DB.rows === null) return UI.sh('Draft') + '<p class="lg-cap">Loading the draft board…</p>';
   const rows = DB.rows, me = UI.you();
-  if (!rows.length) return UI.sh('Draft') + UI.empty('No draft board yet', 'Every round and pick shows here once the league sheet has the board.');
+  if (!rows.length) return UI.sh('Draft') + UI.empty('No draft board yet', 'Every round and pick shows here once FPL Draft’s board is in.');
   const rounds = [...new Set(rows.map(r => r.round))].sort((a, b) => a - b);
   const POS = { GKP: 'GK', DEF: 'DEF', MID: 'MID', FWD: 'FWD' };
   return UI.sh('Draft', { aside: rounds.length + ' round' + (rounds.length === 1 ? '' : 's') + ', ' + rows.length + ' pick' + (rows.length === 1 ? '' : 's') }) + rounds.map(rd => '<div class="lg-mvg k">Round <span class="n">' + rd + '</span></div><div class="card lg-dr">' + rows.filter(r => r.round === rd).map(r => {
@@ -151,7 +166,9 @@ export function draftBoard() {
 /* ---------- the page ---------- */
 export function movesPage(args) {
   const draft = (args || [])[0] === 'draft';
-  const sw = '<div class="lg-mvsw"><nav class="seg" aria-label="Moves or the draft"><a href="#/league/moves"' + (draft ? '' : ' class="on" aria-current="page"') + '>Moves</a><a href="#/league/moves/draft"' + (draft ? ' class="on" aria-current="page"' : '') + '>Draft</a></nav></div>';
+  /* the board is read when Moves opens, so the switch can show once there is one (draftWanted redraws when it lands) */
+  if (!draft) draftWanted();
+  const sw = draft || (DB.rows && DB.rows.length) ? '<div class="lg-mvsw"><nav class="seg" aria-label="Moves or the draft"><a href="#/league/moves"' + (draft ? '' : ' class="on" aria-current="page"') + '>Moves</a><a href="#/league/moves/draft"' + (draft ? ' class="on" aria-current="page"' : '') + '>Draft</a></nav></div>' : '';
   return sw + (draft ? draftBoard() : movesLog());
 }
 export function mountMoves(root) {

@@ -37,6 +37,26 @@
   --r-s:8px; --r-m:12px; --r-l:16px; --r-xl:20px;
   --sh-1:0 1px 2px rgba(0,0,0,.3);
   --sh-2:0 10px 28px rgba(0,0,0,.38);
+  /* depth (design D, 7 Dec 2026; Parker: "you hit the card depth feel the most"): one light, straight above. A level is
+     a lit top edge (the light catching the lip), a tight contact shadow and a soft ambient one; offset, blur and spread
+     grow with height and the opacity falls. The shadow is the page's navy taken near black, never grey-black, so it
+     reads as depth, not dirt. On a dark page a surface also gets lighter as it rises (the palette's --card, --raised).
+       --e1  a card: lists, the other matchups, the stat panels
+       --e2  the one hero a screen: your matchup, a stat's headline, the season summary (the most light, the deepest shadow)
+       --e3  what floats over the page: a sheet, the bottom bar
+       --e-in a recessed well or track (the comparison table under a score, a bar's track, the section switch)
+     --lit is the light falling on an E2 face; --hairline the line between the rows of a card (a shadow lifts a card, a
+     hairline splits it, never the other way round) */
+  --e1:inset 0 1px 0 rgba(255,255,255,.055),0 1px 1px rgba(1,4,14,.45),0 4px 10px -2px rgba(1,4,14,.5);
+  --e2:inset 0 1px 0 rgba(255,255,255,.1),0 1px 2px rgba(1,4,14,.5),0 8px 16px -4px rgba(1,4,14,.55),0 22px 40px -12px rgba(1,4,14,.8);
+  --e3:inset 0 1px 0 rgba(255,255,255,.08),0 -10px 40px rgba(1,4,14,.65);
+  --e-in:inset 0 1px 2px rgba(1,4,14,.55),inset 0 0 0 1px rgba(1,4,14,.25);
+  --well:rgba(4,8,22,.34);
+  --lit:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,0) 46%);
+  --hairline:1px solid rgba(255,255,255,.07);
+  /* a manager's colour as an accent (a stat row's tab, his half of a win bar, the faint wash on a hero): kit.js lane()
+     writes --mc, --mcL and --mcR from the crest; these are the stand-ins before it does */
+  --mc:transparent; --mcL:var(--bar-lead); --mcR:var(--bar-trail);
   --gutter:12px;
   --nav-h:60px;
   /* the bottom bar sits closer to the home indicator than the full inset (Parker, 5 Dec 2026, iPhone: "too much dead space

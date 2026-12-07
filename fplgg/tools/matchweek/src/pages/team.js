@@ -12,7 +12,7 @@ import { compactHead, strip } from './team/head.js';
 import { todoBlock, gwBlock, switchLine } from './team/overview.js';
 import { lineupPage, VIEW } from './team/lineup.js';
 import { squadPage, SORT } from './team/squad.js';
-import { worthBlock, toggle as scoutToggle } from './team/worth.js';
+import { worthBlock, toggle as scoutToggle, OPEN as scoutOpen } from './team/worth.js';
 import { seasonPage, SEASON } from './team/season.js';
 import { fixturesPage, FIX } from './team/fixtures.js';
 import { pickerPage } from './team/picker.js';
@@ -38,6 +38,8 @@ function bind(root) {
     if ((b = t.closest('[data-lview]'))) { VIEW.lineup = b.getAttribute('data-lview'); save('emt-tm-lview', VIEW.lineup); rerender(); return; }
     if ((b = t.closest('[data-ssort]'))) { SORT.squad = b.getAttribute('data-ssort'); save('emt-tm-ssort', SORT.squad); rerender(); return; }
     if ((b = t.closest('[data-sc-more]'))) { scoutToggle(b); return; }
+    /* To do's top target: his case opens on the scout the link lands on (#/team/squad/claims) */
+    if ((b = t.closest('[data-scout]'))) { scoutOpen.add(b.getAttribute('data-scout')); return; }
     if ((b = t.closest('[data-tm-more]'))) { const k = b.getAttribute('data-tm-more'); SEASON[k] = !SEASON[k]; rerender(); return; }
     if ((b = t.closest('[data-fsort]'))) { FIX.sort = b.getAttribute('data-fsort'); save('emt-tm-fsort', FIX.sort); rerender(); return; }
   });

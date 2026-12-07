@@ -45,7 +45,9 @@ check('W2 Stats is one address: no sub-pages, so #/stats/results and every old v
 check('W3 the stat sheet is registered like the others', /import stat from '\.\/stat\.js';/.test(rd('src/sheets/index.js')) && /export const SHEETS = \{[^}]*\bstat\b[^}]*\};/.test(rd('src/sheets/index.js')));
 const cssBare = bare(CSS);
 check('W4 23-stats.css is tokens only (no hex, no rgb), no purple token, nothing under 11 px, and sorts before 65-stats.css', !/#[0-9a-fA-F]{3,8}\b|rgba?\(/.test(cssBare) && !/--p[0-9]{3}\b|--acc\b/.test(cssBare) && !/font(?:-size)?:[^;}]*?\b(?:[0-9]|10)(?:\.\d+)?px/.test(cssBare) && (() => { const f = fs.readdirSync(path.join(MW, 'src/css')).filter(x => x.endsWith('.css')).sort(); return f.indexOf('23-stats.css') > -1 && f[f.length - 1] === '65-stats.css'; })());
-check('W5 the bars: you --bar-you, the rest --bar-them, a negative --loss; your rows the raised surface and the white edge', /\.sx-b i\{[^}]*background:var\(--bar-them\)/.test(CSS) && /\.sx-b i\.me\{background:var\(--bar-you\)\}/.test(CSS) && /\.sx-b i\.neg\{background:var\(--loss\)\}/.test(CSS) && /\.sx-r\.you\{background:var\(--raised\);box-shadow:inset 3px 0 0 var\(--you\)\}/.test(CSS));
+/* design D (7 Dec 2026): a negative bar keeps the neutral (the side of the zero axis says it), every row wears its
+   manager's colour as a 3 px tab, and your row is the raised surface (your tab is your crest's colour like anyone's) */
+check('W5 the bars: you --bar-you, the rest --bar-them, a negative the same neutral; every row its manager\'s tab, yours the raised surface', /\.sx-b i\{[^}]*background:var\(--bar-them\)/.test(CSS) && /\.sx-b i\.me\{background:var\(--bar-you\)\}/.test(CSS) && !/\.sx-b i\.neg\{[^}]*background/.test(CSS) && /\.sx-r\{[^}]*box-shadow:inset 3px 0 0 var\(--mc\)\}/.test(CSS) && /\.sx-r\.you\{background:var\(--raised\)\}/.test(CSS));
 check('W6 no em or en dash and no emoji in the page, the views, the catalogue, the sheet, the stylesheet or this test', ![PAGE, VIEWS, BOARD, SHEET, CSS, fs.readFileSync(__filename, 'utf8')].some(s => /[\u2013\u2014]|[\u{1F300}-\u{1FAFF}\u{2600}-\u{26FF}]/u.test(s)));
 check('W7 the screens read their numbers from insights only: no engine call beyond the names, ORD and mpxRecord', !/luckAgg|schedLuck|xiPtsMap|tsxCalc|D\.(gl|fx|tx|ro)\b/.test(VIEWS + BOARD + PAGE + SHEET));
 const G = rd('../gallery/gallery.js'), AUD = rd('../contrast/audit.js');
@@ -66,7 +68,7 @@ function modFn(src) {
 const STUB = {
   'feed/index.js': { jiveTodo: () => [], buildPosts: () => [], shows: () => [], showPending: () => null, mmss: () => '', warm: () => { } },
   'feed/articles.js': { allArticles: () => [], isCommishTeam: () => false }, 'feed/voices.js': { pic: () => '', avatar: () => '', VOICES: {} },
-  'feed/showsync.js': { showSlot: () => null, showNoteHTML: () => '' }, 'feed/gwarticles.js': { newest: () => null, linesHTML: () => '', gwArticles: () => '' },
+  'feed/showsync.js': { showSlot: () => null, showNoteHTML: () => '' }, 'feed/gwarticles.js': { newest: () => null, newestPreview: () => null, linesHTML: () => '', gwArticles: () => '' },
   'data/tabs.js': { DEMO: false, PREVIEW: false }, 'usage.js': { usageHTML: () => '', usageWanted: () => false },
 };
 async function boot(state, me) {
@@ -91,7 +93,7 @@ async function boot(state, me) {
     return mods[file];
   };
   const M = {};
-  ['ui.js', 'kit.js', 'context.js', 'data/insights.js', 'pages/stats/board.js', 'pages/stats/views.js', 'pages/stats.js', 'sheets/stat.js', 'sheets/manager.js', 'pages/league/overview.js'].forEach(f => { M[f.replace(/\.js$/, '')] = load(f); });
+  ['ui.js', 'kit.js', 'context.js', 'data/insights.js', 'pages/stats/board.js', 'pages/stats/views.js', 'pages/stats.js', 'sheets/stat.js', 'sheets/manager.js', 'pages/league/overview.js', 'pages/league/moves.js'].forEach(f => { M[f.replace(/\.js$/, '')] = load(f); });
   return { M, ctx, store, g: x => vm.runInContext(x, ctx) };
 }
 
@@ -114,14 +116,30 @@ async function boot(state, me) {
   const LOW = { bench: 1, noshow: 1 };
   const sgn = (v, d = 0) => { const r = Math.round(v * Math.pow(10, d)) / Math.pow(10, d); return r > 0 ? '+' + r.toFixed(d) : r < 0 ? MINUS + Math.abs(r).toFixed(d) : (0).toFixed(d); };
   const nm = v => (v < 0 ? MINUS + Math.abs(v) : String(v));
-  const SHOW = { pf: t => String(VAL.pf(t)), ap: t => Math.round(VAL.ap(t) * 100) + '%', luck: t => sgn(VAL.luck(t), 1), close: t => { const c = RS[t].close; return c.w + '-' + c.d + '-' + c.l; }, bench: t => String(VAL.bench(t)), noshow: t => String(VAL.noshow(t)), moves: t => sgn(VAL.moves(t)) };
-  IDS.forEach(id => { if (!SHOW[id]) SHOW[id] = t => nm(VAL[id](t)); });
+  /* the first-impression pass (7 Dec 2026): a points figure carries its unit, "137 pts" ("1 pt"); Luck stays league points */
+  const pts = v => nm(v) + (Math.abs(v) === 1 ? ' pt' : ' pts'), spts = v => sgn(v) + (Math.abs(Math.round(v)) === 1 ? ' pt' : ' pts');
+  const SHOW = { pf: t => pts(VAL.pf(t)), ap: t => Math.round(VAL.ap(t) * 100) + '%', luck: t => sgn(VAL.luck(t), 1), close: t => { const c = RS[t].close; return c.w + '-' + c.d + '-' + c.l; }, bench: t => pts(VAL.bench(t)), noshow: t => String(VAL.noshow(t)), moves: t => spts(VAL.moves(t)) };
+  IDS.forEach(id => { if (!SHOW[id]) SHOW[id] = t => pts(VAL[id](t)); });
   const better = (id, a, b) => (LOW[id] ? a < b : a > b);
   const rankOf = (id, t) => 1 + TEAMS.filter(u => better(id, VAL[id](u), VAL[id](t))).length;
   const leadOf = id => (id === 'ap' ? TB.order.ap : TB.order.real).filter(t => rankOf(id, t) === 1);   /* a shared lead in the table's order */
   const fnames = list => { const f = list.map(first); return f.length < 2 ? f.join('') : f.slice(0, -1).join(', ') + ' and ' + f[f.length - 1]; };
+  /* a card's line for you: your place and number; Luck in words beside the figure; a Decisions card the other end of the
+     league first ("Most: Callum 97 pts · You 5th, 40 pts"), recomputed here (the first-impression pass, 7 Dec 2026) */
+  const luckW = v => (Math.round(v * 10) / 10 > 0 ? 'lucky' : Math.round(v * 10) / 10 < 0 ? 'unlucky' : 'neither lucky nor unlucky');
+  const END = { bench: 'Most', noshow: 'Most', moves: 'Lowest' };
+  const youWant = (id, t) => {
+    const r = rankOf(id, t), lead = leadOf(id);
+    if (id === 'luck') return 'You ' + ORD(r) + ', ' + SHOW.luck(t) + ' , ' + luckW(VAL.luck(t));
+    const plain = r === 1 ? (lead.length > 1 ? 'You share the lead' : 'You lead') : 'You ' + ORD(r) + ', ' + SHOW[id](t);
+    if (!END[id]) return plain;
+    const worst = Math.max(...TEAMS.map(u => rankOf(id, u))), ends = TEAMS.filter(u => rankOf(id, u) === worst).sort((a, b) => TEAMS.indexOf(a) - TEAMS.indexOf(b));
+    const order = I.leaders().stats[id].order.filter(u => ends.includes(u));
+    const me = r === 1 ? (lead.length > 1 ? 'You share the ' + (LOW[id] ? 'fewest' : 'lead') : 'You ' + (LOW[id] ? 'have the fewest' : 'lead')) : ends.includes(t) ? 'You ' + (LOW[id] ? 'have the most' : 'have the least') : 'You ' + ORD(r) + ', ' + SHOW[id](t);
+    return END[id] + ': ' + (order.length > 3 ? order.length + ' tied' : fnames(order)) + ' ' + SHOW[id](order[order.length - 1]) + ' · ' + me;
+  };
 
-  const rowsOf = h => [...h.matchAll(/<div class="sx-r( you)?" role="listitem" aria-label="[^"]*"><span class="t-sfig sx-i">(\d+)<\/span>[\s\S]*?<b class="t-lab sx-n">([^<]*)<\/b><span class="sx-b" aria-hidden="true">([\s\S]*?)<\/span><b class="t-sfig sx-v">([^<]*)<\/b><\/div>/g)].map(m => ({ you: !!m[1], rank: +m[2], name: un(m[3]), bar: m[4], v: m[5] }));
+  const rowsOf = h => [...h.matchAll(/<div class="sx-r( you)?" role="listitem"(?: style="--mc:#[0-9A-Fa-f]{6}")? aria-label="[^"]*"><span class="t-sfig sx-i">(\d+)<\/span>[\s\S]*?<b class="t-lab sx-n">([^<]*)<\/b><span class="sx-b" aria-hidden="true">([\s\S]*?)<\/span><b class="t-sfig sx-v">([^<]*)<\/b><\/div>/g)].map(m => ({ you: !!m[1], rank: +m[2], name: un(m[3]), bar: m[4], v: m[5] }));
   /* ---------- L the landing ---------- */
   console.log('--- L the landing');
   const page = P.render(), land = page;
@@ -137,14 +155,21 @@ async function boot(state, me) {
       const lead = leadOf(id), who = lead.length > 3 ? lead.length + ' tied' : fnames(lead);
       const head = text((inner.match(/<span class="sx-c2">[\s\S]*?<\/b><\/span>/) || [''])[0]);
       if (head !== who + ' ' + SHOW[id](lead[0])) cardBad.push(id + ': "' + head + '" v "' + who + ' ' + SHOW[id](lead[0]) + '"');
-      const r = rankOf(id, ME), want = r === 1 ? (lead.length > 1 ? 'You share the lead' : 'You lead') : 'You ' + ORD(r) + ', ' + SHOW[id](ME);
-      const got = text((inner.match(/<span class="t-meta sx-cy">[\s\S]*?<\/span><\/span>|<span class="t-meta sx-cy">[^<]*<\/span>/) || [''])[0]);
+      const want = youWant(id, ME);
+      const got = text((inner.match(/<span class="t-meta sx-cy">[\s\S]*$/) || [''])[0]);
       if (got !== want) youBad.push(id + ': "' + got + '" v "' + want + '"');
     });
   });
   check('L3 each group\'s cards in order, each card\'s leader (crest, first name, the number) the best by insights\' own tables, recomputed here', cardBad.length === 0, cardBad.slice(0, 4).join(' | '));
-  check('L4 each card\'s one line for you: your place and your number, or "You lead"', youBad.length === 0, youBad.slice(0, 4).join(' | '));
+  check('L4 each card\'s one line for you: your place and your number with its unit, or "You lead"; Luck says lucky or unlucky in words; a Decisions card names the other end of the league first', youBad.length === 0, youBad.slice(0, 4).join(' | '));
   check('L5 a card is one tap target and says nothing else: the stat, the leader, your line; a stat where the fewest is best says so', (page.match(/class="sx-card"/g) || []).length === IDS.length && /<span class="t-sec">Fewest left on the bench<\/span>/.test(page) && /<span class="t-sec">Fewest no-shows<\/span>/.test(page));
+  {
+    /* the first-impression pass (7 Dec 2026): "Goals 137" read as 137 goals; the matchup's Match stats count goals */
+    const want = { GKP: 'Points from goalkeepers', DEF: 'Points from defenders', MID: 'Points from midfielders', FWD: 'Points from forwards', goals: 'Points from goals', assists: 'Points from assists', cs: 'Points from clean sheets', bonus: 'Bonus points', defcon: 'Points from defensive contributions', cards: 'Points lost to cards' };
+    const labs = Object.keys(want).filter(id => !page.includes('<span class="t-sec">' + want[id] + '</span>') || B.STATS[id].name !== want[id]);
+    const units = [...page.matchAll(/<b class="t-fig sx-cv">([^<]*)<\/b>/g)].map(m => m[1]).filter(v => !/^[+\u2212]?\d+ pts?$|^\d+%$|^[+\u2212]?\d+\.\d$|^\d+-\d+-\d+$|^\d+$/.test(v));
+    check('L9 a stat says what it counts ("Points from goals", never "Goals") and every points figure on a card carries its unit ("137 pts")', !labs.length && !units.length && !/<span class="t-sec">(Goals|Assists|Clean sheets|Bonus|Cards|Goalkeepers)<\/span>/.test(page) && [...page.matchAll(/<b class="t-fig sx-cv">([^<]*)<\/b>/g)].filter(m => / pts?$/.test(m[1])).length === 13, labs.concat(units).join(' | '));
+  }
   check('L6 the cut: no crest picker, Lineup %, xP luck, all-play table, bonus list, free agents, Running hot or per-manager hub', !/Lineup %|xP luck|Running hot|Due: free agents|Scored for|ix-pk|All-play and luck|Pick quality/.test(text(page)) && (text(page).match(/\bLuck\b/g) || []).length === 1);
   {
     const root = { q: [], querySelectorAll(sel) { return sel === '[data-sx-tab]' ? GROUPS.map(([id]) => ({ id, cls: new Set(), attrs: {}, getAttribute: () => id, classList: { toggle(c, on) { this.o = on; } }, setAttribute(k, v) { this.attrs[k] = v; } })) : GROUPS.map(([id]) => ({ id, hidden: false, getAttribute: () => id })); } };
@@ -162,7 +187,7 @@ async function boot(state, me) {
     TEAMS.forEach(t => {
       A.store['emt-myteam'] = t;
       IDS.forEach(id => {
-        const r = rankOf(id, t), lead = leadOf(id), want = r === 1 ? (lead.length > 1 ? 'You share the lead' : 'You lead') : 'You ' + ORD(r) + ', ' + SHOW[id](t);
+        const want = youWant(id, t);
         if (text(V.youWords(id)) !== want) miss.push(first(t) + ' ' + id + ': ' + text(V.youWords(id)) + ' v ' + want);
         const rows = rowsOf(V.chart(id)).filter(x => x.you);
         if (rows.length !== 1 || rows[0].name !== first(t)) miss.push(first(t) + ' ' + id + ': marked ' + rows.map(x => x.name).join());
@@ -174,23 +199,31 @@ async function boot(state, me) {
 
   /* ---------- K every stat sheet ---------- */
   console.log('--- K the stat sheets');
-  const leftOf = s => { const m = /left:([\d.]+)%;width:([\d.]+)%/.exec(s); return m ? [+m[1], +m[2]] : null; };
+  const leftOf = s => { const m = /left:(?:calc\()?([\d.]+)%[^;]*;width:(?:calc\()?([\d.]+)%/.exec(s); return m ? [+m[1], +m[2]] : null; };   /* a signed chart's bars keep 2 px off the axis (design D) */
   let bad = { ranks: [], you: [], def: [], gaps: [], scale: [], nan: [], name: [] };
   const sheets = {};
   IDS.forEach(id => {
     const h = V.sheet(id); sheets[id] = h;
     const rows = rowsOf(h), want = TEAMS.slice().sort((a, b) => (LOW[id] ? VAL[id](a) - VAL[id](b) : VAL[id](b) - VAL[id](a)) || rankOf(id, a) - rankOf(id, b));
     if (rows.length !== 8 || rows.some((r, i) => r.rank !== rankOf(id, TEAMS.find(t => first(t) === r.name)) || r.v !== SHOW[id](TEAMS.find(t => first(t) === r.name))) || rows.some((r, i) => i && better(id, VAL[id](TEAMS.find(t => first(t) === r.name)), VAL[id](TEAMS.find(t => first(t) === rows[i - 1].name))))) bad.ranks.push(id + ': ' + rows.map(r => r.rank + ' ' + r.name + ' ' + r.v).join(', '));
-    if (rows.filter(r => r.you).map(r => r.name).join() !== first(ME) || !rows.find(r => r.you).bar.includes('class="' + (VAL[id](ME) < 0 ? 'neg' : 'me') + '"') && VAL[id](ME) !== 0) bad.you.push(id);
+    if (rows.filter(r => r.you).map(r => r.name).join() !== first(ME) || !rows.find(r => r.you).bar.includes('class="' + (VAL[id](ME) < 0 ? 'neg me' : 'me') + '"') && VAL[id](ME) !== 0) bad.you.push(id);
     const def = (h.match(/<p class="t-meta sx-def">([^<]*)<\/p>/) || [])[1] || '';
     if (!def || !/\.$/.test(def) || def.split('. ').length > 1 || def.length > 140) bad.def.push(id + ': ' + def);
     const yg = text((h.match(/<span class="t-meta sx-yg">[\s\S]*?<\/span><\/div>/) || [''])[0]);
     const lead = leadOf(id), r = rankOf(id, ME), shown = t => (id === 'ap' ? Math.round(VAL.ap(t) * 100) : VAL[id](t));
-    const gapW = d => (id === 'luck' ? (Math.round(d * 10) / 10).toFixed(1) : String(Math.round(d))) + (id === 'ap' ? '%' : id === 'close' ? ' points' : '');
+    const UNIT = { ap: '%', close: ' points', luck: '', noshow: '' }, unitOf = x => (id in UNIT ? UNIT[id] : x === '1' ? ' pt' : ' pts');
+    const gapW = d => { const x = id === 'luck' ? (Math.round(d * 10) / 10).toFixed(1) : String(Math.round(d)); return x + unitOf(x); };
     const others = TEAMS.filter(t => t !== ME).sort((a, b) => rankOf(id, a) - rankOf(id, b));
     const first2 = r === 1 ? (lead.length > 1 ? 'Level with ' + fnames(lead.filter(t => t !== ME)) : gapW(Math.abs(shown(ME) - shown(others[0]))) + (LOW[id] ? ' fewer than ' : ' ahead of ') + first(others[0]))
       : gapW(Math.abs(shown(lead[0]) - shown(ME))) + (LOW[id] ? ' more than ' : ' behind ') + fnames(lead);
-    if (!yg.startsWith(first2 + ' · ') || !/(above|below|fewer than|more than) the average$|on the average$/.test(yg)) bad.gaps.push(id + ': "' + yg + '" v "' + first2 + '"');
+    if (id === 'luck') {
+      /* Luck in plain words: lucky or unlucky by so many league points, then the luckiest and the unluckiest (never a race) */
+      const v = Math.round(VAL.luck(ME) * 10) / 10, ord = TEAMS.slice().sort((a, b) => VAL.luck(b) - VAL.luck(a) || rankOf('luck', a) - rankOf('luck', b));
+      const hi = I.leaders().stats.luck.order[0], lo = I.leaders().stats.luck.order[7];
+      const want = [v > 0 ? 'Lucky by ' + Math.abs(v).toFixed(1) + ' league point' + (Math.abs(v) === 1 ? '' : 's') : v < 0 ? 'Unlucky by ' + Math.abs(v).toFixed(1) + ' league point' + (Math.abs(v) === 1 ? '' : 's') : 'Neither lucky nor unlucky']
+        .concat(hi !== ME ? ['luckiest ' + first(hi) + ' ' + sgn(VAL.luck(hi), 1)] : []).concat(lo !== ME && lo !== hi ? ['unluckiest ' + first(lo) + ' ' + sgn(VAL.luck(lo), 1)] : []).join(' · ');
+      if (yg !== want || VAL.luck(hi) !== Math.max(...TEAMS.map(VAL.luck)) || VAL.luck(lo) !== Math.min(...TEAMS.map(VAL.luck)) || /behind/.test(yg)) bad.gaps.push('luck: "' + yg + '" v "' + want + '"');
+    } else if (!yg.startsWith(first2 + ' · ') || !/(above|below|fewer than|more than) the average$|on the average$/.test(yg)) bad.gaps.push(id + ': "' + yg + '" v "' + first2 + '"');
     /* one scale: a longer bar is a bigger number away from zero */
     const L2 = rows.map(rw => ({ v: VAL[id](TEAMS.find(t => first(t) === rw.name)), b: leftOf(rw.bar) }));
     const zeroOK = L2.filter(x => x.v === 0).every(x => !x.b), mag = L2.filter(x => x.b).sort((a, b) => Math.abs(a.v) - Math.abs(b.v));
@@ -199,18 +232,19 @@ async function boot(state, me) {
     if (TEAMS.some(t => text(h).includes(un(t)))) bad.name.push(id);
   });
   check('K1 every stat sheet ranks all eight, best first (fewest first where the fewest is best), ties sharing a place, each number as the card shows it', bad.ranks.length === 0, bad.ranks.slice(0, 2).join(' | '));
-  check('K2 you are marked: your row alone takes .you, your bar white (red when negative)', bad.you.length === 0, bad.you.join());
+  check('K2 you are marked: your row alone takes .you, your bar white on either side of zero (design D, 7 Dec 2026)', bad.you.length === 0, bad.you.join());
   check('K3 every stat has its one line definition (one sentence)', bad.def.length === 0, bad.def.join(' | '));
-  check('K4 under your figure: the gap to the leader (or to the next one when you lead) and to the league\'s average', bad.gaps.length === 0, bad.gaps.slice(0, 3).join(' | '));
+  check('K4 under your figure: the gap to the leader (or to the next one when you lead) and to the league\'s average, with the unit; Luck in words, lucky or unlucky by so many league points, with the luckiest and the unluckiest', bad.gaps.length === 0, bad.gaps.slice(0, 3).join(' | '));
   check('K5 the bars are on one scale: a longer bar is further from zero, no bar for a zero', bad.scale.length === 0, bad.scale.join());
   check('K6 no NaN, undefined, null or dash on any sheet; managers by first name, never a team name', !bad.nan.length && !bad.name.length, bad.nan.concat(bad.name).join());
   {
     const h = sheets.luck, def = (h.match(/<p class="t-meta sx-def">([^<]*)<\/p>/) || [])[1];
-    check('K7 Luck: League points above or below what your scores would have earned against all seven every gameweek; the detail is each manager\'s table points v all-play points, and the difference is the Luck shown', def === 'League points above or below what your scores would have earned against all seven managers every gameweek.' && TEAMS.every(t => { const X = TB.teams[t]; return h.includes('<b class="t-lab sx-dn">' + first(t) + '</b><span class="sx-dl"><span class="sx-dli"><span class="t-meta"><span class="n">' + X.real.pts + '</span> in the table v <span class="n">' + X.ap.pts.toFixed(1) + '</span> all-play</span></span></span>') && Math.abs(Math.round((X.real.pts - X.ap.pts) * 10) / 10 - X.luck.sched) < 1e-9; }));
+    /* design D (7 Dec 2026): the detail is a table, Table and All-play under their own heads (it was a sentence a row) */
+    check('K7 Luck: League points above or below what your scores would have earned against all seven every gameweek; the detail is each manager\'s table points v all-play points in two columns under their heads, and the difference is the Luck shown', def === 'League points above or below what your scores would have earned against all seven managers every gameweek.' && /<div class="sx-dt sx-tbl" role="table"[^>]*><div class="sx-th t-th" role="row"><span><\/span><span role="columnheader">Manager<\/span><span role="columnheader">Table<\/span><span role="columnheader">All-play<\/span><\/div>/.test(h) && TEAMS.every(t => { const X = TB.teams[t]; return h.includes('<b class="t-lab sx-dn" role="cell">' + first(t) + '</b><b class="t-sfig sx-dc" role="cell">' + X.real.pts + '</b><b class="t-sfig sx-dc lo" role="cell">' + X.ap.pts.toFixed(1) + '</b>') && Math.abs(Math.round((X.real.pts - X.ap.pts) * 10) / 10 - X.luck.sched) < 1e-9; }));
   }
   {
     const PL = I.players().teams, okPos = ['GKP', 'DEF', 'MID', 'FWD'].every(k => TEAMS.every(t => { const top = PL[t].filter(p => p.pos === k && p.pts)[0], h = sheets[k];
-      return top ? h.includes('data-open="player:' + top.code + '"') && new RegExp('<b class="t-lab sx-dn">' + first(t) + '</b><span class="sx-dl"><span class="sx-dli"><span class="t-meta">[^<]*</span><b class="t-sfig sx-df">' + nm(top.pts) + '</b>').test(h) && PL[t].filter(p => p.pos === k).every(p => p.pts <= top.pts) : h.includes(first(t) + '</b><span class="sx-dl"><span class="sx-dli"><span class="t-meta">None'); }));
+      return top ? h.includes('data-open="player:' + top.code + '"') && new RegExp('<b class="t-lab sx-dn">' + first(t) + '</b><span class="sx-dl"><span class="sx-dli"><span class="t-meta">[^<]*</span><b class="t-sfig sx-df">' + pts(top.pts) + '</b>').test(h) && PL[t].filter(p => p.pos === k).every(p => p.pts <= top.pts) : h.includes(first(t) + '</b><span class="sx-dl"><span class="sx-dli"><span class="t-meta">None'); }));
     check('K8 Points by position: each manager\'s top scorer at that position for him, his points, the row opens him', okPos);
     const C = I.contributors().teams, okSrc = ['goals', 'assists', 'cs', 'bonus', 'defcon', 'cards'].every(k => TEAMS.every(t => { const list = C[t][k], top = list[0], h = sheets[k];
       const sum = list.reduce((s, p) => s + p.pts, 0);
@@ -233,18 +267,20 @@ async function boot(state, me) {
     const tone = v => (v > 0 ? ' up' : v < 0 ? ' dn' : '');
     const bad2 = TEAMS.filter(t => { const T = MV[t], seg = un(h.slice(h.indexOf('<b class="t-lab sx-dn">' + first(t) + '</b>')).split('</div>')[0]);
       if (!T.done) return !/No (move finished yet|moves yet)/.test(seg);
-      const one = x => '<b class="t-sfig sx-df' + tone(x.net) + '">' + sgn(x.net) + '</b>';
+      const one = x => '<b class="t-sfig sx-df' + tone(x.net) + '">' + spts(x.net) + '</b>';
       if (T.done === 1) return !seg.includes('Only move: ' + words(T.best) + '</span>' + one(T.best));
       return !(seg.includes('Best: ' + words(T.best) + '</span>' + one(T.best)) && seg.includes('Worst: ' + words(T.worst) + '</span>' + one(T.worst)) && T.best.net >= T.worst.net && T.best.net === Math.max(...I.moves().list.filter(m => m.team === t && !m.pending).map(m => m.net)));
     });
     check('K12 Transfers net: defined (in while in your squad, minus the outs over the same weeks); each manager\'s best and worst move with who came in, who went, their points and the net, a loss in red', /^What the players you brought in scored while in your squad, minus what the players you let go scored in those weeks\.$/.test(def) && bad2.length === 0, bad2.map(first).join());
-    check('K13 a negative net shows which moves lost points: every move with a negative net is someone\'s worst, drawn red', TEAMS.every(t => { const T = MV[t]; return !T.worst || T.worst.net >= 0 || h.includes('<b class="t-sfig sx-df dn">' + sgn(T.worst.net) + '</b>'); }));
+    check('K13 a negative net shows which moves lost points: every move with a negative net is someone\'s worst, drawn red', TEAMS.every(t => { const T = MV[t]; return !T.worst || T.worst.net >= 0 || h.includes('<b class="t-sfig sx-df dn">' + spts(T.worst.net) + '</b>'); }));
   }
   {
     const h = sheets.close, RS2 = I.results();
     check('K14 Close games: your record in games decided by ' + RS2.close + ' or fewer, ranked by the league points they earned; the detail lists every close game', /decided by \d+ points or fewer, ranked by the league points they earned\./.test(h) && TEAMS.every(t => RS2.teams[t].weeks.filter(w => Math.abs(w.margin) <= RS2.close).every(w => h.includes('GW' + w.gw + ' ' + { W: 'won', D: 'drew', L: 'lost' }[w.res] + ' <span class="n">' + w.me + '-' + w.op + '</span>'))));
   }
-  check('K15 an average line through every bar and its label above them', IDS.every(id => (sheets[id].match(/<u style="left:/g) || []).length === 8 && new RegExp('Average <span class="n">' + (id === 'ap' ? '\\d+%' : MINUS + '?\\d+\\.\\d') + '</span>').test(sheets[id])));
+  /* design D (7 Dec 2026): the average is a notch under its label above the chart, never a line through the bars, and a
+   signed stat draws its zero axis on every row */
+check('K15 the league\'s average: its label and notch above the bars, no line through them; a signed stat\'s axis at zero on every row', IDS.every(id => !/<u style="left:/.test(sheets[id]) && /<span class="t-meta sx-al[^"]*" style="left:[\d.]+%">Average /.test(sheets[id]) && (sheets[id].match(/<s class="sx-ax" style="left:/g) || []).length === (/class="sx-ch signed"/.test(sheets[id]) ? 8 : 0) && /class="sx-ch signed"/.test(sheets[id]) === TEAMS.some(t => VAL[id](t) < 0) && new RegExp('Average <span class="n">' + (id === 'ap' ? '\\d+%' : MINUS + '?\\d+\\.\\d') + '</span>').test(sheets[id])) && /class="sx-ch signed"/.test(sheets.luck));
   check('K16 an unknown stat is an empty state, not an error', /Stat not found/.test(V.sheet('nope')));
 
   /* ---------- G the League tab agrees ---------- */
@@ -257,6 +293,12 @@ async function boot(state, me) {
   check('G2 the all-play share is the League\'s, in the League\'s order', lg.every(r => apv[r.name] === r.pc) && rowsOf(sheets.ap).map(r => r.name).join() === lg.map(r => r.name).join(), lg.map(r => r.name + ' ' + r.pc + ' v ' + apv[r.name]).join(', '));
   const tb = M['pages/league/overview'].tableBlock(), myRow = (tb.split('<div class="lg-tr').find(x => x.includes('>' + un(ME).replace(/&/g, '&amp;') + '<') || x.includes('>' + ME + '<')) || '');
   check('G3 your record and place on Stats are the League table\'s', /<b class="t-sfig">(\d+)<\/b>/.test(myRow) && text(line).endsWith(ORD(+/<b class="t-sfig">(\d+)<\/b>/.exec(myRow)[1]) + ' · ' + (/<span class="rec t-sfig">([^<]+)<\/span>/.exec(myRow) || [])[1]));
+  {
+    /* League > Moves opens with the league's Transfers net as Stats has it, leader then you (the first-impression pass) */
+    const nr = M['pages/league/moves'].netRow(), lead = leadOf('moves'), r = rankOf('moves', ME);
+    const want = 'Transfers net ' + fnames(lead) + ' ' + SHOW.moves(lead[0]) + ' · ' + (r === 1 ? (lead.length > 1 ? 'You share the lead' : 'You lead') : 'You ' + ORD(r) + ', ' + SHOW.moves(ME));
+    check('G5 League > Moves starts with one row of the league\'s Transfers net, the leader and you as the Stats card has them, opening its sheet', /^<a class="ms-stats lg-mvnet" href="#\/stats" data-open="stat:moves">/.test(nr) && text(nr) === want && M['pages/league/moves'].movesPage([]).indexOf(nr) === 0, text(nr) + ' v ' + want);
+  }
   {
     const B2 = await boot(S.live(TABS), ME), L1 = I.leaders(), L2 = B2.M['data/insights'].leaders();
     check('G4 a live gameweek moves no season figure: the board is the same before the deadline and live', IDS.every(id => JSON.stringify(L1.stats[id].v) === JSON.stringify(L2.stats[id].v)) && L1.gws.join() === L2.gws.join());
@@ -292,8 +334,23 @@ async function boot(state, me) {
   console.log('--- M the manager sheet');
   {
     const other = TEAMS.find(t => t !== ME), row = M['sheets/manager'].statsRow(other);
-    check('M1 the manager sheet\'s Stats row opens #/stats with his Luck and all-play share as Stats and League show them; no manager is picked', row === '<a class="ms-stats" href="#/stats"><b class="t-lab">Stats</b><span class="t-meta">Luck <span class="n">' + SHOW.luck(other) + '</span> · all-play <span class="n">' + SHOW.ap(other) + '</span></span>' + M.ui.icon('chev', 14, 'currentColor', 2.2) + '</a>', row);
+    check('M1 the manager sheet\'s Stats row opens #/stats with his Luck (lucky or unlucky in words) and all-play share as Stats and League show them; no manager is picked', row === '<a class="ms-stats" href="#/stats"><b class="t-lab">Stats</b><span class="t-meta">Luck <span class="n">' + SHOW.luck(other) + '</span>, ' + luckW(VAL.luck(other)) + ' · all-play <span class="n">' + SHOW.ap(other) + '</span></span>' + M.ui.icon('chev', 14, 'currentColor', 2.2) + '</a>', row);
     check('M2 the manager sheet no longer picks a Stats manager', !/data-ix-pick|pickStats/.test(MANAGER));
+    /* head to head in one line from your side (the first-impression pass, 7 Dec 2026: it lived in three places) */
+    const fx = g('D.fx'), bad3 = [];
+    TEAMS.filter(t => t !== ME).forEach(t => {
+      const met = fx.filter(f => g('fin')(f.Finished) && ((f.Home === ME && f.Away === t) || (f.Home === t && f.Away === ME)));
+      let w = 0, d = 0, l = 0, pf = 0, pa = 0;
+      met.forEach(f => { const my = +(f.Home === ME ? f['Home pts'] : f['Away pts']), his = +(f.Home === ME ? f['Away pts'] : f['Home pts']); pf += my; pa += his; if (my > his) w++; else if (my < his) l++; else d++; });
+      const want = 'You v ' + first(t) + ' ' + (met.length ? w + '-' + d + '-' + l + ' this season ( ' + pf + '-' + pa + ' )' : '');
+      const got = text(M['sheets/manager'].youVs(t));
+      if (!got.startsWith(want.trim()) || !/^<div class="ms-stats ms-vs">/.test(M['sheets/manager'].youVs(t))) bad3.push(first(t) + ': "' + got + '" v "' + want + '"');
+      const ov = M['sheets/manager'].default.render(t);
+      if (!ov.includes(M['sheets/manager'].youVs(t)) || ov.indexOf('ms-vs') < ov.indexOf('class="ms-stats" href="#/stats"')) bad3.push(first(t) + ': not on the Overview under the Stats row');
+    });
+    check('M3 the manager sheet\'s Overview carries one line of you v him from your side: this season\'s record and points, then all-time when earlier seasons add to it', bad3.length === 0, bad3.slice(0, 3).join(' | '));
+    const own = M['sheets/manager'].default.render(ME);
+    check('M4 your own sheet has no line of you v you', M['sheets/manager'].youVs(ME) === '' && !/ms-vs/.test(own));
   }
 
   console.log(fails ? '\n' + fails + ' FAILED' : '\nALL PASS');

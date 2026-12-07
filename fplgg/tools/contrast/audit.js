@@ -2,7 +2,7 @@
    entire app to make sure that it's following the rules that we've outlined"; the rules are docs/DESIGN.md).
    Opens the built demo league (site/public/demo: the current app on the frozen, anonymised snapshot) in headless
    Chromium at phone width, with the page's clock fixed at the snapshot's own time so the gameweek is in the state the
-   snapshot caught (before kick-off, live, full time), walks every page and sub-tab (Matchday's Home, every matchup
+   snapshot caught (before kick-off, live, full time), walks every page and sub-tab (Matchday's Home, closed and with every matchup card open, every matchup
    with its pitch, the first one's other side, List and folded numbers, the Gameweek screen, this week, the one before and the next; My team's six pages, the Lineup
    as pitch and as list; the League's five pages; the Feed's four tabs) and opens the sheets (a player who is owned, a
    free agent, a doubt and a Returning player, with the Matches, History and ICT tabs, a manager, the menu and How it works, search, club
@@ -263,6 +263,8 @@ const gradientColors = s => (String(s).match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)
   /* Matchday */
   if (only !== 'sheets') {
   await scan('matchday home');
+  /* design D (7 Dec 2026, Parker's change 1): every matchup card expands in place; read them all open, then close them */
+  if (await page.$('[data-md-more]')) { await page.evaluate(() => document.querySelectorAll('[data-md-more]').forEach(b => b.click())); await page.waitForTimeout(300); await scan('matchday home, every matchup open'); await page.evaluate(() => document.querySelectorAll('[data-md-more][aria-expanded="true"]').forEach(b => b.click())); await page.waitForTimeout(200); }
   const fx = await page.evaluate(() => (D.fx || []).filter(f => +f.GW === D.gw).map(f => f.Home + ' v ' + f.Away));
   for (let i = 0; i < fx.length; i++) {
     await go('#/matchday/matchup/' + i); await page.evaluate(() => { const b = document.querySelector('[data-md-view="pitch"]'); b && b.click(); }); await page.waitForTimeout(300);

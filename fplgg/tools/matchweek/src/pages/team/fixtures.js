@@ -1,4 +1,6 @@
-/* My team · Fixtures: your players' clubs over the next five gameweeks, and your next four league matchups. */
+/* My team · Fixtures: your next four league matchups, then your players' clubs over the next five gameweeks.
+   The first-impression pass (7 Dec 2026): a new member opened Fixtures for his next opponents and met the club grid,
+   with the matchups below it; so the matchups come first and the grid says it is the clubs' ("Club fixtures"). */
 import * as UI from '../../ui.js';
 import * as K from '../../kit.js';
 import { esc, memo, fdK, f1, mgrName, dayDate, chev } from './bits.js';
@@ -48,8 +50,8 @@ function matchups(team) {
 }
 function matchupsBlock(team) {
   const rows = matchups(team);
-  if (!rows.length) return K.section('Next four matchups') + UI.empty('No league matchups left', 'That’s the season. The final table is on League.');
-  return K.section('Next four matchups', { aside: 'win chance' })
+  if (!rows.length) return K.section('Your next four matchups') + UI.empty('No league matchups left', 'That’s the season. The final table is on League.');
+  return K.section('Your next four matchups', { aside: 'win chance' })
     + '<div class="card tm-nm">' + rows.map(r => {
       const dl = gwDeadline(r.g);
       return '<button class="row tap tm-nmr" data-open="manager:' + esc(r.opp) + '">'
@@ -64,5 +66,5 @@ function matchupsBlock(team) {
 
 export function fixturesPage(team) {
   const seg = '<div class="tm-ctl"><span class="sub">Sort</span><span class="seg" role="tablist" aria-label="Sort clubs"><button data-fsort="players" role="tab" aria-selected="' + (FIX.sort === 'players') + '"' + (FIX.sort === 'players' ? ' class="on"' : '') + '>Most starters</button><button data-fsort="easy" role="tab" aria-selected="' + (FIX.sort === 'easy') + '"' + (FIX.sort === 'easy' ? ' class="on"' : '') + '>Easiest run</button></span></div>';
-  return K.section('Your clubs, next five', { aside: 'FPL difficulty' }) + seg + grid(team) + matchupsBlock(team);
+  return matchupsBlock(team) + K.section('Club fixtures, next five', { aside: 'FPL difficulty' }) + seg + grid(team);
 }

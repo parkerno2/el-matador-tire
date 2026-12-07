@@ -26,7 +26,7 @@ console.log('--- 1. one top row');
 const bar = fn(UI, 'appbar'), ph = fn(UI, 'pageHead');
 check('the bar carries the title, then the state pill, search and the crest; no Matchweek plate, no league name', /class="pt"/.test(bar) && bar.indexOf('pt-t') < bar.indexOf('statePill()') && bar.indexOf('statePill()') < bar.indexOf('data-open="search"') && !/mwMark/.test(bar) && !/El Matador Tire/.test(bar));
 check('pageHead puts the row first and a hero or back link under it; the row\'s title is the h1 unless the hero has one', /appbar\(\{ title, lead: opt\.lead, hero: \/<h1\[\\s>\]\/\.test\(opt\.body \|\| ''\) \}\) \+ \(opt\.body \|\| ''\)/.test(ph) && /tag = opt\.hero \? 'div' : 'h1'/.test(bar) && !/aside/.test(ph));
-check('the row is one line: the title never wraps, and it is the page title role (Archivo 22/800) at every width (wave 6 follow-up)', /\.abar \.pt-t\{[^}]*font-size:22px;font-weight:800;[^}]*white-space:nowrap/.test(COMP) && !/\.abar \.pt-t\{font-size:2[0-9]px\}/.test(COMP) && !/\.abar \.lg/.test(COMP));
+check('the row is one line: the title never wraps, and it is the page title role (Archivo 24/800 since design D, 7 Dec 2026) at every width (wave 6 follow-up)', /\.abar \.pt-t\{[^}]*font-size:24px;font-weight:800;[^}]*white-space:nowrap/.test(COMP) && !/\.abar \.pt-t\{font-size:2[0-9]px\}/.test(COMP) && !/\.abar \.lg/.test(COMP));
 check('My team: the title in the row on every tab (wave 6: the hero became the one context strip under the pills, src/context.js, its crest the way to the club identity; no crest before the title, the state pill needs the room), no "My team" kicker',
   /UI\.pageHead\('My team', \{ bg: F\.headS \}\)/.test(HEAD) && /return contextStrip\(team, \{ lead \}\);/.test(HEAD) && /data-open="identity"/.test(HEAD) && !/tm-kick/.test(HEAD));
 check('League: the crest before the title on the sub-pages, no aside; the hero without its "League" kicker', /pageHead\('League', \{ bg: [^}]*lead: UI\.leagueCrest\(28\) \}\)/.test(LG) && !/<span class="k">League<\/span>/.test(LG) && !/class="aside"/.test(LG));
@@ -45,8 +45,8 @@ check('the router follows a page\'s aliases before it checks the sub-page', /let
 check('Matchday keeps the old PL address (the Gameweek screen since the redesign of 4 Dec 2026), League says Table', /alias: \{ overview: 'home', all: 'gameweek', pl: 'gameweek', week: 'gameweek' \}/.test(MD) && /\{ id: 'overview', label: 'Table' \}/.test(LG));
 
 console.log('--- 4. the Squad list labels its numbers');
-check('the rating sits small and quiet with OVR always under it (and the form arrow), no box since 5 Dec 2026; the points carry pts',
-  /'<div class="tm-ovr"><b class="n">' \+ o \+ '<\/b><span class="k">OVR'/.test(SQUAD) && /seasonPts\(p\) \+ '<small>pts<\/small><\/b>'/.test(SQUAD)
+check('the rating sits small and quiet with its label always under it (Rating since the first-impression pass of 7 Dec 2026, OVR before; and the form arrow), no box since 5 Dec 2026; the points carry pts',
+  /'<div class="tm-ovr"><b class="n">' \+ o \+ '<\/b><span class="k">Rating'/.test(SQUAD) && /sp = seasonPts\(p\)/.test(SQUAD) && /'<div class="tm-spt"><b class="n">' \+ sp \+ '<small>pts<\/small><\/b>'/.test(SQUAD)
   && !/\.tm-ovr\{[^}]*background/.test(TEAMCSS) && /\.tm-ovr b\{font-size:17px;line-height:1\.2;font-weight:600;color:var\(--tx2\)\}/.test(TEAMCSS));   /* wave 6: the small figure in the one grey, on the name's baseline */
 
 console.log('--- 5. explainer copy gone, data states kept');
@@ -68,7 +68,7 @@ check('no press prompt anywhere: the Feed page and its stylesheet are gone', !fs
 console.log('--- 9. the chip under the pitch cards (4 Dec 2026), the cards the size of 12 Oct 2026');
 const MU = rd('src/pages/matchday/matchup.js'), MDCSS = rd('src/css/20-matchday.css');
 check('the chip under a card (5 Dec 2026, one line: no FT, the card\'s own badge says the match is over): the opponent with his badge and h or a before and after his match, the minute in their place while it is on; screen readers still hear full time; the event marks on a line of their own under the chip',
-  /if \(x\.finished\) return \{ html: '<span class="md-sl ft"><span class="md-sl-o">' \+ badge \+ code \+ ha \+ '<\/span><\/span>'/.test(MU) && /say: opp \+ ', full time'/.test(MU) && /<span class="md-sl-t"><b class="n">' \+ nb\(st\.t\) \+ '<\/b><\/span>/.test(MU) && !/<b>FT<\/b>/.test(MU) && /'<span class="md-ev">' \+ c\.marks \+ '<\/span>'/.test(MU));
+  /if \(x\.finished\) return \{ html: '<span class="md-sl ft"><span class="md-sl-o">' \+ badge \+ code \+ ha \+ '<\/span><\/span>'/.test(MU) && /say: opp \+ ', full time'/.test(MU) && /<span class="md-sl-t">' \+ \(st\.live \? K\.LIVE_DOT : ''\) \+ '<b class="n">' \+ nb\(st\.t\) \+ '<\/b><\/span>/.test(MU) && !/<b>FT<\/b>/.test(MU) && /'<span class="md-ev">' \+ c\.marks \+ '<\/span>'/.test(MU));
 check('the pitch cards are 72 px where a row has room and shrink evenly to fit five across (66 px on a 360 px phone)',
   /\.md-tk\{flex:0 1 72px;/.test(MDCSS) && /\.md-row\{[^}]*gap:4px/.test(MDCSS) && /\.md-tk\{flex-basis:66px\}/.test(MDCSS));
 

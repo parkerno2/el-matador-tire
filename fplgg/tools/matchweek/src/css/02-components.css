@@ -7,8 +7,9 @@
 .abar{position:relative;z-index:3;display:flex;align-items:center;gap:8px;padding:calc(16px + var(--safe-t)) 16px 8px;min-height:calc(64px + var(--safe-t))}   /* room under the status bar (Parker, 5 Dec 2026: "cramped up top") */
 .abar .pt{display:flex;align-items:center;gap:8px;min-width:0;flex:0 1 auto}
 .abar .pt .cr{flex:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.3))}
-/* the page title role (Archivo 22/800) at every width (wave 6 follow-up: it was 26, and 23 under 375 px) */
-.abar .pt-t{margin:0;font-size:22px;font-weight:800;letter-spacing:-.01em;line-height:1.1;color:var(--tx);white-space:nowrap}
+/* the page title role (Archivo 24/800) at every width (wave 6 follow-up: it was 26, and 23 under 375 px; design D, 7 Dec
+   2026: 24, the size Parker picked in B) */
+.abar .pt-t{margin:0;font-size:24px;font-weight:800;letter-spacing:-.01em;line-height:1.1;color:var(--tx);white-space:nowrap}
 /* the title is never run under the state pill (4 Dec 2026: at 360 and 375 px "My team" and "League" sat under it on the
    sub-pages, whose row also leads with a crest): the row closes up on a phone, and under 390 px the leading crest
    gives way; your own crest stays at the end of the row */
@@ -49,30 +50,36 @@
 .pills .on .ct{background:#fff;color:var(--base)}   /* a count is a number: never on the purple of the active tab */
 
 /* ===== the five text roles (the second review, 5 Dec 2026): every text is one of these, or chrome (the page title
-   22/800, a pill 13/700, a chip, the Plate cards). Bold belongs to the role, never to emphasis inside a line; white is
+   24/800, a pill 13/700, a chip, the Plate cards). Bold belongs to the role, never to emphasis inside a line; white is
    the subject, the one grey (--tx2) is context. Barlow Condensed only for a figure that stands alone, at 500, 600 or 700
    (the weights shipped: never 400, 800 or 900). One line, one baseline: a row that mixes roles aligns on the baseline.
+   Design D (7 Dec 2026; Parker: "we're probably overusing bold a touch"): the section a quiet 11/700 eyebrow, the label
+   15/600; in a result the winning score is bold and the losing one regular (.lost: Barlow 500), both white ("if I lost
+   to Owen 37 to 60, my 37 should not be bold, but if I won 44 to 43, my win should be bold"); a draw is bold both sides.
+   Your matchup's names are the one label at 18/600 (.t-name), its score the scoreboard's 52 px.
    .t-sec   Section: every section header, card eyebrow, table column head, tile label
    .t-lab   Label: what a row is about (a manager, a team, a player, a stat category)
    .t-meta  Meta: everything secondary; a number inside it stays Archivo 13 px, at 600, tabular figures
-   .t-fig   Figure: the one figure of a row, tile or card (the scoreboard's 46 px score is the one exception, once a screen)
+   .t-fig   Figure: the one figure of a row, tile or card (the scoreboard's 52 px score is the one exception, once a screen)
    .t-sfig  Small figure: ranks, records, PF, averages, projections, gameweek labels */
-.t-sec{font-family:var(--f-ui);font-size:12px;font-weight:800;line-height:1.25;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2)}
-.t-lab{font-family:var(--f-ui);font-size:15px;font-weight:700;line-height:1.25;letter-spacing:0;color:var(--tx)}
+.t-sec{font-family:var(--f-ui);font-size:11px;font-weight:700;line-height:1.25;letter-spacing:.1em;text-transform:uppercase;color:var(--tx2)}
+.t-lab{font-family:var(--f-ui);font-size:15px;font-weight:600;line-height:1.25;letter-spacing:0;color:var(--tx)}
 .t-meta{font-family:var(--f-ui);font-size:13px;font-weight:400;line-height:1.35;letter-spacing:0;color:var(--tx2)}
 .t-meta .n,.t-meta b,.t-meta strong{font-family:var(--f-ui);font-size:13px;font-weight:600;letter-spacing:0;font-variant-numeric:tabular-nums;color:inherit}
 .t-fig{font-family:var(--f-num);font-size:28px;font-weight:700;line-height:1;letter-spacing:.005em;font-variant-numeric:tabular-nums;color:var(--tx)}
 .t-sfig{font-family:var(--f-num);font-size:17px;font-weight:600;line-height:1.1;letter-spacing:.005em;font-variant-numeric:tabular-nums;color:var(--tx2)}
+.t-name{font-family:var(--f-ui);font-size:18px;font-weight:600;line-height:22px;letter-spacing:-.01em;color:var(--tx)}
+.t-fig.lost,.t-sfig.lost,.lost.n{font-weight:500}
 /* the table cells (wave 6 follow-up): a grid of many narrow columns (the Results grid, Players, the manager sheet's
    results and seasons, the fixtures grid's heads, a lineup's slots) where a figure at 17 or 28 px does not fit. One pair, beside the five, and nowhere else:
    .t-cell  Cell figure: Barlow Condensed 15/600, white (the subject's row, the sorted column) or the one grey
    .t-th    Column head: .t-sec at 11 px, for the head of a narrow column */
 .t-cell{font-family:var(--f-num);font-size:15px;font-weight:600;line-height:1.2;letter-spacing:.005em;font-variant-numeric:tabular-nums;color:var(--tx)}
-.t-th{font-family:var(--f-ui);font-size:11px;font-weight:800;line-height:1.25;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2)}
+.t-th{font-family:var(--f-ui);font-size:11px;font-weight:700;line-height:1.25;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2)}
 
 /* section heads: the one section header style (.t-sec on a 32 px line) */
 .sh{display:flex;align-items:center;gap:8px;padding:22px 16px 10px}
-.sh h2,.sh h3{margin:0;font-size:12px;line-height:1.25;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2);font-weight:800}
+.sh h2,.sh h3{margin:0;font-size:11px;line-height:1.25;letter-spacing:.1em;text-transform:uppercase;color:var(--tx2);font-weight:700}
 .sh .more{margin-left:auto;font-size:13px;font-weight:600;color:var(--b300);display:inline-flex;align-items:center;justify-content:flex-end;gap:4px;min-height:40px;min-width:40px;padding-left:8px}
 .sh .aside{margin-left:auto;font-size:13px;font-weight:400;color:var(--tx2)}
 
@@ -212,7 +219,7 @@
 /* stat tiles */
 .tiles{display:grid;gap:8px;margin:0 var(--gutter)}
 .tile{background:var(--card);border:1px solid var(--top);border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:4px;min-width:0}
-.tile .lb{font-size:12px;font-weight:800;line-height:1.25;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2)}   /* a tile label is the section role */
+.tile .lb{font-size:11px;font-weight:700;line-height:1.25;letter-spacing:.1em;text-transform:uppercase;color:var(--tx2)}   /* a tile label is the section role */
 .tile b{font:700 28px/1 var(--f-num)}
 .tile .cm{font-size:13px;color:var(--tx2)}
 
@@ -231,7 +238,7 @@
 
 /* empty and loading */
 .empty{margin:0 var(--gutter);padding:28px 18px;text-align:center;color:var(--tx2);font-size:13px;line-height:1.5;background:var(--card);border:1px dashed var(--line);border-radius:var(--r-l)}
-.empty b{display:block;color:var(--tx);font-size:15px;margin-bottom:4px}
+.empty b{display:block;color:var(--tx);font-size:15px;font-weight:600;margin-bottom:4px}   /* the label role, 15/600 (design D) */
 .skel{margin:12px var(--gutter);height:120px;border-radius:var(--r-l);background:linear-gradient(90deg,var(--card) 0%,var(--raised) 50%,var(--card) 100%);background-size:200% 100%;animation:sk 1.3s linear infinite}
 .skel.s{height:56px}
 .wait-n{display:inline-block;width:1.7em;height:.62em;border-radius:4px;vertical-align:.12em;background:linear-gradient(90deg,var(--top) 0%,var(--line) 50%,var(--top) 100%);background-size:200% 100%;animation:sk 1.3s linear infinite}

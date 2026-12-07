@@ -3,15 +3,17 @@
    A component takes plain data, never a page's own model, so any page can call it. Engine globals (D, TEAMS, SHORTOF,
    num, fin, ORD, mpxRecord) come from core.js as bare names; form and roles come from src/data/form.js.
 
-   Colour (15-kit.css): team colours on crests only. A win bar is --bar-you v --bar-them when you are in it, else
-   --bar-lead (the favourite) v --bar-trail. Results are --win, --loss, --draw. Interaction is --acc with --acc-tx.
+   Colour (15-kit.css; design D, 7 Dec 2026): a team's colour is its crest, and with a palette on its lane as an accent
+   (lane(): a stat row's 3 px tab, its half of a win bar, a faint wash on a hero card), you always white. A win bar is
+   --bar-you v --bar-them when you are in it, else --bar-lead (the favourite) v --bar-trail, unless the card hands it
+   the two lanes (--mcL, --mcR). Results are --win, --loss, --draw. Interaction is --acc with --acc-tx.
 
-   Type (the second review, 5 Dec 2026): every text is one of the five roles of 02-components.css (.t-sec section,
-   .t-lab label, .t-meta meta, .t-fig figure, .t-sfig small figure) or chrome (the page title, pills, chips, circles,
-   the Plate cards). One line, one baseline: a line that mixes roles aligns on the baseline; only crests, circles,
-   chips and chevrons are centred. White is the subject, the one grey (--tx2) is context: in a score or a win chance
-   the leader is white and the trailer grey (a draw both white); your own win chance is green at 55% or more, red at
-   45% or less, white between. A record is "4-0-9", a small figure, on the name's baseline.
+   Type (the second review, 5 Dec 2026; design D): every text is one of the five roles of 02-components.css (.t-sec
+   section, .t-lab label, .t-meta meta, .t-fig figure, .t-sfig small figure) or chrome (the page title, pills, chips,
+   circles, the Plate cards). One line, one baseline: a line that mixes roles aligns on the baseline; only crests,
+   circles, chips and chevrons are centred. White is the subject, the one grey (--tx2) is context: in a win chance the
+   leader is white and the trailer grey, yours too (colour only for win, loss and live); both scores white, and in a
+   result the losing one regular weight (.lost). A record is "4-0-9", a small figure, on the name's baseline.
 
    THE COMPONENTS AND THEIR INPUTS
 
@@ -38,7 +40,9 @@
    winBar(win, opt)                 win = { l, d, r } in percent.   opt.mine: you v them, else the favourite (leader) v the
      other (trailer). 6 px, the two sides split by a 2 px gap (no draw notch; the draw has its own line in the header)
 
-   matchupRow(d, opt)               One matchup as a compact row (Home, the Gameweek screen, later every list of matchups).
+   matchupCard(d, opt)              One matchup as a card that expands in place (design D, 7 Dec 2026): Home's hero
+     (opt.hero: your matchup) and its other matchups; documented where it is defined.
+   matchupRow(d, opt)               One matchup as a row (the Gameweek screen; opt.compact draws matchupCard instead).
    matchupHeader(d, opt)            The same anatomy at header size (the Matchup page, Home's own card).
      d = { href, mine, kicker, L, R, num, win, live }
        kicker the eyebrow: text, or its parts ([derby, series]) for the header, which breaks a line only between them
@@ -113,6 +117,20 @@ export const FORM_N = 5;
 const CHEV_L = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 const CHEV_R = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
 
+/* ---------- a manager's colour as an accent (design D, 7 Dec 2026) ----------
+   His crest's mark one notch quieter for the navy (palette.js: a slot's fourth colour, its lane, through
+   UI.teamColors): the 3 px tab on a stat-sheet row, his half of a win bar, the faint wash on a hero card; never a band
+   along a matchup card's sides, never a fill, never text. You are white (var(--you)) whatever your crest; a purple
+   crest's lane is a cool silver-blue and a white crest's its steel, so nobody else is ever white. '' for an unknown
+   team or with no palette on (the bars keep their lead and trail colours) */
+export function lane(team) {
+  if (!team || typeof TEAMS === 'undefined' || !TEAMS[team] || !UI.palOn()) return '';
+  if (team === UI.you()) return 'var(--you)';
+  try { return UI.teamColors(team).lane || ''; } catch (e) { return ''; }
+}
+/* the style attribute that hands the two lanes of a face-off to its win bar (and the hero's wash) */
+const lanes = (a, b) => { const x = lane(a), y = lane(b); return x || y ? ' style="' + (x ? '--mcL:' + x + ';' : '') + (y ? '--mcR:' + y + ';' : '') + '"' : ''; };
+
 /* ---------- Section ---------- */
 export function section(title, opt = {}) {
   /* the count is part of the header ("TO DO 3"), in its own type, so the line has one baseline */
@@ -167,11 +185,13 @@ export function winBar(win, opt = {}) {
 /* a win chance's colour: yours green at 55% or more, red at 45% or less, white between; anyone else's white when it
    leads, grey when it trails (the second review: colour follows meaning, not side) */
 export function winCls(win, k, mine) {
+  /* design D (7 Dec 2026): colour only for win, loss and live; a chance is neither, so yours reads like anyone's */
   const v = k ? win.r : win.l, o = k ? win.l : win.r;
-  if (mine && !k) return v >= 55 ? 'up' : v <= 45 ? 'dn' : '';
   return v >= o ? '' : 'lo';
 }
-const winLine = (win, mine, cls) => '<' + cls.tag + ' class="' + cls.c + '"><b class="t-sfig ' + winCls(win, 0, mine) + '">' + win.l + '%</b>' + winBar(win, { mine }) + '<b class="t-sfig ' + winCls(win, 1, mine) + '">' + win.r + '%</b></' + cls.tag + '>';
+/* the win chance as a line: the figures either side, the bar under its label (the first-look review, 7 Dec 2026: a
+   bare percentage read as anything) */
+const winLine = (win, mine, cls) => '<' + cls.tag + ' class="' + cls.c + '"><b class="t-sfig ' + winCls(win, 0, mine) + '">' + win.l + '%</b><span class="k-wl"><em class="t-sec">Win chance</em>' + winBar(win, { mine }) + '</span><b class="t-sfig ' + winCls(win, 1, mine) + '">' + win.r + '%</b></' + cls.tag + '>';
 /* the record a name line carries: "4-0-9", always three parts */
 export function recOf(team) {
   const r = typeof mpxRecord === 'function' ? mpxRecord(team) : null;
@@ -181,8 +201,20 @@ export function recOf(team) {
 /* ---------- MatchupRow, MatchupHeader ---------- */
 /* live and at full time both scores are white (Parker, 6 Dec 2026: "keep both scores light"; the trailer's had gone grey,
    which dimmed your own score whenever you were behind); a projection is grey */
+/* design D (7 Dec 2026; Parker: "if I lost to Owen 37 to 60, my 37 should not be bold"): in a result (final, or
+   provisional) the losing score is regular weight (.lost), the winner's bold, both white; a draw is bold on both sides.
+   A live score is not a result yet: both bold */
+const lostL = n => (n.kind === 'final' || n.kind === 'prov') && +n.l < +n.r, lostR = n => (n.kind === 'final' || n.kind === 'prov') && +n.r < +n.l;
 const numHTML = n => n.kind === 'vs' ? '<span class="k-vs">v</span>'
-  : '<span>' + esc(n.l) + '</span><i>-</i><span>' + esc(n.r) + '</span>';
+  : '<span' + (lostL(n) ? ' class="lost"' : '') + '>' + esc(n.l) + '</span><i>-</i><span' + (lostR(n) ? ' class="lost"' : '') + '>' + esc(n.r) + '</span>';
+/* Parker's change 4 (7 Dec 2026): once the week is over (provisional or final) each score is joined by what was
+   projected for him at the deadline, light grey, so a glance says who beat his projection; it stays until the next
+   gameweek takes over. d.frozen: { l, r } (model.js frozenProj), or null */
+const frozenOn = d => !!(d.frozen && (d.num.kind === 'final' || d.num.kind === 'prov'));
+/* the full row (the Gameweek screen) says it where the live line was, under each side: "proj 39.4" (a record that wraps
+   under its name would otherwise share a line with a projection under the score) */
+const frozenLine = (d, k) => '<span class="k-lv t-meta' + (k ? ' r' : '') + '">proj <b>' + esc(k ? d.frozen.r : d.frozen.l) + '</b></span>';
+const frozenHTML = d => (frozenOn(d) ? '<span class="k-fz" aria-label="' + esc('projected ' + d.frozen.l + ' to ' + d.frozen.r) + '"><b>' + esc(d.frozen.l) + '</b><em>proj</em><b>' + esc(d.frozen.r) + '</b></span>' : '');
 const numLabel = d => d.num.kind === 'vs' ? '' : (d.num.kind === 'proj' ? 'projected ' : '') + d.num.l + ' to ' + d.num.r;
 /* a score's figures: a projection quiet (pj), a live or final score a figure */
 const numCls = n => 'n' + (n.kind === 'proj' ? ' pj' : '');
@@ -192,7 +224,76 @@ const liveLine = (d, k) => '<span class="k-lv t-meta' + (k ? ' r' : '') + '">pro
    name when the line has no room, never cut */
 const nameLine = (name, rec, cls) => '<span class="k-nm' + (cls ? ' ' + cls : '') + '"><b class="t-lab">' + esc(name) + '</b>' + (rec ? '<span class="t-sfig">' + esc(rec) + '</span>' : '') + '</span>';
 const recFor = s => (s.rec != null ? s.rec : recOf(s.team));
+
+/* ---------- MatchupCard (design D, 7 Dec 2026): your matchup on Home (hero) and each other matchup (compact) ----------
+   One anatomy at two sizes, in fixed lanes so every card lines up: [crest][name][score][name][crest], the form under
+   each name, and the score's hyphen on the card's centre line (each half of the score the same width).
+   The hero (E2, the most light on the screen): the crest with "You" on your side, the first name (18/600), a context
+   line (record · place), the form on its own row, then a recessed table: the value left, its label in the centre lane,
+   the value right ("3  TO PLAY  3", "29.6  PROJECTED  31.2", "33%  WIN CHANCE  60%" and the win bar in the two
+   managers' colours). The compact card (E1, one step quieter: 28 px score, 15 px names): its foot says who is still
+   to play on each side with the derby's name between them, then the win chance beside a 4 px bar in the two colours.
+   Every card expands in place (Parker's change 1: "you should be able to expand the other ones as well"): More opens
+   the matchup's own table (to play, projected, win chance, then playing now, bench points, head-to-head wins) and Full
+   matchup; the top of the card (names, score, form) still opens the Matchup page. src/pages/matchday.js toggles .open
+   (data-md-more) and remembers it for the visit (home.js OPEN).
+   d = rowData (pages/matchday/model.js): { i, href, mine, kicker, L, R, num, win, live, frozen, xt: { playing, bench,
+     h2h } (each [l, r] or null) }.   opt: hero (your matchup), open, id */
+const cmpRow = (label, a, b, cls) => {
+  const x = parseFloat(String(a).replace('−', '-')), y = parseFloat(String(b).replace('−', '-'));
+  const lo = (v, o) => (!isNaN(v) && !isNaN(o) && v < o ? ' lo' : '');
+  return '<span class="k-xr' + (cls ? ' ' + cls : '') + '"><b class="n' + lo(x, y) + '">' + esc(a) + '</b><em>' + esc(label) + '</em><b class="n' + lo(y, x) + '">' + esc(b) + '</b></span>';
+};
+/* the base rows: to play and projected while it is live, the win chance (and its bar) while it is open */
+function cmpBase(d) {
+  return (d.live ? cmpRow('To play', d.live.toPlay[0], d.live.toPlay[1]) + cmpRow('Projected', d.live.proj[0], d.live.proj[1]) : '')
+    + (d.win ? cmpRow('Win chance', d.win.l + '%', d.win.r + '%', 'win') + '<span class="k-xb">' + winBar(d.win, { mine: d.mine }) + '</span>' : '');
+}
+/* the rows More opens (the Matchup page's own figures: model.js xtOf), then the way into the full page */
+function cmpMore(d) {
+  const x = d.xt || {};
+  return (x.playing ? cmpRow('Playing now', x.playing[0], x.playing[1]) : '') + (x.bench ? cmpRow('Bench points', x.bench[0], x.bench[1]) : '')
+    + (x.h2h ? cmpRow('Head-to-head wins', x.h2h[0], x.h2h[1]) : '')
+    + '<a class="k-xf" href="' + esc(d.href) + '"><span>Full matchup</span>' + CHEV_R + '</a>';
+}
+const XP_TOGGLE = (i, open) => '<button type="button" class="k-mc-tg" data-md-more="' + esc(i) + '" aria-expanded="' + !!open + '" aria-controls="k-xt-' + esc(i) + '"><span class="k-mc-m">More</span><span class="k-mc-l">Less</span>'
+  + '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg></button>';
+export function matchupCard(d, opt = {}) {
+  const hero = !!opt.hero, open = !!opt.open, i = d.i != null ? d.i : 0;
+  const aria = d.L.name + ' v ' + d.R.name + (numLabel(d) ? ', ' + numLabel(d) : '') + ', open the matchup';
+  /* a projection is labelled where the frozen projection sits once the week is over (never drawn like a score) */
+  const score = '<b class="' + numCls(d.num) + ' k-sc">' + numHTML(d.num) + '</b>' + (d.num.kind === 'proj' ? '<em class="k-pjl t-sec">Projected</em>' : frozenHTML(d));
+  let top;
+  if (hero) {
+    /* the sides: crest (with You), the name on the score's baseline, the context line; the form on a row of its own */
+    const side = (s, r) => '<span class="k-mh-t' + (r ? ' r' : '') + '"><span class="k-mh-c">' + UI.crest(s.team, 30) + (s.you ? '<span class="chip k-you">You</span>' : '') + '</span>'
+      + '<span class="k-nm"><b class="t-name">' + esc(s.name) + '</b></span>'
+      + '<span class="k-cx t-meta">' + [recFor(s), (() => { const r = typeof mpxRecord === 'function' ? mpxRecord(s.team) : null; return r && r.played ? ORD(r.pos) : ''; })()].filter(Boolean).map(v => '<span class="n">' + esc(v) + '</span>').join('<u>·</u>') + '</span></span>';
+    top = '<span class="k-mh-g">' + side(d.L) + '<span class="k-mh-s">' + score + '</span>' + side(d.R, 1) + '</span>'
+      + '<span class="k-mc-f">' + formStrip(d.L.team, { pos: false }) + formStrip(d.R.team, { side: 'r', pos: false }) + '</span>';
+  } else {
+    const side = (s, r) => '<span class="k-mr-t' + (r ? ' r' : '') + '">' + UI.crest(s.team, 24, { full: true }) + nameLine(s.name, '') + '</span>';
+    top = '<span class="k-mr-g">' + side(d.L) + '<span class="k-mr-s">' + score + '</span>' + side(d.R, 1) + '</span>'
+      + '<span class="k-mc-f">' + formStrip(d.L.team, { pos: false }) + formStrip(d.R.team, { side: 'r', pos: false }) + '</span>';
+  }
+  /* the compact card's foot (closed): who is still to play, the derby's name between, the win chance on its bar under its
+     label (the first-look review, 7 Dec 2026: a bare percentage read as anything) */
+  const tp = (k, r) => (d.live ? '<span class="k-ft-tp t-meta' + (r ? ' r' : '') + '"><b>' + esc(d.live.toPlay[k]) + '</b> to play</span>' : '<span></span>');
+  const foot = hero ? '' : (d.live || d.kicker ? '<span class="k-ft-r">' + tp(0) + '<span class="k-ft-k">' + esc(d.kicker || '') + '</span>' + tp(1, 1) + '</span>' : '')
+    + (d.win ? '<span class="k-ft-w" aria-label="' + esc('Win chance ' + d.win.l + '% to ' + d.win.r + '%') + '"><b class="n' + (d.win.l < d.win.r ? ' lo' : '') + '">' + d.win.l + '%</b><span class="k-wl"><em class="t-sec">Win chance</em>' + winBar(d.win, { mine: d.mine }) + '</span><b class="n' + (d.win.r < d.win.l ? ' lo' : '') + '">' + d.win.r + '%</b></span>' : '');
+  /* the table: the hero's base rows always; a compact card's only when open, its derby's name heading it */
+  const kick = !hero && d.kicker ? '<span class="k-xk">' + esc(d.kicker) + '</span>' : '';
+  const base = cmpBase(d);
+  const table = '<div class="k-xt' + (base || kick ? '' : ' nb') + '" id="k-xt-' + esc(i) + '">' + kick + base + '<div class="k-xm">' + cmpMore(d) + '</div></div>';
+  const cls = 'k-mc' + (hero ? ' hero' : ' cp') + (d.mine ? ' mine' : '') + (open ? ' open' : '');
+  return '<div class="' + cls + '"' + (opt.id ? ' id="' + esc(opt.id) + '"' : '') + ' data-mx="' + esc(i) + '"' + lanes(d.L.team, d.R.team) + '>'
+    + (hero && d.kicker ? '<span class="k-mc-k t-sec">' + esc(d.kicker) + '</span>' : '')
+    + '<a class="k-mc-top" href="' + esc(d.href) + '" aria-label="' + esc(aria) + '">' + top + '</a>'
+    + (foot ? '<span class="k-mc-ft">' + foot + '</span>' : '') + table + XP_TOGGLE(i, open) + '</div>';
+}
+
 export function matchupRow(d, opt = {}) {
+  if (opt.compact) return matchupCard(d, { open: opt.open });
   const tag = opt.tag || 'a', cp = !!opt.compact;
   /* one grid line on one baseline: crest, name (and record), score, name, crest; the crests centred, the rest on the
      score's baseline (the second review: the names sat 4.6 to 6.6 px off the score) */
@@ -202,9 +303,9 @@ export function matchupRow(d, opt = {}) {
   const body = cp
     ? grid + '<span class="k-mr-f">' + formStrip(d.L.team, { pos: false }) + '<span class="k-mr-m">' + (d.num.kind === 'proj' ? '<em class="t-sec">proj</em>' : '') + (d.win ? winBar(d.win, { mine: d.mine }) : '') + '</span>' + formStrip(d.R.team, { side: 'r', pos: false }) + '</span>'
     : grid + (opt.form === false ? '' : '<span class="k-mr-f">' + formStrip(d.L.team) + (d.num.kind === 'proj' ? '<em class="t-sec">proj</em>' : '<em></em>') + formStrip(d.R.team, { side: 'r' }) + '</span>')
-      + (d.live ? '<span class="k-mr-l">' + liveLine(d, 0) + liveLine(d, 1) + '</span>' : '')
+      + (d.live ? '<span class="k-mr-l">' + liveLine(d, 0) + liveLine(d, 1) + '</span>' : frozenOn(d) ? '<span class="k-mr-l">' + frozenLine(d, 0) + frozenLine(d, 1) + '</span>' : '')
       + (d.win ? winLine(d.win, d.mine, { tag: 'span', c: 'k-mr-w' }) : '');
-  return '<' + tag + ' class="k-mr' + (cp ? ' cp' : '') + (d.mine ? ' mine' : '') + (opt.cls ? ' ' + opt.cls : '') + '"' + (tag === 'a' ? ' href="' + esc(d.href) + '"' : '') + ' aria-label="' + esc(d.L.name + ' v ' + d.R.name + (numLabel(d) ? ', ' + numLabel(d) : '')) + '">'
+  return '<' + tag + ' class="k-mr' + (cp ? ' cp' : '') + (d.mine ? ' mine' : '') + (opt.cls ? ' ' + opt.cls : '') + '"' + lanes(d.L.team, d.R.team) + (tag === 'a' ? ' href="' + esc(d.href) + '"' : '') + ' aria-label="' + esc(d.L.name + ' v ' + d.R.name + (numLabel(d) ? ', ' + numLabel(d) : '')) + '">'
     + (d.kicker ? '<span class="k-mr-k t-sec">' + esc(d.kicker) + '</span>' : '') + body
     + '</' + tag + '>';
 }
@@ -238,14 +339,14 @@ export function matchupHeader(d, opt = {}) {
     + (nav ? '<span class="k-mh-nav"><a class="k-mh-a' + (nav.prev ? '' : ' off') + '"' + (nav.prev ? ' href="' + esc(nav.prev) + '"' : ' aria-disabled="true"') + ' data-k-nav="prev" aria-label="Previous matchup">' + CHEV_L + '</a><span class="t-meta"><b>' + (nav.i + 1) + ' of ' + nav.n + '</b></span><a class="k-mh-a' + (nav.next ? '' : ' off') + '"' + (nav.next ? ' href="' + esc(nav.next) + '"' : ' aria-disabled="true"') + ' data-k-nav="next" aria-label="Next matchup">' + CHEV_R + '</a></span>' : '')
     + (opt.aside ? '<span class="k-mh-as t-meta">' + opt.aside + '</span>' : '') + '</div>' : '';
   const inner = kick
-    + '<div class="k-mh-g">' + side(d.L) + '<div class="k-mh-s">' + (d.num.kind === 'proj' ? '<em class="t-sec">Projected</em>' : '') + '<b class="' + numCls(d.num) + '">' + numHTML(d.num) + '</b></div>' + side(d.R, 1) + '</div>'
+    + '<div class="k-mh-g">' + side(d.L) + '<div class="k-mh-s">' + (d.num.kind === 'proj' ? '<em class="t-sec">Projected</em>' : '') + '<b class="' + numCls(d.num) + '">' + numHTML(d.num) + '</b>' + frozenHTML(d) + '</div>' + side(d.R, 1) + '</div>'
     + (d.live ? '<div class="k-mh-l">' + liveLine(d, 0) + liveLine(d, 1) + '</div>' : '')
     + (d.win ? winLine(d.win, d.mine, { tag: 'div', c: 'k-mh-w' })
       /* the draw has its own line only when it is a real outcome, 10% or more */
       + (opt.draw === false || !(d.win.d >= 10) ? '' : '<div class="k-mh-d t-meta">draw <b>' + d.win.d + '%</b></div>') : '');
-  const cls = 'k-mh' + (d.mine ? ' mine' : '') + (opt.card ? ' card-link' : '') + (opt.cls ? ' ' + opt.cls : '');
-  if (opt.card) return '<a class="' + cls + '"' + (opt.id ? ' id="' + esc(opt.id) + '"' : '') + ' href="' + esc(d.href) + '" aria-label="' + esc(d.L.name + ' v ' + d.R.name) + ', open the matchup">' + inner.replace(/<div /g, '<span ').replace(/<\/div>/g, '</span>') + '</a>';
-  return '<header class="' + cls + '"' + (opt.id ? ' id="' + esc(opt.id) + '"' : '') + '>' + inner + '</header>';
+  const cls = 'k-mh' + (d.mine ? ' mine' : '') + (opt.cls ? ' ' + opt.cls : '');
+  if (opt.card) return matchupCard(d, { hero: true, id: opt.id, open: opt.open });
+  return '<header class="' + cls + '"' + (opt.id ? ' id="' + esc(opt.id) + '"' : '') + lanes(d.L.team, d.R.team) + '>' + inner + '</header>';
 }
 export function pinBar(d) {
   const side = (s, r, k) => '<span class="k-pin-t' + (r ? ' r' : '') + '">' + UI.crest(s.team, 20, { full: true }) + '<span><b class="t-lab">' + esc(s.name) + '</b>' + (d.live ? '<em class="t-meta"><b>' + esc(d.live.toPlay[k]) + '</b> to play</em>' : '') + '</span></span>';
@@ -333,6 +434,11 @@ export function pairRow(left, mid, right, opt = {}) {
   return '<div class="k-pp' + (opt.cls ? ' ' + opt.cls : '') + '">' + left + '<div class="k-pp-m">' + (mid && mid[0] || '<span></span>') + (mid && mid[1] || '<span></span>') + '</div>' + right + '</div>';
 }
 
+/* the green live dot beside the minute of a player who is on (Parker's change 2, 7 Dec 2026: "it shows that my
+   Palmer's in the 30th minute. We could have a green dot next to the minute, and maybe it flashes"): a gentle pulse,
+   still under prefers-reduced-motion (01-tokens.css stops every animation there) */
+export const LIVE_DOT = '<i class="k-ld" aria-hidden="true"></i>';
+
 /* ---------- Head to head rows ---------- */
 const LINK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1l-1.2 1.2"/><path d="M14 10a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1l1.2-1.2"/></svg>';
 function h2hSide(s, r) {
@@ -342,7 +448,7 @@ function h2hSide(s, r) {
      the opponent and the minute or FT, meta lines (a number in them at 600) */
   const info = '<span class="k-hh-i"><span class="k-hh-fl"><b class="n k-hh-f ' + esc(f.kind) + '">' + esc(f.txt) + '</b></span>'
     + (s.opp ? '<span class="k-hh-o t-meta">' + clubBadge(s.opp.club, 14) + '<span>' + esc(s.opp.text) + '</span></span>' : s.none ? '<span class="k-hh-o t-meta">' + esc(s.none) + '</span>' : '')
-    + (s.when || s.marks ? '<span class="k-hh-t t-meta' + (s.when && s.when.live ? ' lv' : '') + '">' + (s.when ? (/\d/.test(s.when.t) ? '<b>' + esc(s.when.t) + '</b>' : '<span>' + esc(s.when.t) + '</span>') : '') + (s.marks || '') + '</span>' : '')
+    + (s.when || s.marks ? '<span class="k-hh-t t-meta' + (s.when && s.when.live ? ' lv' : '') + '">' + (s.when ? (/\d/.test(s.when.t) ? (s.when.live ? LIVE_DOT : '') + '<b>' + esc(s.when.t) + '</b>' : '<span>' + esc(s.when.t) + '</span>') : '') + (s.marks || '') + '</span>' : '')
     + (s.tag || '') + '</span>';
   const card = '<span class="k-hh-c">' + s.card + '</span>';
   return '<div class="k-hh-s' + (r ? ' r' : '') + '" data-open="player:' + esc(s.code) + '" role="button" tabindex="0" aria-label="' + esc(s.label || '') + '">' + (r ? info + card : card + info) + '</div>';

@@ -1,7 +1,8 @@
 /* feed/gwarticles.js: every recap and preview has a home on its gameweek (Parker, 5 Dec 2026: the Feed is cut, and its
    Articles tab was where they were listed). articlesFor(gw) is a gameweek's articles, the preview first; gwArticles(gw)
    draws them as one line each for the Gameweek screen (src/pages/matchday/gameweek.js calls it, one line); newest() is
-   the newest recap or preview, Home's line under the Show. League > Results may call articlesFor(gw) as well. The
+   the newest recap or preview; newestPreview() the newest preview of this gameweek or a later one, Home's line under
+   the Show (never a recap). League > Results may call articlesFor(gw) as well. The
    commissioner also sees his own queue there: a draft to read, one being written, one that failed (it opens on the
    article's page, which has the Try again). */
 import * as UI from '../ui.js';
@@ -21,6 +22,10 @@ export function articlesFor(gw) {
 }
 /* the newest live article: this gameweek's preview, then its recap once written (allArticles is newest first) */
 export const newest = () => allArticles()[0] || null;
+/* Home's line (Parker, 7 Dec 2026, change 3): the newest preview, never a recap ("previews are more interesting than
+   the recap because if people are paying attention they already know what happened"), and only this gameweek's or a
+   later one's (an old week's preview is not news; it stays on its gameweek); null when there is none */
+export const newestPreview = () => allArticles().find(a => a.kind === 'Preview' && a.gw >= D.gw) || null;
 
 /* one line: the clip mark, "GW13 recap" and the title (a secondary line that gives way at 360 px); the built-in pages of
    GW1 to GW4 open their own HTML page, as they always have */

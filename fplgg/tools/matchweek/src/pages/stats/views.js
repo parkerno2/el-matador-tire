@@ -8,13 +8,17 @@
 
    sheet(id): the stat sheet's body (src/sheets/stat.js wraps it): the group and "2 of 6" with the arrows, the stat's
    name and its one line, your figure with your place and the gaps to the leader and the average, the eight ranked with
-   a bar each (you white, the rest #6F82B5, a negative the red, the league's average a line through the bars), and the
-   one detail that explains the stat for everyone. One line, one baseline; the five text roles only. */
+   a bar each, and the one detail that explains the stat for everyone. One line, one baseline; the five text roles only.
+   Design D (7 Dec 2026): each manager's row wears his colour as a 3 px tab (kit.js lane(); Parker: "they serve purposes
+   well"); you white, the rest #6F82B5, a negative the same neutral (the side of the axis says it). Every bar grows from
+   zero: a signed stat keeps a hairline axis at zero with a 2 px gap on each side, so no line is drawn over a bar's end
+   (Parker: "the red bars are under the line, so it looks kind of strange"), and the league's average is a short notch
+   with its label above the chart, never a line through the bars. */
 import * as UI from '../../ui.js';
 import * as K from '../../kit.js';
 import * as I from '../../data/insights.js';
 import { recordLine } from '../../context.js';
-import { GROUPS, STATS, groupOf, label, first, names, span, avgText, gaps } from './board.js';
+import { GROUPS, STATS, groupOf, label, first, names, span, avgText, gaps, f1 } from './board.js';
 
 const esc = UI.esc;
 const ORDN = v => (typeof ORD === 'function' ? ORD(v) : v + 'th');
@@ -33,6 +37,7 @@ export function youLine() {
 /* the leader card's words for you: "You lead", "You share the lead", "You 6th, 81" */
 export function youWords(id) {
   const t = me(), S = I.leaders().stats[id]; if (!t || !S.rank[t]) return '';
+  if (STATS[id].you) return STATS[id].you(t);   /* a stat that says it its own way (board.js: Decisions, Luck) */
   if (S.rank[t] === 1) return S.lead.length > 1 ? 'You share the lead' : 'You lead';
   return 'You ' + ORDN(S.rank[t]) + ', <span class="n">' + STATS[id].fmt(t) + '</span>';
 }
@@ -65,27 +70,41 @@ function scale(S) {
   return v => Math.max(0, Math.min(100, (v - lo) / w * 100));
 }
 const pc = x => x.toFixed(2) + '%';
+/* a manager's colour tab (design D): the style that hands it to his row */
+const tab = t => { const c = K.lane(t); return c ? ' style="--mc:' + c + '"' : ''; };
 export function chart(id) {
   const S = I.leaders().stats[id], M = STATS[id], you = me(), P = scale(S), z = P(0), a = P(S.avg);
   const al = a < 20 ? ' l' : a > 80 ? ' r' : '';
-  /* the zero line where the scale crosses it, unless the average all but sits on it */
-  const zero = z > 0.5 && z < 99.5 && Math.abs(z - a) > 3 ? '<s style="left:' + pc(z) + '"></s>' : '';
+  /* a signed stat (a value below zero): the axis at zero, the bars kept 2 px off it on each side */
+  const signed = Object.keys(S.v).some(t => S.v[t] < 0), gap = signed ? 2 : 0;
+  const axis = signed ? '<s class="sx-ax" style="left:' + pc(z) + '"></s>' : '';
   const head = '<div class="sx-r sx-rh" aria-hidden="true"><span></span><span></span><span></span><span class="sx-b"><span class="t-meta sx-al' + al + '" style="left:' + pc(a) + '">Average <span class="n">' + avgText(id) + '</span></span></span><span></span></div>';
   const rows = S.order.map(t => {
     const v = S.v[t], p = P(v), x = Math.min(p, z), w = Math.abs(p - z), mine = t === you;
-    return '<div class="sx-r' + (mine ? ' you' : '') + '" role="listitem" aria-label="' + esc(ORDN(S.rank[t]) + ', ' + first(t) + (mine ? ', you' : '') + ', ' + M.fmt(t)) + '">'
+    const bar = !gap ? 'left:' + pc(x) + ';width:' + pc(w) : v < 0 ? 'left:' + pc(x) + ';width:calc(' + pc(w) + ' - ' + gap + 'px)' : 'left:calc(' + pc(x) + ' + ' + gap + 'px);width:calc(' + pc(w) + ' - ' + gap + 'px)';
+    const cls = [v < 0 ? 'neg' : '', mine ? 'me' : ''].filter(Boolean).join(' ');
+    return '<div class="sx-r' + (mine ? ' you' : '') + '" role="listitem"' + tab(t) + ' aria-label="' + esc(ORDN(S.rank[t]) + ', ' + first(t) + (mine ? ', you' : '') + ', ' + M.fmt(t)) + '">'
       + '<span class="t-sfig sx-i">' + S.rank[t] + '</span>' + UI.crest(t, 22) + '<b class="t-lab sx-n">' + esc(first(t)) + '</b>'
-      + '<span class="sx-b" aria-hidden="true">' + zero + '<u style="left:' + pc(a) + '"></u>' + (v ? '<i class="' + (v < 0 ? 'neg' : mine ? 'me' : '') + '" style="left:' + pc(x) + ';width:' + pc(w) + '"></i>' : '') + '</span>'
+      + '<span class="sx-b" aria-hidden="true">' + axis + (v ? '<i class="' + cls + '" style="' + bar + '"></i>' : '') + '</span>'
       + '<b class="t-sfig sx-v">' + M.fmt(t) + '</b></div>';
   }).join('');
-  return '<div class="sx-ch" role="list" aria-label="' + esc(STATS[id].name + ', the league ranked') + '">' + head + rows + '</div>';
+  return '<div class="sx-ch' + (signed ? ' signed' : '') + '" role="list" aria-label="' + esc(STATS[id].name + ', the league ranked') + '">' + head + rows + '</div>';
+}
+/* Luck's detail as a table (design D, 7 Dec 2026): the two figures it is made of in two columns under their own heads,
+   table points and all-play points (I.tables(), the numbers Luck is the difference of), instead of a sentence a row */
+function luckTable(id) {
+  const S = I.leaders().stats[id], M = STATS[id], you = me(), T = I.tables().teams;
+  const rows = S.order.map(t => '<div class="sx-d sx-dr' + (t === you ? ' you' : '') + '" role="row"' + tab(t) + ' aria-label="' + esc(first(t) + ': ' + T[t].real.pts + ' table points, ' + f1(T[t].ap.pts) + ' all-play') + '">'
+    + UI.crest(t, 22) + '<b class="t-lab sx-dn" role="cell">' + esc(first(t)) + '</b><b class="t-sfig sx-dc" role="cell">' + T[t].real.pts + '</b><b class="t-sfig sx-dc lo" role="cell">' + f1(T[t].ap.pts) + '</b></div>').join('');
+  return K.section(M.detail.title) + '<div class="sx-dt sx-tbl" role="table" aria-label="' + esc(M.detail.title) + '"><div class="sx-th t-th" role="row"><span></span><span role="columnheader">Manager</span><span role="columnheader">Table</span><span role="columnheader">All-play</span></div>' + rows + '</div>';
 }
 export function detail(id) {
+  if (id === 'luck') return luckTable(id);
   const S = I.leaders().stats[id], M = STATS[id], you = me();
   const rows = S.order.map(t => {
     const L = M.detail.lines(t), open = L.length === 1 && L[0].open ? L[0].open : '';
     const attrs = open ? ' data-open="player:' + esc(open) + '" role="button" tabindex="0" aria-label="' + esc(first(t) + ': ' + L[0].html.replace(/<[^>]+>/g, '') + ', ' + (L[0].fig || '')) + '"' : '';
-    return '<div class="sx-d' + (t === you ? ' you' : '') + '"' + attrs + '>' + UI.crest(t, 22) + '<b class="t-lab sx-dn">' + esc(first(t)) + '</b><span class="sx-dl">'
+    return '<div class="sx-d' + (t === you ? ' you' : '') + '"' + attrs + tab(t) + '>' + UI.crest(t, 22) + '<b class="t-lab sx-dn">' + esc(first(t)) + '</b><span class="sx-dl">'
       + L.map(x => '<span class="sx-dli"><span class="t-meta">' + x.html + '</span>' + (x.fig != null ? '<b class="t-sfig sx-df' + (x.tone ? ' ' + x.tone : '') + '">' + x.fig + '</b>' : '') + '</span>').join('')
       + '</span></div>';
   }).join('');

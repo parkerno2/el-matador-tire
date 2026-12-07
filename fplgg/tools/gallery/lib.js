@@ -125,18 +125,22 @@ const BASE_TOL = 1, BASE_GAP = 160;
    search and the identity sheet (another lane; their own pass will bring them in) */
 const TYPE_SCOPE = ['matchday', 'matchup', 'player sheet', 'team', 'league', 'stats', 'manager sheet'];
 /* the roles: [name, family, size, weight]; the colours each may take are ROLE_COLOURS */
+/* design D (7 Dec 2026; Parker: "we're probably overusing bold a touch"): the section 11/700, the label 15/600, the
+   page title 24/800, the scoreboard 52; your matchup's names the one 18/600 label; a losing score in a result at
+   Barlow 500 beside the winner's 700 (figure, scoreboard, small figure) */
 const ROLES = [
-  ['section', 'Archivo', 12, 800], ['label', 'Archivo', 15, 700], ['meta', 'Archivo', 13, 400], ['meta figure', 'Archivo', 13, 600],
-  ['figure', 'Barlow Condensed', 28, 700], ['scoreboard', 'Barlow Condensed', 46, 700], ['small figure', 'Barlow Condensed', 17, 600],
-  ['page title', 'Archivo', 22, 800],
+  ['section', 'Archivo', 11, 700], ['label', 'Archivo', 15, 600], ['meta', 'Archivo', 13, 400], ['meta figure', 'Archivo', 13, 600],
+  ['figure', 'Barlow Condensed', 28, 700], ['scoreboard', 'Barlow Condensed', 52, 700], ['small figure', 'Barlow Condensed', 17, 600],
+  ['page title', 'Archivo', 24, 800], ['name', 'Archivo', 18, 600],
+  ['figure, lost', 'Barlow Condensed', 28, 500], ['scoreboard, lost', 'Barlow Condensed', 52, 500], ['small figure, lost', 'Barlow Condensed', 17, 500],
   /* the table cells (wave 6 follow-up, 02-components.css .t-cell and .t-th): a dense grid's figure and its column head,
      where the five do not fit (the Results grid, Players, the manager sheet's results and seasons, the fixtures grid) */
-  ['cell figure', 'Barlow Condensed', 15, 600], ['column head', 'Archivo', 11, 800],
+  ['cell figure', 'Barlow Condensed', 15, 600], ['column head', 'Archivo', 11, 700],
 ];
 /* white, the one grey, and the status colours (live and won, lost, a doubt, gold): Matchnight's values. A separator
    ("-" in a score, "·" in a meta line, "v" between two figures) takes the font of what it separates and may also be the
    separator grey, #91A0CA (--tx4), the one place that grey is text */
-const ROLE_COLOURS = ['#FFFFFF', '#B8C1D6', '#4BE394', '#FFA8A7', '#FFC85A', '#FFD23F'];
+const ROLE_COLOURS = ['#FFFFFF', '#C2C9D6', '#4BE394', '#FFA8A7', '#FFC85A', '#FFD23F'];
 const SEP_RE = /^(?:[-·|/:,–]|v)$/, SEP_COLOUR = '#91A0CA';
 /* boxes whose content is centred whatever its size (a pill taller than 34 px, a segment, a button): read like a chip.
    .tm-fd and .ms-fd i: a fixture's difficulty box (the club over H or A), 36 px tall in the fixtures grid (wave 6 follow-up) */

@@ -116,7 +116,13 @@ async function boot(state, opt = {}) {
     if (st === 'live') {
       const { mods: m2 } = await boot(STATE, { list: { live: [], waiting: [], commish: null, review: false } });
       const h2 = m2.home.render(), built = m2.articles.allArticles()[0];
-      check('H6 with no sheet article, the newest built-in page (GW' + (built && built.gw) + ') takes the line', built && h2.includes('href="' + built.href + '"') && (h2.match(/class="ar-line(?: ar-line-\w+)?"/g) || []).length === 1);
+      /* Parker's change 3 (7 Dec 2026): Home carries a preview of this gameweek (or a later one) and never a recap; an
+         old built-in page stays on its gameweek. (Before: the newest built-in page took the line.) */
+      check('H6 with no sheet article, no line on Home: the newest built-in page (the GW' + (built && built.gw) + ' ' + (built && built.kind.toLowerCase()) + ') stays on its gameweek', built && !h2.includes('href="' + built.href + '"') && !/class="ar-line/.test(h2) && m2.gwarticles.gwArticles(built.gw).includes('href="' + built.href + '"'));
+      const recapFirst = { live: [{ id: 'recap-gw' + gw + '-dddddd', gw, kind: 'recap', title: 'The recap of Gameweek ' + gw, sub: '', approved: iso(STATE.now.getTime() - 3600e3), written: '' }].concat(LIST.live), waiting: [], commish: null, review: false };
+      const { mods: m3 } = await boot(STATE, { list: recapFirst });
+      const h3 = m3.home.render(), lines3 = h3.match(/<a class="ar-line[^"]*" href="[^"]*"/g) || [];
+      check('H7 the week\'s recap out and newest: Home still carries the preview, one line, never the recap (Parker: "previews are more interesting than the recap")', m3.articles.allArticles()[0].kind === 'Recap' && lines3.length === 1 && /#\/article\/preview\//.test(lines3[0]) && !/#\/article\/recap\//.test(h3), lines3.join(' | '));
     }
 
     if (st === 'before the deadline') {

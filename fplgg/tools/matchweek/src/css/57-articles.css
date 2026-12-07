@@ -134,13 +134,14 @@
 /* each article's line (Parker, 5 Dec 2026): under the Show on Home, the newest one; on the Gameweek screen, that week's
    preview and recap. One line on one baseline: the label (15/700 white) and the title (13/400 grey, the secondary part
    that gives way at 360 px); the mark and the chevron centred */
-.ar-lines{display:flex;flex-direction:column;gap:8px;margin:12px var(--gutter) 0}
-.ar-line{display:flex;align-items:center;gap:10px;min-height:52px;padding:9px 12px 9px 10px;background:var(--card);border:1px solid var(--top);border-radius:14px;color:var(--tx)}
-.ar-line:active{background:var(--top)}
-.ar-line-i{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--raised);color:var(--tx2)}
+.ar-lines{display:flex;flex-direction:column;gap:10px;margin:16px var(--gutter) 0}
+/* design D (7 Dec 2026): an E1 card, lanes [icon][label over the title][chevron] */
+.ar-line{display:flex;align-items:center;gap:12px;min-height:52px;padding:14px 12px 14px 14px;background:var(--lit),var(--card);border:0;border-radius:var(--r-l);box-shadow:var(--e1);color:var(--tx)}
+.ar-line:active{background:var(--raised)}
+.ar-line-i{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--top);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);color:var(--tx2)}
 /* the label over the title, the title whole however long (7 Dec 2026: "every fixture r..." read as unfinished) */
 .ar-line-t{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
-.ar-line-t .t-lab{flex:none;font:700 15px/1.25 var(--f-ui);color:var(--tx);white-space:nowrap}
+.ar-line-t .t-lab{flex:none;font:600 15px/1.25 var(--f-ui);color:var(--tx);white-space:nowrap}
 .ar-line-t .t-meta{min-width:0;font:400 13px/1.35 var(--f-ui);color:var(--tx2);text-wrap:pretty}
 .ar-line-c{flex:none;display:flex;color:var(--tx3)}
 .ar-line-draft .ar-line-i,.ar-line-writing .ar-line-i{color:var(--b300)}

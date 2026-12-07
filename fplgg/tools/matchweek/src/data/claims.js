@@ -9,16 +9,19 @@
    THE CONTRACT
 
    claims(team) -> { list: [C], gap: G | null, pool }   (My team's Transfer scout)
-     list: at most CLAIM.limit players, the highest score first (ties: the recent points a game, then the season's
-       points, then the code), only those who outscored one of your players at their position over the last
-       CLAIM.recent gameweeks (rule 6); when none of them plays the gap's position, the best free agent who does takes
-       the last place. pool: how many free agents passed every rule before the cut.
-     C.out: the replacement (Parker, 7 Dec: "suggest suitable replacements"; then "it should take into account who
-       the player is"): of your players at his position he outscored, only one he also stands above (rule 7), the
-       first by rule 7's order that nobody higher on the list already replaces, else the first; squadOf()'s row
-       { code, name, pos, club, status, pts4, m4, starts, matches, season, rank, posRank, ppg, apps, mins, role,
-       roleWhy, long, news } with why: 'out' | 'fringe' | 'season', the reason he is the one. C.pts4: his points over
-       his club's last CLAIM.recent finished gameweeks, m4 of them.
+     list: pairs, one to one (Parker, 7 Dec: "suggest suitable replacements for the players", one each, no player of
+       yours named twice; the manager, the same day: a free agent can be claimed once, so he is named once too). Down
+       the free agents by score (ties: the recent points a game, then the season's points, then the code: the pool's
+       order), each takes his best remaining target: the first player of yours he passes every rule against (rules 1
+       to 7), in rule 7's order (out long term, then out of the side, then the fewest points over the last
+       CLAIM.recent), whom no free agent above him has taken; a free agent with no target left is not listed, and a
+       player of yours left with no free agent is not listed either. At most CLAIM.limit pairs, by the free agent's
+       score; when none of the five plays the gap's position, the gap's best pair (the first at that position in the
+       matching) takes the last place. pool: how many free agents pass every rule against one of yours.
+     C.out: the player of yours in his pair (Parker, 7 Dec: "it should take into account who the player is"):
+       squadOf()'s row { code, name, pos, club, status, pts4, m4, starts, matches, season, rank, posRank, ppg, apps,
+       mins, role, roleWhy, long, news } with why: 'out' | 'fringe' | 'season', the reason he is the one. C.pts4: the
+       free agent's points over his club's last CLAIM.recent finished gameweeks, m4 of them.
      G = { pos, v, avg, d }: the position (GKP, DEF, MID, FWD) where his XI's points are furthest below the league's
        average (d = v - avg, the most negative; the first in POS order on a tie); null when none is below it, or for a
        team that is not in the league.
@@ -62,7 +65,8 @@
                  points a game this season, over the gameweeks he played, at least the free agent's to the one decimal
                  shown, over at least 1 / CLAIM.minsX (half) of the free agent's minutes.
         A proven player in a dip is never the suggestion while he is in the side or due back soon; one out long term,
-        or out of the side, is the natural one. A free agent who replaces nobody is not listed for that team.
+        or out of the side, is the natural one. A free agent who replaces nobody, or only players of yours a free agent
+        above him has taken, is not listed for that team.
 
    THE SCORE (points a game, so it reads on the same scale as the form)
      score = ppg + (ppg - seasonPpg) / 2 + 2 x (xgi - seasonXgi) + (3 - fdr)
@@ -70,7 +74,8 @@
      the points: a tenth of a goal involvement per 90 is worth 0.2), and a point for each step the next fixtures sit
      below medium (3) on FPL's scale (a point off for each step above it).
 
-   Also exported: CLAIM (the thresholds), gapOf(team), eligible(p), fixturesAhead(club), squadOf(team), longOut(p)
+   Also exported: CLAIM (the thresholds), gapOf(team), eligible(p), fixturesAhead(club), pool() (rules 1 to 5, by
+   score), squadOf(team), longOut(p)
    ({ miss, words } or null: rule 7's out long term, the gameweeks he misses (null without a date) and the words the
    summary uses: "injured, unknown return", "injured, back 16 Jan", "suspended until 26 Dec"), startsWords(c).
    Tests: tests/app-team8.js, tests/app-players9.js. */
@@ -167,8 +172,9 @@ function candidate(p) {
   return c;
 }
 
-/* every free agent who passes the rules, best first (the same for every team: only the gap tag is a team's own) */
-function pool() {
+/* every free agent who passes rules 1 to 5, best first (the same for every team: the pairs and the gap tag are a
+   team's own) */
+export function pool() {
   return memo('pool', () => (D.plr || []).filter(eligible).map(candidate).filter(Boolean)
     .sort((a, b) => b.score - a.score || b.ppg - a.ppg || b.seasonPpg * b.seasonN - a.seasonPpg * a.seasonN || (a.code < b.code ? -1 : a.code > b.code ? 1 : 0)));
 }
@@ -248,21 +254,19 @@ const beaten = (c, mine) => mine.filter(m => m.pos === c.pos && m.pts4 < c.pts4)
 export function claims(team) {
   return memo('cl|' + team, () => {
     const mine = squadOf(team), gap = gapOf(team);
-    /* a free agent is listed for you only when he outscored one of your players at his position */
-    const all = pool().filter(c => beaten(c, mine).length);
-    let top = all.slice(0, CLAIM.limit);
-    /* none of the best plays your gap's position: the best one who does takes the last place */
-    if (gap && top.length === CLAIM.limit && !top.some(c => c.pos === gap.pos)) {
-      const fill = all.find(c => c.pos === gap.pos);
+    /* each free agent with the players of yours he passes every rule against (rules 6 and 7), the natural ones first */
+    const fits = pool().map(c => ({ c, b: beaten(c, mine) })).filter(x => x.b.length);
+    /* one to one: down the free agents by score, each takes his best remaining target (the first of his in rule 7's
+       order nobody above him has taken), so each free agent and each player of yours is named once at most */
+    const used = new Set(), pairs = [];
+    fits.forEach(({ c, b }) => { const o = b.find(m => !used.has(m.code)); if (!o) return; used.add(o.code); pairs.push({ c, o }); });
+    let top = pairs.slice(0, CLAIM.limit);
+    /* none of the five plays your gap's position: the gap's best pair takes the last place */
+    if (gap && top.length === CLAIM.limit && !top.some(x => x.c.pos === gap.pos)) {
+      const fill = pairs.find(x => x.c.pos === gap.pos);
       if (fill) top = top.slice(0, CLAIM.limit - 1).concat(fill);
     }
-    /* each one's replacement: the weakest of yours he beat that no one above him already replaces, else the weakest */
-    const used = new Set();
-    const list = top.map(c => {
-      const b = beaten(c, mine), o = b.find(m => !used.has(m.code)) || b[0];
-      used.add(o.code);
-      return Object.assign({}, c, { gap: !!gap && c.pos === gap.pos, out: Object.assign({}, o) });
-    });
-    return { list, gap, pool: all.length };
+    const list = top.map(({ c, o }) => Object.assign({}, c, { gap: !!gap && c.pos === gap.pos, out: Object.assign({}, o) }));
+    return { list, gap, pool: fits.length };
   });
 }
