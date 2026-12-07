@@ -1,11 +1,37 @@
 /* My team · Overview: the context strip (in head.js), This gameweek (your matchup as the one 48 px row that opens the
-   Matchup, wave 6: the scoreboard is Home's; then your XI's faces), To do from Jive. */
+   Matchup, wave 6: the scoreboard is Home's; then your XI's faces), To do: the claim window (wave 8: it moved here from
+   the Players tab, which went) and Jive's jobs. */
 import * as UI from '../../ui.js';
+import * as K from '../../kit.js';
 import { jiveTodo } from '../../feed/index.js';
 import { matchRow } from '../../matchcard.js';   /* your matchup as one row, "GW14 v Ravi 16-17" (wave 6, 5 Dec 2026) */
-import { esc, safe, memo, chanceOf, curFx, dlText, dayTime, dayDate, f1, mgrName, chev, asOf, projOfTeam } from './bits.js';
+import { esc, safe, memo, chanceOf, curFx, dlText, dayTime, dayDate, f1, mgrName, chev, asOf, projOfTeam, ord } from './bits.js';
 
 const DRAFT = 'https://draft.premierleague.com/';
+
+/* ---------- the claim window (from My team > Players, wave 8): when waivers close, your place in the order, then free
+   agency until the deadline, as one card that opens FPL Draft ---------- */
+function claimText() {
+  const W = UI.waivers();
+  if (W && W.phase === 'waivers') {
+    const next = W.gw !== D.gw;   /* the gameweek is under way: claims made now wait for next week's run */
+    return {
+      head: (next ? 'GW' + W.gw + ' waivers' : 'Waivers') + ' close ' + UI.soonWhen(W.wv),
+      /* the state and its times only, no how-to (11 Oct 2026; the rules are on How it works) */
+      sub: next ? 'Claims made now wait for that run.'
+        : dlText(W.wv).replace(/^./, c => c.toUpperCase()) + (W.pick ? '. You\u2019re ' + ord(W.pick) + ' in the order.' : '.'),
+    };
+  }
+  if (W && W.phase === 'free') return { head: 'Free agency is open', sub: 'Until the deadline, ' + UI.soonWhen(W.dl) + ' (' + dlText(W.dl) + ').' };
+  return { head: 'Claims are made in FPL Draft', sub: '' };
+}
+export function claimCard() {
+  const C = claimText();
+  return '<a class="card tm-claim" href="' + DRAFT + '" target="_blank" rel="noopener">'
+    + '<span class="tm-claimi" aria-hidden="true">' + UI.icon('info', 18, 'var(--tx2)', 2) + '</span>'
+    + '<span class="tm-claimt"><b class="t-lab">' + esc(C.head) + '</b>' + (C.sub ? '<span class="t-meta">' + esc(C.sub) + '</span>' : '') + '</span>'
+    + '<span class="tm-claimgo t-lab">Open ' + chev + '</span></a>';
+}
 
 /* ---------- To do, signed by Jive ---------- */
 function todoFace(code) {
@@ -26,11 +52,12 @@ function todoItem(it) {
 }
 export function todoBlock(team) {
   const items = safe(() => jiveTodo(team), []) || [];
-  if (!items.length) return '';
+  const claim = claimCard();
+  if (!items.length) return K.section('To do') + claim;
   const w = UI.week();
   const nextDl = w.preDl ? w.dl : gwDeadline(D.gw + 1);
   const when = nextDl ? (w.preDl ? 'Deadline ' + dlText(nextDl) + ' · ' + dayTime(nextDl) : 'GW' + (D.gw + 1) + ' deadline · ' + UI.dayFull(nextDl)) : '';
-  return UI.sh('To do')
+  return K.section('To do') + claim
     + '<section class="card tm-todo" aria-label="To do from Jive Tidlsey">'
     + '<div class="tm-jh"><span class="tm-jmark" aria-hidden="true">' + UI.icon('clip', 15, '#EEF3EA', 2) + '</span>'
     + '<div class="tm-jw"><b>From Jive Tidlsey</b>' + (when ? '<span class="sub">' + esc(when) + '</span>' : '') + '</div>'
@@ -88,9 +115,9 @@ function xiStrip(team, live) {
    Lineup: a green ring is on the pitch now, a dimmed face has played */
 export function gwBlock(team) {
   const f = curFx(team);
-  if (!f) return UI.sh('This gameweek') + UI.empty('No match this gameweek', 'Your next matchup shows here when the fixtures list has one.');
+  if (!f) return K.section('This gameweek') + UI.empty('No match this gameweek', 'Your next matchup shows here when the fixtures list has one.');
   const o = gwState(team, f);
-  return UI.sh('This gameweek')
+  return K.section('This gameweek')
     + '<div class="tm-gw">' + matchRow(f, team) + xiStrip(team, o.st === 'live' || o.st === 'prov') + '</div>';
 }
 

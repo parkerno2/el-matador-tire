@@ -1,5 +1,6 @@
 /* My team · Lineup: small Plate cards on a pitch in your colours (or a list with the numbers alone), the bench in auto-sub order, Jive's selection call. */
 import * as UI from '../../ui.js';
+import * as K from '../../kit.js';
 import { jiveCall } from '../../feed/index.js';
 import { mediaHTML } from '../../feed/render.js';
 import { esc, safe, frame, f1, words, list, plateMarked, subMarks, gwFix, oppChip, curFx, chanceOf, chanceTxt, POSN, asOf, projOfTeam } from './bits.js';
@@ -100,7 +101,7 @@ function benchBlock(L, asList) {
         const p = s.p;
         return '<div class="tm-bs"><span class="tm-bl n">' + (s.swapped ? (L.marks[s.p.Code] === 'outl' ? 'Likely off' : 'Off') : s.lab) + '</span><span class="tm-bc">' + plateMarked(p, 80, L.marks, true) + '</span></div>';
       }).join('') + '</div>' + subLine + coverNote(L) + '</div>';
-  return UI.sh('Bench') + (asList ? subLine.replace('tm-subs', 'tm-subs pad') : '') + body + (asList ? coverNote(L).replace(/tm-cover/g, 'tm-cover solo') : '');
+  return K.section('Bench') + (asList ? subLine.replace('tm-subs', 'tm-subs pad') : '') + body + (asList ? coverNote(L).replace(/tm-cover/g, 'tm-cover solo') : '');
 }
 
 /* list view row: face, name, position, the club's crest and short name, this week's opponent (its crest and short name:
@@ -139,5 +140,5 @@ export function lineupPage(team) {
   const callHtml = call ? safe(() => mediaHTML(call, false), '') : '';
   return toolbar(team, L) + body + likely
     + benchBlock(L, asList)
-    + (callHtml ? UI.sh('From Jive') + '<div class="tm-post">' + callHtml + '</div>' : '');
+    + (callHtml ? K.section('From Jive') + '<div class="tm-post">' + callHtml + '</div>' : '');
 }
