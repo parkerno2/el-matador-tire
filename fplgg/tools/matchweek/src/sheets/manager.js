@@ -1,9 +1,13 @@
-/* Manager sheet: data-open="manager:<team>" — another club's profile.
+/* Manager sheet: data-open="manager:<team>", another club's profile.
    Wave 6 (5 Dec 2026, the second review's items 13 and 10): the one context strip at the top (crest, team name, the
    manager, "8th · 4-0-9", form), then Overview / Squad / Results / All-time. The Season tab (luck, season numbers, his
    moves) went to the Stats tab: one row on the Overview opens Stats (wave 8: league-first, no manager to pick, so the row
    carries his Luck and all-play share, the League tab's numbers). His matchup is one 48 px row that opens the Matchup
-   (the scoreboard lives on Home). Managers by first name in every list. */
+   (the scoreboard lives on Home). Managers by first name in every list.
+   The first-impression pass (7 Dec 2026; a new member found head to head in three places, each its own way): one line
+   on the Overview, you against him from your side, this season's record and points and the all-time record ("You v
+   Ravi: 1-0-1 this season (92-78) · 5-0-5 all-time"); his Luck in words; the Results table's Pos and xP keyed under it,
+   no asterisk. */
 import * as UI from '../ui.js';
 import * as K from './kit.js';
 import { allTime, managerOf, nameOf, f1, f2, pct } from '../alltime.js';
@@ -12,7 +16,7 @@ import { formStrip } from '../kit.js';   /* the one form indicator (the consiste
 import { matchRow } from '../matchcard.js';   /* his matchup as one row, "GW14 v Ravi 16-17" (wave 6) */
 import { contextStrip, mgrOf } from '../context.js';   /* the one context strip (wave 6) */
 import { leaders } from '../data/insights.js';   /* the Stats row: his Luck and all-play share (wave 8) */
-import { STATS as STAT } from '../pages/stats/board.js';
+import { STATS as STAT, luckWord } from '../pages/stats/board.js';
 
 const esc = UI.esc;
 const gwFx = g => (D.fx || []).filter(f => num(f.GW) === g);
@@ -49,13 +53,32 @@ function header(team) {
    alone before a gameweek has finished */
 export function statsRow(team) {
   const L = leaders(), has = L.gws.length && L.stats.luck && team in L.stats.luck.v;
-  const meta = has ? 'Luck <span class="n">' + STAT.luck.fmt(team) + '</span> · all-play <span class="n">' + STAT.ap.fmt(team) + '</span>' : '';
+  const meta = has ? 'Luck <span class="n">' + STAT.luck.fmt(team) + '</span>, ' + luckWord(L.stats.luck.v[team]) + ' · all-play <span class="n">' + STAT.ap.fmt(team) + '</span>' : '';
   return '<a class="ms-stats" href="#/stats"><b class="t-lab">Stats</b><span class="t-meta">' + meta + '</span>' + UI.icon('chev', 14, 'currentColor', 2.2) + '</a>';
 }
-/* this gameweek's matchup, or his next once his week is over: one row from his side; then the row that opens Stats */
+/* you against him, from your side: this season's finished meetings (record and points), then the all-time record when
+   earlier seasons add to it (alltime.js, the Derbies series); before a first meeting, when it is. '' on your own sheet */
+export function youVs(team) {
+  const me = UI.you(); if (!me || me === team || !TEAMS[me] || !TEAMS[team]) return '';
+  const pair = f => (f.Home === me && f.Away === team) || (f.Home === team && f.Away === me);
+  const met = (D.fx || []).filter(f => pair(f) && fin(f.Finished)), T = { w: 0, d: 0, l: 0, pf: 0, pa: 0 };
+  met.forEach(f => { const my = num(f.Home === me ? f['Home pts'] : f['Away pts']), his = num(f.Home === me ? f['Away pts'] : f['Home pts']); T.pf += my; T.pa += his; T[my > his ? 'w' : my < his ? 'l' : 'd']++; });
+  const a = managerOf(me), b = managerOf(team), at = a && b ? a.h2h[b.code] : null, atN = at ? at.w + at.d + at.l : 0;
+  const n = v => '<span class="n">' + v + '</span>', bits = [];
+  if (met.length) bits.push(n(T.w + '-' + T.d + '-' + T.l) + ' this season (' + n(T.pf + '-' + T.pa) + ')');
+  if (atN > met.length) bits.push(n(at.w + '-' + at.d + '-' + at.l) + ' all-time');
+  if (!bits.length) {
+    const nx = (D.fx || []).filter(f => pair(f) && !fin(f.Finished)).sort((x, y) => num(x.GW) - num(y.GW))[0];
+    if (!nx) return '';
+    bits.push('first meeting ' + n('GW' + num(nx.GW)));
+  }
+  return '<div class="ms-stats ms-vs"><b class="t-lab">You v ' + esc(shortName(team)) + '</b><span class="t-meta">' + bits.join(' · ') + '</span></div>';
+}
+/* this gameweek's matchup, or his next once his week is over: one row from his side; then the row that opens Stats and
+   your record against him */
 function nextMatchCard(team) {
   const f = nextFixture(team);
-  const stats = statsRow(team);
+  const stats = statsRow(team) + youVs(team);
   if (!f) return UI.sh('Next match') + UI.empty('Season finished', 'No more fixtures for ' + team + '.') + stats;
   return UI.sh(num(f.GW) === D.gw ? 'This gameweek' : 'Next match') + '<div class="ms-nx">' + matchRow(f, team) + stats + '</div>';
 }
@@ -128,12 +151,14 @@ function resultsPanel(team) {
       const lv = r.live && !D.provOver; if (!lv) T[r.res.toLowerCase()]++; T.pf += r.my; T.pa += r.their;
       return '<div class="ms-r' + (r.live ? ' lv' : '') + '"><span class="gw sub">GW' + r.g + '</span>' + UI.crest(r.opp, 24)
         + '<div class="ms-ro"><b class="ell">' + (r.home ? 'v ' : 'at ') + esc(shortName(r.opp)) + '</b>' + (r.nm ? '<span class="sub ell">' + esc(r.nm) + '</span>' : '') + '</div>'
-        + K.res(r.res, r.my + '-' + r.their, lv) + '<span class="ms-rp n">' + (r.pos ? K.ord(r.pos) : '') + (r.live ? '*' : '') + '</span><span class="ms-rx n">' + (r.xp === null ? '-' : K.f1(r.xp)) + '</span></div>';
+        + K.res(r.res, r.my + '-' + r.their, lv) + '<span class="ms-rp n">' + (r.pos ? K.ord(r.pos) : '') + '</span><span class="ms-rx n">' + (r.xp === null ? '-' : K.f1(r.xp)) + '</span></div>';
     }).join('');
     html += UI.sh('Results', { aside: UI.recL(T.w, T.d, T.l) })
       + '<div class="card"><div class="ms-r hd"><span class="gw"></span><span></span><span></span><span>Score</span><span class="ms-rp">Pos</span><span class="ms-rx nt">xP</span></div>' + rows
       + '<div class="ms-r tot"><span class="gw"></span><span></span><b>Points for and against</b><span class="n">' + T.pf + '-' + T.pa + '</span><span class="ms-rp"></span><span class="ms-rx"></span></div></div>'
-      + (rs.some(r => r.live) ? K.note('* live, moves until FPL confirms.') : '');
+      /* the two short columns keyed once (the first-impression pass: "1st*" and "xP" stopped a new member); a live row
+         wears its LIVE chip, so its place needs no asterisk */
+      + K.note('Pos: the place in the table after that week' + (rs.some(r => r.live) ? ', a live week’s moving until FPL confirms' : '') + '. xP: what the week’s chances were worth (xG, xA, clean-sheet odds), bonus left out.');
   }
   const up = (D.fx || []).filter(f => (f.Home === team || f.Away === team) && num(f.GW) > D.gw).sort((a, b) => num(a.GW) - num(b.GW)).slice(0, 5);
   if (up.length) {

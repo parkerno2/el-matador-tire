@@ -1,4 +1,5 @@
-/* Search: data-open="search" — every player (D.plr + D.ro) and the eight teams, instant, with recent searches. */
+/* Search: data-open="search": every player (D.plr + D.ro) and the eight teams, instant, with recent searches. The team
+   tiles show the manager's first name with his team's short name (the first-impression pass, 7 Dec 2026). */
 import * as UI from '../ui.js';
 import * as K from './kit.js';
 
@@ -57,7 +58,7 @@ function results(q) {
   if (!q) {
     const rec = recent().map(x => x.k === 't' ? (TEAMS[x.v] ? teamRow(x.v) : '') : (UI.player(x.v) ? playerRow(UI.player(x.v)) : '')).filter(Boolean);
     return (rec.length ? UI.sh('Recent', { aside: '<button type="button" class="sr-clr" data-clear-recent>Clear</button>' }) + '<div class="card">' + rec.join('') + '</div>' : '')
-      + UI.sh('Teams') + '<div class="sr-teams">' + Object.keys(TEAMS).map(t => '<button type="button" data-open="manager:' + esc(t) + '" data-rk="t" data-rv="' + esc(t) + '">' + UI.crest(t, 36) + '<span>' + esc(UI.short(t)) + '</span></button>').join('') + '</div>'
+      + UI.sh('Teams') + '<div class="sr-teams">' + Object.keys(TEAMS).map(t => '<button type="button" data-open="manager:' + esc(t) + '" data-rk="t" data-rv="' + esc(t) + '">' + UI.crest(t, 36) + '<span class="sr-tm">' + esc(UI.first(t)) + '</span><span class="sr-tt">' + esc(UI.short(t)) + '</span></button>').join('') + '</div>'
       + (rec.length ? '' : '<p class="sr-hint">Search any Premier League player by name, a club like “Brighton”, or a manager.</p>');
   }
   const ts = findTeams(q), ps = findPlayers(q, 30), club = !ps.length || ps.length < 3 ? findClub(q) : null;

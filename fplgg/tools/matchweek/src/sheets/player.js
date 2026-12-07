@@ -93,10 +93,12 @@ export function webName(full, short) {
   return false;
 }
 /* his role under the chips when it is an exception a list row would flag too (Rotation, Returning, Fringe: the RoleTag
-   and its line, 7 Dec 2026); a starter shows none, and FPL's flags have the banner below */
+   and its line, 7 Dec 2026); a starter shows none, and FPL's flags have the banner below. A doubt at 75% or more who
+   is back from an absence (form.js's returning) shows FPL's doubt chip first, then RETURNING and its line */
 const ROLE_NOTE = ['rotation', 'returning', 'fringe'];
 export function roleNote(code) {
   const r = playerRole(code);
+  if (r && r.key === 'doubt' && r.returning) return '<div class="ps-role">' + roleTag(r) + roleTag({ key: 'returning', label: 'Returning', why: r.returning.why }) + '<span class="t-meta">' + esc(r.returning.why) + '</span></div>';
   return r && ROLE_NOTE.includes(r.key) ? '<div class="ps-role">' + roleTag(r) + '<span class="t-meta">' + esc(r.why) + '</span></div>' : '';
 }
 function sentence(s) { s = String(s || '').trim(); return s ? s.charAt(0).toUpperCase() + s.slice(1).replace(/\.$/, '') + '.' : ''; }
