@@ -2926,12 +2926,13 @@ html.gs-on{overflow:hidden}
    preview and recap. One line on one baseline: the label (15/700 white) and the title (13/400 grey, the secondary part
    that gives way at 360 px); the mark and the chevron centred */
 .ar-lines{display:flex;flex-direction:column;gap:8px;margin:12px var(--gutter) 0}
-.ar-line{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 12px 0 10px;background:var(--card);border:1px solid var(--top);border-radius:14px;color:var(--tx)}
+.ar-line{display:flex;align-items:center;gap:10px;min-height:52px;padding:9px 12px 9px 10px;background:var(--card);border:1px solid var(--top);border-radius:14px;color:var(--tx)}
 .ar-line:active{background:var(--top)}
 .ar-line-i{flex:none;display:grid;place-items:center;width:30px;height:30px;border-radius:50%;background:var(--raised);color:var(--tx2)}
-.ar-line-t{flex:1;min-width:0;display:flex;align-items:baseline;gap:8px}
+/* the label over the title, the title whole however long (7 Dec 2026: "every fixture r..." read as unfinished) */
+.ar-line-t{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
 .ar-line-t .t-lab{flex:none;font:700 15px/1.25 var(--f-ui);color:var(--tx);white-space:nowrap}
-.ar-line-t .t-meta{flex:1;min-width:0;font:400 13px/1.3 var(--f-ui);color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.ar-line-t .t-meta{min-width:0;font:400 13px/1.35 var(--f-ui);color:var(--tx2);text-wrap:pretty}
 .ar-line-c{flex:none;display:flex;color:var(--tx3)}
 .ar-line-draft .ar-line-i,.ar-line-writing .ar-line-i{color:var(--b300)}
 .ar-line-failed .ar-line-i{color:var(--loss)}
