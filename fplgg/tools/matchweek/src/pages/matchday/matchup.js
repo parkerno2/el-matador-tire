@@ -37,7 +37,7 @@ export function chip(x) {
   if (x.finished) return { html: '<span class="md-sl ft"><span class="md-sl-o">' + badge + code + ha + '</span></span>', say: opp + ', full time', marks, dnp: !!st.dnp };
   if (notOn(x)) return { html: '<span class="md-sl no"><span class="md-sl-o">' + badge + '</span><span class="md-sl-t"><i>not on</i></span></span>', say: opp + ', not on yet', marks };
   if (x.st === 'off') return { html: '<span class="md-sl"><span class="md-sl-o">' + badge + code + '</span><span class="md-sl-t"><i>off</i></span></span>', say: opp + ', ' + st.t, marks };
-  return { html: '<span class="md-sl' + (st.live ? ' lv' : '') + '"><span class="md-sl-o">' + badge + code + '</span><span class="md-sl-t"><b class="n">' + nb(st.t) + '</b></span></span>', say: opp + ', ' + st.t, marks };
+  return { html: '<span class="md-sl' + (st.live ? ' lv' : '') + '"><span class="md-sl-o">' + badge + code + '</span><span class="md-sl-t">' + (st.live ? K.LIVE_DOT : '') + '<b class="n">' + nb(st.t) + '</b></span></span>', say: opp + ', ' + st.t, marks };
 }
 
 /* ---------- the pitch: one XI ---------- */

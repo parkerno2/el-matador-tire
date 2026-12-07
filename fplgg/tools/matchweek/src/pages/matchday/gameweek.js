@@ -51,9 +51,12 @@ function matchups(g) {
 }
 
 /* ---------- one line: the kick-off window, the live state, the top score ---------- */
+/* this gameweek's scores as the cards show them (mscore: the live and provisional points before FPL writes the H2H
+   rows), an earlier week's from the H2H rows (7 Dec 2026: at provisional the line read "Top score 0" over a 55) */
 function topScore(g) {
   let best = null;
-  fxOf(g).forEach(f => [[f.Home, num(f['Home pts'])], [f.Away, num(f['Away pts'])]].forEach(([t, p]) => { if (!best || p > best.p) best = { t, p }; }));
+  fxOf(g).forEach(f => { const s = g === D.gw ? mscore(f) : { hs: num(f['Home pts']), as2: num(f['Away pts']) };
+    [[f.Home, s.hs], [f.Away, s.as2]].forEach(([t, p]) => { if (!best || p > best.p) best = { t, p }; }); });
   return best;
 }
 function stateLine(g) {
