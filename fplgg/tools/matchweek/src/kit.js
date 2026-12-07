@@ -64,8 +64,9 @@
      solid, once the header has gone under it; the view switch sticks under it).
 
    clubBadge(club, px)              A Premier League club's badge in a light circle (class sk-cb), its code when no badge.
-   roleTag(code, opt)               STARTER (quiet), ROTATION (amber), FRINGE (neutral), DOUBT 75% (amber), OUT (red),
-     the app's one chip (.chip) in its tones, from playerRole(code). opt.exceptions: nothing for a starter (the chip under a pitch card). roleWord(role) is the label alone.
+   roleTag(code, opt)               STARTER (quiet), ROTATION (amber), RETURNING (amber, as ROTATION: not an alarm),
+     FRINGE (neutral), DOUBT 75% (amber), OUT (red), the app's one chip (.chip) in its tones, from playerRole(code).
+     opt.exceptions: nothing for a starter (the chip under a pitch card). roleWord(role) is the label alone.
    formChips(code, opt)             A player's points in each of his last five gameweeks (playerForm(code, 5)), oldest
      first; a dash for a gameweek without minutes. opt.sm: the small size (two-sided rows). FORM_N is the 5.
    eventMarks(ev)                   Small marks for a live or finished line, 12 px high: ev = { g, a, cs, hold, b, yc, rc }
@@ -257,11 +258,12 @@ export function roleWord(role) {
   if (!role) return '';
   if (role.key === 'starter') return 'STARTER';
   if (role.key === 'rotation') return 'ROTATION';
+  if (role.key === 'returning') return 'RETURNING';
   if (role.key === 'fringe') return 'FRINGE';
   if (role.key === 'doubt') return 'DOUBT' + (role.chance != null ? ' ' + role.chance + '%' : '');
   return 'OUT';   /* injured, suspended, unavailable */
 }
-const ROLE_CLS = { starter: 'st', rotation: 'chip warn', fringe: 'chip', doubt: 'chip warn' };
+const ROLE_CLS = { starter: 'st', rotation: 'chip warn', returning: 'chip warn', fringe: 'chip', doubt: 'chip warn' };
 /* a Premier League club's badge in a light circle, the same atom as the sheets' (sheets/kit.js cb, class sk-cb): the
    club's code shows only when the badge is missing or fails to load */
 export function clubBadge(club, px = 16) {
