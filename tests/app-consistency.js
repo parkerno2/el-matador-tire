@@ -47,7 +47,7 @@ function modFn(src) {
 const STUB = {
   'feed/index.js': { jiveTodo: () => [], buildPosts: () => [], shows: () => [], showPending: () => null, mmss: () => '', warm: () => { } },
   'feed/articles.js': { allArticles: () => [], isCommishTeam: () => false }, 'feed/voices.js': { pic: () => '', avatar: () => '', VOICES: {} },
-  'feed/showsync.js': { showSlot: () => null, showNoteHTML: () => '' }, 'feed/gwarticles.js': { newest: () => null, linesHTML: () => '', gwArticles: () => '' },   /* the Feed cut, 5 Dec 2026: Home's article line, the Gameweek screen's */
+  'feed/showsync.js': { showSlot: () => null, showNoteHTML: () => '' }, 'feed/gwarticles.js': { newest: () => null, newestPreview: () => null, linesHTML: () => '', gwArticles: () => '' },   /* the Feed cut, 5 Dec 2026: Home's article line, the Gameweek screen's */
   'data/tabs.js': { DEMO: false, PREVIEW: false }, 'usage.js': { usageHTML: () => '', usageWanted: () => false },
 };
 async function boot(state) {
@@ -149,7 +149,7 @@ const NIGHT = Object.assign({}, ROOTT, tokens((CSS.pal.match(/html\[data-pal="ma
     }
 
     /* ----- S ----- */
-    const home = M['pages/matchday/home'].render(), hero = (home.match(/<a class="k-mh[^]*?<\/a>/) || [''])[0].replace(/ id="md-hero"/, '');
+    const home = M['pages/matchday/home'].render(), hero = (home.match(/<div class="k-mc hero[^]*?data-md-more[^]*?<\/button><\/div>/) || [''])[0].replace(/ id="md-hero"/, '');   /* design D (7 Dec 2026): Home's card is the kit's matchupCard */
     /* wave 6 (the second review's inventory): My team and the manager sheet draw the matchup as one 48 px row that opens the
        Matchup; the scoreboard is Home's alone */
     const gw = M['pages/team/overview'].gwBlock(me), mi = M['pages/matchday/model'].gwFx().findIndex(x => x.Home === me || x.Away === me);
@@ -160,9 +160,9 @@ const NIGHT = Object.assign({}, ROOTT, tokens((CSS.pal.match(/html\[data-pal="ma
     check(st + ' S3 the manager sheet draws the same row from his side, and the row that opens Stats (wave 8: league-first, no manager picked); no scoreboard, no "home", no caption', n(ov, /<a class="mrw" href="#\/matchday\/matchup\/\d+"/g) === 1 && !/class="k-mh/.test(ov) && /<a class="ms-stats" href="#\/stats">/.test(ov) && !/data-ix-pick/.test(ov) && !/ms-nxr|ms-tm|>home<|\d+ pts<\/span>|win chance ·|Projected final/.test(ov), ov.slice(0, 200));
     const third = teams.find(t => t !== me && t !== opp), tf = D.fx.find(x => +x.GW === D.gw && (x.Home === third || x.Away === third));
     const tcard = M.matchcard.matchCard(tf), ti = M['pages/matchday/model'].gwFx().indexOf(tf);
-    check(st + ' S4 a matchup without you is the same component (the home side on the left), linked to its Matchup page', /^<a class="k-mh card-link" href="#\/matchday\/matchup\/\d"/.test(tcard) && tcard.includes('href="#/matchday/matchup/' + ti + '"'));
+    check(st + ' S4 a matchup without you is the same component (the home side on the left), linked to its Matchup page', /^<div class="k-mc hero"/.test(tcard) && tcard.includes('<a class="k-mc-top" href="#/matchday/matchup/' + ti + '"'));
     const later = D.fx.find(x => +x.GW === D.gw + 1 && (x.Home === me || x.Away === me));
-    if (later) { const lc = M.matchcard.matchCard(later); check(st + ' S5 a later gameweek\'s matchup: the same card, projected, linked to that gameweek on the Gameweek screen', /^<a class="k-mh mine card-link" href="#\/matchday\/gameweek\/\d+"/.test(lc) && /GW\d+/.test(lc) && /class="n pj"/.test(lc)); }
+    if (later) { const lc = M.matchcard.matchCard(later); check(st + ' S5 a later gameweek\'s matchup: the same card, projected, linked to that gameweek on the Gameweek screen', /^<div class="k-mc hero mine"/.test(lc) && /<a class="k-mc-top" href="#\/matchday\/gameweek\/\d+"/.test(lc) && /GW\d+/.test(lc) && /class="n pj k-sc"/.test(lc)); }
 
     /* ----- P ----- */
     const pill = UI.statePill();
