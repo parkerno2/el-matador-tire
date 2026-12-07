@@ -1,9 +1,9 @@
-// League parity with the FPL app (the FPL-parity push, 4 Dec 2026): League > Players (every player, sortable by any
-// column, filtered by position, club, availability and minutes, over the season or the last 6 or 4 gameweeks played,
-// totals or per 90; I, C, T and ICT only when the data has them), League > Moves (the league's waivers, free-agent
+// League parity with the FPL app (the FPL-parity push, 4 Dec 2026): League > Moves (the league's waivers, free-agent
 // signings and trades by gameweek, newest first, a trade shown as both sides) and the Draft board (the optional Draft
 // Board tab, an empty state without it), the anonymous app-open counter (once per session, never without the web
 // app's address, never on the demo or offline) and the commissioner's App opens in the menu (nobody else's).
+// League > Players (every player, sortable by any column; My team > Players from wave 6) went in wave 8 (6 Dec 2026,
+// Parker: "Players should not be in My team"): its sections here went with it, and the wiring checks that it is gone.
 // Plain Node: the modules run in a vm on a stub engine and a small fixture.
 //   node tests/app-league-parity.js
 const fs = require('fs'), vm = require('vm');
@@ -87,7 +87,6 @@ function engine(opt = {}) {
   vm.createContext(ctx);
   /* each module in its own scope (they share names such as esc), its exports put on the context */
   const load = (f, names) => vm.runInContext('(function () {\n' + strip(rd(f)) + '\n;Object.assign(globalThis, { ' + names + ' });\n})();', ctx);
-  load('src/pages/team/players.js', 'PL, COLS, RANGES, POSS, AVAIL, MINS, save, plrHas, gwsHas, activeCols, playedGws, rangeGws, rangeLabel, rangeStats, value, fmt, plRows, sortKey, playersPage, setSort, setPer90, mountPlayers');
   load('src/pages/league/moves.js', 'names, isTrade, result, moveRows, codeFor, tradeOther, moveRow, DB, BOARD_COLS, boardOf, draftWanted, draftBoard, movesPage, mountMoves');
   load('src/usage.js', 'HIT_KEY, countOpen, U, usageWanted, usageHTML');
   ctx.__posts = posts; ctx.__authPosts = authPosts; ctx.__session = session; ctx.__store = store;
@@ -98,103 +97,6 @@ const row = (rows, code) => rows.find(r => r.code === code);
 const tick = () => new Promise(r => setImmediate(r));
 
 (async () => {
-/* ---------- R the ranges ---------- */
-console.log('--- R the ranges');
-let E = engine();
-check('R1 the gameweeks played are 1 to 8: GW9 has no minute yet and is left out', E.playedGws().join() === '1,2,3,4,5,6,7,8', E.playedGws().join());
-check('R2 Season is every played gameweek, Last 6 the last six, Last 4 the last four, each labelled', E.rangeGws('season').join() === '1,2,3,4,5,6,7,8' && E.rangeGws('l6').join() === '3,4,5,6,7,8' && E.rangeGws('l4').join() === '5,6,7,8'
-  && E.rangeLabel(E.rangeGws('season')) === 'GW1-8' && E.rangeLabel(E.rangeGws('l6')) === 'GW3-8' && E.rangeLabel(E.rangeGws('l4')) === 'GW5-8' && E.rangeLabel([4]) === 'GW4' && E.rangeLabel([]) === '');
-const all8 = [1, 2, 3, 4, 5, 6, 7, 8], l6 = [3, 4, 5, 6, 7, 8], l4 = [5, 6, 7, 8];
-const keys = [['pts', 'Pts'], ['mins', 'Mins'], ['starts', 'Starts'], ['g', 'G'], ['a', 'A'], ['xg', 'xG'], ['xa', 'xA'], ['bps', 'BPS'], ['bonus', 'Bonus'], ['defcon', 'DefCon'], ['cs', 'CS'], ['saves', 'Saves']];
-const sumsOk = (range, gws) => ['1', '2', '3', '4', '6'].every(c => { const s = E.rangeStats(range).by[c]; return keys.every(([k, f]) => near(s[k], sumOf(c, gws, f))); });
-check('R3 Season sums every figure over GW1 to GW8, per player', sumsOk('season', all8));
-check('R4 Last 6 sums GW3 to GW8 and Last 4 GW5 to GW8, per player', sumsOk('l6', l6) && sumsOk('l4', l4));
-check('R5 a player without a GW Stats row (Bench) sums to zero and still lists', !E.rangeStats('season').by['5'] && row(E.plRows(st()), '5') && row(E.plRows(st()), '5').v.pts === 0);
-let R = E.plRows(st());
-check('R6 the rows carry the range\'s figures: points, minutes, starts, xGI as xG plus xA, form as the Players tab has it', near(row(R, '3').v.pts, sumOf('3', all8, 'Pts')) && near(row(R, '3').v.mins, sumOf('3', all8, 'Mins')) && near(row(R, '3').v.starts, sumOf('3', all8, 'Starts'))
-  && near(row(R, '3').v.xgi, sumOf('3', all8, 'xG') + sumOf('3', all8, 'xA')) && row(R, '3').v.form === 6 && row(R, '4').v.form === 7.5);
-R = E.plRows(st({ range: 'l4' }));
-check('R7 Last 4 changes the figures, form stays FPL\'s own', near(row(R, '4').v.pts, sumOf('4', l4, 'Pts')) && row(R, '4').v.pts !== sumOf('4', all8, 'Pts') && row(R, '4').v.form === 7.5);
-
-/* ---------- P per 90 ---------- */
-console.log('--- P per 90');
-R = E.plRows(st({ per90: true }));
-const m3 = sumOf('3', all8, 'Mins');
-check('P1 per 90 is the total times 90 over the minutes, for points, goals, xG, xGI, BPS, bonus, DefCon, clean sheets and saves', near(row(R, '3').v.pts, sumOf('3', all8, 'Pts') * 90 / m3) && near(row(R, '3').v.g, sumOf('3', all8, 'G') * 90 / m3)
-  && near(row(R, '3').v.xg, sumOf('3', all8, 'xG') * 90 / m3) && near(row(R, '3').v.xgi, (sumOf('3', all8, 'xG') + sumOf('3', all8, 'xA')) * 90 / m3) && near(row(R, '3').v.bps, sumOf('3', all8, 'BPS') * 90 / m3)
-  && near(row(R, '2').v.defcon, sumOf('2', all8, 'DefCon') * 90 / sumOf('2', all8, 'Mins')) && near(row(R, '1').v.saves, sumOf('1', all8, 'Saves') * 90 / sumOf('1', all8, 'Mins')) && near(row(R, '1').v.cs, sumOf('1', all8, 'CS') * 90 / sumOf('1', all8, 'Mins')));
-check('P2 minutes, starts and form are never per 90', row(R, '3').v.mins === m3 && row(R, '3').v.starts === sumOf('3', all8, 'Starts') && row(R, '3').v.form === 6);
-check('P3 a player without a minute has no per-90 figure (shown as a dash), never a division by zero', row(R, '5').v.pts === null && E.fmt(E.COLS[0], null, st({ per90: true })) === '-');
-check('P4 the cameo: 5 points in 1 minute is 450 per 90, exactly', near(row(R, '6').v.pts, 450));
-check('P5 figures print with their decimals: points whole as a total and one place per 90, xG two places, ICT one', E.fmt(E.COLS[0], 37, st()) === '37' && E.fmt(E.COLS[0], 4.444, st({ per90: true })) === '4.4' && E.fmt(E.COLS.find(c => c.k === 'xg'), 1.234, st()) === '1.23' && E.fmt(E.COLS.find(c => c.k === 'ict'), 12.34, st()) === '12.3' && E.fmt(E.COLS.find(c => c.k === 'mins'), 450, st({ per90: true })) === '450');
-E.PL.min = 0; E.setPer90(true);
-check('P6 turning per 90 on raises the minimum to 90 minutes (a cameo is not 450 a game), and it stays when lowered after', E.PL.per90 === true && E.PL.min === 90 && (() => { E.PL.min = 1; E.setPer90(true); return E.PL.min === 90; })() && (() => { E.PL.min = 180; E.setPer90(true); return E.PL.min === 180; })());
-E.setPer90(false); E.PL.min = 0;
-
-/* ---------- S sorting ---------- */
-console.log('--- S sorting');
-const order = rows => rows.map(r => r.code).join();
-const ptsS = c => sumOf(c, all8, 'Pts');
-R = E.plRows(st());
-check('S1 the default is points, highest first', R.every((r, i) => !i || R[i - 1].v.pts >= r.v.pts) && R[0].v.pts === Math.max(...PLR.map(p => ptsS(p.Code))), order(R));
-check('S2 any column sorts: minutes, xG, BPS, DefCon, saves, each highest first', ['mins', 'xg', 'bps', 'defcon', 'saves'].every(k => { const r = E.plRows(st({ sort: k })); return r.every((x, i) => !i || r[i - 1].v[k] >= x.v[k]); }));
-check('S3 the direction flips: lowest first', (() => { const r = E.plRows(st({ sort: 'mins', dir: 1 })); return r.every((x, i) => !i || r[i - 1].v.mins <= x.v.mins); })());
-check('S4 the name sorts A to Z, and back', order(E.plRows(st({ sort: 'name', dir: 1 }))) === '2,5,6,1,3,4' && order(E.plRows(st({ sort: 'name', dir: -1 }))) === '4,3,1,6,5,2');
-check('S5 ties break on points, then the name', (() => { const r = E.plRows(st({ sort: 'saves' })); const zero = r.filter(x => x.v.saves === 0); return zero.every((x, i) => !i || zero[i - 1].pts > x.pts || (zero[i - 1].pts === x.pts && zero[i - 1].p.Player <= x.p.Player)); })());
-check('S6 per 90, a player without a minute sorts last both ways', (() => { const a = E.plRows(st({ per90: true })), b = E.plRows(st({ per90: true, dir: 1 })); return a[a.length - 1].code === '5' && b[b.length - 1].code === '5'; })());
-E.PL.sort = 'pts'; E.PL.dir = -1;
-E.setSort('pts'); const d1 = E.PL.dir; E.setSort('mins'); const s2 = [E.PL.sort, E.PL.dir]; E.setSort('name'); const s3 = [E.PL.sort, E.PL.dir];
-check('S7 tapping the sorted header flips it; a new column starts highest first, the name A to Z', d1 === 1 && s2.join() === 'mins,-1' && s3.join() === 'name,1');
-check('S8 a sort on a column this range does not show falls back to points', E.sortKey(st({ sort: 'ict' }), E.activeCols('season')) === 'pts' && order(E.plRows(st({ sort: 'ict' }))) === order(E.plRows(st())));
-
-/* ---------- F filters ---------- */
-console.log('--- F filters');
-const codes = o => E.plRows(st(o)).map(r => r.code).sort().join();
-check('F1 position', codes({ pos: 'FWD' }) === '4,6' && codes({ pos: 'GKP' }) === '1' && codes({ pos: 'MID' }) === '3,5');
-check('F2 club', codes({ club: 'ARS' }) === '1,3' && codes({ club: 'MCI' }) === '4,6');
-check('F3 availability: free agents are the players no club of the league owns, owned the rest (wave 6: My squad went, the Squad tab is yours)', codes({ avail: 'free' }) === '2,5,6' && codes({ avail: 'owned' }) === '1,3,4' && codes({ avail: 'all' }) === '1,2,3,4,5,6');
-check('F4 minimum minutes over the range', codes({ min: 1 }) === '1,2,3,4,6' && codes({ min: 90 }) === '1,2,3,4' && codes({ min: 600 }) === '1,3,4' && codes({ min: 300, range: 'l4' }) === '1,2,3,4');
-check('F5 filters combine', codes({ pos: 'FWD', avail: 'free' }) === '6' && codes({ club: 'LIV', min: 1 }) === '2');
-const Enone = engine({ you: null });
-check('F6 availability is one pill row, All / Free agents / Owned (My team > Players, wave 6); a kept "My squad" from before reads as All', /data-plav="all"[^>]*>All<\/button><button type="button" data-plav="free"[^>]*>Free agents<\/button><button type="button" data-plav="owned"[^>]*>Owned<\/button>/.test(E.playersPage()) && !/value="mine"|>My squad</.test(E.playersPage()) && (() => { Enone.PL.avail = 'mine'; Enone.playersPage(); return Enone.PL.avail === 'all'; })());
-check('F7 the search box (from the old Transfers list) narrows the table by name', codes({ q: 'stri' }) === '4' && codes({ q: 'ba' }) === '2' && codes({ q: '' }) === '1,2,3,4,5,6' && /id="tm-plq"/.test(E.playersPage()));
-
-/* ---------- I, C, T and ICT only when the data has them ---------- */
-console.log('--- I the ICT columns');
-const ictOf = cols => cols.filter(c => ['i', 'c', 't', 'ict'].includes(c.k)).map(c => c.l).join();
-check('I1 the demo\'s data (no I, C, T or ICT in either tab): the four columns are hidden in every range, and no header names them', ictOf(E.activeCols('season')) === '' && ictOf(E.activeCols('l6')) === '' && !/>ICT<|>I<\/button>|aria-label="Sort by influence"/.test(E.playersPage()));
-check('I2 the other columns are all there: Pts, Mins, Starts, Form, G, A, xG, xA, xGI, BPS, Bonus, DefCon, CS, Saves', E.activeCols('season').map(c => c.l).join() === 'Pts,Mins,Starts,Form,G,A,xG,xA,xGI,BPS,Bonus,DefCon,CS,Saves');
-const withP = PLR.map(p => Object.assign({}, p, { I: String(+p.Code * 10), C: String(+p.Code * 5), T: String(+p.Code * 2), ICT: String((+p.Code * 1.7).toFixed(1)) }));
-const Ep = engine({ plr: withP, seen: () => ({ Players: { cols: Object.keys(withP[0]), rows: null } }) });
-check('I3 the Players tab\'s season totals only: the columns show for the season, read from the tab, and hide for the last weeks', ictOf(Ep.activeCols('season')) === 'I,C,T,ICT' && ictOf(Ep.activeCols('l4')) === '' && row(Ep.plRows(st()), '3').v.i === 30 && near(row(Ep.plRows(st()), '3').v.ict, 5.1) && /aria-label="Sort by ICT index"/.test(Ep.playersPage()));
-const Eg = engine({ seen: G => ({ 'GW Stats': { cols: ['GW', 'Code', 'Mins', 'I', 'C', 'T', 'ICT'], rows: G.rows } }) });
-const ictSum = (c, gws, k) => gws.reduce((s, g) => { const l = line(c, g); if (!l || !l.Mins) return s; const n = +c; return s + (k === 'I' ? n * 2 + g : k === 'C' ? n + g : k === 'T' ? g : +((n * 3 + g * 3) / 10).toFixed(1)); }, 0);
-check('I4 GW Stats per gameweek: the columns show in every range, summed over the range', ictOf(Eg.activeCols('l4')) === 'I,C,T,ICT' && near(row(Eg.plRows(st({ range: 'l4' })), '4').v.i, ictSum('4', l4, 'I')) && near(row(Eg.plRows(st({ range: 'l6' })), '3').v.c, ictSum('3', l6, 'C')) && near(row(Eg.plRows(st()), '3').v.ict, ictSum('3', all8, 'ICT')));
-check('I5 per 90 applies to them as to the rest', near(row(Eg.plRows(st({ per90: true, range: 'l4' })), '4').v.t, ictSum('4', l4, 'T') * 90 / sumOf('4', l4, 'Mins')));
-const Eb = engine({ plr: withP, seen: G => ({ Players: { cols: Object.keys(withP[0]), rows: null }, 'GW Stats': { cols: ['GW', 'Code', 'Mins', 'I', 'C', 'T', 'ICT'], rows: G.rows } }) });
-check('I6 both tabs: the season reads the Players tab\'s totals (FPL\'s own), the last weeks the gameweeks', row(Eb.plRows(st()), '3').v.i === 30 && near(row(Eb.plRows(st({ range: 'l6' })), '3').v.i, ictSum('3', l6, 'I')));
-const noForm = PLR.map(p => { const o = Object.assign({}, p); delete o.Form; return o; });
-check('I7 a Players tab without Form hides the Form column', !engine({ plr: noForm }).activeCols('season').some(c => c.k === 'form'));
-
-/* ---------- H the page ---------- */
-console.log('--- H the page');
-E.PL.range = 'season'; E.PL.per90 = false; E.PL.pos = 'ALL'; E.PL.club = ''; E.PL.avail = 'all'; E.PL.min = 0; E.PL.sort = 'pts'; E.PL.dir = -1;
-let H = E.playersPage();
-check('H1 one table in a sideways-scrolling region, the name column held in place (class nm), a sortable header per column', /class="card lg-pl"><div class="sc" tabindex="0" role="region" aria-label="Players, scrolls sideways">/.test(H) && count(H, /<th scope="row" class="nm">/g) === 6 && count(H, /data-plsort="/g) === 15 && /<th scope="col" class=" on" aria-sort="descending"><button type="button" data-plsort="pts"/.test(H));
-check('H2 every row opens the player sheet, the row and the name alike', PLR.every(p => H.includes('<tr data-open="player:' + p.Code + '"') && H.includes('<button type="button" data-open="player:' + p.Code + '"')));
-check('H3 the controls: Season, Last 6, Last 4; Total, Per 90; the positions; availability, club and minutes', ['data-plrange="season"', 'data-plrange="l6"', 'data-plrange="l4"', 'data-pl90="tot"', 'data-pl90="p90"', 'data-plpos="GKP"', 'data-plpos="FWD"', 'data-plav', 'data-plclub', 'data-plmin', '>Free agents<', '>Owned<', '>Arsenal<', '>90+ min<'].every(x => H.includes(x)));
-check('H4 the range is named in the header, the count above the table', /<h2>Players<\/h2><span class="aside">GW1-8<\/span>/.test(H) && /<p class="lg-plc"><span class="n">6<\/span> players<\/p>/.test(H));
-check('H5 the followed team\'s players are marked, a free agent says so', count(H, /<tr data-open="player:\d+" tabindex="-1" class="you">/g) === 2 && /· Free<\/span>/.test(H));
-check('H6 nothing unworked or dashed in the page: no NaN, undefined or null, no em or en dash', !HOLE.test(H.replace(/data-[a-z0-9]+="[^"]*"/g, '')) && !DASH.test(H));
-E.PL.pos = 'GKP'; E.PL.club = 'MCI';
-check('H7 filters that match nobody say so', /Nobody fits all of that/.test(E.playersPage()));
-E.PL.pos = 'ALL'; E.PL.club = 'XXX';
-check('H7b a kept club that is not in the data any more is dropped, not left filtering on nothing', count(E.playersPage(), /<tr data-open/g) === 6 && E.PL.club === '');
-const Ebig = engine({ plr: Array.from({ length: 130 }, (_, i) => ({ Code: String(1000 + i), Player: 'P' + i, Pos: 'MID', Club: 'ARS', Owner: 'FREE', Status: 'a', Form: '1.0' })) });
-check('H8 fifty rows at a time, with a button for the next fifty', count(Ebig.playersPage(), /<tr data-open/g) === 50 && /data-plmore>Show 50 more</.test(Ebig.playersPage()) && (() => { Ebig.PL.n = 100; return count(Ebig.playersPage(), /<tr data-open/g) === 100 && /Show 30 more/.test(Ebig.playersPage()); })());
-check('H9 no player data, an empty state', /No players yet/.test(engine({ plr: [] }).playersPage()));
-check('H10 per 90 says so in the count line and the header labels', (() => { E.PL.per90 = true; E.PL.min = 90; const h = E.playersPage(); E.PL.per90 = false; E.PL.min = 0; return /per 90 minutes/.test(h) && /aria-label="Sort by points per 90"/.test(h) && /aria-label="Sort by minutes"/.test(h); })());
-
 /* ---------- M the moves ---------- */
 console.log('--- M the moves');
 const TX = [
@@ -302,19 +204,16 @@ const LEAGUE = rd('src/pages/league.js'), MAIN = rd('src/main.js'), MENU = rd('s
 const STATS = rd('src/css/65-stats.css'), LCSS = rd('src/css/40-league.css');
 const AUD = fs.readFileSync(ROOT + 'fplgg/tools/contrast/audit.js', 'utf8'), GAL = fs.readFileSync(ROOT + 'fplgg/tools/gallery/gallery.js', 'utf8');
 const TEAMJS = rd('src/pages/team.js');
-check('W1 League has Moves after MOTM (Parker, 6 Dec 2026: Manager of the Month its own tab, the results under the table, #/league/results on the Table); Players is My team\'s since wave 6 (rendered and mounted there, #/league/players lands on it)', /\{ id: 'overview', label: 'Table' \}, \{ id: 'motm', label: 'MOTM' \}, \{ id: 'moves', label: 'Moves' \}/.test(LEAGUE) && !/label: 'Results'/.test(LEAGUE) && /alias: \{ money: 'overview', results: 'overview' \}/.test(LEAGUE) && /case 'motm': body = motmPage\(scoresGrid\(\)\); break;/.test(LEAGUE) && /default: body = overview\(results\(\)\);/.test(LEAGUE) && /if \(sub === 'overview' \|\| sub === 'motm'\) mountResults\(root\);/.test(LEAGUE) && !/playersPage/.test(LEAGUE) && /case 'moves': body = movesPage\(args\); break;/.test(LEAGUE) && /if \(sub === 'moves'\) mountMoves\(root\);/.test(LEAGUE)
-  && /players: t => claimCard\(\) \+ playersPage\(\) \+ yourMoves\(t\)/.test(TEAMJS) && /if \(sub === 'players'\) mountPlayers\(root\);/.test(TEAMJS) && /'league\/players': \['team', 'players'\]/.test(MAIN));
+check('W1 League has Moves after MOTM (Parker, 6 Dec 2026: Manager of the Month its own tab, the results under the table, #/league/results on the Table); Players (My team\'s since wave 6) went in wave 8, its module with it, and #/league/players lands on My team > Season', /\{ id: 'overview', label: 'Table' \}, \{ id: 'motm', label: 'MOTM' \}, \{ id: 'moves', label: 'Moves' \}/.test(LEAGUE) && !/label: 'Results'/.test(LEAGUE) && /alias: \{ money: 'overview', results: 'overview' \}/.test(LEAGUE) && /case 'motm': body = motmPage\(scoresGrid\(\)\); break;/.test(LEAGUE) && /default: body = overview\(results\(\)\);/.test(LEAGUE) && /if \(sub === 'overview' \|\| sub === 'motm'\) mountResults\(root\);/.test(LEAGUE) && !/playersPage/.test(LEAGUE) && /case 'moves': body = movesPage\(args\); break;/.test(LEAGUE) && /if \(sub === 'moves'\) mountMoves\(root\);/.test(LEAGUE)
+  && !/playersPage|mountPlayers|players\.js/.test(TEAMJS) && !fs.existsSync(MW + 'src/pages/team/players.js') && /'league\/players': \['team', 'season'\]/.test(MAIN));
 check('W2 main.js counts the open once the data (and so the web app\'s address) has loaded', /import \{ countOpen \} from '\.\/usage\.js';/.test(MAIN) && /loadData\(quiet\)\.then\(\(\) => \{ BUSY = false; flushErrors\(\); render\(\{ keepScroll: true \}\); showIntro\(FRESH\); countOpen\(\);/.test(MAIN));
 check('W3 the menu holds the commissioner\'s card and asks for it when it opens', /import \{ usageHTML, usageWanted \} from '\.\.\/usage\.js';/.test(MENU) && /'<div data-usage>' \+ usageHTML\(\) \+ '<\/div>'/.test(MENU) && /usageWanted\(\(\) => \{ const u = el\.querySelector\('\[data-usage\]'\); if \(u\) u\.innerHTML = usageHTML\(\); \}\);/.test(MENU));
 check('W4 the tab reader keeps each tab\'s columns and the GW Stats rows as read (SEEN)', /export const SEEN = \{\};/.test(TABS) && /SEEN\[name\] = \{ cols: \(cols \|\| \[\]\)\.map\(String\), rows: name === 'GW Stats' \? rows : null \};/.test(TABS));
 check('W5 the Draft Board tab is read by the engine\'s tab reader, not added to the guarded list (TABS) the Supabase function and the parity report mirror', /readTab\('Draft Board'\)/.test(rd('src/pages/league/moves.js')) && !/'Draft Board'/.test(TABS));
-check('W6 Players reads in My team on the palette\'s own surfaces (the 65-stats.css scope is handed back under a palette in any case)', /html\[data-pal\] main\.lgx-stats,html\[data-pal\] main\.lgx-players(?:,html\[data-pal\] \.md-stats)?\{--base:inherit/.test(rd('src/css/03-palettes.css')) && /class="card lg-pl"/.test(E.playersPage()));
-check('W7 the contrast audit and the gallery walk Players (in My team), Moves and the Draft board', ["for (const s of ['moves', 'moves/draft']) { await go('#/league/' + s); await scan('league ' + s); }", "for (const s of ['squad', 'players', 'fixtures'])"].every(x => AUD.includes(x) && GAL.includes(x)));
-const block = LCSS.slice(LCSS.indexOf('League › Players (4 Dec 2026)'));
-check('W8 the new styles: no type under 11 px, no purple on a figure, the name column sticky, names never broken inside a word', !/font-size:(?:[0-9]|10(?:\.\d+)?)px|font:[^;}]*\b(?:[0-9]|10(?:\.\d+)?)px/.test(block) && !/--p[0-9]{3}[^;]*;?[^}]*\}/.test(block.replace(/outline:2px solid var\(--p300\)/g, '')) && /\.lg-pl \.nm\{position:sticky;left:0/.test(block) && /word-break:keep-all/.test(block));
-const src = ['src/pages/team/players.js', 'src/pages/league/moves.js', 'src/usage.js'].map(rd).join('\n');
+check('W6 the Players table\'s styles went with it (wave 8): no .lg-pl, .lg-sel or .lg-plctl rule left; Moves keeps its Show all button', !/\.lg-pl[ .{,:]|\.lg-sel|\.lg-plctl|\.lg-plc\b/.test(LCSS + rd('src/css/30-team.css')) && /\.lg-plmore\{/.test(LCSS));
+check('W7 the contrast audit and the gallery walk My team\'s Season (in place of Players, wave 8), Moves and the Draft board', ["for (const s of ['moves', 'moves/draft']) { await go('#/league/' + s); await scan('league ' + s); }", "for (const s of ['squad', 'season', 'fixtures'])"].every(x => AUD.includes(x) && GAL.includes(x)));
+const src = ['src/pages/league/moves.js', 'src/usage.js'].map(rd).join('\n');
 check('W9 no em or en dash and no emoji in the new modules', !DASH.test(src) && !/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(src));
-check('W11 My team > Players, your moves, shows a trade as League > Moves does (both sides, every name whole)', /import \{ moveRow, isTrade \} from '\.\.\/league\/moves\.js';/.test(rd('src/pages/team/transfers.js')) && /function txRow\(t\) \{\n  if \(isTrade\(t\)\) return moveRow\(t, UI\.you\(\)\);/.test(rd('src/pages/team/transfers.js')));
 check('W10 the hit carries no team, token or device id', !/action: 'hit'[^}]*(team|token|device|id:)/.test(rd('src/usage.js')));
 
 console.log(fails ? '\n' + fails + ' FAILED' : '\nALL PASS');

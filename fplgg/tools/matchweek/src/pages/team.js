@@ -1,23 +1,26 @@
-/* My team: your squad and the decisions you make with it (wave 6, 5 Dec 2026, the second review's lanes). Overview
-   (the context strip, this gameweek as one row that opens the Matchup, your XI's faces, To do from Jive), Lineup,
-   Squad, Players (every player, All / Free agents / Owned, from League > Players, with the claim window and your
-   moves that Transfers had), Fixtures (your clubs' next five and your next four matchups; the season so far went to
-   Stats, so Season became Fixtures). #/team/transfers lands on Players, #/team/season on Fixtures. */
+/* My team: your squad and the decisions you make with it, and your own season.
+   Wave 8 (6 Dec 2026; Parker: "Players should not be in My team. I just tried to find my own results so far this season
+   and I couldn't find it"): Overview (the context strip, this gameweek as one row that opens the Matchup, your XI's
+   faces, To do: the claim window and Jive's jobs), Lineup, Squad (squad health, your fifteen, then the Transfer scout: the
+   free agents trending up), Season (your record, results, highs and lows, each manager, your points v the league, who
+   scored for you, your transfers) and Fixtures (your clubs' next five and your next four matchups). The Players tab and
+   its table went (League > Players before wave 6); #/team/players and #/league/players land on Season, and
+   #/team/transfers on Squad's Transfer scout (src/main.js, MOVED). */
 import * as UI from '../ui.js';
 import { frame, plateDefs } from './team/bits.js';
 import { compactHead, strip } from './team/head.js';
 import { todoBlock, gwBlock, switchLine } from './team/overview.js';
 import { lineupPage, VIEW } from './team/lineup.js';
 import { squadPage, SORT } from './team/squad.js';
-import { claimCard, yourMoves, FA } from './team/transfers.js';
-import { playersPage, mountPlayers } from './team/players.js';   /* every player, like FPL's list (4 Dec 2026; League > Players until wave 6) */
+import { worthBlock, toggle as scoutToggle } from './team/worth.js';
+import { seasonPage, SEASON } from './team/season.js';
 import { fixturesPage, FIX } from './team/fixtures.js';
 import { pickerPage } from './team/picker.js';
 
-const SUBS = [{ id: 'overview', label: 'Overview' }, { id: 'lineup', label: 'Lineup' }, { id: 'squad', label: 'Squad' }, { id: 'players', label: 'Players' }, { id: 'fixtures', label: 'Fixtures' }];
+const SUBS = [{ id: 'overview', label: 'Overview' }, { id: 'lineup', label: 'Lineup' }, { id: 'squad', label: 'Squad' }, { id: 'season', label: 'Season' }, { id: 'fixtures', label: 'Fixtures' }];
 const PAGES = {
   overview: t => strip(t) + gwBlock(t) + todoBlock(t) + switchLine(t),
-  lineup: lineupPage, squad: squadPage, players: t => claimCard() + playersPage() + yourMoves(t), fixtures: fixturesPage,
+  lineup: lineupPage, squad: t => squadPage(t) + worthBlock(t), season: seasonPage, fixtures: fixturesPage,
 };
 const save = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
 const rerender = () => window.MW && window.MW.render({ keepScroll: true });
@@ -34,7 +37,8 @@ function bind(root) {
     if ((b = t.closest('[data-unpick]'))) { try { localStorage.removeItem('emt-myteam'); } catch (er) { } window.MW.render(); return; }
     if ((b = t.closest('[data-lview]'))) { VIEW.lineup = b.getAttribute('data-lview'); save('emt-tm-lview', VIEW.lineup); rerender(); return; }
     if ((b = t.closest('[data-ssort]'))) { SORT.squad = b.getAttribute('data-ssort'); save('emt-tm-ssort', SORT.squad); rerender(); return; }
-    if ((b = t.closest('[data-txall]'))) { FA.txAll = true; rerender(); return; }
+    if ((b = t.closest('[data-sc-more]'))) { scoutToggle(b); return; }
+    if ((b = t.closest('[data-tm-more]'))) { const k = b.getAttribute('data-tm-more'); SEASON[k] = !SEASON[k]; rerender(); return; }
     if ((b = t.closest('[data-fsort]'))) { FIX.sort = b.getAttribute('data-fsort'); save('emt-tm-fsort', FIX.sort); rerender(); return; }
   });
   root.addEventListener('keydown', e => {
@@ -47,7 +51,8 @@ function bind(root) {
 export default {
   title: 'My team',
   subs: SUBS,
-  alias: { transfers: 'players', season: 'fixtures' },
+  /* a tab that went keeps its address: Players (wave 8) is Season now */
+  alias: { players: 'season' },
   render(sub, args) {
     const team = UI.you();
     if (!team) return pickerPage();
@@ -57,9 +62,10 @@ export default {
     return '<div class="tm tm-' + page + '" style="' + frame(team).vars + '">' + head + pills
       + '<div class="tm-body">' + PAGES[page](team, args || []) + '</div>' + plateDefs() + '</div>';
   },
-  mount(root, sub) {
+  mount(root, sub, args) {
     UI.showOn(root);
     bind(root);
-    if (sub === 'players') mountPlayers(root);
+    /* #/team/squad/claims (where #/team/transfers lands): the Transfer scout in view once the page has settled its scroll */
+    if (sub === 'squad' && args && args[0] === 'claims') setTimeout(() => { const el = root.querySelector('#tm-claims'); if (el) el.scrollIntoView({ block: 'start' }); }, 0);
   },
 };

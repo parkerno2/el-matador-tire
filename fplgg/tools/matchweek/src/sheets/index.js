@@ -4,4 +4,5 @@ import manager from './manager.js';
 import identity from './identity.js';
 import search from './search.js';
 import menu from './menu.js';
-export const SHEETS = { player, manager, identity, search, menu };
+import stat from './stat.js';   /* a stat of the Stats tab: the league ranked, swipe to the next (wave 8) */
+export const SHEETS = { player, manager, identity, search, menu, stat };

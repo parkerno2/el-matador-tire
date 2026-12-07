@@ -19,7 +19,7 @@ const rd = f => fs.readFileSync(MW + f, 'utf8');
 const UI = rd('src/ui.js'), MAIN = rd('src/main.js'), COMP = rd('src/css/02-components.css'), TEAMCSS = rd('src/css/30-team.css'), LGCSS = rd('src/css/40-league.css');
 const MD = rd('src/pages/matchday.js'), LG = rd('src/pages/league.js'), TEAM = rd('src/pages/team.js');
 const GWK = rd('src/pages/matchday/gameweek.js'), LOV = rd('src/pages/league/overview.js'), RES = rd('src/pages/league/results.js');   /* wave 6: League > Stats and its chart moved to the Stats tab */
-const HEAD = rd('src/pages/team/head.js'), SQUAD = rd('src/pages/team/squad.js'), TX = rd('src/pages/team/transfers.js'), MENU = rd('src/sheets/menu.js');
+const HEAD = rd('src/pages/team/head.js'), SQUAD = rd('src/pages/team/squad.js'), TX = rd('src/pages/team/overview.js')   /* the claim window moved to Overview's To do with the Players tab (wave 8) */, MENU = rd('src/sheets/menu.js');
 const fn = (src, name) => { const i = src.indexOf('export function ' + name + '('); return i < 0 ? '' : src.slice(i, src.indexOf('\n}\n', i) + 2); };
 
 console.log('--- 1. one top row');
@@ -39,8 +39,8 @@ check('the Results heading counts the gameweeks played, no live aside', /UI\.sh\
 
 console.log('--- 3. tabs that fit');
 check('the switcher is one track: no gaps, segments share the width, the active one a purple pill inside it', /\.pills\{[^}]*gap:0/.test(COMP) && /\.pills a,\.pills button\{[^}]*flex:1 0 auto;[^}]*font-size:12px/.test(COMP) && /\.pills \.on::before\{[^}]*inset:3px;[^}]*background:var\(--p500\)/.test(COMP) && /\.pills>:first-child\{border-radius:999px 0 0 999px/.test(COMP));
-check('My team has five tabs (wave 6: Players from League, Fixtures once the season so far went to Stats); #/team/transfers lands on Players, #/team/season on Fixtures',
-  /\{ id: 'players', label: 'Players' \}, \{ id: 'fixtures', label: 'Fixtures' \}\]/.test(TEAM) && /fixtures: fixturesPage/.test(TEAM) && /alias: \{ transfers: 'players', season: 'fixtures' \}/.test(TEAM));
+check('My team has five tabs (wave 8: Season in place of Players, Fixtures kept); #/team/players lands on Season, #/team/transfers on Squad\'s Worth a claim',
+  /\{ id: 'season', label: 'Season' \}, \{ id: 'fixtures', label: 'Fixtures' \}\]/.test(TEAM) && /fixtures: fixturesPage/.test(TEAM) && /alias: \{ players: 'season' \}/.test(TEAM) && /'team\/transfers': \['team', 'squad', 'claims'\]/.test(MAIN));
 check('the router follows a page\'s aliases before it checks the sub-page', /let sub = parts\[1\] \? \(mod\.alias && mod\.alias\[parts\[1\]\]\) \|\| parts\[1\] : '';/.test(MAIN));
 check('Matchday keeps the old PL address (the Gameweek screen since the redesign of 4 Dec 2026), League says Table', /alias: \{ overview: 'home', all: 'gameweek', pl: 'gameweek', week: 'gameweek' \}/.test(MD) && /\{ id: 'overview', label: 'Table' \}/.test(LG));
 
@@ -52,7 +52,7 @@ check('the rating sits small and quiet with OVR always under it (and the form ar
 console.log('--- 5. explainer copy gone, data states kept');
 check('The Gameweek screen: no "Predicted until the deadline" line; the provisional line stays', !/Predicted until the deadline/.test(GWK) && /Provisional until FPL confirms/.test(GWK));
 check('Transfers: the state and its times, no how-to; the how-to is on How it works', !/instant pickups/.test(TX) && !/helps you choose/.test(TX) && /'Until the deadline, '/.test(TX) && /free agents are instant pickups until the deadline/.test(MENU));
-check('Squad health has no aside; the Results grid has no footnote', /UI\.sh\('Squad health'\)/.test(SQUAD) && !/count once the gameweek is over/.test(RES) && !/is provisional until FPL confirms it\.<\/div>/.test(RES));
+check('Squad health has no aside; the Results grid has no footnote', /K\.section\('Squad health'\)\n/.test(SQUAD) && !/count once the gameweek is over/.test(RES) && !/is provisional until FPL confirms it\.<\/div>/.test(RES));
 
 console.log('--- 6. the Results grid');
 check('it opens on the latest weeks with a whole column against the names and PF, PA whole at the far end, snaps to columns and fades under the edge',
@@ -60,7 +60,7 @@ check('it opens on the latest weeks with a whole column against the names and PF
   && /\.lg-grid \.tm::after\{[^}]*left:100%/.test(LGCSS));
 
 console.log('--- 7. the Stats chart');
-check('League > Stats and its chart went to the Stats tab (wave 6); the old address lands there', !fs.existsSync(MW + 'src/pages/league/chart.js') && /'league\/stats': \['stats', 'results'\]/.test(MAIN));
+check('League > Stats and its chart went to the Stats tab (wave 6); the old address lands there (wave 8: on #/stats, which has no sub-pages)', !fs.existsSync(MW + 'src/pages/league/chart.js') && /'league\/stats': \['stats'\]/.test(MAIN));
 
 console.log('--- 8. the press prompt: gone with the Feed (5 Dec 2026)');
 check('no press prompt anywhere: the Feed page and its stylesheet are gone', !fs.existsSync(MW + 'src/pages/feed.js') && !fs.existsSync(MW + 'src/css/50-feed.css'));

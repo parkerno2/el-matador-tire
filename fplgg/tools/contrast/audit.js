@@ -23,6 +23,8 @@
    demo does not carry, so they are checked by tests/app-contrast.js from the stylesheet's own colours instead. */
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http');
+/* the Stats tab's groups and their stats, in the order of src/pages/stats/board.js GROUPS (wave 8) */
+const STAT_GROUPS = [['results', ['pf', 'ap', 'luck', 'close']], ['positions', ['GKP', 'DEF', 'MID', 'FWD']], ['scoring', ['goals', 'assists', 'cs', 'bonus', 'defcon', 'cards']], ['decisions', ['bench', 'noshow', 'moves']]];
 const L = require('./lib.js');
 const ROOT = path.resolve(__dirname, '..', '..', '..');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.mp3': 'audio/mpeg' };
@@ -287,13 +289,18 @@ const gradientColors = s => (String(s).match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)
   await scan('team overview');
   await go('#/team/lineup'); await tap('[data-lview="pitch"]'); await scan('team lineup pitch');
   await tap('[data-lview="list"]'); await scan('team lineup list'); await tap('[data-lview="pitch"]');
-  for (const s of ['squad', 'players', 'fixtures']) { await go('#/team/' + s); await scan('team ' + s); }   /* wave 6: Players (from League) and Fixtures (was Season) */
+  for (const s of ['squad', 'season', 'fixtures']) { await go('#/team/' + s); await scan('team ' + s); }   /* wave 8: Season (in place of Players), Fixtures (wave 6) */
+  /* Transfer scout with every Read more open (7 Dec): the case under each free agent */
+  await go('#/team/squad'); await page.evaluate(() => document.querySelectorAll('[data-sc-more]').forEach(b => b.click())); await scan('team squad, scout open');
 
   /* League */
   for (const s of ['overview', 'results', 'derbies', 'alltime']) { await go('#/league/' + s); await scan('league ' + s); }   /* wave 6: five tabs, Money under the Table, Stats in the Stats tab */
   for (const s of ['moves', 'moves/draft']) { await go('#/league/' + s); await scan('league ' + s); }   /* the FPL-parity pages (4 Dec 2026) */
 
-  for (const s of ['overview', 'results', 'points', 'lineups', 'moves']) { await go('#/stats/' + s); await scan('stats ' + s); }   /* the Stats tab's five views (wave 6, 5 Dec 2026) */
+  /* Stats (wave 8, 6 Dec 2026): one page, four groups of leader cards */
+  await go('#/stats'); await scan('stats results');
+  for (const g of ['positions', 'scoring', 'decisions']) { if (await tap('[data-sx-tab="' + g + '"]')) await scan('stats ' + g); else check('stats: the ' + g + ' tab is there', false); }
+  await tap('[data-sx-tab="results"]');
   }
 
   /* the sheets: a player who is owned and starts, a free agent, a doubt; a manager; the menu; How it works; search; club
@@ -314,6 +321,12 @@ const gradientColors = s => (String(s).match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)
   await page.evaluate(t => window.MW.openSheet('manager', t), team); await sheetOpen(); await scan('manager sheet', { sheet: true });
   for (const t of ['results', 'squad', 'alltime']) { if (await tap('.sk-manager [data-tab="' + t + '"]')) await scan('manager sheet, ' + t, { sheet: true }); }
   await closeSheets();
+  /* the stat sheets (wave 8): each group's first stat, then its next arrow through the rest of the group */
+  for (const [g, ids] of STAT_GROUPS) {
+    await page.evaluate(i => window.MW.openSheet('stat', i), ids[0]); await sheetOpen(); await scan('stats sheet, ' + ids[0], { sheet: true });
+    for (const i of ids.slice(1)) { if (await tap('.sheet.in [data-sx-go="next"]')) await scan('stats sheet, ' + i, { sheet: true }); else check('stats sheet ' + g + ': the next arrow reaches ' + i, false); }
+    await closeSheets();
+  }
   await page.evaluate(() => window.MW.openSheet('menu')); await sheetOpen(); await scan('menu', { sheet: true }); await closeSheets();
   await page.evaluate(() => window.MW.openSheet('menu', 'how')); await sheetOpen(); await scan('menu, how it works', { sheet: true }); await closeSheets();
   await page.evaluate(() => window.MW.openSheet('search')); await sheetOpen(); await page.evaluate(() => { const i = document.querySelector('.sk-search input'); if (i) { i.value = 'sa'; i.dispatchEvent(new Event('input', { bubbles: true })); } }); await page.waitForTimeout(500); await scan('search', { sheet: true }); await closeSheets();

@@ -10,16 +10,17 @@
 //     recomputed here from the raw tabs by a second, independent method (the best XI by trying every eleven of the
 //     fifteen; the tables, the breakdown, the moves and the sums straight from the rows). The demo's snapshot is
 //     refreshed daily, so nothing here is a literal of today's data;
-//   S the screens drawn in a vm on the demo: every figure on them is the module's, nothing reads NaN or undefined.
+//   S the screens drawn in a vm on the demo: every figure on them is the module's, nothing reads NaN or undefined (wave 8,
+//     6 Dec 2026: the league-first landing and the stat sheets; tests/app-stats8.js checks them figure by figure).
 //   node tests/app-insights.js
 const fs = require('fs'), vm = require('vm'), path = require('path');
 let fails = 0;
 const check = (label, cond, info) => { if (!cond) fails++; console.log((cond ? 'PASS ' : 'FAIL ') + label + (!cond && info ? '  ' + info : '')); };
 const ROOT = path.join(__dirname, '..'), MW = path.join(ROOT, 'fplgg', 'tools', 'matchweek') + '/';
 const rd = f => fs.readFileSync(MW + f, 'utf8');
-const SRC = rd('src/data/insights.js'), VIEWS = rd('src/pages/stats/views.js'), PAGE = rd('src/pages/stats.js'), CSS = rd('src/css/22-insights.css');
+const SRC = rd('src/data/insights.js'), VIEWS = rd('src/pages/stats/views.js') + rd('src/pages/stats/board.js') + rd('src/sheets/stat.js'), PAGE = rd('src/pages/stats.js'), CSS = rd('src/css/22-insights.css') + rd('src/css/23-stats.css');
 const MAIN = rd('src/main.js'), UIJS = rd('src/ui.js'), MENU = rd('src/sheets/menu.js'), CORE = rd('core.gen.js');
-const EXPORTS = ['finishedGws', 'bestXI', 'lineups', 'tables', 'sources', 'parseExplain', 'moves', 'finishing', 'results', 'positions', 'players', 'defence', 'picks', 'noShows', 'profile', 'CATS', 'FORMATIONS', 'POS', 'closeMargin'];
+const EXPORTS = ['finishedGws', 'bestXI', 'lineups', 'tables', 'sources', 'parseExplain', 'moves', 'finishing', 'results', 'positions', 'players', 'defence', 'picks', 'noShows', 'profile', 'contributors', 'leaders', 'BOARD', 'CATS', 'FORMATIONS', 'POS', 'closeMargin'];
 const moduleCode = () => '(function(){' + SRC.replace(/^export (function|const|let) /gm, '$1 ') + '\nreturn {' + EXPORTS.join(',') + '};})()';
 const near = (a, b, e = 1e-9) => Math.abs(a - b) <= e;
 const r1 = v => Math.round(v * 10) / 10;
@@ -29,7 +30,7 @@ console.log('--- C the code');
 check('C1 insights.js exports the documented functions', EXPORTS.every(n => new RegExp('^export (function|const) ' + n + '\\b', 'm').test(SRC)));
 const bare = SRC.replace(/\/\*[\s\S]*?\*\//g, '');
 check('C2 insights.js imports nothing and touches no DOM or storage: a pure function of the engine\'s globals', !/^\s*import\b/m.test(SRC) && !/document\.|window\.|innerHTML|localStorage/.test(bare));
-check('C3 the header documents every function\'s shape', ['finishedGws() -> [gw, ...]', 'bestXI(squad) -> { pts, xi: [code, ...] }', 'lineups() -> { gws, teams: { team: T }, order:', 'tables() -> { gws, teams: { team: { real, ap, xp, luck } }, order: { real, ap, xp } }', 'sources() -> { gws, cats:', 'moves() -> { gws, list: [M], teams:', 'finishing() -> { gws, players: [F], teams:', 'results() -> { gws, close, teams: { team: R } }', 'positions() -> { gws, teams:', 'players() -> { gws, teams: { team: [P] } }', 'defence() -> { gws, teams: { team: D }, players:', 'picks() -> { gws, teams: { team: K }, order }', 'noShows() -> { gws, teams:', 'profile(team) ->'].every(s => SRC.includes(s)));
+check('C3 the header documents every function\'s shape', ['finishedGws() -> [gw, ...]', 'bestXI(squad) -> { pts, xi: [code, ...] }', 'lineups() -> { gws, teams: { team: T }, order:', 'tables() -> { gws, teams: { team: { real, ap, xp, luck } }, order: { real, ap, xp } }', 'sources() -> { gws, cats:', 'moves() -> { gws, list: [M], teams:', 'finishing() -> { gws, players: [F], teams:', 'results() -> { gws, close, teams: { team: R } }', 'positions() -> { gws, teams:', 'players() -> { gws, teams: { team: [P] } }', 'defence() -> { gws, teams: { team: D }, players:', 'picks() -> { gws, teams: { team: K }, order }', 'noShows() -> { gws, teams:', 'profile(team) ->', 'contributors() -> { gws, teams:', 'leaders() -> { gws, stats: { id: S } }'].every(s => SRC.includes(s)));
 check('C4 no em or en dash in the module, the screens, the page, their stylesheet or this test', ![SRC, VIEWS, PAGE, CSS, fs.readFileSync(__filename, 'utf8')].some(s => /[\u2013\u2014]/.test(s)));
 check('C5 no emoji in the screens', !/[\u{1F300}-\u{1FAFF}\u{2600}-\u{26FF}]/u.test(VIEWS + PAGE));
 check('C6 the bottom bar carries Stats where the Feed was: Matchday, My team, League, Stats', /const items = \[\['matchday', 'Matchday', '#\/matchday'\], \['team', 'My team', '#\/team'\], \['league', 'League', '#\/league'\], \['stats', 'Stats', '#\/stats'\]\];/.test(UIJS) && /\n  stats: '<path /.test(UIJS));
@@ -41,12 +42,12 @@ check('C10 the stylesheet is tokens only: no hex colour, no rgb', !/#[0-9a-fA-F]
 const small = []; cssBare.replace(/font(?:-size)?:[^;}]*?(\d+(?:\.\d+)?)px/g, (m, n) => { if (+n < 11) small.push(m); });
 check('C11 nothing under 11 px in the stylesheet', small.length === 0, small.join(' | '));
 const cssFiles = fs.readdirSync(MW + 'src/css').filter(f => f.endsWith('.css')).sort();
-check('C12 22-insights.css sorts before 65-stats.css (the stats scope stays the last stylesheet)', cssFiles.indexOf('22-insights.css') > -1 && cssFiles[cssFiles.length - 1] === '65-stats.css');
+check('C12 22-insights.css and 23-stats.css sort before 65-stats.css (the stats scope stays the last stylesheet)', cssFiles.indexOf('22-insights.css') > -1 && cssFiles.indexOf('23-stats.css') > -1 && cssFiles[cssFiles.length - 1] === '65-stats.css');
 check('C13 the page reads its numbers from the module only: no engine call in the screens beyond the roster and the table names', !/luckAgg|tsxCalc|schedLuck|xiPtsMap|benchByGw/.test(VIEWS + PAGE));
-check('C14 the picked manager is a per-phone convenience in localStorage (emt-ix), read and written in try', /const KEY = 'emt-ix';/.test(PAGE) && /try \{ const j = JSON\.parse\(localStorage\.getItem\(KEY\)/.test(PAGE) && /const save = \(\) => \{ try \{ localStorage\.setItem\(KEY/.test(PAGE));
-check('C15 the gallery and the contrast audit walk the five Stats views', ['fplgg/tools/gallery/gallery.js', 'fplgg/tools/contrast/audit.js'].every(f => /for \(const s of \['overview', 'results', 'points', 'lineups', 'moves'\]\) \{ await go\('#\/stats\/' \+ s\); await scan\('stats ' \+ s\); \}/.test(fs.readFileSync(path.join(ROOT, f), 'utf8'))));
-check('C16 Stats is five views on one pill row (Overview, Results, Points, Lineups, Moves), the prototype\'s addresses kept as aliases, the picker above every view', /SUBS = \[\{ id: 'overview', title: 'Overview' \}, \{ id: 'results', title: 'Results' \}, \{ id: 'points', title: 'Points' \}, \{ id: 'lineups', title: 'Lineups' \}, \{ id: 'moves', title: 'Moves' \}\];/.test(VIEWS) && /alias: \{ home: 'overview', luck: 'results', finishing: 'points' \}/.test(PAGE) && /UI\.pills\(V\.SUBS\.map/.test(PAGE) && /\+ V\.picker\(sel\) \+ body/.test(PAGE));
-check('C17 one name per person: no team short name (the last word of a team name) anywhere in the views; managers by first name', !/UI\.short\(/.test(VIEWS) && /const first = t => UI\.first\(t\);/.test(VIEWS));
+check('C14 no manager is picked or saved (wave 8): you are UI.you(); no emt-ix, no localStorage in the page, the views or the stat sheet', !/emt-ix|localStorage|data-ix-team/.test((VIEWS + PAGE).replace(/\/\*[\s\S]*?\*\//g, '')));
+check('C15 the gallery and the contrast audit walk the Stats landing\'s four groups and the stat sheets', ['fplgg/tools/gallery/gallery.js', 'fplgg/tools/contrast/audit.js'].every(f => { const t = fs.readFileSync(path.join(ROOT, f), 'utf8'); return /await go\('#\/stats'\); await scan\('stats results'\);/.test(t) && /for \(const g of \['positions', 'scoring', 'decisions'\]\)/.test(t) && /openSheet\('stat', /.test(t); }));
+check('C16 Stats is one page with no sub-pages (wave 8): four groups under underline tabs, each stat a card that opens its sheet', /subs: \[\],/.test(PAGE) && /role="tablist" aria-label="Stat groups"/.test(VIEWS) && /data-open="stat:' \+ id \+ '"/.test(VIEWS));
+check('C17 one name per person: no team short name (the last word of a team name) anywhere in the views; managers by first name', !/UI\.short\(/.test(VIEWS) && /export const first = t => UI\.first\(t\);/.test(VIEWS));
 check('C18 the views write the five text roles and no retired grey (--tx3, --num2) or faked Barlow weight in their stylesheet', /class="t-fig/.test(VIEWS) && /class="t-sfig/.test(VIEWS) && /class="t-lab/.test(VIEWS) && /class="t-meta/.test(VIEWS) && /class="t-sec/.test(VIEWS) && !/var\(--tx3\)|var\(--num2\)/.test(cssBare) && !/font-weight:\s*(400|800|900)[^}]*var\(--f-num\)|var\(--f-num\)[^}]*font-weight:\s*(400|800|900)/.test(cssBare));
 
 /* ---------- U a stub league of four, by hand ---------- */
@@ -443,45 +444,25 @@ check('U2 FORMATIONS: the eight FPL allows, 3-4-3 first', JSON.stringify(Array.f
   const mods = {};
   const req = p => { const b = path.basename(p, '.js'); if (!mods[b]) throw new Error('module not loaded: ' + p); return mods[b]; };
   const load = (key, file) => { mods[key] = vm.runInContext(modFn(rd('src/' + file)), ctx, { filename: file })(req); return mods[key]; };
-  load('ui', 'ui.js'); load('form', 'data/form.js'); load('kit', 'kit.js'); load('context', 'context.js'); load('insights', 'data/insights.js'); load('views', 'pages/stats/views.js'); const page = load('stats', 'pages/stats.js').default;
-  const V = mods.views, I2 = mods.insights, first = t => vm.runInContext('FIRSTOF', ctx)(t);
-  const text = h => h.replace(/<svg[^]*?<\/svg>/g, ' ').replace(/ (onerror|aria-label|title)="[^"]*"/g, '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&#39;/g, "'").replace(/\s+/g, ' ');
-  const SUBS = ['overview', 'results', 'points', 'lineups', 'moves'];
-  /* the league rows of a screen (after its marker), in order: { team, text } */
-  const lrows = (h, mark) => { const out = [], re = /<button type="button" class="ix-lr[^"]*" data-ix-team="([^"]+)"[^>]*>([\s\S]*?)<\/button>/g; const s2 = mark ? h.slice(h.indexOf(mark)) : h; let x; while ((x = re.exec(s2))) out.push({ team: x[1].replace(/&amp;/g, '&'), text: text(x[2]).trim() }); return out; };
-  const me = TEAMS[0]; store['emt-myteam'] = me;
-  const ORDF = vm.runInContext('ORD', ctx);
+  load('ui', 'ui.js'); load('form', 'data/form.js'); load('kit', 'kit.js'); load('context', 'context.js'); load('insights', 'data/insights.js'); load('board', 'pages/stats/board.js'); load('views', 'pages/stats/views.js'); const page = load('stats', 'pages/stats.js').default;
+  const V = mods.views, B = mods.board, I2 = mods.insights, first = t => vm.runInContext('FIRSTOF', ctx)(t);
+  const text = h => h.replace(/<svg[^]*?<\/svg>/g, ' ').replace(/ (onerror|aria-label|title)="[^"]*"/g, '').replace(/<[^>]+>/g, ' ').replace(/&nbsp;/g, ' ').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ');
+  const IDS = [].concat(...B.GROUPS.map(g => g.stats));
   let bad = [];
   for (const t of TEAMS) {
-    store['emt-ix'] = JSON.stringify({ team: t });
-    for (const s2 of SUBS) {
-      const h = V.picker(t) + V[s2](t), tx2 = text(h);
-      if (/\bNaN\b|\bundefined\b|\bnull\b|Infinity|\[object/.test(tx2) || /[\u2013\u2014]/.test(tx2) || !h.includes('data-ix-team="' + t.replace(/&/g, '&amp;') + '" aria-pressed="true"')) bad.push(s2 + ' for ' + t + ': ' + (tx2.match(/.{0,30}(NaN|undefined|null|Infinity).{0,30}/) || [''])[0]);
-    }
+    store['emt-myteam'] = t;
+    const hs = [page.render()].concat(IDS.map(id => V.sheet(id)));
+    hs.forEach((h, i) => { const tx2 = text(h); if (/\bNaN\b|\bundefined\b|\bnull\b|Infinity|\[object/.test(tx2) || /[\u2013\u2014]/.test(tx2)) bad.push((i ? IDS[i - 1] : 'landing') + ' as ' + t + ': ' + (tx2.match(/.{0,30}(NaN|undefined|null|Infinity).{0,30}/) || [''])[0]); });
   }
-  check('S1 every view for every manager draws, the manager picked in the switch, with no NaN, undefined, null or dash', bad.length === 0, bad.slice(0, 3).join(' | '));
-  const ov = page.render('overview');
-  check('S2 the page: Stats with its five views on one pill row, the title row, the picker and the context strip on every view; an old address is an alias', page.title === 'Stats' && page.subs.map(x => x.id).join() === SUBS.join() && /<h1 class="pt-t">Stats<\/h1>/.test(ov) && (ov.match(/<nav class="pills"/g) || []).length === 1 && SUBS.every(x => ov.includes('href="#/stats/' + x + '"')) && /class="cx ix-cx"/.test(page.render('moves')) && page.alias.luck === 'results' && page.alias.home === 'overview');
-  const sel = TEAMS[2], P = I2.profile(sel), TBs = I2.tables().teams[sel], ov2 = text(V.overview(sel));
-  check('S3 Overview: five figures with one meaning each, each with its rank: the record, the points for, the xP luck, the lineup share, the moves\' net', ov2.includes('Results ' + V.rec(P.results) + ' ' + ORDF(TBs.real.rank)) && ov2.includes('Points ' + P.results.pf + ' pts ' + ORDF(P.results.pfRank)) && ov2.includes('Luck ' + V.sgn(TBs.luck.chances) + ' pts ' + ORDF(TBs.luck.rank)) && ov2.includes('Lineups ' + V.pct1(P.lineups.eff) + ' ' + ORDF(P.lineups.rank)) && ov2.includes('Moves ' + V.sgn(P.moves.net) + ' pts'), ov2.slice(0, 500));
-  const gl = lrows(V.overview(sel));
-  check('S4 Overview: the league at a glance, a # column and a row a manager in the table\'s order, first names, the four figures', gl.map(r => r.team).join() === V.order().join() && gl.every(r => r.text === I2.tables().teams[r.team].real.rank + ' ' + first(r.team) + ' ' + I2.results().teams[r.team].pf + ' ' + V.sgn(I2.tables().teams[r.team].luck.chances) + ' ' + V.pct1(I2.lineups().teams[r.team].eff) + ' ' + V.sgn(I2.moves().teams[r.team].net)), gl.map(r => r.text).join(' | '));
-  const rs = V.results(sel), R = I2.results().teams[sel], rsT = text(rs);
-  check('S5 Results: the record, points for and against with ranks, a row for every week (newest first), highs and lows, close games, the all-play record, against each manager', rsT.includes('Record ' + ORDF(TBs.real.rank) + ' ' + V.rec(R)) && rsT.includes('For ' + ORDF(R.pfRank) + ' ' + R.pf + ' points') && rsT.includes('Against ' + R.pa + ' ' + ORDF(R.paRank) + ' most') && (rs.match(/class="ix-wk"/g) || []).length === R.weeks.length && rsT.includes('Close games ' + V.rec(R.close)) && rsT.includes('All-play ' + ORDF(TBs.ap.rank) + ' ' + V.rec(TBs.ap) + ' against all seven') && !rsT.includes('All-play record') && (rs.match(/class="ix-h2"/g) || []).length === Object.keys(R.h2h).length, rsT.slice(0, 600));
-  { const ov = text(V.overview(sel)); check('S5b All-play is elevated (Parker, 6 Dec 2026): on the Overview right under Results, first in the Results cells beside the record, and the tables open on the all-play lens', /Results [\s\S]*?All-play [0-9]+-[0-9]+-[0-9]+ [0-9]+(st|nd|rd|th)/.test(ov) && ov.indexOf('All-play') < ov.indexOf('Points') && /ix-cells c4/.test(V.results(sel)) && /export const LUCK = \{ view: 'ap' \};/.test(require('fs').readFileSync(__dirname + '/../fplgg/tools/matchweek/src/pages/stats/views.js', 'utf8')), ov.slice(0, 160)); }
-  let lensOk = true;
-  for (const k of ['real', 'ap', 'xp']) { V.LUCK.view = k; const rows = lrows(V.results(sel), 'Tables'), O = I2.tables().order[k]; if (rows.map(r => r.team).join() !== O.join() || !rows.every((r, i) => { const o = I2.tables().teams[r.team][k]; return r.text.startsWith((i + 1) + ' ' + first(r.team) + ' ' + o.w + '-' + o.d + '-' + o.l + ' '); })) lensOk = false; }
-  V.LUCK.view = 'xp';
-  check('S6 Results: each of the three tables (real, all-play, xP) lists the eight in its own order', lensOk);
-  const pv = V.points(sel), pvT = text(pv), PO2 = I2.positions(), SS = I2.sources().teams[sel];
-  const catRows = pv.split('<div class="ix-cat">').slice(1).map(x => text(x.split('</div>')[0]).trim()), mn = v => String(v).replace('-', '−');
-  check('S7 Points: the points for, by position against the league average with ranks, FPL\'s breakdown with its average and rank, scored for you, finishing and defence', pvT.includes('Points for ' + ORDF(R.pfRank) + ' ' + R.pf) && I2.POS.every(([k, l]) => pvT.includes(l + ' ' + PO2.teams[sel].v[k] + ' ' + ORDF(PO2.teams[sel].rank[k]))) && I2.CATS.filter(([k]) => k !== 'other' || TEAMS.some(t => I2.sources().teams[t].v.other)).every(([k, l], i) => catRows[i] === l + ' ' + mn(r1(I2.sources().avg[k]).toFixed(1)) + ' ' + mn(SS.v[k]) + ' ' + ORDF(SS.rank[k])) && pvT.includes('Scored for ' + (sel === me ? 'you' : first(sel))) && /Finishing/.test(pvT) && /Defence/.test(pvT), catRows.slice(0, 3).join(' | '));
-  const lu = V.lineups(sel), LT = I2.lineups().teams[sel], luT = text(lu);
-  check('S8 Lineups: the share and the bench, a bar for every week, the league in lineup order with the pick quality, the no-shows when there are any', luT.includes('Lineup ' + ORDF(LT.rank) + ' ' + V.pct1(LT.eff)) && (lu.match(/<text class="gw"/g) || []).length === LT.weeks.length && lrows(lu, '>League<').map(r => r.team).join() === I2.lineups().order.join() && (!I2.noShows().teams[sel].n || (lu.match(/<span class="t-lab">/g) || []).length >= I2.noShows().teams[sel].n) && (I2.picks().gws.length ? luT.includes('Quality ' + ORDF(I2.picks().teams[sel].rank) + ' ' + V.pct1(I2.picks().teams[sel].eff)) : true));
-  const mvh = V.moves(sel), mine = I2.moves().list.filter(x => x.team === sel), done = mine.filter(x => !x.pending), pend = mine.filter(x => x.pending);
-  check('S9 Moves: up to six of his finished moves, then the button for all; this gameweek\'s under their own label with no figures; Scored for you; no raw move log', (mvh.match(/class="ix-mvr"/g) || []).length >= Math.min(6, done.length) + pend.length && (done.length > 6 ? /data-ix-more="moves">All \d+</.test(mvh) : !/data-ix-more="moves"/.test(mvh)) && pend.every(m => mvh.includes('GW' + m.gw + ' moves')) && text(mvh).includes('Scored for ' + (sel === me ? 'you' : first(sel))) && text(V.moves(me)).includes('Scored for you') && !/class="lg-mv/.test(mvh));
-  check('S10 a signed figure carries + or the minus sign, never a hyphen', V.sgn(3) === '+3' && V.sgn(-2.5, 1) === '−2.5' && V.sgn(0) === '0' && V.sgn(-0.04, 1) === '0.0');
-  check('S11 one name per person: every manager in the five views is his first name; the team name only in the context strip', SUBS.every(x => { const h = V[x](sel).replace(/<div class="cx[\s\S]*?<\/span><\/span><\/div>/, ''); return TEAMS.every(t => !text(h).includes(t)); }));
+  check('S1 the landing and every stat sheet draw for every manager as you, with no NaN, undefined, null or dash', bad.length === 0, bad.slice(0, 3).join(' | '));
+  const me = TEAMS[0]; store['emt-myteam'] = me;
+  const ov = page.render();
+  check('S2 the page: Stats with no sub-pages, the title row, your line, the four groups; no picker and no pill row', page.title === 'Stats' && page.subs.length === 0 && /<h1 class="pt-t">Stats<\/h1>/.test(ov) && /<div class="sx-me">/.test(ov) && B.GROUPS.every(g => ov.includes('data-sx-tab="' + g.id + '"')) && !/data-ix-team|<nav class="pills"/.test(ov));
+  const LD = I2.leaders();
+  check('S3 the board: every stat has a number for every manager, a rank 1 to 8, an order of all eight and its leaders first', I2.BOARD.length === IDS.length && IDS.every(id => { const S2 = LD.stats[id]; return S2 && TEAMS.every(t => typeof S2.v[t] === 'number' && S2.rank[t] >= 1 && S2.rank[t] <= 8) && S2.order.length === 8 && S2.lead.length && S2.lead.every(t => S2.rank[t] === 1) && S2.order[0] === S2.lead[0]; }));
+  check('S4 the board\'s numbers are the module\'s own: points for, Luck (schedule), the bench and the moves\' net', TEAMS.every(t => LD.stats.pf.v[t] === I2.results().teams[t].pf && LD.stats.luck.v[t] === I2.tables().teams[t].luck.sched && LD.stats.bench.v[t] === I2.lineups().teams[t].left && LD.stats.moves.v[t] === I2.moves().teams[t].net));
+  check('S5 a signed figure carries + or the minus sign, never a hyphen', B.sgn(3) === '+3' && B.sgn(-2.5, 1) === '\u22122.5' && B.sgn(0) === '0' && B.sgn(-0.04, 1) === '0.0' && B.f1(-0.04) === '0.0' && B.nm(-27) === '\u221227');
+  check('S6 one name per person: no team name on a stat sheet, and on the landing only in your line', IDS.every(id => TEAMS.every(t => !text(V.sheet(id)).includes(t))) && TEAMS.every(t => !text(ov.replace(/<div class="sx-me">[\s\S]*?<\/div>/, '')).includes(t)));
 
   console.log(fails ? '\n' + fails + ' FAILED' : '\nALL PASS');
   process.exit(fails ? 1 : 0);

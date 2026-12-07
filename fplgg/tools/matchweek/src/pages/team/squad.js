@@ -1,5 +1,6 @@
 /* My team · Squad: all fifteen with status, rating and form, plus the squad health summary. */
 import * as UI from '../../ui.js';
+import * as K from '../../kit.js';
 import { esc, memo, f1, sgn, chips, ppg, seasonPts, seasonMins, lastSum, POSN, chanceOf } from './bits.js';
 
 export const SORT = { squad: 'lineup' };
@@ -36,7 +37,7 @@ function healthBlock(team) {
   const col = (rows, up) => '<div class="tm-hcol"><span class="tm-hk ' + (up ? 'win-c' : 'loss-c') + '">' + UI.icon('up', 12, 'currentColor', 2.6).replace('<svg', '<svg' + (up ? '' : ' style="transform:rotate(180deg)"')) + (up ? 'Trending up' : 'Trending down') + '</span>'
     + (rows.length ? rows.map(r => '<button class="tm-hr" data-open="player:' + esc(r.p.Code) + '">' + UI.face(r.p, 26) + '<span class="tm-hn"><b class="ell">' + esc(r.p.Player) + '</b><span class="sub"><span class="n">' + f1(r.l3) + '</span> a game</span></span><span class="tm-hd n ' + (up ? 'win-c' : 'loss-c') + '">' + sgn(r.d) + '</span></button>').join('')
       : '<span class="sub tm-hnone">Nobody' + (up ? ' above' : ' below') + ' his usual</span>') + '</div>';
-  return UI.sh('Squad health')
+  return K.section('Squad health')
     + '<div class="card tm-health">' + avail + (H ? '<div class="tm-hcols">' + col(H.up, 1) + col(H.dn, 0) + '</div>' : '<p class="sub tm-hnone pad">Form trends show once two gameweeks are played.</p>') + '</div>';
 }
 
@@ -77,6 +78,6 @@ export function squadPage(team) {
   }
   const n = all.length;
   return healthBlock(team)
-    + UI.sh('Squad', { aside: n + ' players' })
+    + K.section('Squad', { aside: n + ' players' })
     + seg + rows;
 }
