@@ -1,13 +1,18 @@
-/* feed/showfacts.js — the Gameweek Show and the weekly articles write themselves without anyone's computer.
+/* feed/showfacts.js: the Gameweek Show and the weekly articles write themselves without anyone's computer.
    · Preview facts: in the last 54 hours before a deadline, any signed-in manager's phone sends the week's facts to the
      league sheet ('showfacts', Code.gs v3.12+), at most once per three-hour slot. The Gameweek Show and the preview
      article (Code.gs v3.13) are both written from them.
    · Recap facts: once every H2H fixture of the latest finished gameweek is final, for five days after its last club
      fixture, the same phones send that gameweek's facts ('artfacts', kind 'recap'), at most once per three-hour slot.
    Every number comes from this app's own engine (the model's win chances and projections, the all-time series, each XI
-   with its points, xP, bonus and auto-subs), so what the article says matches what the league sees on screen. */
+   with its points, xP, bonus and auto-subs), so what the article says matches what the league sees on screen.
+   · The look back (7 Dec 2026, Parker: "The preview for the next week can talk through a few aspects of the week
+     before"): the preview facts carry lastWeek, the latest finished gameweek before this one in a few aspects (see
+     lastWeekFacts); Code.gs v3.37 lets the preview's lede and a "Last week" section use it, and keeps it out of the
+     Show's facts. */
 import { quotes } from './social.js';
 import { lsGet, lsSet } from './util.js';
+import * as FACTS from './facts.js';   /* benchStory: the points left on a loser's bench, as the recap reads them */
 
 const KEY = 'emt-showfacts', RKEY = 'emt-recapfacts';
 const PREVIEW_WINDOW = 54 * 3600e3, RECAP_WINDOW = 5 * 864e5, SLOT = 3 * 3600e3, CAP = 60000;
@@ -144,6 +149,49 @@ function weekQuotes(g, full) {
   } catch (e) { return []; }
 }
 
+/* ---------- the week before, for the preview's look back ----------
+   lastWeek: gameweek g (this one less one) once every H2H fixture of it is final, else null. Every figure is the app's own:
+     results   each fixture's score (the H2H tab), its derby name, the star man (the best of either XI by his points, as
+               the recap facts' XI has them: sideAt), the 10-point hauls, and what each side was projected to score at
+               that deadline (proj: Predictions over the XI picked, predictedAt; null when the week's block is missing)
+     top, bottom  the week's highest and lowest score
+     beat, missed  the side furthest above and below its projection (by: score less projection, one decimal)
+     bench     a side that lost with 10 or more points left on its bench (benchStory: the XI in the GW Log adds up to the
+               score, so no auto-sub counted them), the bench's total and its best player
+     moved     every manager whose place in the table changed over the week (posAfter: from, to) */
+const one = v => (v == null ? null : r1(v));
+export function lastWeekFacts(g) {
+  g = g == null ? D.gw - 1 : g;
+  const fx = (D.fx || []).filter(f => num(f.GW) === g);
+  if (!g || g < 1 || !fx.length || !fx.every(f => fin(f.Finished))) return null;
+  const side = (t, score) => { let s0 = null; try { s0 = sideAt(t, g, score); } catch (e) { s0 = null; } return s0; };
+  const proj = t => { try { return one(predictedAt(t, g)); } catch (e) { return null; } };
+  const res = [], scores = [];
+  fx.forEach(f => {
+    const hs = num(f['Home pts']), as = num(f['Away pts']), H = side(f.Home, hs), A = side(f.Away, as);
+    const xi = [].concat(H ? H.xi.filter(p => p.sub !== 'out').map(p => Object.assign({ mgr: FIRSTOF(f.Home) }, p)) : [], A ? A.xi.filter(p => p.sub !== 'out').map(p => Object.assign({ mgr: FIRSTOF(f.Away) }, p)) : []);
+    xi.sort((a, b) => b.pts - a.pts || (b.bonus || 0) - (a.bonus || 0) || b.mins - a.mins);
+    const st = xi[0] && xi[0].pts > 0 ? { name: xi[0].name, mgr: xi[0].mgr, pts: xi[0].pts } : null;
+    const o = { home: f.Home, away: f.Away, derby: derbyName(f.Home, f.Away) || null, hs, as, star: st,
+      hauls: xi.filter(p => p.pts >= 10).map(p => ({ name: p.name, mgr: p.mgr, pts: p.pts })), proj: { home: proj(f.Home), away: proj(f.Away) } };
+    res.push(o);
+    scores.push({ team: f.Home, mgr: FIRSTOF(f.Home), pts: hs, proj: o.proj.home }, { team: f.Away, mgr: FIRSTOF(f.Away), pts: as, proj: o.proj.away });
+  });
+  const by = scores.slice().sort((a, b) => b.pts - a.pts), withP = scores.filter(x => x.proj != null).map(x => Object.assign({}, x, { by: r1(x.pts - x.proj) })).sort((a, b) => b.by - a.by);
+  const pick = x => (x ? { team: x.team, mgr: x.mgr, pts: x.pts, proj: x.proj, by: x.by } : null);
+  let bench = [];
+  try {
+    const { benchStory } = FACTS;
+    bench = benchStory ? benchStory(g).map(b => ({ team: b.team, mgr: FIRSTOF(b.team), lostTo: FIRSTOF(b.opp), score: b.score + '-' + b.oppScore, bench: b.tot, top: { name: b.top.name, pts: b.top.pts } })) : [];
+  } catch (e) { bench = []; }
+  let moved = [];
+  try {
+    if (g > 1 && typeof posAfter === 'function') { const a = posAfter(g - 1), b = posAfter(g); moved = Object.keys(TEAMS).filter(t => a[t] && b[t] && a[t] !== b[t]).map(t => ({ team: t, mgr: FIRSTOF(t), from: a[t], to: b[t] })).sort((p, q) => p.to - q.to); }
+  } catch (e) { moved = []; }
+  return { gw: g, results: res, top: { team: by[0].team, mgr: by[0].mgr, pts: by[0].pts }, bottom: { team: by[by.length - 1].team, mgr: by[by.length - 1].mgr, pts: by[by.length - 1].pts },
+    beat: withP.length && withP[0].by > 0 ? pick(withP[0]) : null, missed: withP.length && withP[withP.length - 1].by < 0 ? pick(withP[withP.length - 1]) : null, bench, moved };
+}
+
 /* ============================== preview facts ('showfacts') ============================== */
 export function computeFacts() {
   const fx = (D.fx || []).filter(f => num(f.GW) === D.gw);
@@ -186,6 +234,8 @@ export function computeFacts() {
   res.slate = games.map(c => ({ home: clubFull(c.Home), away: clubFull(c.Away), ko: iso(c['Kickoff (UTC)']) }));
   res.rosters = rosters();
   res.moves = movesSince(D.gw);
+  /* the week before, for the look back (null before a gameweek has finished) */
+  res.lastWeek = lastWeekFacts(D.gw - 1);
   return res;
 }
 /* at most one preview post per phone per three-hour slot (and none within 30 minutes of the last try). The recap facts
@@ -205,6 +255,7 @@ export function maybeSendFacts() {
     const facts = computeFacts(); if (!facts.fixtures.length) return;
     let body = JSON.stringify(facts);
     if (body.length > CAP) { delete facts.rosters; body = JSON.stringify(facts); }
+    if (body.length > CAP && facts.lastWeek) { delete facts.lastWeek; body = JSON.stringify(facts); }
     if (body.length > CAP) { console.warn('preview facts over ' + CAP + ' characters: not sent'); return; }
     authPost(authBuildReq('showfacts', { team: a.team, token: a.token, gw: D.gw, facts: body }))
       .then(r => { if (r && r.ok) lsSet(KEY, slot); }).catch(() => { });

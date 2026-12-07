@@ -1,4 +1,4 @@
-/* feed/showplay.js — The Gameweek Show, full screen and vertical.
+/* feed/showplay.js: the Gameweek Show, full screen and vertical.
    Script: show/gwN.json (open, four chapters of five beats, close). Audio, one clip per line:
      · show/gwN/<clip>.mp3 in the repo (GW4, rendered by hand), or
      · rendered by Code.gs v3.11 with ElevenLabs into the Sheet and served by the web app (GET ?show=N).
@@ -131,7 +131,7 @@ function sceneFace(c, s) {
   if (m && !m.final) {
     const ph = m.flip ? m.tr.proj : m.tl.proj, pa = m.flip ? m.tl.proj : m.tr.proj;
     if (M.hasProj()) nums = '<div class="gs-pred"><span class="gs-pk">Predicted</span><b class="n">' + M.f1(ph) + '<i>-</i>' + M.f1(pa) + '</b></div>';
-    if (m.win) { const w = m.flip ? { h: m.win.r, d: m.win.d, a: m.win.l } : { h: m.win.l, d: m.win.d, a: m.win.r }; bar = '<div class="gs-win"><b class="n" style="color:' + ch + '">' + w.h + '%</b>' + UI.wbar(w.h / 100, w.d / 100, w.a / 100, ch, ca) + '<b class="n" style="color:' + ca + '">' + w.a + '%</b></div>'; }
+    if (m.win) { const w = m.flip ? { h: m.win.r, d: m.win.d, a: m.win.l } : { h: m.win.l, d: m.win.d, a: m.win.r }; bar = '<span class="gs-pk">Win chance</span><div class="gs-win"><b class="n" style="color:' + ch + '">' + w.h + '%</b>' + UI.wbar(w.h / 100, w.d / 100, w.a / 100, ch, ca) + '<b class="n" style="color:' + ca + '">' + w.a + '%</b></div>'; }
   } else if (fin(f.Finished)) nums = '<div class="gs-pred"><span class="gs-pk">Full time</span><b class="n">' + num(f['Home pts']) + '<i>-</i>' + num(f['Away pts']) + '</b></div>';
   const rc = M.record(H, A), lead = rc && rc.n ? (rc.a === rc.b ? 'Level at ' + rc.a + '-' + rc.b : esc(firstOf(rc.a > rc.b ? H : A)) + ' leads ' + Math.max(rc.a, rc.b) + '-' + Math.min(rc.a, rc.b)) + (rc.d ? ', ' + rc.d + ' drawn' : '') : 'First ever meeting';
   const q = quoteFor(c, s.gw);
