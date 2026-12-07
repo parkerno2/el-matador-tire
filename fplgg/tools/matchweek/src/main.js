@@ -39,18 +39,22 @@ export function feedGone(h = location.hash) {
   return m[1] ? artHref(decodeURIComponent(m[1])) : '#/matchday/home';
 }
 
-/* addresses that moved to another tab (wave 6, 5 Dec 2026, the lanes): League > Players is My team > Players, League >
-   Stats is the Stats tab; a link or a bookmark to the old one lands on the new one, which replaces it in the history */
-export const MOVED = { 'league/players': ['team', 'players'], 'league/stats': ['stats', 'results'] };
+/* addresses that moved to another tab (wave 6, 5 Dec 2026, the lanes): League > Stats is the Stats tab; a link or a
+   bookmark to the old one lands on the new one, which replaces it in the history. Wave 8 (6 Dec 2026): the Players
+   tab went, so League > Players (My team > Players since wave 6) lands on My team > Season, and My team > Transfers
+   (Jive's "Transfers" links) on Squad's Transfer scout (a third part is the page's own argument) */
+export const MOVED = { 'league/players': ['team', 'season'], 'team/transfers': ['team', 'squad', 'claims'], 'league/stats': ['stats'] };
 export function parse(h = location.hash) {
   const parts = (h || '').replace(/^#\/?/, '').split('/').filter(Boolean).map(decodeURIComponent);
   const to = parts.length > 1 && MOVED[parts[0] + '/' + parts[1]];
-  if (to) parts.splice(0, 2, to[0], to[1]);
+  if (to) parts.splice(0, 2, ...to);
   let page = parts[0] && PAGES[parts[0]] ? parts[0] : 'matchday';
   const mod = PAGES[page];
   /* a sub-page folded into another keeps its old address (#/team/fixtures is now part of Season) */
   let sub = parts[1] ? (mod.alias && mod.alias[parts[1]]) || parts[1] : '';
   const subs = (mod.subs || []).map(s => s.id);
+  /* a page with no sub-pages (Stats since wave 8, 6 Dec 2026) is one address: #/stats/results, or any old view, lands on #/stats */
+  if (!subs.length) return { page, sub: '', args: [], moved: !!to };
   if (!sub || !subs.includes(sub)) sub = (!parts[1] && LAST[page] && subs.includes(LAST[page])) ? LAST[page] : subs[0];
   return { page, sub, args: parts.slice(2), moved: !!to };
 }
@@ -75,7 +79,7 @@ export function render(opt = {}) {
   const r = parse();
   const mod = PAGES[r.page];
   /* a bad or partial address settles on the page it shows, without adding history */
-  { const canon = '#/' + r.page + '/' + r.sub + (r.args.length ? '/' + r.args.map(encodeURIComponent).join('/') : '');
+  { const canon = '#/' + r.page + (r.sub ? '/' + r.sub : '') + (r.args.length ? '/' + r.args.map(encodeURIComponent).join('/') : '');
     const raw = (location.hash || '').replace(/^#\/?/, '').split('/').filter(Boolean);
     if (location.hash !== canon && (r.moved || !raw.length || !PAGES[raw[0]] || (raw[1] && !(mod.subs || []).some(s => s.id === raw[1])))) history.replaceState(history.state, '', canon); }
   LAST[r.page] = r.sub; try { localStorage.setItem('emt-subs', JSON.stringify(LAST)); } catch (e) { }
@@ -166,17 +170,18 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && STACK.length) histo
    and it slides out from where it is in 180 ms; otherwise it springs back. A drag that starts upward is a scroll. */
 const SWIPE = { far: 90, flick: 0.45, out: 180, back: 200 };
 function swipeToClose(sh) {
-  let y0 = null, dy = 0, on = false, pts = [];
+  let y0 = null, x0 = 0, dy = 0, on = false, pts = [];
   const scrim = () => { const e = STACK.find(x => x.sh === sh); return e && e.scrim; };
   sh.addEventListener('touchstart', e => {
     if (sh.scrollTop > 0 || e.touches.length > 1) { y0 = null; return; }
-    y0 = e.touches[0].clientY; dy = 0; on = false; pts = [[performance.now(), y0]];
+    y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; on = false; pts = [[performance.now(), y0]];
   }, { passive: true });
   sh.addEventListener('touchmove', e => {
     if (y0 === null) return;
     const y = e.touches[0].clientY, t = performance.now();
     dy = y - y0;
-    if (!on) { if (dy < -2 || sh.scrollTop > 0) { y0 = null; return; } if (dy < 4) return; on = true; sh.style.transition = 'none'; }
+    /* a drag that starts sideways is a swipe to the next stat (the stat sheet, wave 8), never a close */
+    if (!on) { if (dy < -2 || sh.scrollTop > 0 || Math.abs(e.touches[0].clientX - x0) > Math.max(6, dy)) { y0 = null; return; } if (dy < 4) return; on = true; sh.style.transition = 'none'; }
     pts.push([t, y]); if (pts.length > 12) pts.shift();
     const d = Math.max(0, dy);
     sh.style.transform = 'translate3d(0,' + d + 'px,0)';
