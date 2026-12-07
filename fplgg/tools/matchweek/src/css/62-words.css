@@ -1,0 +1,10 @@
+/* 62-words.css: the layout the first-impression pass needed (7 Dec 2026). Placement only, no colour and no shadow: the
+   look is the other files'. */
+
+/* the sheet's close button stays at the sheet's top and scrolls away with it, so it never sits over a figure further
+   down (a new member found it covering a stat sheet's "137"); the grab bar, a swipe down and Back still close */
+.sheet .sheet-x{position:relative;top:0}
+.sheet.sk-search .sheet-x{top:0}
+
+/* League > All-time: "Pts a game" wraps inside its column instead of running into Avg */
+.at-th button{white-space:normal;line-height:1.15}

@@ -51,7 +51,7 @@
 .tm-tds{display:inline-flex;flex:0 0 66px;justify-content:center;margin-top:4px}
 .tm-tds .fc-i{margin-left:-12px;box-shadow:0 0 0 2px var(--card)}
 .tm-tds .fc-i:first-child{margin-left:0}
-.tm-todo .foot a{display:inline-block;padding:13px 0;margin:-13px 0;font-weight:700;white-space:nowrap}
+.tm-todo .foot a{display:inline-block;padding:13px 0;margin:-13px 0;font-weight:600;white-space:nowrap}
 
 /* ---------- This gameweek ---------- */
 /* this gameweek: the kit's matchup card (src/matchcard.js), then your XI's faces as the way to the Lineup */
@@ -173,11 +173,11 @@
 .tm-hcols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
 .tm-hcol{padding:10px 12px 8px;display:flex;flex-direction:column;gap:2px;min-width:0}
 .tm-hcol+.tm-hcol{border-left:1px solid var(--hair)}
-.tm-hk{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
+.tm-hk{display:flex;align-items:center;gap:5px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;margin-bottom:4px}
 .tm-hr{display:flex;align-items:baseline;gap:8px;min-height:42px;text-align:left;width:100%}
 .tm-hr > .face,.tm-hr > span:first-child{align-self:center}
 .tm-hn{display:flex;flex-direction:column;min-width:0;flex:1}
-.tm-hn b{font-size:15px;font-weight:700}
+.tm-hn b{font-size:15px;font-weight:600}
 .tm-hn .sub{font-size:11px}
 .tm-hd{font-size:16px;font-weight:700;flex:none}
 .tm-hnone{font-size:12px;padding:6px 0 4px}
@@ -197,7 +197,7 @@
 .tm-gh{border-top:0;padding-bottom:4px}
 .tm-gh span{font-size:11px;font-weight:700;color:var(--tx2);text-align:center}
 .tm-gcl{display:flex;flex-direction:column;min-width:0;gap:1px}
-.tm-gcl b{font-size:15px;font-weight:700;letter-spacing:.02em}
+.tm-gcl b{font-size:15px;font-weight:600;letter-spacing:.02em}
 .tm-gcl .sub{font-size:11px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .tm-gcl .bn{color:var(--tx4)}
 .tm-gc{display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -283,10 +283,10 @@
 .tm .tm-gcl .sub span{color:var(--tx)}
 .tm .tm-gcl .sub .bn{color:var(--tx2)}
 /* labels: Archivo 15/700 */
-.tm .tm-sn b,.tm .tm-lm b,.tm .tm-claimgo,.tm .tm-xil{font-family:var(--f-ui);font-size:15px;font-weight:700;letter-spacing:0}
+.tm .tm-sn b,.tm .tm-lm b,.tm .tm-claimgo,.tm .tm-xil{font-family:var(--f-ui);font-size:15px;font-weight:600;letter-spacing:0}
 /* section heads 12/800; a narrow column's head and a slot 11/800 (.t-th) */
-.tm .tm-sgh{font-family:var(--f-ui);font-size:12px;font-weight:800;letter-spacing:.08em;text-transform:uppercase;line-height:1.25;color:var(--tx2)}
-.tm .tm-gh span,.tm .tm-lslot,.tm .tm-bl{font-family:var(--f-ui);font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--tx2)}
+.tm .tm-sgh{font-family:var(--f-ui);font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;line-height:1.25;color:var(--tx2)}
+.tm .tm-gh span,.tm .tm-lslot,.tm .tm-bl{font-family:var(--f-ui);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2)}
 /* figures: a row's one figure 28/700; the rating, a lineup's points and a form change 17/600 */
 .tm .tm-spt b,.tm .tm-nmp b{font-size:28px;font-weight:700;line-height:1}
 .tm .tm-spt b small{margin-left:3px}
@@ -316,11 +316,11 @@
 /* the fixtures grid: every player of a club shows (13 px took the two-line clamp past a fourth name) */
 .tm .tm-gcl .sub{display:block;-webkit-line-clamp:unset;overflow:visible;line-height:1.3}
 /* before the deadline: the jobs card and the lineup note (the subject white, never bold inside a line) */
-.tm .tm-jw b{font-size:15px;font-weight:700}
+.tm .tm-jw b{font-size:15px;font-weight:600}
 .tm .tm-jw .sub,.tm .tm-pnote{font-size:13px;font-weight:400;color:var(--tx2)}
 .tm .tm-td p{font-size:13px;font-weight:400;line-height:1.4;color:var(--tx2)}
 .tm .tm-td p b{font-weight:400;color:var(--tx)}
-.tm .tm-tda,.tm .tm-ext{font-size:15px;font-weight:700}
+.tm .tm-tda,.tm .tm-ext{font-size:15px;font-weight:600}
 /* at 13 px a squad row's meta line wraps rather than give way on a 360 px phone */
 .tm .tm-sr .tm-sm > .sub{white-space:normal;overflow:visible;text-overflow:clip}
 /* the subs line: the player on in white, never bold inside a line; a subbed-off row's meta keeps the one grey (the
@@ -336,56 +336,78 @@
    green and red only on a signed gain or loss (luck, a transfer's net). Rows 52 to 56 px, one line one baseline: a row's
    first text sets its height (its line box), crests, circles, faces and chips centre ===== */
 .tm-ssum,.tm-rws,.tm-hls,.tm-vss,.tm-pvs,.tm-whos,.tm-mvs,.tm-cls{color:var(--tx)}
-/* the summary: four cells, the headline (the record) first, then Luck's one-line definition */
+/* the summary (design D): the screen's hero, E2, four cells (the headline, the record, first); figures white, Luck's
+   too (a signed figure is not a result: colour only for win, loss and live) */
+.tm-ssum{background:radial-gradient(90% 90% at 0% 0%,color-mix(in srgb,var(--tx) 5%,transparent),transparent 60%),var(--lit),var(--raised);border-radius:var(--r-xl);box-shadow:var(--e2)}
 .tm-scg{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}
-.tm-sc1{display:flex;flex-direction:column;gap:6px;min-width:0;padding:13px 14px 12px}
-.tm-sc1:nth-child(2n){border-left:1px solid var(--hair)}
-.tm-sc1:nth-child(n+3){border-top:1px solid var(--hair)}
+.tm-sc1{display:flex;flex-direction:column;gap:6px;min-width:0;padding:14px 16px}
+.tm-sc1:nth-child(2n){border-left:var(--hairline)}
+.tm-sc1:nth-child(n+3){border-top:var(--hairline)}
 .tm-scf{display:flex;align-items:baseline;flex-wrap:wrap;gap:2px 7px;min-width:0}
 .tm-scf .t-fig{white-space:nowrap}
-.tm-sc1.up .t-fig,.tm-mvn.up{color:var(--win)}
-.tm-sc1.dn .t-fig,.tm-mvn.dn{color:var(--loss)}
-.tm-sdef{margin:0;padding:11px 14px 12px;border-top:1px solid var(--hair);line-height:1.4}
-/* results: the gameweek's line box is the row's height, so everything on its baseline sits in the middle */
-.tm-rw,.tm-vs{display:flex;align-items:baseline;gap:8px;width:100%;padding:0 14px;border-top:1px solid var(--hair);color:var(--tx);text-align:left;cursor:pointer}
+.tm-sdef{margin:0;padding:10px 16px 11px;border-top:var(--hairline);background:var(--well);line-height:1.4}
+/* results (design D): lanes [tab][GW][v/at][crest][name][score][result], the opponent's colour a 3 px tab, the hyphens
+   on one vertical line down the list, and under the name your top scorer that week. The chip is centred on the
+   score's figures (their ink, not their box: Parker's change 7) */
+.tm-rw{display:grid;grid-template-columns:44px 22px 24px minmax(0,1fr) auto 20px;grid-template-rows:auto auto;column-gap:0;align-items:baseline;width:100%;padding:10px 14px 10px 16px;border-top:var(--hairline);color:var(--tx);text-align:left;cursor:pointer;box-shadow:inset 3px 0 0 var(--mc)}
+.tm-rw > .tm-rwg{grid-column:1;grid-row:1}
+.tm-rw > .tm-rwv{grid-column:2;grid-row:1}
+.tm-rw > .cr{grid-column:3;grid-row:1;align-self:center;flex:none}
+.tm-rw > .tm-rwn{grid-column:4;grid-row:1;margin-left:10px}
+.tm-rw > .tm-rwf{grid-column:5;grid-row:1;margin-right:12px}
+/* the chip on the score's baseline, then lifted so its box centres on the digits' ink (Parker's change 7: "the numbers
+   are just a touch too high"; measured at 390 and 360: the 28 px figures' ink centre sits 6 px above an 11 px
+   letter's on a shared baseline) */
+.tm-rw > .k-rd{grid-column:6;grid-row:1;align-self:baseline;position:relative;top:var(--rd-drop,-6px)}
+.tm-rw > .tm-rwt{grid-column:4 / -1;grid-row:2;margin:2px 0 0 10px;line-height:1.35}
+.tm-vs{display:flex;align-items:baseline;gap:8px;width:100%;padding:0 14px;border-top:var(--hairline);color:var(--tx);text-align:left;cursor:pointer}
 .tm-rw:first-child,.tm-vs:first-child{border-top:0}
 .tm-rw:active,.tm-vs:active,.tm-who:active{background:var(--raised)}
-.tm-rw > .cr,.tm-rw > .k-rd,.tm-vs > .cr{align-self:center;flex:none}
-.tm-rwg{flex:none;min-width:42px;line-height:54px}
-.tm-rwv{flex:none;min-width:14px}
+.tm-vs > .cr{align-self:center;flex:none}
+.tm-rwg{flex:none;line-height:1.2;color:var(--tx2)}
+.tm-rwv{flex:none}
 .tm-rwn,.tm-vsn{flex:1;min-width:0;overflow-wrap:normal}
 .tm-rwn{line-height:1.2}
-.tm-rwf{flex:none;display:inline-flex;align-items:baseline;gap:4px;white-space:nowrap}
-.tm-rwd{color:var(--tx2)}
+.tm-rwf{flex:none;display:inline-grid;grid-template-columns:minmax(1.02em,auto) auto minmax(1.02em,auto);align-items:baseline;white-space:nowrap}
+.tm-rwf .t-fig:first-child{text-align:right}
+.tm-rwd{padding:0 .1em;color:var(--tx4)}
+.tm-rwt b{color:var(--tx)}
 /* highs and lows, transfers: the label and the figure on line one's baseline, the meta line under */
-.tm-hl,.tm-mv{display:flex;flex-direction:column;gap:2px;padding:9px 14px 10px;border-top:1px solid var(--hair)}
+.tm-hl,.tm-mv{display:flex;flex-direction:column;gap:3px;padding:12px 16px;border-top:var(--hairline)}
 .tm-hl:first-child{border-top:0}
 .tm-hl1,.tm-mv1{display:flex;align-items:baseline;justify-content:space-between;gap:12px;min-width:0}
 .tm-hl1 .t-fig,.tm-mv1 .t-fig{flex:none;white-space:nowrap}
 .tm-mvio{flex:1;min-width:0}
-/* against each manager: the name's line box is the row's 52 px */
-.tm-vsn{line-height:52px}
-.tm-vsp{flex:none;white-space:nowrap}
-.tm-vsr{flex:none;min-width:44px;text-align:right;color:var(--tx)}
+/* against each manager (design D): column heads, the figures in fixed right-aligned columns, the opponent's tab */
+.tm-vsh{display:grid;grid-template-columns:minmax(0,1fr) 72px 48px;column-gap:10px;padding:12px 16px 8px 50px}
+.tm-vsh span:nth-child(n+2){text-align:right;margin-right:-.08em;white-space:nowrap}
+.tm-vs{display:grid;grid-template-columns:24px minmax(0,1fr) 72px 48px;column-gap:10px;min-height:48px;padding:0 16px;box-shadow:inset 3px 0 0 var(--mc)}
+.tm-vsh + .tm-vs{border-top:var(--hairline)}
+.tm-vsn{line-height:48px}
+.tm-vsp{white-space:nowrap;text-align:right}
+.tm-vsp .n{font-weight:400}
+.tm-vsr{text-align:right;color:var(--tx)}
 /* your points v the league: the label, yours (white), the average, your rank on one baseline; the bar under */
 .tm-pvh{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin:0;padding:12px 14px 4px}
 .tm-pvk{display:inline-flex;align-items:center;gap:6px;font-weight:400;letter-spacing:0;text-transform:none}
 .tm-pvk i{display:inline-block;flex:none}
 .tm-pvk i.me{width:14px;height:6px;border-radius:3px;background:var(--bar-you)}
-.tm-pvk i.av{width:2px;height:12px;margin-left:8px;background:var(--bar-them)}
-.tm-pv{padding:9px 14px 11px}
-.tm-pv + .tm-pv{border-top:1px solid var(--hair)}
+.tm-pvk i.av{width:2px;height:8px;margin-left:8px;background:var(--tx2)}
+.tm-pv{padding:10px 16px 12px}
+.tm-pv + .tm-pv{border-top:var(--hairline)}
 .tm-pv1{display:flex;align-items:baseline;gap:10px;min-width:0}
 .tm-pvl{flex:1;min-width:0;overflow-wrap:normal}
 .tm-pvv{flex:none;min-width:36px;text-align:right;color:var(--tx)}
 .tm-pva{flex:none;min-width:58px;text-align:right;white-space:nowrap}
 .tm-pvr{flex:none;min-width:36px;text-align:right}
-.tm-pvb{position:relative;display:block;height:6px;margin-top:8px;border-radius:3px;background:var(--raised)}
+/* the bar: yours white on a recessed track; the league's average a notch above the track, never drawn across the bar
+   (design D: "the red bars are under the line, so it looks kind of strange") */
+.tm-pvb{position:relative;display:block;height:6px;margin-top:12px;border-radius:3px;background:var(--base);box-shadow:var(--e-in)}
 .tm-pvb i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--bar-you)}
 .tm-pvb.neg i{background:var(--loss)}
-.tm-pvb u{position:absolute;top:-3px;bottom:-3px;width:2px;margin-left:-1px;border-radius:1px;background:var(--bar-them)}
+.tm-pvb u{position:absolute;top:-7px;height:5px;width:2px;margin-left:-1px;border-radius:1px;background:var(--tx2)}
 /* who scored for you: the face, the name over its meta line, the points on the name's baseline */
-.tm-who{display:grid;grid-template-columns:36px minmax(0,1fr) auto;column-gap:10px;row-gap:2px;align-items:baseline;padding:8px 14px;border-top:1px solid var(--hair);cursor:pointer}
+.tm-who{display:grid;grid-template-columns:36px minmax(0,1fr) auto;column-gap:10px;row-gap:2px;align-items:baseline;padding:10px 16px;border-top:var(--hairline);cursor:pointer}
 .tm-who:first-child{border-top:0}
 .tm-who > .fc-i{grid-column:1;grid-row:1 / span 2;align-self:center}
 .tm-whot{display:contents}
@@ -394,7 +416,7 @@
 .tm-who > .t-fig{grid-column:3;grid-row:1;white-space:nowrap}
 .tm-mvh{display:flex;flex-direction:column;gap:4px;padding:13px 14px 0}
 .tm-mvh .tm-sdef{margin:8px -14px 0}
-.tm-more2{display:block;width:100%;min-height:48px;border-top:1px solid var(--hair);text-align:center;color:var(--tx)}
+.tm-more2{display:block;width:100%;min-height:48px;border-top:var(--hairline);text-align:center;color:var(--tx2)}
 .tm-more2:active{background:var(--raised)}
 /* Transfer scout: the face, the name with its chip and the position and club on one baseline, the summary under, Read more */
 #tm-claims{scroll-margin-top:8px}
