@@ -5,12 +5,16 @@ import * as UI from '../../ui.js';
 import * as K from '../../kit.js';
 import { jiveTodo } from '../../feed/index.js';
 import { matchRow } from '../../matchcard.js';   /* your matchup as one row, "GW14 v Ravi 16-17" (wave 6, 5 Dec 2026) */
+import { claims } from '../../data/claims.js';   /* the Transfer scout's first suggestion, the top target (7 Dec 2026) */
 import { esc, safe, memo, chanceOf, curFx, dlText, dayTime, dayDate, f1, mgrName, chev, asOf, projOfTeam, ord } from './bits.js';
 
 const DRAFT = 'https://draft.premierleague.com/';
 
 /* ---------- the claim window (from My team > Players, wave 8): when waivers close, your place in the order, then free
-   agency until the deadline, as one card that opens FPL Draft ---------- */
+   agency until the deadline. The first-impression pass (7 Dec 2026: the pick-up was buried under fifteen cards and
+   "Open" left the app): the card names the Transfer scout's top target, the first of claims(team), as "Top target:
+   Yeremy for Semenyo", a link to the scout with his case open (#/team/squad/claims, data-scout: team.js opens his row),
+   and a separate "Claim in FPL Draft" link out ---------- */
 function claimText() {
   const W = UI.waivers();
   if (W && W.phase === 'waivers') {
@@ -25,12 +29,17 @@ function claimText() {
   if (W && W.phase === 'free') return { head: 'Free agency is open', sub: 'Until the deadline, ' + UI.soonWhen(W.dl) + ' (' + dlText(W.dl) + ').' };
   return { head: 'Claims are made in FPL Draft', sub: '' };
 }
-export function claimCard() {
-  const C = claimText();
-  return '<a class="card tm-claim" href="' + DRAFT + '" target="_blank" rel="noopener">'
+export function topTarget(team) {
+  const C = team ? safe(() => claims(team), null) : null;
+  return (C && C.list && C.list[0]) || null;
+}
+export function claimCard(team) {
+  const C = claimText(), c = topTarget(team);
+  const top = c ? '<a class="t-meta tm-claimtop" href="#/team/squad/claims" data-scout="' + esc(c.code) + '">Top target: <b>' + esc(c.name) + '</b> for ' + esc(c.out.name) + ' ' + chev + '</a>' : '';
+  return '<div class="card tm-claim">'
     + '<span class="tm-claimi" aria-hidden="true">' + UI.icon('info', 18, 'var(--tx2)', 2) + '</span>'
-    + '<span class="tm-claimt"><b class="t-lab">' + esc(C.head) + '</b>' + (C.sub ? '<span class="t-meta">' + esc(C.sub) + '</span>' : '') + '</span>'
-    + '<span class="tm-claimgo t-lab">Open ' + chev + '</span></a>';
+    + '<span class="tm-claimt"><b class="t-lab">' + esc(C.head) + '</b>' + (C.sub ? '<span class="t-meta">' + esc(C.sub) + '</span>' : '') + top
+    + '<a class="tm-cxa t-lab" href="' + DRAFT + '" target="_blank" rel="noopener">Claim in FPL Draft ' + chev + '</a></span></div>';
 }
 
 /* ---------- To do, signed by Jive ---------- */
@@ -52,7 +61,7 @@ function todoItem(it) {
 }
 export function todoBlock(team) {
   const items = safe(() => jiveTodo(team), []) || [];
-  const claim = claimCard();
+  const claim = claimCard(team);
   if (!items.length) return K.section('To do') + claim;
   const w = UI.week();
   const nextDl = w.preDl ? w.dl : gwDeadline(D.gw + 1);

@@ -9,9 +9,10 @@
    season that does not hold yours; 7 Dec: "it should take into account who the player is") with Read more for the
    case: his last five gameweeks, points a game against his season, starts against the rest of his season, xG plus xA
    per 90, the next three fixtures, the standing of both (FPL Draft's rank, the season's points a game) and your
-   player's own numbers with FPL's news when he is flagged. "Fills your gap" marks a player at the position where your points are furthest below the league's
-   average; when all of them do, the header says it once. The name opens the player sheet; claims are made in FPL
-   Draft (a link out). */
+   player's own numbers with FPL's news when he is flagged. One row a pair, one to one (7 Dec: each free agent and each
+   player of yours named once at most; a row is keyed by its pair). "Fills your gap" marks a player at the position
+   where your points are furthest below the league's average; when all of them do, the header says it once. The name
+   opens the player sheet; claims are made in FPL Draft (a link out). */
 import * as UI from '../../ui.js';
 import * as K from '../../kit.js';
 import { claims, CLAIM, startsWords } from '../../data/claims.js';
@@ -21,8 +22,10 @@ const POSL = { GKP: 'GK', DEF: 'DEF', MID: 'MID', FWD: 'FWD' };
 const POSW = { GKP: 'goalkeeper', DEF: 'defender', MID: 'midfielder', FWD: 'forward' };
 const AREA = { GKP: 'goal', DEF: 'defence', MID: 'midfield', FWD: 'attack' };
 const FDRW = { 1: 'easy', 2: 'easy', 3: 'medium', 4: 'hard', 5: 'very hard' };
-/* the rows a viewer opened stay open across re-renders (a live refresh) */
+/* the rows a viewer opened stay open across re-renders (a live refresh), by pairKey */
 export const OPEN = new Set();
+/* a row's key: the free agent and the player of yours in it */
+export const pairKey = c => c.code + '-' + c.out.code;
 
 const n = v => '<span class="n">' + v + '</span>';
 const f1 = v => (Math.round(v * 10) / 10).toFixed(1);
@@ -84,12 +87,12 @@ function row(c, tag) {
   const p = UI.player(c.code) || { Code: c.code, Player: c.name, Club: c.club, Pos: c.pos };
   const chips = (c.gap && tag ? '<span class="chip tm-gap">FILLS YOUR GAP</span>' : '') + (c.status === 'd' && c.chance != null ? '<span class="chip warn">' + c.chance + '%</span>' : '');
   const label = c.name + ', ' + POSW[c.pos] + ', ' + UI.club(c.club) + (c.gap ? ', fills your gap' : '') + ', in for ' + c.out.name + ': ' + reason(c);
-  const open = OPEN.has(c.code), id = 'tm-cx-' + esc(c.code);
+  const key = pairKey(c), open = OPEN.has(key), id = 'tm-cx-' + esc(key);
   return '<div class="tm-cl">'
     + '<div class="tm-clh" data-open="player:' + esc(c.code) + '" role="button" tabindex="0" aria-label="' + esc(label) + '">' + UI.face(p, 40)
     + '<span class="tm-cl1"><b class="t-lab tm-cln">' + esc(c.name) + '</b>' + chips + '<span class="t-meta tm-clp">' + esc(POSL[c.pos] || c.pos) + ' · ' + esc(c.club) + '</span></span>'
     + '<span class="t-meta tm-clw">' + summary(c) + '</span></div>'
-    + '<button type="button" class="tm-clm t-meta" data-sc-more="' + esc(c.code) + '" aria-expanded="' + open + '" aria-controls="' + id + '"><span>' + (open ? 'Show less' : 'Read more') + '</span>' + CHEV + '</button>'
+    + '<button type="button" class="tm-clm t-meta" data-sc-more="' + esc(key) + '" aria-expanded="' + open + '" aria-controls="' + id + '"><span>' + (open ? 'Show less' : 'Read more') + '</span>' + CHEV + '</button>'
     + '<div class="tm-cx" id="' + id + '"' + (open ? '' : ' hidden') + '>' + detail(c) + '</div></div>';
 }
 
@@ -104,10 +107,10 @@ export function worthBlock(team) {
 
 /* Read more, in place: no re-render, so the page does not jump */
 export function toggle(b) {
-  const code = b.getAttribute('data-sc-more'), box = document.getElementById(b.getAttribute('aria-controls'));
+  const key = b.getAttribute('data-sc-more'), box = document.getElementById(b.getAttribute('aria-controls'));
   if (!box) return;
   const open = box.hidden;
   box.hidden = !open; b.setAttribute('aria-expanded', String(open));
   b.querySelector('span').textContent = open ? 'Show less' : 'Read more';
-  if (open) OPEN.add(code); else OPEN.delete(code);
+  if (open) OPEN.add(key); else OPEN.delete(key);
 }
