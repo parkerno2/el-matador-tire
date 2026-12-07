@@ -369,19 +369,21 @@ async function boot(state) {
       const html = ret.map(o => sheet.roleNote(o.r.Code));
       check('E2 the player sheet draws every Returning player\'s RoleTag (RETURNING, the warn chip) and his line under the chips (' + ret.length + ' owned Returning)', ret.length > 0 && html.every((h, i) => h === '<div class="ps-role"><span class="k-rt chip warn" title="Returning: ' + ret[i].role.why + '">RETURNING</span><span class="t-meta">' + ret[i].role.why + '</span></div>'), html[0]);
       const st = D.ro.find(r => (FM.playerRole(r.Code) || {}).key === 'starter'), inj = D.ro.find(r => (FM.playerRole(r.Code) || {}).key === 'injured');
-      check('E3 no role line for a starter (the default) or an injured player (FPL\'s banner says it); the owned Returning are F3\'s eight: ' + ret.map(o => o.r.Player).join(', '), sheet.roleNote(st.Code) === '' && sheet.roleNote(inj.Code) === '' && ret.map(o => o.r.Player).sort().join() === ['Saliba', 'Semenyo', 'Mateta', 'White', 'Grealish', 'Cherki', 'Thiago', 'Rúben'].sort().join());
+      check('E3 no role line for a starter (the default) or an injured player (FPL\'s banner says it); every owned Returning player of the demo as taken carries a "Back from" line (the exact list is F3\'s, on the frozen cut: the demo itself moves on every day): ' + ret.map(o => o.r.Player).join(', '), sheet.roleNote(st.Code) === '' && sheet.roleNote(inj.Code) === '' && ret.length > 0 && ret.every(o => /^Back from /.test(o.role.why)));
       check('E4 the RoleTag of a Returning player is the Rotation chip\'s tone, with the role\'s line as its title', K.roleTag(ret[0].role) === '<span class="k-rt chip warn" title="Returning: ' + ret[0].role.why + '">RETURNING</span>' && K.roleWord(ret[0].role) === 'RETURNING');
     }
     if (label === 'GW14 final') {
       /* Porro with GW14 final (the fixture replays his GW13 line: a start, 45 minutes) */
       const porro = D.plr.find(p => p.Player === 'Pedro Porro'), pr = FM.playerRole(porro.Code);
       console.log('INFO GW14 final: Pedro Porro ' + pr.label + ' | ' + pr.why);
-      check('E5 GW14 final: Porro is a Starter, "Started 4 of Spurs' + AP + ' last 6, 1 sub appearance" (Returning over since GW13\'s start, his third of Spurs\' last 5 since his return)', pr.key === 'starter' && pr.why === 'Started 4 of Spurs' + AP + ' last 6, 1 sub appearance', JSON.stringify([pr.label, pr.why]));
+      /* exact only on the GW14 snapshot it was worked out on: the demo's data moves on every day (F2 keeps Porro's case on the frozen cut) */
+      if (D.gw === 14) check('E5 GW14 final: Porro is a Starter, "Started 4 of Spurs' + AP + ' last 6, 1 sub appearance" (Returning over since GW13\'s start, his third of Spurs\' last 5 since his return)', pr.key === 'starter' && pr.why === 'Started 4 of Spurs' + AP + ' last 6, 1 sub appearance', JSON.stringify([pr.label, pr.why]));
+      else console.log('INFO E5 not run: the demo is at GW' + D.gw + ', not the GW14 it was worked out on');
       /* FPL's doubt chip before Returning: every doubt at 75% or more back from an absence */
       const dr = D.plr.map(p => ({ p, r: FM.playerRole(p.Code) })).filter(o => o.r && o.r.returning);
       const okD = dr.every(({ p, r }) => r.key === 'doubt' && r.chance >= 75 && K.roleWord(r) === 'DOUBT ' + r.chance + '%'
         && sheet.roleNote(p.Code) === '<div class="ps-role"><span class="k-rt chip warn" title="Doubt ' + r.chance + '%: ' + r.why + '">DOUBT ' + r.chance + '%</span><span class="k-rt chip warn" title="Returning: ' + r.returning.why + '">RETURNING</span><span class="t-meta">' + r.returning.why + '</span></div>');
-      check('E6 FPL\'s doubt chip before Returning: a 75% doubt back from an absence is DOUBT 75% on every chip, and his sheet shows DOUBT 75%, then RETURNING and his line (' + dr.map(o => o.p.Player + ': ' + o.r.returning.why).join('; ') + ')', dr.length > 0 && okD, dr.length ? sheet.roleNote(dr[0].p.Code) : 'none');
+      check('E6 FPL\'s doubt chip before Returning: a 75% doubt back from an absence is DOUBT 75% on every chip, and his sheet shows DOUBT 75%, then RETURNING and his line (' + dr.map(o => o.p.Player + ': ' + o.r.returning.why).join('; ') + ')', okD, dr.length ? sheet.roleNote(dr[0].p.Code) : 'none in this snapshot');   /* the rule itself is R's, on the stub: the demo may have no such doubt on a given day */
     }
   }
   console.log(fails ? '\n' + fails + ' FAILED' : '\nALL PASS');
