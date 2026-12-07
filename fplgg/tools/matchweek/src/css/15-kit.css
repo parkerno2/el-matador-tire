@@ -181,8 +181,8 @@ header.k-mh .k-mh-n{font-size:18px;line-height:1.15}
 .k-pin-s.pj{font-size:17px;font-weight:600;color:var(--tx2)}
 .k-pin .k-wb{position:absolute;left:0;right:0;bottom:0;border-radius:0}
 
-/* ---------- RoleTag: the app's one chip (.chip, 02-components.css) in its tones: FRINGE neutral, ROTATION and DOUBT
-   warn, OUT bad. STARTER, shown only where a row asks for it, is the quiet word without a chip ---------- */
+/* ---------- RoleTag: the app's one chip (.chip, 02-components.css) in its tones: FRINGE neutral, ROTATION, RETURNING
+   and DOUBT warn, OUT bad. STARTER, shown only where a row asks for it, is the quiet word without a chip ---------- */
 .k-rt.st{display:inline-flex;align-items:center;flex:none;height:18px;font:700 11px/1 var(--f-ui);letter-spacing:.05em;white-space:nowrap;color:var(--tx2)}
 
 /* ---------- FormChips: points in each of the last five gameweeks ---------- */

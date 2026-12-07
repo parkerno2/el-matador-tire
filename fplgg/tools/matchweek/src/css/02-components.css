@@ -93,7 +93,7 @@
 /* chips and tags: one chip for every status chip and tag in the app (the consistency pass, 5 Dec 2026). One size and
    shape (18 px tall, 11 px caps at 700, a 4 px radius, 6 px each side) and three tones: neutral, a light tint of the
    text colour with the second text colour on it (FREE, BENCH, FRINGE, TO DO, YOU, PROVISIONAL); warn, amber on its own
-   tint (a doubt's chance, ROTATION, LIKELY SUB); bad, red on its own tint (OUT, SUSPENDED, DID NOT PLAY, SUBBED OFF).
+   tint (a doubt's chance, ROTATION, RETURNING, LIKELY SUB); bad, red on its own tint (OUT, SUSPENDED, DID NOT PLAY, SUBBED OFF).
    IN and SUB ON keep the green tint at the same size. The words are the tone's colour on a 14% tint of it, so a chip
    is never the loudest thing on its row and reads 7:1 on a card (a chance is a number) and 4.5:1 on every surface up
    to --top. The tint is a layer over the surface; a chip over a picture sets --chip-under to a solid surface. Centred to
