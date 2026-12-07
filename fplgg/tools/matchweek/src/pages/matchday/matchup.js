@@ -17,7 +17,7 @@ const nb = s => esc(s).replace(/ /g, ' ');
 
 /* ---------- the chip under a pitch card ----------
    Parker, 4 Dec 2026: the opponent with his badge is what sits under a card, not the role or the kick-off. Roles
-   (Rotation, Fringe, Doubt, Out) live in the Head to head view, the bench and To do; the card's own status badge still
+   (Rotation, Returning, Fringe, Doubt, Out) live in the Head to head view, the bench and To do; the card's own status badge still
    flags a doubt or an injury on the pitch. Kick-off times live on the Gameweek screen.
    One line, one height (Parker, 5 Dec 2026, after the review: chips wrapped and a row's cards stood uneven): the
    opponent club's badge and code with a quiet h or a, before his match and after it (no FT: the card's own badge says

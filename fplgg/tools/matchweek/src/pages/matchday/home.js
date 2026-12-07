@@ -15,9 +15,9 @@ import { playerRole } from '../../data/form.js';
 const esc = UI.esc;
 const nb = s => esc(s).replace(/ /g, ' ');
 
-/* ---------- to do: the starters of your XI who are not plain starters (out, a doubt, fringe, rotation) ----------
+/* ---------- to do: the starters of your XI who are not plain starters (out, a doubt, fringe, rotation, returning) ----------
    Only while the lineup can still change, and only players whose match has not started. Worst first. */
-const RANK = { injured: 0, suspended: 0, unavailable: 0, doubt: 1, fringe: 2, rotation: 3 };
+const RANK = { injured: 0, suspended: 0, unavailable: 0, doubt: 1, fringe: 2, rotation: 3, returning: 3 };
 export function todo(m) {
   if (!m || !m.mine || m.ph !== 'pre') return [];
   return m.tl.players.filter(x => !x.started).map(x => ({ x, role: playerRole(x.code) })).filter(o => o.role && o.role.key !== 'starter')
