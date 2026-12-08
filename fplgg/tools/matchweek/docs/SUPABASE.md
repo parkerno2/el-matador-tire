@@ -24,6 +24,8 @@ that was never in this repo):
 | `league-lookup` | 4 | the setup wizard's read of an FPL Draft league (the FPL API has no CORS) |
 | `register-league` | 1 | the wizard's create call, gated by the `invites` table; inserts a league and kicks the first ingest |
 
+(The table is the inventory of 10 Oct 2026. What each function does since wave 13 is the section "Any league" below.)
+
 The function secrets are only Supabase's own (`SUPABASE_URL`, the keys, `SUPABASE_DB_URL`, `SUPABASE_JWKS`); no
 `FPL_SEASON`, `TABS_SOURCE` or `PULSE_SEASON` is set, so the defaults in the code apply (2026/27, `snapshots`, 841).
 
@@ -56,6 +58,67 @@ run of the day ok, Standings and the live GW Stats block refreshed within the ho
 replacement answered that the function log tables do not exist for this project, so the function console logs
 were not read; the ingest's own log is `ingest_runs` plus pg_net's reply bodies, which say what each run did.
 
+## Any league (wave 13, the Matchweek beta, 8 Dec 2026)
+
+A stranger's league works end to end: `https://matchweek.gg/l/<FPL Draft league id>/` is the app for that league. No
+sign-in; an invite code gates who may add a league. No migration: everything fits `leagues.config` (JSON), `invites`
+and `tab_snapshots`. The pure code the functions share is `supabase/functions/_shared/` (an underscore folder: the CLI
+bundles it into each function that imports it and never deploys it as a function); `node tests/supabase.js` runs it.
+
+- **The config** (`_shared/leaguecfg.js`): `toLeagueConfig(details, stored)` turns FPL's `league/{id}/details` and the
+  league's row into the league.json shape the app reads (`tools/league.js`), sound by its `problems()` (the functions
+  carry a copy of `problems()`; the test holds the two to the same answers on 110 configs). The teams as FPL names
+  them, in FPL's entry order; `mgr` the first name and the last initial, never a full name; `first`, `ini` and `short`
+  kept from the row where it has them, else made from the names, unique; a stored colour keeps the nearest free
+  preset, the rest take the presets in a stable order (`PRESET_ORDER`), a 15th and 16th team a colour of their own;
+  a team renamed on FPL keeps its settings and its old name becomes an alias; `brand { clean: true, images: 'official' }`
+  and `fpl` always, never a `sheet`; derbies, seeded series, periods, a pot, a market and rules only where the row sets
+  them, each dropped if unsound. An odd league's average team (an entry with no FPL entry id, a side FPL does not list,
+  or an entry named Average with no manager) is no team. El Matador's row (the August shape) converts too.
+- **`tabs`** (`_shared/tabsapi.js`): `GET /league/{id}/config` answers `{ ok: true, config }`, made from the row and the
+  slim copy of FPL's details the ingest keeps (tab `League`, never served), so the team names are FPL's of the last
+  hour; a league not registered, or not active, is a 404 `{ ok: false, error }`; cached 5 minutes. The tab route is as
+  before, with one rule more: a product league's `Players`, `GW Stats` and `Matchweeks` come from its own scope only,
+  because the global copies carry El Matador's owners and months. CORS stays `*` (public data, no credential), so
+  matchweek.gg and El Matador's own page both read it.
+- **`register-league` v2** (`_shared/register.js`): `POST { inviteCode, leagueId }` answers `{ ok: true, url, name,
+  teams }` (`url` is `https://matchweek.gg/l/<id>/`, `teams` the team names) or `{ ok: false, error, code }` with `code`
+  one of `bad-request`, `invite`, `not-found`, `not-drafted`, `scoring`, `size`, `fpl`, `paused`, `server`. A league
+  already registered answers its address first and uses no invite (the same call twice is safe, and so is a race). Then
+  the invite (uses left, not expired), FPL's details (the league exists, has drafted, is head-to-head, 2 to 16 teams,
+  odd sizes too), the config from FPL's details, the row, the invite's use (counted only if nobody used it meanwhile)
+  and the first ingest, kicked with the shared secret.
+- **`league-lookup`**: the same rules (2 to 16, the average team for an odd league, no bye), managers as first name and
+  last initial, no dash in its words.
+- **The ingest**: a league's prizes, Manager of the Month periods and names come from its row (`ingestOptions`); the
+  transform's `DEFAULTS` are neutral (no pot, no months, no league id), so a league that sets none gets no Pot line in
+  Meta, no MOTM rows and blank MOTM period and Notes in Matchweeks. El Matador's row sets all of them: with it, the new
+  transform builds every tab of a league of eight cell for cell as main's did (`tests/fixtures/ingest-before-53dc39d.json`),
+  with the same fetch plan, and its run writes the same blocks in the same order (`_shared/ingestplan.js writesFor`),
+  plus the `League` block. The Sheet's league is the one whose row names a Sheet (`legacyDatasource.sheetId` or
+  `sheet`): it keeps full names, the EA tables and the global copies the parity report compares. A product league
+  writes short names, its own `Players`, `GW Stats` (the rows the app reads: minutes or an owner) and `Matchweeks`,
+  the shared global tabs (`Clubs`, `Club Fixtures`, `Predictions`, `Fixture BPS`), reads no EA table (its Rosters OVR
+  is the house curve; the clean mode rates players itself) and no Specials. Its first run reads every finished
+  gameweek's live feed once, for its own GW Stats (owners as they are now). Odd leagues: the average's rows never stop
+  a run; `H2H Fixtures` writes its side as FPL gives it (a blank or the entry id), which the engine reads as Average;
+  a Standings row for it is left out.
+- **FPL requests a league asks for in one run** (counted from the fetch plan at GW15 with 14 finished, and named in the
+  ingest's reply as `fplRequests`): 5 a call (the draft bootstrap, the classic bootstrap, fixtures, dream team and live
+  feed) plus 5 and one a team a league (details, choices, element status, transactions, the live feed, a lineup a team):
+  18 for a league of 8, 20 for 10, 26 for 16. Before wave 13 it was 38 more (every gameweek's draft fixtures, which
+  `build()` reads only when the classic fixtures feed failed, so they are now asked for only then): 56 for 8. Once a
+  gameweek the GW Log adds 1 and one a team; a product league's first run adds every finished gameweek (14 at GW15).
+- **Ten leagues in one run?** Not inline: El Matador alone took 3 to 5 s a run (4.8 s on 11 Oct), the cron's
+  `net.http_post` waits 8 s, and a function call has 2 s of CPU (150 s of wall clock on the free plan). So a cron call
+  with more than one active league fans out (`ingestplan.js fanout`): one call per league to `ingest?league=<id>`, with
+  the secret, 1.5 s apart (`INGEST_FANOUT_GAP_MS`), kept alive by `EdgeRuntime.waitUntil`; the cron's call answers at
+  once with `{ ok, fanout: [ids] }` and each league's call writes its own `ingest_runs` row. The live gate
+  (`?mode=live`) is checked once, before the fan-out. Ten leagues: the last call starts 13.5 s after the first, each
+  takes a few seconds, inside the existing cron jobs, no migration. One league runs inline, as before.
+- **matchweek.gg's Worker** (`site/worker.mjs`) composes `/l/<id>/` from the product build in `site/public/app/` and
+  `/config` (5 minutes in the edge cache); an unregistered league goes to `/join/?l=<id>`. `node tests/worker.js`.
+
 ## Who may call what (S1, 11 Oct 2026, after the release-readiness review)
 
 - **`ingest` and `seed-statics`** write with the service-role key, so they answer only a call that carries the shared
@@ -71,7 +134,8 @@ were not read; the ingest's own log is `ingest_runs` plus pg_net's reply bodies,
   `?data=supabase` (`src/data/tabs.js` `TABS` less `SHEET_ONLY` and the EA tabs, plus Meta). Anything else is a 403:
   FC27 and EA Map (EA data), Managers (logins), Social and Posts (the web app's own tabs, never on Supabase anyway),
   Specials (the web app's address; the app reads it from the Sheet whatever the source), Ratings, Grades, Draft Board,
-  MOTM. `/league/{id}/config` serves the league config without `manager`, `faqFace` or `legacyDatasource`. The parity
+  MOTM, League. `/league/{id}/config` serves the league config without `manager`, `faqFace` or `legacyDatasource` (since
+  wave 13 it is the league.json shape, with `mgr` as the first name and the last initial). The parity
   report compares the served tabs only (`parity.js` `UNSERVED`).
 - **Running the ingest by hand** needs the secret: a session that holds it in a file sends
   `curl -H "x-ingest-secret: $(cat FILE)" https://vcokquhzqpqvwrybndnr.supabase.co/functions/v1/ingest`; without it the
