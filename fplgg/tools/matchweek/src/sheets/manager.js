@@ -28,6 +28,7 @@ import { mgrOf } from '../context.js';
 import { leaders, tables } from '../data/insights.js';   /* his Luck and all-play share, as Stats shows them (wave 8) */
 import { playerForm } from '../data/form.js';
 import { STATS as STAT, luckWord } from '../pages/stats/board.js';
+import { fdGrid, fdLegend } from '../pages/team/bits.js';   /* the one difficulty scheme: My team's Fixtures draws the same cells and key */
 
 const esc = UI.esc;
 const gwFx = g => (D.fx || []).filter(f => num(f.GW) === g);
@@ -117,8 +118,9 @@ export function youBox(team) {
   return K.box('You v ' + shortName(team), '<div class="mvs"' + lanes + '>' + head + rows + '</div>' + (c.length ? '<div class="mvs-hh"><span class="t-sec mv-k">Head to head</span>' + K.cells(c) + '</div>' : ''),
     { foot: foot || null, cls: 'ms-vs' });
 }
-/* this gameweek's matchup, or his next once his week is over: one row from his side */
-function nextBox(team) {
+/* this gameweek's matchup, or his next once his week is over: one row from his side (My team's Overview shows yours with
+   this same box, wave 11b) */
+export function nextBox(team) {
   const f = nextFixture(team);
   if (!f) return K.box('Next match', '<p class="k-box-p t-meta">No more fixtures for ' + esc(team) + '.</p>');
   return K.box(num(f.GW) === D.gw ? 'This gameweek' : 'Next match', matchRow(f, team), { cls: 'ms-nx' });
@@ -135,7 +137,8 @@ function lineup(team) {
     + (bench.length ? '<div class="ms-bench"><span class="k t-sec">Bench</span>' + bench.map(p => '<button type="button" data-open="player:' + esc(p.Code) + '">' + UI.face(p, 30) + '<span class="t-meta">' + esc(p.Player) + '</span></button>').join('') + '</div>' : '')
     + subs, { aside: formation(xi) + (real ? '' : ' · likely XI'), cls: 'ms-lu' });
 }
-function topScorer(team) {
+/* his top scorer in the XI (My team's Overview shows yours with this same box, wave 11b) */
+export function topScorer(team) {
   const ex = K.effXi(team), inEx = new Set(ex.map(p => String(p.Code)));
   const rows = squadOf(team).map(p => { const s = K.xiStarted(p.Code), cur = inEx.has(String(p.Code)) ? num(p['GW pts']) : 0; return { p, xi: s.xi + cur, bench: s.bench + (cur ? 0 : num(p['GW pts'])) }; })
     .sort((a, b) => b.xi - a.xi || ovrOf(b.p) - ovrOf(a.p));
@@ -206,18 +209,16 @@ function squadPanel(team) {
     foot: 'Form: points a gameweek over his last five. Min: minutes over the last five. Start: his club’s matches he started this season.' })
     + clubGrid(team);
 }
-function clubGrid(team) {
+/* his clubs over the next five gameweeks: the club's badge, then each gameweek's cell, the club code and H or A on FPL's
+   difficulty as a solid fill (wave 11b, Parker: "Solid chips everywhere"; the player sheet's chips, one set of tokens in
+   02-components.css), the key under it. The cells and the key are My team's Fixtures' own (bits.js fdGrid, fdLegend) */
+export function clubGrid(team) {
   const clubs = [...new Set(squadOf(team).slice().sort((a, b) => (num(a.Slot) || 99) - (num(b.Slot) || 99)).map(p => p.Club))];
   /* the next five start after the gameweek whose deadline has passed, as My team's own grid does (it showed the week just played) */
   const g0 = D.dlPassed ? D.gw + 1 : D.gw, gws = [0, 1, 2, 3, 4].map(i => g0 + i).filter(g => g <= 38);
   if (!clubs.length || !gws.length) return '';
-  const cell = (c, g) => {
-    const fs = (D.cf || []).filter(x => num(x.GW) === g && (x.Home === c || x.Away === c));
-    if (!fs.length) return '<span class="ms-fd none">-</span>';
-    return '<span class="ms-fd">' + fs.map(f => { const h = f.Home === c, n = fdrOf(c, f); return '<i class="fd-' + (n <= 2 ? 'e' : n === 3 ? 'n' : n === 4 ? 'h' : 'x') + '" title="' + esc(K.clubName(h ? f.Away : f.Home)) + ' (' + (h ? 'H' : 'A') + '), ' + K.FDRWORD[n] + '">' + esc(h ? f.Away : f.Home) + '<em>' + (h ? 'H' : 'A') + '</em></i>'; }).join('') + '</span>';
-  };
-  return K.box('Their clubs, next five', '<div class="ms-grid"><div class="ms-gr hd"><span></span>' + gws.map(g => '<span>GW' + g + '</span>').join('') + '</div>'
-    + clubs.map(c => '<div class="ms-gr"><span class="cl">' + K.cb(c, 22) + '</span>' + gws.map(g => cell(c, g)).join('') + '</div>').join('') + '</div>', { aside: 'FPL difficulty' });
+  return K.box('Their clubs, next five', fdGrid(gws, clubs.map(c => ({ c, head: '<span class="cl">' + K.cb(c, 22) + '</span>' }))) + fdLegend(),
+    { aside: 'FPL difficulty', cls: 'ms-cg' });
 }
 
 /* ---------- results ---------- */
