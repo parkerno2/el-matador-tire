@@ -235,6 +235,8 @@ function collectSrc(rootSel) {
             }
           }
           await go('#/matchday/gameweek'); await scan('matchday gameweek');
+          /* wave 11: the Gameweek screen is on the one matchup card, each opening to its More: read them all open, then close them */
+          if (await page.$('[data-md-more]')) { await page.evaluate(() => document.querySelectorAll('[data-md-more]').forEach(b => b.click())); await page.waitForTimeout(300); await scan('matchday gameweek, every matchup open'); await page.evaluate(() => document.querySelectorAll('[data-md-more][aria-expanded="true"]').forEach(b => b.click())); await page.waitForTimeout(200); }
           if (await tap('[data-md-plall]')) { await scan('matchday gameweek, players shown'); await tap('[data-md-plall]'); }
           { const g = await page.evaluate(() => D.gw); if (g > 1) { await go('#/matchday/gameweek/' + (g - 1)); await scan('matchday gameweek, the one before'); } await go('#/matchday/gameweek/' + (g + 1)); await scan('matchday gameweek, the next'); }
           await go('#/team/overview');
@@ -247,6 +249,7 @@ function collectSrc(rootSel) {
           await go('#/team/squad'); await page.evaluate(() => document.querySelectorAll('[data-sc-more]').forEach(b => b.click())); await scan('team squad, scout open');
           for (const s of ['overview', 'results', 'derbies', 'alltime']) { await go('#/league/' + s); await scan('league ' + s); }   /* wave 6: five tabs, Money under the Table, Stats in the Stats tab */
           for (const s of ['moves', 'moves/draft']) { await go('#/league/' + s); await scan('league ' + s); }   /* the FPL-parity pages (4 Dec 2026) */
+          await go('#/league/motm'); await scan('league motm');   /* the MOTM race (its own tab since 6 Dec 2026; walked since wave 11) */
           await go('#/stats'); await scan('stats results');   /* wave 8 (6 Dec 2026): one page, four groups of leader cards */
           for (const g of ['positions', 'scoring', 'decisions']) { if (await tap('[data-sx-tab="' + g + '"]')) await scan('stats ' + g); else find('screen', 'stats ' + g, bname, st, 'no ' + g + ' tab'); }
           await tap('[data-sx-tab="results"]');
@@ -265,7 +268,8 @@ function collectSrc(rootSel) {
         if (codes.fa) await sheet('player sheet, free agent', () => page.evaluate(c => window.MW.openSheet('player', c), codes.fa));
         if (codes.doubt) await sheet('player sheet, a doubt', () => page.evaluate(c => window.MW.openSheet('player', c), codes.doubt));
         if (codes.ret) await sheet('player sheet, returning', () => page.evaluate(c => window.MW.openSheet('player', c), codes.ret));   /* the RoleTag and its line under the chips (7 Dec) */
-        await sheet('manager sheet', () => page.evaluate(t => window.MW.openSheet('manager', t), team), [{ key: 'results', label: 'results' }, { key: 'squad', label: 'squad' }, { key: 'alltime', label: 'all-time' }]);
+        /* wave 11: the Squad table sorted by another column (a column's head sorts it) */
+        await sheet('manager sheet', () => page.evaluate(t => window.MW.openSheet('manager', t), team), [{ key: 'results', label: 'results' }, { key: 'squad', label: 'squad' }, { sel: '.sheet.in [data-ms-sort="form"]', label: 'squad, sorted by form' }, { key: 'alltime', label: 'all-time' }]);
         /* the stat sheets (wave 8): each group's first stat, then its next arrow through the rest of the group */
         for (const [g, ids] of STAT_GROUPS) await sheet('stats sheet, ' + ids[0], () => page.evaluate(i => window.MW.openSheet('stat', i), ids[0]), ids.slice(1).map(i => ({ sel: '.sheet.in [data-sx-go="next"]', label: 'next, ' + i })));
         await sheet('menu', () => page.evaluate(() => window.MW.openSheet('menu')));
