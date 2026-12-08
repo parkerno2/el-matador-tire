@@ -191,9 +191,11 @@ console.log('--- C the copy');
   check('C3 no em or en dash and no emoji in the new strings', !/[—–]/.test(NEW) && !/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(NEW));
 }
 
-{ /* BUGS #57 (6 Dec 2026, Parker said yes): In this league prints the percentile as a share of the league, never a place */
-  const m = /const share = (pc => [^;]+);/.exec(PLAYER), share = m ? eval(m[1]) : null;
-  check('P57 In this league reads the percentile as a share, never a place: top 10% at the 90th, bottom 30% at the 30th, top 1% at the 100th, bottom 1% at 0, in the meta face', !!share && share(90) === 'Top 10%' && share(30) === 'Bottom 30%' && share(100) === 'Top 1%' && share(0) === 'Bottom 1%' && share(50) === 'Top 50%' && !/<em>' \+ K\.ord\(pc\) \+ '<\/em>/.test(PLAYER) && /\.ps-lp em\{font:600 13px\/1\.35 var\(--f-ui\);color:var\(--tx2\);white-space:nowrap\}/.test(rd('src/css/60-sheets.css')), m && m[1]);
+{ /* BUGS #57 (6 Dec 2026, Parker said yes): In this league prints the percentile as a share of the league, never a place
+     read the wrong way round; since 8 Dec 2026 (Parker's review) a group under 50 gets a real place, 1st the best
+     (tests/app-numbers14.js), and the share stays for a larger group */
+  const m = /export const shareW = (pc => [^;]+);/.exec(PLAYER), share = m ? eval(m[1]) : null;
+  check('P57 In this league reads the percentile as a share for a group of 50 or more, never a place: top 10% at the 90th, bottom 30% at the 30th, top 1% at the 100th, bottom 1% at 0, in the meta face', !!share && share(90) === 'Top 10%' && share(30) === 'Bottom 30%' && share(100) === 'Top 1%' && share(0) === 'Bottom 1%' && share(50) === 'Top 50%' && !/<em>' \+ K\.ord\(pc\) \+ '<\/em>/.test(PLAYER) && /\.ps-lp em\{font:600 13px\/1\.35 var\(--f-ui\);color:var\(--tx2\);white-space:nowrap\}/.test(rd('src/css/60-sheets.css')), m && m[1]);
 }
 console.log(fails ? fails + ' FAILED' : 'ALL PASS');
 process.exit(fails ? 1 : 0);

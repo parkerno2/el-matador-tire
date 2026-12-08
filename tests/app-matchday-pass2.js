@@ -6,7 +6,8 @@
 //      come ("13 +4.3") so the rows add up;
 //   H  the Matchup header: the manager on one line with no "you", a team name two lines at most, the eyebrow the
 //      all-time series (after the derby's name) and never the gameweek, the draw only at 10% or more; the pinned bar
-//      solid and shown only once the header has gone under it, the Head to head / Pitch switch stuck under it;
+//      solid and shown only once the header has gone under it, the Head to head / Pitch switch stuck under it (wave 14:
+//      the bar's box ends where the header does, so it is on once it has stuck, when the switch sticks, never over it);
 //   C  the chip under a pitch card on one line and one height: no FT, the green minute while he is on, "not on" while
 //      his match is on without him; the event marks on a line of their own, in every card of a row once one has any;
 //   E  the clean sheet and the bonus as text marks ("CS", "B2"), never a shield or a star;
@@ -68,7 +69,7 @@ async function boot(state) {
   const req = p => { const b = path.basename(p, '.js'); if (/feed\//.test(p)) return FEED[b]; if (!mods[b]) throw new Error('module not loaded: ' + p); return mods[b]; };
   const load = (key, file) => { mods[key] = vm.runInContext(modFn(rd('src/' + file)), ctx, { filename: file })(req); return mods[key]; };
   load('ui', 'ui.js'); load('form', 'data/form.js'); load('kit', 'kit.js'); load('model', 'pages/matchday/model.js');
-  load('matchup', 'pages/matchday/matchup.js'); load('home', 'pages/matchday/home.js'); load('gameweek', 'pages/matchday/gameweek.js'); load('matchday', 'pages/matchday.js');
+  load('matchup', 'pages/matchday/matchup.js'); load('home', 'pages/matchday/home.js'); load('gameweek', 'pages/matchday/gameweek.js'); load('past', 'pages/matchday/past.js'); load('matchday', 'pages/matchday.js');   /* past.js: wave 14 */
   return { mods, store, D: vm.runInContext('D', ctx), g: nm => vm.runInContext(nm, ctx) };
 }
 
@@ -108,9 +109,11 @@ const PALS = { default: tokensOf(rule(TOK, ':root')) };
   check('H4 the draw has its own line only at 10% or more', /opt\.draw === false \|\| !\(d\.win\.d >= 10\)/.test(KIT));
   const pinIn = rule(KCSS, '.k-pin-in');
   check('H5 the pinned bar is solid or absent: no opacity, no fade; display none until it is on, then it slides in (not when the page is drawn again while scrolled)', /display:none/.test(pinIn) && /background:var\(--bar\)/.test(pinIn) && !/opacity|transition/.test(pinIn) && /\.k-pin\.on \.k-pin-in\{display:grid;animation:k-pin-in \.16s ease-out\}/.test(KCSS) && /\.k-pin\.on\.now \.k-pin-in\{animation:none\}/.test(KCSS) && !/\.k-pin[^{]*\{[^}]*opacity/.test(KCSS));
-  check('H6 it is on once the header has gone under it, read on every scroll before the frame is painted (no observer that lags a frame), on a resize and when the page is drawn', /head\.getBoundingClientRect\(\)\.bottom <= barH\(ctl\) \+ 0\.5/.test(PAGE) && /document\.addEventListener\('scroll', f, \{ passive: true, capture: true \}\)/.test(PAGE) && /addEventListener\('resize', f, \{ passive: true \}\)/.test(PAGE) && !/IntersectionObserver/.test(PAGE) && /pinWatch\(head, pin, md\.querySelector\('\.md-ctl'\)\)/.test(PAGE) && /if \(!head\.isConnected\) \{ unpin\(\); return; \}/.test(PAGE));
+  /* wave 14 (the hands-on review, finding 2: the bar was drawn over the switch while the header scrolled under it): on
+     once the bar's own box has stuck at the top */
+  check('H6 it is on once the header has gone under it (its box stuck at the top), read on every scroll before the frame is painted (no observer that lags a frame), on a resize and when the page is drawn', /const on = pin\.getBoundingClientRect\(\)\.top <= 0\.5;/.test(PAGE) && /document\.addEventListener\('scroll', f, \{ passive: true, capture: true \}\)/.test(PAGE) && /addEventListener\('resize', f, \{ passive: true \}\)/.test(PAGE) && !/IntersectionObserver/.test(PAGE) && /pinWatch\(head, pin, md\.querySelector\('\.md-ctl'\)\)/.test(PAGE) && /if \(!head\.isConnected\) \{ unpin\(\); return; \}/.test(PAGE));
   const ctl = rule(MCSS, '.md-ctl');
-  check('H7 the Head to head / Pitch switch sticks right under the bar (56 px and the notch), solid, under the bar\'s layer, with a rule while stuck', /position:sticky;top:calc\(56px \+ var\(--safe-t\)\);z-index:17/.test(ctl) && /background:var\(--base\)/.test(ctl) && /\.k-pin\{position:sticky;top:0;z-index:18;height:0\}/.test(KCSS) && /\.md-ctl\.stuck\{box-shadow:0 1px 0 var\(--top\)\}/.test(MCSS) && /ctl\.classList\.toggle\('stuck', on\)/.test(PAGE) && /height:calc\(56px \+ var\(--safe-t\)\)/.test(pinIn));
+  check('H7 the Head to head / Pitch switch sticks right under the bar (56 px and the notch), solid, under the bar\'s layer, with a rule while stuck', /position:sticky;top:calc\(56px \+ var\(--safe-t\)\);z-index:17/.test(ctl) && /background:var\(--base\)/.test(ctl) && /\.k-pin\{position:sticky;top:0;z-index:18;height:calc\(56px \+ var\(--safe-t\)\);margin-top:calc\(-56px - var\(--safe-t\)\);pointer-events:none\}/.test(KCSS) && /\.md-ctl\.stuck\{box-shadow:0 1px 0 var\(--top\)\}/.test(MCSS) && /ctl\.classList\.toggle\('stuck', on\)/.test(PAGE) && /height:calc\(56px \+ var\(--safe-t\)\)/.test(pinIn));
   check('H8 switching the view (or the side) while scrolled starts the new view right under the stuck switch', n(PAGE, /window\.MW\.render\(\{ keepScroll: true \}\); toViewTop\(\);/g) === 2 && /if \(scrollY > y\) scrollTo\(0, y\);/.test(PAGE));
 
   console.log('--- C the chip under a pitch card, E the event marks');

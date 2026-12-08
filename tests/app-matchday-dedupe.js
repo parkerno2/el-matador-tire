@@ -64,7 +64,7 @@ async function boot(state) {
   const req = p => { const b = path.basename(p, '.js'); if (/feed\//.test(p)) return FEED[b]; if (!mods[b]) throw new Error('module not loaded: ' + p); return mods[b]; };
   const load = (key, file) => { mods[key] = vm.runInContext(modFn(rd('src/' + file)), ctx, { filename: file })(req); return mods[key]; };
   load('ui', 'ui.js'); load('form', 'data/form.js'); load('kit', 'kit.js'); load('model', 'pages/matchday/model.js');
-  load('matchup', 'pages/matchday/matchup.js'); load('home', 'pages/matchday/home.js'); load('gameweek', 'pages/matchday/gameweek.js'); load('matchday', 'pages/matchday.js');
+  load('matchup', 'pages/matchday/matchup.js'); load('home', 'pages/matchday/home.js'); load('gameweek', 'pages/matchday/gameweek.js'); load('past', 'pages/matchday/past.js'); load('matchday', 'pages/matchday.js');   /* past.js: wave 14 */
   return { mods, ctx, D: vm.runInContext('D', ctx), g: n => vm.runInContext(n, ctx) };
 }
 /* what a reader sees: the pinned bar is the header's own stand-in once it scrolls away (aria-hidden), tags and the

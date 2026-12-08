@@ -192,7 +192,7 @@ const gwRow = (code, owner, mins) => { const o = {}; GWS.forEach(c => { o[c] = '
   check('main.js: the Demo league label on every page and in the title', /function demoTag\(\) \{ return DEMO \? '<div class="demo-tag" role="note"><b>Demo league<\/b>/.test(main) && /staleBanner\(\) \+ demoTag\(\) \+ html/.test(main) && /DEMO \? ' · Matchweek demo'/.test(main) && /\.demo-tag\{/.test(read('fplgg/tools/matchweek/src/css/02-components.css')));
   /* the Feed is cut (5 Dec 2026): social.js only reads the press room's old quotes, so there is no write to turn off */
   check('social.js writes nothing: no authPost, no social action, in the demo or anywhere', !/authPost|'social'/.test(read('fplgg/tools/matchweek/src/feed/social.js')));
-  check('identity.js and menu.js: the demo copy, no classic app, the legal pages one folder up', /DEMO \? 'This is the demo league, so there is nothing to sign in to\./.test(read('fplgg/tools/matchweek/src/sheets/identity.js')) && /\(DEMO \|\| !CLASSIC\(\) \? '' : '<div class="k-box mn-classic">/.test(read('fplgg/tools/matchweek/src/sheets/menu.js')) && /\(DEMO \? '\.\.\/' : ''\) \+ 'privacy\.html"/.test(read('fplgg/tools/matchweek/src/sheets/menu.js')));
+  check('identity.js and menu.js: the demo copy, no classic app, the legal pages one folder up', /DEMO \? 'This is the demo league, so there is nothing to sign in to\./.test(read('fplgg/tools/matchweek/src/sheets/identity.js')) && !/classic app|CLASSIC|mn-classic|LEAGUE\.classic/.test(read('fplgg/tools/matchweek/src/sheets/menu.js').replace(/\/\*[\s\S]*?\*\//g, '')) && /\(DEMO \? '\.\.\/' : ''\) \+ 'privacy\.html"/.test(read('fplgg/tools/matchweek/src/sheets/menu.js')));
   const wf = read('.github/workflows/matchweek.yml');
   check('the workflow builds the demo after the app, commits site/public/demo with the six files (and, since wave 13, the product build site/public/app) and refuses anything else', /node fplgg\/tools\/demo\/build-demo\.js/.test(wf) && /FILES="index\.html app\.js app\.css core\.js sw\.js manifest\.webmanifest site\/public\/demo site\/public\/app"/.test(wf) && /site\/public\/demo\/\.\+\|site\/public\/app\/\.\+\)\$'/.test(wf) && /git add -A -- \$FILES/.test(wf) && wf.indexOf('ci-build.sh') < wf.indexOf('build-demo.js'));
   check('the workflow runs on demo tool changes and once a day for the snapshot, without rebuilding the app then', /'fplgg\/tools\/demo\/\*\*'/.test(wf) && /schedule:\n\s+- cron: '41 6 \* \* \*'/.test(wf) && /if: github\.event_name != 'schedule'/.test(wf));
@@ -258,6 +258,11 @@ const gwRow = (code, owner, mins) => { const o = {}; GWS.forEach(c => { o[c] = '
   /* the committed demo is rebuilt by the Build workflow after a push: until then it is the last build, which gated them */
   check('the committed demo app has no editorial post, or gates it and the market post on DEMO (a build from before the Feed was cut)', !/editorialPosts/.test(demoApp) || (/if\(!DEMO\)try\{out\.push\(\.\.\.editorialPosts\(\)\)\}/.test(demoApp) && /if\(!DEMO&&S0\.last\[B\]!==void 0\)|if\(!DEMO&&S0\.last\[B\]!==undefined\)/.test(demoApp)), (demoApp.match(/.{20}editorialPosts\(\).{10}/) || [])[0]);
 
+  { /* wave 13 (Build #168 refused the product's app.css and app.js for the projection's class .pj): a two-letter name
+       counts only in capitals, as the product build's own check has it */
+    const N2 = require(path.join(__dirname, '..', 'fplgg/tools/demo/names.js'));
+    const m2 = N2.mapping([{ Team: 'Alpha Rovers', Manager: 'PJ Moss' }], { 'Alpha Rovers': 'AR' }, { 'Alpha Rovers': 'Alpha' }, {});
+    check('the site-wide leak check: a two-letter name counts in capitals only (PJ is a name, .pj is the projection\'s class)', N2.leaks('.pb.pj{color:red} n.kind==="proj"?" pj":""', m2).length === 0 && N2.leaks('PJ won 44-43', m2).join() === 'PJ' && N2.leaks('Alpha Rovers', m2).length === 1); }
   console.log(fails ? fails + ' FAILED' : 'ALL PASS');
   process.exit(fails ? 1 : 0);
 })().catch(e => { console.error(e); process.exit(1); });
