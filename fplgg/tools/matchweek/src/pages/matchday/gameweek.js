@@ -1,11 +1,14 @@
 /* matchday/gameweek.js: one gameweek on one screen (the redesign of 4 Dec 2026; it replaces All matchups, PL and Week).
-   A pager (earlier results, this week, next week's fixtures), the matchups as compact rows, one line for the kick-off
+   A pager (earlier results, this week, next week's fixtures), the matchups on the one matchup card (wave 11: kit.js
+   matchupCard, compact, as Home's other matchups, with each name's record on the line under it; this week's open to the
+   same More as Home's, an earlier or a later week's have nothing to open), yours first, one line for the kick-off
    window or the live state, the table as it would stand while the week is live, then the Premier League fixtures with
    each one's league players, yours first. */
 import * as UI from '../../ui.js';
 import * as K from '../../kit.js';
 import * as M from './model.js';
 import { fxData } from './matchup.js';
+import { OPEN } from './home.js';   /* the cards opened this visit, the same set as Home's (one card, one state) */
 import { gwArticles } from '../../feed/gwarticles.js';   /* the week's preview and recap, one line each (the Feed cut, 5 Dec 2026) */
 
 const esc = UI.esc;
@@ -28,7 +31,7 @@ function rowOf(f, g) {
   const me = UI.you(), flip = me === f.Away, L = flip ? f.Away : f.Home, R = flip ? f.Home : f.Away, mine = me === L;
   /* a finished week carries no record: today's would read as that week's (as its form, the review of 5 Dec 2026) */
   const side = t => ({ team: t, name: FIRSTOF(t), full: t, mgr: FIRSTOF(t), you: me === t, rec: g < D.gw ? '' : undefined });
-  const d = { href: '', mine, kicker: derbyName(f.Home, f.Away) || '', L: side(L), R: side(R), num: { kind: 'vs' }, win: null, live: null };
+  const d = { i: fxOf(g).indexOf(f), href: '', mine, kicker: derbyName(f.Home, f.Away) || '', L: side(L), R: side(R), num: { kind: 'vs' }, win: null, live: null };
   if (g < D.gw || fin(f.Finished)) {
     d.num = { l: String(num(flip ? f['Away pts'] : f['Home pts'])), r: String(num(flip ? f['Home pts'] : f['Away pts'])), kind: 'final' };
   } else {
@@ -42,12 +45,9 @@ function rowOf(f, g) {
   return d;
 }
 function matchups(g) {
-  if (g === D.gw) {
-    const fx = M.gwFx(), yi = M.youIndex();
-    return fx.map((f, i) => i).sort((a, b) => (b === yi) - (a === yi) || a - b).map(i => K.matchupRow(M.rowData(M.mx(i)))).join('');
-  }
+  if (g === D.gw) return M.order().map(i => K.matchupCard(M.rowData(M.mx(i)), { rec: true, open: OPEN.has(i) })).join('');
   /* a finished week shows its results without today's form, which would read as that week's (the review of 5 Dec 2026) */
-  return youFirst(fxOf(g)).map(({ f }) => K.matchupRow(rowOf(f, g), { tag: 'div', form: g > D.gw })).join('');
+  return youFirst(fxOf(g)).map(({ f }) => K.matchupCard(rowOf(f, g), { rec: true, more: false, form: g > D.gw })).join('');
 }
 
 /* ---------- one line: the kick-off window, the live state, the top score ---------- */
@@ -84,9 +84,10 @@ function ifEnded() {
     const mv = r.was - r.pos;
     /* one row, one baseline: the place, the move, the name, the record, PF and points; the crest and the arrow centred */
     const move = mv > 0 ? '<span class="md-mv up t-meta">' + UI.icon('up', 11, 'currentColor', 3) + '<b>' + mv + '</b></span>' : mv < 0 ? '<span class="md-mv dn t-meta">' + UI.icon('up', 11, 'currentColor', 3) + '<b>' + (-mv) + '</b></span>' : '<span class="md-mv"></span>';
-    return '<div class="md-tr' + (r.t === me ? ' me' : '') + '" data-open="manager:' + esc(r.t) + '" role="button" tabindex="0"><span class="t-sfig md-tp2">' + r.pos + '</span>' + move + UI.crest(r.t, 20, { full: true }) + '<b class="t-lab md-tn">' + esc(short(r.t)) + '</b><span class="t-sfig md-tw">' + r.w + '-' + r.d + '-' + r.l + '</span><span class="t-sfig md-tpf">' + r.pf + '</span><b class="t-sfig md-tlp">' + r.lp + '</b></div>';
+    return '<div class="md-tr k-lane' + (r.t === me ? ' me' : '') + '"' + K.tab(r.t) + ' data-open="manager:' + esc(r.t) + '" role="button" tabindex="0"><span class="t-sfig md-tp2">' + r.pos + '</span>' + move + UI.crest(r.t, 20, { full: true }) + '<b class="t-lab md-tn">' + esc(short(r.t)) + '</b><span class="t-sfig md-tw">' + r.w + '-' + r.d + '-' + r.l + '</span><span class="t-sfig md-tpf">' + r.pf + '</span><b class="t-sfig md-tlp">' + r.lp + '</b></div>';
   }).join('');
-  return K.section('If it ended now', { id: 'md-live-table' }) + '<div class="md-tbl"><div class="md-th t-sec"><span>#</span><span></span><span></span><span>Team</span><span>W-D-L</span><span>PF</span><span>Pts</span></div>' + rows + '</div>';
+  /* wave 11 review: a bounded box like every other table, each row in its manager's crest lane (you white) */
+  return K.box({ title: 'If it ended now', id: 'md-live-table', cls: 'md-ien-box', body: '<div class="md-tbl"><div class="md-th t-sec"><span>#</span><span></span><span></span><span>Team</span><span>W-D-L</span><span>PF</span><span>Pts</span></div>' + rows + '</div>' });
 }
 
 /* ---------- Premier League fixtures with each one's league players ---------- */
@@ -141,8 +142,8 @@ function fixtures(g) {
   const rows = M.gwCf(g);
   if (!rows.length) return '';
   const days = []; rows.forEach(x => { const d = M.koOf(x), k = M.dayKey(d); let o = days.find(y => y.k === k); if (!o) { o = { k, d, list: [] }; days.push(o); } o.list.push(x); });
-  return K.section('Premier League', g > D.gw ? {} : { id: 'md-pl', aside: plSeg() })
-    + days.map(o => '<div class="md-day t-meta">' + esc(o.d ? M.tDayLong(o.d) : 'Date to be confirmed') + '</div><div class="md-pl">' + o.list.map(x => fixture(x, g)).join('') + '</div>').join('');
+  /* wave 11 review: the fixtures in one bounded box, the switch in its header, a day as a quiet line inside it */
+  return K.box(Object.assign({ title: 'Premier League', cls: 'md-pl-box', body: days.map(o => '<div class="md-day t-meta">' + esc(o.d ? M.tDayLong(o.d) : 'Date to be confirmed') + '</div><div class="md-pl">' + o.list.map(x => fixture(x, g)).join('') + '</div>').join('') }, g > D.gw ? {} : { id: 'md-pl', aside: plSeg() }));
 }
 
 /* ---------- the page body ---------- */

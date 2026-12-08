@@ -3,6 +3,8 @@
    teamProj()/projOf()/hpLive(), xP is teamXP()/teamXPBlend() for teams and xpOf() per player (0 for a player with 0 minutes),
    auto-subs are autoSubs(), the series is series() after buildH2H(). */
 import * as UI from '../../ui.js';
+import { inForm, playerRole } from '../../data/form.js';
+import { FORM_N } from '../../kit.js';
 
 /* ---------- speed: autoSubs is a pure function of the loaded data, but the engine recomputes it on every call
    (hpWin alone asks for it ~8 times). Production (v12-look) memoised it per data load; core.gen.js lost that wrapper
@@ -61,16 +63,10 @@ export const hasScore = x => x && x['Home goals'] !== '' && x['Home goals'] !== 
 export const liveFx = x => fin(x.Started) && !fin(x.Finished);
 
 /* the week's phase: pre (deadline ahead), locked (deadline passed, nothing kicked off), live, prov (all PL games over,
-   FPL not closed), ft (every matchup marked finished), none (no fixtures for this gameweek) */
+   FPL not closed), ft (every matchup marked finished), none (no fixtures for this gameweek). The state is UI.weekState(),
+   the one function every screen reads (wave 11); this is its Matchday spelling ('final' is 'ft') */
 export function phase() {
-  return memo('phase', () => {
-    const fx = gwFx(); if (!fx.length) return 'none';
-    if (D.provOver) return 'prov';
-    if (fx.every(f => fin(f.Finished))) return 'ft';
-    if (!D.dlPassed) return 'pre';
-    const kicked = gwCf().some(x => fin(x.Started)) || fx.some(f => num(f['Home pts']) + num(f['Away pts']) > 0);
-    return kicked ? 'live' : 'locked';
-  });
+  return memo('phase', () => { const s = UI.weekState(); return s === 'final' ? 'ft' : s; });
 }
 export const deadline = () => gwDeadline(D.gw);
 
@@ -182,6 +178,9 @@ export function mx(i) {
   });
 }
 export const youIndex = () => { const me = UI.you(); return me ? gwFx().findIndex(f => f.Home === me || f.Away === me) : -1; };
+/* the matchups in the order every Matchday screen lists them (wave 11, the audit: your matchup was "4 of 4"): yours
+   first, then the rest in the fixture list's order. Indices into gwFx(), so an address stays #/matchday/matchup/<i> */
+export const order = () => { const n = gwFx().length, yi = youIndex(), all = Array.from({ length: n }, (_, i) => i); return yi < 0 ? all : [yi].concat(all.filter(i => i !== yi)); };
 /* with no team chosen: a derby, the closest one first; else the closest game */
 export function featuredIndex() {
   return memo('feat', () => {
@@ -246,7 +245,7 @@ export function rowData(m) {
     win: m.win ? { l: m.win.l, d: m.win.d, r: m.win.r } : null,
     live: m.ph === 'live' && hasProj() ? { proj: [f1(m.tl.proj), f1(m.tr.proj)], toPlay: [m.tl.toPlay.length, m.tr.toPlay.length] } : null,
     frozen: fz && fz[0] !== null && fz[1] !== null ? { l: f1(fz[0]), r: f1(fz[1]) } : null,
-    xt: xtOf(m) };
+    xt: xtOf(m), more: moreRows(m) };
 }
 /* Parker's change 4 (7 Dec 2026): at provisional and final, what was projected for each side at the deadline: the
    pre-match projection every player carries (pl().proj, epOf: the app's own model, the PROJ the Matchup page showed
@@ -266,7 +265,64 @@ export function xtOf(m) {
     playing: m.ph === 'live' ? [m.tl.playing.length, m.tr.playing.length] : null,
     bench: begun ? [int(benchPts(m.tl)), int(benchPts(m.tr))] : null,
     h2h: rec ? [rec.a, rec.b] : null,
+    series: seriesLine(m) || null,   /* the More panel's series on one line (wave 11, kit.js MORE_ORDER) */
   };
+}
+/* ---------- the More panel (wave 11, the audit's item 2: "More shows only the head-to-head wins"; Parker: "seeing
+   in-form players before the deadline is the most interesting") ----------
+   The rows a matchup card's More opens, by the week's state; kit.js matchupCard draws them in MORE_ORDER, each two-sided
+   in both crest lanes, a row that says nothing on either side left out. Every figure is one the app already shows:
+     before the deadline (and locked)
+       In form              the top two of each XI by points over their last five gameweeks (inForm, as the Matchup
+                            page's In form, which shows three)
+       Biggest projection   the XI's highest pre-match projection (epOf: the figure beside his card on the Matchup page)
+       Doubts               the XI as picked whose role is not a plain starter (playerRole: out, doubt, fringe, rotation,
+                            returning), worst first, each with the role's chip (Home's To do went to My team, wave 11)
+       Series               the series on one line (seriesLine)
+     live
+       Playing now          the XI on the pitch now
+       Still to come        the projected points of the XI still to play (hpLiveSplit rem, the Matchup page's "+26.3";
+                            the card's table already counts the players, "To play")
+       Top scorer so far    the XI's best points among those whose match has started (a tie: the higher BPS)
+       Bench points         the points the bench has scored
+     after the week
+       Top scorer           the XI's best points (a tie: the higher BPS)
+       Score v projection   the score less the projection at the deadline, as the card shows both ("38 proj 38.2": -0.2)
+       Bench points, Series */
+const RANK = { injured: 0, suspended: 0, unavailable: 0, doubt: 1, fringe: 2, rotation: 3, returning: 3 };
+/* players (pl()) yet to start whose role is not a plain starter, worst first, then the bigger contribution */
+export function doubts(xs) {
+  return (xs || []).filter(x => x && !x.started).map(x => ({ x, role: playerRole(x.code) })).filter(o => o.role && o.role.key !== 'starter')
+    .sort((a, b) => RANK[a.role.key] - RANK[b.role.key] || b.x.final - a.x.final);
+}
+const plOf = x => ({ name: x.p.Player, code: x.code });
+/* the XI's best points among players whose match has started, one a side: a tie on points goes to the higher BPS (FPL's
+   own order for the bonus), then the name; nobody below a point */
+const bpsOf = x => num(x.row && x.row.BPS);
+function topOf(T) {
+  const xs = T.players.filter(x => x.started && x.pts > 0).sort((a, b) => b.pts - a.pts || bpsOf(b) - bpsOf(a) || String(a.p.Player).localeCompare(String(b.p.Player)));
+  return xs.length ? [Object.assign(plOf(xs[0]), { fig: String(xs[0].pts) })] : [];
+}
+const sgn = v => (v > 0 ? '+' : v < 0 ? '\u2212' : '') + (Math.round(Math.abs(v) * 10) / 10).toFixed(1);
+export function moreRows(m) {
+  const rows = {}, x = xtOf(m), two = (a, b) => (a.length || b.length ? { l: a, r: b } : null);
+  const pre = m.ph === 'pre' || m.ph === 'locked';
+  if (pre) {
+    const form = T => inForm(T.xi.map(p => p.Code), { n: FORM_N, limit: 2 }).map(o => ({ name: o.name, fig: String(o.pts), code: String(o.code) }));
+    const big = T => { const xs = T.players.filter(y => y.proj !== null && !y.blank).sort((a, b) => b.proj - a.proj || String(a.p.Player).localeCompare(String(b.p.Player))); return xs.length ? [Object.assign(plOf(xs[0]), { fig: f1(xs[0].proj) })] : []; };
+    const dbt = T => doubts(T.xiL.map(pl)).map(o => Object.assign(plOf(o.x), { role: o.role }));
+    const a = two(form(m.tl), form(m.tr)); if (a) rows.inform = Object.assign(a, { label: 'In form · last ' + FORM_N });   /* the figure is his points over them */
+    if (hasProj()) { const b = two(big(m.tl), big(m.tr)); if (b) rows.proj = b; }
+    const c = two(dbt(m.tl), dbt(m.tr)); if (c) rows.doubts = c;
+  } else if (m.ph === 'live') {
+    if (x.playing) rows.playing = { l: String(x.playing[0]), r: String(x.playing[1]) };
+    if (hasProj()) rows.toCome = { l: '+' + f1(Math.max(0, m.tl.split.rem)), r: '+' + f1(Math.max(0, m.tr.split.rem)) };
+  }
+  if (!pre) { const t = two(topOf(m.tl), topOf(m.tr)); if (t) rows.top = t; }
+  if (m.final) { const fz = [frozenProj(m.tl), frozenProj(m.tr)]; if (fz[0] !== null && fz[1] !== null) rows.vsProj = { l: sgn(m.sl - +f1(fz[0])), r: sgn(m.sr - +f1(fz[1])) }; }
+  if (x.bench) rows.bench = { l: x.bench[0], r: x.bench[1] };
+  if (x.series && m.ph !== 'live') rows.series = { text: x.series };
+  return { rows };
 }
 /* the series in a few words, from your side when you are in it: "You lead 5-4", "Dec leads 5-4", "Level 4-4" */
 export function seriesLine(m) {
