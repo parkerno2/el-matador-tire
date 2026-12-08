@@ -271,7 +271,7 @@ function collectSrc(rootSel) {
           /* wave 11: the Gameweek screen is on the one matchup card, each opening to its More: read them all open, then close them */
           if (await page.$('[data-md-more]')) { await page.evaluate(() => document.querySelectorAll('[data-md-more]').forEach(b => b.click())); await page.waitForTimeout(300); await scan('matchday gameweek, every matchup open'); await page.evaluate(() => document.querySelectorAll('[data-md-more][aria-expanded="true"]').forEach(b => b.click())); await page.waitForTimeout(200); }
           if (await tap('[data-md-plall]')) { await scan('matchday gameweek, players shown'); await tap('[data-md-plall]'); }
-          { const g = await page.evaluate(() => D.gw); if (g > 1) { await go('#/matchday/gameweek/' + (g - 1)); await scan('matchday gameweek, the one before'); } await go('#/matchday/gameweek/' + (g + 1)); await scan('matchday gameweek, the next'); }
+          { const g = await page.evaluate(() => D.gw); if (g > 1) { await go('#/matchday/gameweek/' + (g - 1)); await scan('matchday gameweek, the one before'); /* wave 14: a finished matchup of an earlier gameweek, its own page (the later views carry its pinned bar) */ await go('#/matchday/matchup/' + (g - 1) + '/0'); await scan('matchup, a finished one of an earlier gameweek'); } await go('#/matchday/gameweek/' + (g + 1)); await scan('matchday gameweek, the next'); }
           await go('#/team/overview');
           if (await page.$('[data-pick]')) { await tap('[data-pick="' + team + '"]') || await tap('[data-pick]'); }
           await scan('team overview');
