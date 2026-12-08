@@ -26,7 +26,15 @@
    { cols, rows } exactly as gviz hands them over, written by fplgg/tools/demo). A demo page never reads the Sheet, the web
    app or Supabase: the URL flag and localStorage are ignored, a tab without a file is empty (an optional tab stays
    optional, a required one shows its empty state), Specials has no API URL so D.api is blank and every write is off, and
-   readMeta answers 0 so frozen data never shows the stale banner. */
+   readMeta answers 0 so frozen data never shows the stale banner.
+   Matchweek, the product (wave 13, 8 Dec 2026: one app for any league at matchweek.gg/l/<id>/): the product build sets
+   __MW_PRODUCT__ (product-build.sh), which fixes the source to Supabase's tabs function for LEAGUE.fpl. The Sheet is
+   never read: no flag, no fallback, no Meta from it. A tab the function does not serve (SERVED, its TAB_ALLOW: the
+   Sheet-only tabs Managers, Social, Posts and Specials, the EA tabs, Draft Board) is answered empty without a request,
+   so Specials has no API URL, D.api is blank and every write is off. A served tab the league has no rows for yet (a
+   404: its first ingest has not run) is empty, and settingUp() says so while Standings is: main.js then shows the
+   calm "Setting up" screen and tries again on its own. Any other failure rejects as the Sheet's would (a required tab
+   shows the "could not reach" screen, an optional one is empty). The stale banner follows Supabase's Meta. */
 const TIMEOUT_MS = 15000, STALE_MIN = 120, STALE_LIVE_MIN = 20, MATCH_PRE_MS = 5 * 60e3, MATCH_MS = (2 * 60 + 15) * 60e3;
 /* the columns each tab must have (a name with | means any one of them). A tab not listed here is read as before. */
 export const TABS = {
@@ -142,6 +150,10 @@ export const SUPABASE = { base: 'https://vcokquhzqpqvwrybndnr.supabase.co/functi
 /* the tabs the web app (Code.gs) writes itself, which the Supabase ingest never has: logins and profiles, the social
    log, the voices' posts, and Specials, which carries the web app's own URL (API URL). The Sheet keeps them. */
 export const SHEET_ONLY = ['Managers', 'Social', 'Posts', 'Specials'];
+/* the product (wave 13): the build flag, and the tabs Supabase's public tabs function serves (supabase/functions/tabs
+   TAB_ALLOW: TABS less the Sheet-only and the EA tabs, plus Meta); tests/app-product.js holds the two lists together */
+export const PRODUCT = typeof __MW_PRODUCT__ !== 'undefined' && !!__MW_PRODUCT__;
+export const SERVED = Object.keys(TABS).filter(n => !SHEET_ONLY.includes(n) && !DEMO_EMPTY.includes(n)).concat('Meta');
 const SOURCE_KEY = 'mw-data';
 let SOURCE = '';
 const REPORT = {};
@@ -154,6 +166,7 @@ export function pickSource(search, kept) {
 export function dataSource() {
   if (SOURCE) return SOURCE;
   if (DEMO) { SOURCE = 'demo'; return SOURCE; }
+  if (PRODUCT) { SOURCE = 'supabase'; return SOURCE; }   /* fixed: no URL flag, nothing kept, never the Sheet */
   let kept = ''; try { kept = localStorage.getItem(SOURCE_KEY) || ''; } catch (e) { }
   const p = pickSource(typeof location === 'object' && location ? location.search : '', kept);
   if (p.keep) try { if (p.source === 'sheet') localStorage.removeItem(SOURCE_KEY); else localStorage.setItem(SOURCE_KEY, p.source); } catch (e) { }
@@ -191,10 +204,24 @@ function fromSheet(name, why, say) {
   if (say) console.warn('tab "' + name + '": ' + why + '; read from the Sheet');
   return readSheet(name);
 }
+/* the product's read (wave 13): Supabase alone. A tab it does not serve is empty without a request; a served tab with no
+   rows for this league yet (404) is empty and counted as missing; any other failure rejects */
+const MISSING = new Set();
+export function readProduct(name) {
+  if (!SERVED.includes(name)) { REPORT[name] = 'product (not served, empty)'; return Promise.resolve(demoEmpty(name)); }
+  return Promise.resolve().then(() => readSupabase(name)).then(r => {
+    if (!r) { MISSING.add(name); REPORT[name] = 'supabase (no rows yet, empty)'; return demoEmpty(name); }
+    MISSING.delete(name); REPORT[name] = 'supabase'; return r;
+  });
+}
+/* the product's league has no Standings yet (its first ingest has not finished): main.js shows "Setting up" */
+export const ROWS = {};
+export function settingUp() { return PRODUCT && (MISSING.has('Standings') || ROWS.Standings === 0); }
 /* { cols, rows } from the source this phone uses */
 function readFrom(name) {
   if (dataSource() === 'demo') return readDemo(name);
   if (HOUSE && DEMO_EMPTY.includes(name)) { REPORT[name] = 'left out (house ratings), empty'; return Promise.resolve(demoEmpty(name)); }
+  if (PRODUCT) return readProduct(name);
   if (dataSource() !== 'supabase') return fromSheet(name, '');
   if (SHEET_ONLY.includes(name)) return fromSheet(name, 'the web app writes it');
   return Promise.resolve().then(() => readSupabase(name)).then(r => { if (!r) return fromSheet(name, 'not on Supabase', true); REPORT[name] = 'supabase'; return r; }, e => fromSheet(name, String(e && e.message || e).slice(0, 80), true));
@@ -207,6 +234,7 @@ export function guardedReadTab(name) {
     const why = tabProblem(name, cols);
     if (why) { console.warn('tab "' + name + '" refused: ' + why); throw new Error(name + ' tab is missing or has the wrong columns: ' + why); }
     SEEN[name] = { cols: (cols || []).map(String), rows: name === 'GW Stats' ? rows : null };
+    ROWS[name] = (rows || []).length;
     return rows;
   });
 }
@@ -223,6 +251,7 @@ const sheetMeta = () => readRaw('Meta').then(({ cols, rows }) => metaUpdated(col
 /* the Sheet's Meta tab, or Supabase's when that is the source (its Updated row is the ingest's last run) */
 export function readMeta() {
   if (DEMO) return Promise.resolve(0);   /* frozen data is never "stale": the demo has no refresh to be late */
+  if (PRODUCT) return readSupabase('Meta').then(r => (r ? metaUpdated(r.cols, r.rows) : 0), () => 0);   /* Supabase's own Meta, never the Sheet's */
   if (dataSource() !== 'supabase') return sheetMeta();
   return readSupabase('Meta').then(r => (r ? metaUpdated(r.cols, r.rows) : sheetMeta()), () => sheetMeta()).then(t => t || sheetMeta());
 }
