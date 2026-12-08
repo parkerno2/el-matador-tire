@@ -1,6 +1,6 @@
 /*******************************************************
  * EL MATADOR TIRE — FPL Draft League 45380 · 2026/27
- * Google Sheet + Apps Script · v3.38 (app opens per team, for the commissioner) · v3.37 (the preview looks back at the week before) · v3.36 (the Feed's writers retired) · v3.35 (the live refresh plans its day; the show's claims checked) · v3.34 (live scores every minute) · v3.33 (FPL parity data: ICT and the points breakdown, trades, past seasons, app opens) · v3.32 (the feed posts checked: complete, counted, true to the facts, no number jokes) · v3.31 (the Player of the Month month written as text) · v3.30 (the Player of the Month card fills itself) · v3.29 (the feed writer's daily floor) · v3.28 (the Gameweek Show in dry British commentary) · v3.27 (the voicing cap counts per script version) · v3.26 (the Gameweek Show on ElevenLabs v4 Turbo, with audio tags for emotion) · v3.25 (ElevenLabs credits guarded: balance, per-gameweek cap, no retries while out) · v3.24 (the Gameweek Show: only current takes, captions in sync) · v3.23 (the research gets its room and says when it ran out) · v3.22 (the Clubs tab mirrors FPL's difficulty ratings) · v3.21 (per-fixture BPS: provisional bonus in a double gameweek) · v3.20 (the writers and the Claude 5.5 models: no more cut-off replies) · v3.19 (waiver times and order in the sheet) · v3.18 (errors reported by phones) · v3.17 (?health=1 data: the last refresh, the live window) · v3.16 (self-update from the tested release branch) · v3.15 (facts without phones: the Facts bot) · v3.14 (articles publish themselves; live rewrites) · v3.13 (articles write themselves; model chains) · v3.12 (the show writes itself; Code.gs updates itself) · v3.11 (the Gameweek Show: voice clips from ElevenLabs) · v3.10 (the rumour mill; fewer, better AI posts) · v3.9 (the AI writer) · v3.8 (social: quotes, reactions, votes)
+ * Google Sheet + Apps Script · v3.39 (an odd league's average team) · v3.38 (app opens per team, for the commissioner) · v3.37 (the preview looks back at the week before) · v3.36 (the Feed's writers retired) · v3.35 (the live refresh plans its day; the show's claims checked) · v3.34 (live scores every minute) · v3.33 (FPL parity data: ICT and the points breakdown, trades, past seasons, app opens) · v3.32 (the feed posts checked: complete, counted, true to the facts, no number jokes) · v3.31 (the Player of the Month month written as text) · v3.30 (the Player of the Month card fills itself) · v3.29 (the feed writer's daily floor) · v3.28 (the Gameweek Show in dry British commentary) · v3.27 (the voicing cap counts per script version) · v3.26 (the Gameweek Show on ElevenLabs v4 Turbo, with audio tags for emotion) · v3.25 (ElevenLabs credits guarded: balance, per-gameweek cap, no retries while out) · v3.24 (the Gameweek Show: only current takes, captions in sync) · v3.23 (the research gets its room and says when it ran out) · v3.22 (the Clubs tab mirrors FPL's difficulty ratings) · v3.21 (per-fixture BPS: provisional bonus in a double gameweek) · v3.20 (the writers and the Claude 5.5 models: no more cut-off replies) · v3.19 (waiver times and order in the sheet) · v3.18 (errors reported by phones) · v3.17 (?health=1 data: the last refresh, the live window) · v3.16 (self-update from the tested release branch) · v3.15 (facts without phones: the Facts bot) · v3.14 (articles publish themselves; live rewrites) · v3.13 (articles write themselves; model chains) · v3.12 (the show writes itself; Code.gs updates itself) · v3.11 (the Gameweek Show: voice clips from ElevenLabs) · v3.10 (the rumour mill; fewer, better AI posts) · v3.9 (the AI writer) · v3.8 (social: quotes, reactions, votes)
  *
  * SETUP (one time):
  *   1. Extensions → Apps Script → paste into Code.gs
@@ -9,6 +9,15 @@
  *   4. Deploy → New deployment → Web app · Execute as Me · Anyone → paste the URL into Specials as Setting `API URL`
  *
  * CHANGELOG
+ * v3.39 · 8 Dec 2026
+ *   An odd league's average team (FPL Draft's help, read 8 Dec 2026: "If a Head-to-Head league has an odd number of
+ *   teams, an average team is added so every manager has a fixture. It scores the average Gameweek score for that
+ *   league"). The league's matches then carry one a gameweek whose other side is no entry of the league.
+ *   1. H2H Fixtures stores that match as before: the manager's team and points, the other side as FPL gives it (the
+ *      entry as it comes, blank when FPL sends none) with FPL's points for it. The app reads such a side as "Average".
+ *   2. The Manager of the Month totals count the league's own teams only. Until now an entry the league does not know
+ *      made a total of its own, and naming it threw, which stopped the refresh before the MOTM, Meta and GW Log tabs.
+ *   No new setup, no new permission, no secret. A league of eight (an even league) is unchanged.
  * v3.38 · 7 Dec 2026
  *   App opens per team, for the commissioner (Parker, 7 Dec 2026: per-manager app opens, visible only to him; "if they
  *   go and read the privacy policy that's fine by me"). Until now an open was one anonymous count per gameweek.
@@ -1700,10 +1709,12 @@ function writeSheets(boot, details, teams, picks, grades, leToEntry, estat, gwLi
   var motmRows = [];
   MOTM_PERIODS.forEach(function (per) {
     var totals = {};
+    /* v3.39: the league's own teams only (an odd league's average team is no entry of it, and in nobody's month) */
+    var add = function (le, pts) { var e = leToEntry[le]; if (!teams[e]) return; totals[e] = (totals[e] || 0) + pts; };
     details.matches.forEach(function (m) {
       if (m.event < per.from || m.event > per.to || !m.started) return;
-      totals[leToEntry[m.league_entry_1]] = (totals[leToEntry[m.league_entry_1]] || 0) + m.league_entry_1_points;
-      totals[leToEntry[m.league_entry_2]] = (totals[leToEntry[m.league_entry_2]] || 0) + m.league_entry_2_points;
+      add(m.league_entry_1, m.league_entry_1_points);
+      add(m.league_entry_2, m.league_entry_2_points);
     });
     var ranked = Object.keys(totals).map(function (e) { return { name: teams[e].name, pts: totals[e] }; })
                        .sort(function (a, b) { return b.pts - a.pts; });
@@ -4383,7 +4394,7 @@ function emtApiErr(body) {
  *   QUOTA: an idle run reads a few narrow columns. An article takes 2 to 6 batches over an hour or so (one or two
  *   URL fetches a run), about 10 web searches and some 40k tokens at batch prices; v3.13: plus the punch-up batch.
  * ===================================================================================================== */
-var EMT_VERSION = 'v3.38';                  // keep in step with the first CHANGELOG entry (?health reports it)
+var EMT_VERSION = 'v3.39';                  // keep in step with the first CHANGELOG entry (?health reports it)
 var EMT_ART_HEAD = ['Id', 'GW', 'Kind', 'Status', 'Written (UTC)', 'Model', 'Facts received (UTC)', 'Research', 'Article', 'Note', 'Approved (UTC)', 'Log'];
 var EMT_ART_COL = { id: 1, gw: 2, kind: 3, status: 4, written: 5, model: 6, factsAt: 7, research: 8, article: 9, note: 10, approved: 11, log: 12 };
 var EMT_WORK_HEAD = ['Id', 'Key', 'Part', 'Parts', 'Data', 'Saved (UTC)'];
