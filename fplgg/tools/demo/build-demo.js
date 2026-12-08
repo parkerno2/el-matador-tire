@@ -5,6 +5,10 @@
        node fplgg/tools/demo/build-demo.js --data site/public/demo/data --out /tmp/mw-demo/demo
                                                       # the app from this checkout on the committed snapshot, no Sheet read
                                                       # (what the contrast audit in CI builds, fplgg/tools/contrast)
+       node fplgg/tools/demo/build-demo.js --data DIR/data --league DIR/league.json --out DIR/demo
+                                                      # another league (wave 12): a synthetic one from synth.js, its own
+                                                      # LEAGUE header as it is and no earlier seasons; the code's names are
+                                                      # still substituted and the leak check still reads league.json's
    What it writes, and nothing else: site/public/demo/{index.html, app.js, app.css, core.js, data/*.json, data/index.json}
    plus copies of faces/, icons/ and voices/. The app is the same source as the league app, bundled with __MW_DEMO__ set
    (src/data/tabs.js: the data source fixed to the frozen tabs, nothing read from the Sheet, the web app or Supabase,
@@ -83,16 +87,17 @@ function faceHashes(faceDir) {
   fs.readdirSync(faceDir).filter(f => /\.(png|jpe?g|webp)$/i.test(f)).forEach(f => out.set(crypto.createHash('md5').update(fs.readFileSync(path.join(faceDir, f))).digest('hex'), f));
   return out;
 }
-/* the hand-built recap and preview pages (RECAPS, PREVIEWS in core.gen.js) live beside the league app, not in the demo:
-   in the demo an article card opens the page one folder up (site/public/recap-gwN.html, anonymised) when it exists,
-   and an article whose page is not there is not shown (P1, Parker, 11 Oct 2026: six cards led to 404s) */
-function demoArticles(core, publicDir) {
-  return core.replace(/const (RECAPS|PREVIEWS)=\[([\s\S]*?)\n\];/g, (all, name, body) => {
-    const items = body.split(/\n(?=\s*\{gw:)/).map(x => x.trim().replace(/,$/, '')).filter(Boolean);
-    const kept = items.filter(x => { const m = /href:'([^']+)'/.exec(x); return m && fs.existsSync(path.join(publicDir, m[1])); })
-      .map(x => x.replace(/href:'([^']+)'/, (h, f) => "href:'../" + f + "'"));
-    return 'const ' + name + '=[' + (kept.length ? '\n  ' + kept.join(',\n  ') + '\n' : '') + '];';
+/* the hand-built recap and preview pages (league.json recaps and previews since wave 12; RECAPS and PREVIEWS in the
+   engine read them) live beside the league app, not in the demo: in the demo an article card opens the page one folder
+   up (site/public/recap-gwN.html, anonymised) when it exists, and an article whose page is not there is not shown (P1,
+   Parker, 11 Oct 2026: six cards led to 404s). The config in, a copy out with the two lists so trimmed */
+function demoArticles(cfg, publicDir) {
+  const out = Object.assign({}, cfg);
+  ['recaps', 'previews'].forEach(k => {
+    if (!Array.isArray(cfg[k])) return;
+    out[k] = cfg[k].filter(a => a && a.href && fs.existsSync(path.join(publicDir, a.href))).map(a => Object.assign({}, a, { href: '../' + a.href }));
   });
+  return out;
 }
 function faceCodes(core) { const m = /const FC_FACES=new Set\('([^']*)'\.split\(' '\)\)/.exec(core); return new Set(m ? m[1].split(' ') : []); }
 function eaScan(dir, faceDir, codes) {
@@ -136,7 +141,7 @@ function demoIndex(template, build) {
     .replace(/<title>[^<]*<\/title>/, '<title>Matchweek · Demo league</title>')
     .replace(/<link rel="manifest"[^>]*>\n?/, '')
     .replace(/<link rel="preconnect" href="https:\/\/docs\.google\.com">\n?/, '')
-    .replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="The Matchweek demo league: the full app on a frozen week of real Premier League data, with fictional managers.">')
+    .replace(/<meta name="description" content="[^"]*">/, '<meta name="description" content="The Matchweek demo league: the full app on a frozen week of real football data, with fictional managers.">')   /* no league named as ours (the rights-clean mode, wave 12) */
     .replace(/<meta property="og:title" content="[^"]*">/, '<meta property="og:title" content="Matchweek · Demo league">')
     .replace(/<meta property="og:description" content="[^"]*">/, '<meta property="og:description" content="Live matchups, projections, the table and the title odds, on a demo league you can tap through.">')
     .replace(/<meta name="apple-mobile-web-app-title" content="[^"]*">/, '<meta name="apple-mobile-web-app-title" content="Matchweek demo">')
@@ -182,11 +187,16 @@ function fromData(dataDir, cfg) {
 }
 async function main(argv) {
   const checkOnly = argv.includes('--check'), strict = argv.includes('--strict');
+  const noClean = argv.includes('--no-clean');   /* today's ratings and words, the rights-clean mode off (a side-by-side build; never the published demo) */
+  const ownImages = argv.includes('--own-images');   /* brand.images 'own': no picture from another site (a side-by-side build; the published demo shows the official pictures) */
   const dataAt = argv.indexOf('--data'), dataDir = dataAt > -1 ? path.resolve(argv[dataAt + 1]) : '';
   const outAt = argv.indexOf('--out'), out = outAt > -1 ? path.resolve(argv[outAt + 1]) : OUT;
   const log = m => console.log('[demo] ' + m);
   const core = fs.readFileSync(path.join(APP, 'core.gen.js'), 'utf8');
   const cfg = league.load();
+  /* --league FILE (wave 12): another league's config for the header, as it is (a synthetic league is fictional already),
+     with no earlier seasons; the mapping and the leak check stay league.json's, so nothing of the real league gets in */
+  const lgAt = argv.indexOf('--league'), other = lgAt > -1 ? league.load(path.resolve(argv[lgAt + 1])) : null;
   /* 1. the live tabs (or, with --data, the committed snapshot and league.json's own rows) */
   let shot;
   if (dataDir) shot = fromData(dataDir, cfg);
@@ -207,7 +217,7 @@ async function main(argv) {
     /* 3. the app with __MW_DEMO__ set; identifiers are kept so a name in a string is the only two-letter word that changes */
     run(path.join(APP, 'node_modules', '.bin', 'esbuild'), ['src/main.js', '--bundle', '--minify-whitespace', '--minify-syntax', '--format=iife', '--target=es2020', '--define:__MW_DEMO__=true', '--log-level=warning', '--legal-comments=none', '--outfile=' + path.join(tmp, 'app.js')], APP);
     const appJs = names.substituteCode(fs.readFileSync(path.join(tmp, 'app.js'), 'utf8'), m);
-    const coreJs = league.header(names.anonymiseLeague(cfg, m)) + history.header(history.anonymise(history.load(), m, cfg)) + names.substituteCode(demoArticles(demoCore(core), SITE), m);   /* the fictional league in front of the engine; no EA faces (9 Oct 2026) */
+    const coreJs = (other ? league.header(other) + history.header([]) : league.header(names.anonymiseLeague(demoArticles(cfg, SITE), m, { clean: !noClean, images: ownImages ? 'own' : 'official' })) + history.header(history.anonymise(history.load(), m, cfg))) + names.substituteCode(demoCore(core), m);   /* the fictional league in front of the engine; no EA faces (9 Oct 2026) */
     const cssFiles = fs.readdirSync(path.join(APP, 'src', 'css')).filter(f => f.endsWith('.css')).sort();   /* name order, as ci-build.sh with LC_ALL=C */
     const appCss = names.substituteCode(cssFiles.map(f => fs.readFileSync(path.join(APP, 'src', 'css', f), 'utf8')).join(''), m);
     const index = demoIndex(fs.readFileSync(path.join(APP, 'index.template.html'), 'utf8'), build);
