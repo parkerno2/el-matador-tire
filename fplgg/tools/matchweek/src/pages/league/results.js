@@ -48,7 +48,6 @@ function gwCards() {
   const gws = resultGws().slice().reverse(), me = UI.you(), G = grid();
   if (!gws.length) return '';
   if (!TOUCHED) { OPEN.clear(); OPEN.add(gws[0].g); }
-  const curRows = D.fx.filter(f => num(f.GW) === D.gw);
   const body = gws.map(({ g, live, prov }) => {
     const fs = D.fx.filter(f => num(f.GW) === g);
     const dl = gwDeadline(g);
@@ -62,8 +61,9 @@ function gwCards() {
       const done = s.done || prov;
       const side = (t, win, cls) => '<span class="side ' + cls + (done && win ? ' win' : done && !(hw || aw) ? ' draw' : done ? ' lose' : '') + (t === me ? ' me' : '') + '"' + tap(t, t) + '>'
         + (cls === 'h' ? UI.crest(t, 24) + nm2(t) : nm2(t) + UI.crest(t, 24)) + '</span>';
-      const idx = num(f.GW) === D.gw ? curRows.indexOf(f) : -1;
-      const sc = '<span class="sc' + (live && !prov ? ' lv' : '') + '"' + (idx >= 0 ? ' data-go="#/matchday/matchup/' + idx + '" role="button" tabindex="0" aria-label="Open the matchup"' : '') + '>'
+      /* the score opens the matchup: this gameweek's Matchup page, an earlier one's past matchup page (wave 14) */
+      const go = K.matchupHref(f);
+      const sc = '<span class="sc' + (live && !prov ? ' lv' : '') + '"' + (go ? ' data-go="' + go + '" role="button" tabindex="0" aria-label="Open the matchup"' : '') + '>'
         + '<b class="n' + (done && aw ? ' dim' : '') + '">' + s.h + '</b><i>-</i><b class="n' + (done && hw ? ' dim' : '') + '">' + s.a + '</b>'
         + '</span>';
       const ln = [K.lane(f.Home), K.lane(f.Away)];
@@ -101,6 +101,17 @@ export function mountResults(root) {
   }
   const sc = root.querySelector('.lg-grid .sc');
   if (sc) {
+    /* the fade at the names' edge (40-league.css .tm::after, 14 px over the cells) only while a column is cut there (the
+       hands-on review, 8 Dec 2026: with the grid lined up it lay over the first whole column, "GW11" cut): the grid is
+       flush when no cell straddles the names' edge, measured when it lands and as it scrolls (once a frame) */
+    let fr = 0;
+    const flush = () => {
+      fr = 0;
+      if (!sc.isConnected) return;
+      const tm = sc.querySelector('tbody .tm'); if (!tm) return;
+      const edge = tm.getBoundingClientRect().right;
+      sc.classList.toggle('flush', ![...tm.parentNode.querySelectorAll('td')].some(td => { const r = td.getBoundingClientRect(); return r.left < edge - 1 && r.right > edge + 1; }));
+    };
     /* the grid opens on the latest gameweeks with a whole column against the team names, never a sliver of one
        (11 Oct 2026: the half-hidden cells showed stray W and L letters beside the names): the last column gets just
        enough room after it that the far end lines a column up with the names, so the latest weeks, PF and PA all show
@@ -122,12 +133,13 @@ export function mountResults(root) {
         lasts.forEach(c => { c.style.paddingRight = (parseFloat(getComputedStyle(c).paddingRight) + add) + 'px'; });
       }
       sc.scrollLeft = keep == null ? sc.scrollWidth : keep;
+      flush();
     };
     /* measured now, on the next frame and once the fonts are in (the names' width moves the edge) */
     align(); requestAnimationFrame(align);
     if (document.fonts && document.fonts.ready) document.fonts.ready.then(align);
     /* a position at the far end means "follow the latest weeks", not a fixed offset */
-    sc.addEventListener('scroll', () => { GRIDX = sc.scrollLeft >= sc.scrollWidth - sc.clientWidth - 2 ? null : sc.scrollLeft; }, { passive: true });
+    sc.addEventListener('scroll', () => { GRIDX = sc.scrollLeft >= sc.scrollWidth - sc.clientWidth - 2 ? null : sc.scrollLeft; if (!fr) fr = requestAnimationFrame(flush); }, { passive: true });
   }
   root.querySelectorAll('details.lg-gw').forEach(d => {
     d.addEventListener('toggle', () => { const g = +d.dataset.gw; if (d.open) OPEN.add(g); else OPEN.delete(g); });

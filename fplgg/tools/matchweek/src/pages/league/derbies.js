@@ -42,10 +42,11 @@ function card(r, me) {
     const d = gwDeadline(num(r.next.GW));
     meta.push('<span class="m"><em>Next</em>GW' + num(r.next.GW) + (d ? ' · ' + esc(UI.day(d)) : '') + '</span>');
   }
-  /* the biggest win of all time (6 Dec 2026), an earlier season's with its season; a shared one says so, each win on
-     its own line under the label, the newest first */
+  /* the biggest win of all time (6 Dec 2026), an earlier season's with its season; a shared one is one Biggest win row
+     with every win a line of its own, the newest first (the hands-on review, 8 Dec 2026: "Joint biggest win" broke in
+     its column into a JOINT row above a BIGGEST WIN row, one win beside each, which read as two records) */
   const win = w => esc(UI.first(w.w)) + ' by ' + w.m + ', <span class="n">' + w.ws + '-' + w.ls + '</span> in ' + when(w);
-  if (r.big && r.big.joint) meta.push('<span class="m jt"><em>Joint biggest win</em>' + r.big.wins.map(w => '<span class="l">' + win(w) + '</span>').join('') + '</span>');
+  if (r.big && r.big.joint) meta.push('<span class="m jt"><em>Biggest win</em>' + r.big.wins.map(w => '<span class="l">' + win(w) + '</span>').join('') + '</span>');
   else if (r.big) meta.push('<span class="m"><em>Biggest win</em>' + win(r.big.wins[0]) + '</span>');
   else if (r.ever.length) meta.push('<span class="m"><em>Biggest win</em>none yet, all square</span>');
   const ln = [K.lane(r.a), K.lane(r.b)];
