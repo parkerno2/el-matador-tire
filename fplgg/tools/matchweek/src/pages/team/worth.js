@@ -17,11 +17,11 @@ import * as UI from '../../ui.js';
 import * as K from '../../kit.js';
 import { claims, CLAIM, startsWords } from '../../data/claims.js';
 import { esc, lastFive } from './bits.js';
+import { fdrChip } from '../../sheets/player-parity.js';   /* the player sheet's own difficulty chip (wave 11b: one scheme) */
 
 const POSL = { GKP: 'GK', DEF: 'DEF', MID: 'MID', FWD: 'FWD' };
 const POSW = { GKP: 'goalkeeper', DEF: 'defender', MID: 'midfielder', FWD: 'forward' };
 const AREA = { GKP: 'goal', DEF: 'defence', MID: 'midfield', FWD: 'attack' };
-const FDRW = { 1: 'easy', 2: 'easy', 3: 'medium', 4: 'hard', 5: 'very hard' };
 /* the rows a viewer opened stay open across re-renders (a live refresh), by pairKey */
 export const OPEN = new Set();
 /* a row's key: the free agent and the player of yours in it */
@@ -62,8 +62,8 @@ const line = s => '<span class="t-meta tm-cxl">' + s + '</span>';
 function detail(c) {
   const form = lastFive(c.code)
     + line(n(f1(c.ppg)) + ' a game over his last ' + n(c.n) + ' games, ' + n(f1(c.seasonPpg)) + ' this season');
-  /* the player sheet's Upcoming: the solid difficulty chip with its number, then the opponent */
-  const fx = c.next.length ? '<span class="tm-cxf">' + c.next.map(x => '<span class="tm-cxx"><span class="ps-fdr f' + x.fdr + '" title="Difficulty ' + x.fdr + ' of 5, ' + (FDRW[x.fdr] || '') + '"><b class="n">' + x.fdr + '</b></span>'
+  /* the player sheet's Upcoming: its solid difficulty chip with the number (fdrChip itself), then the opponent */
+  const fx = c.next.length ? '<span class="tm-cxf">' + c.next.map(x => '<span class="tm-cxx">' + fdrChip(x.fdr)
     + '<span class="t-meta">' + esc(UI.club(x.opp)) + (x.home ? ' (H)' : ' (A)') + ', GW' + x.gw + '</span></span>').join('') + '</span>' : line('None left');
   const o = c.out;
   /* FPL's own news for one of yours who is not available (the reason's source when he is out long term) */

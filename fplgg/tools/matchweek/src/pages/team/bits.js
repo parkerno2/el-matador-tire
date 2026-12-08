@@ -82,11 +82,37 @@ export function lastFive(code) {
 export const lastSum = p => playerForm(p.Code, 5).total;
 
 /* ---------- fixtures ---------- */
+/* FPL's difficulty (fdrOf, 1 to 5) as one scheme everywhere (wave 11b; Parker, 8 Dec 2026: "Solid chips everywhere"):
+   the player sheet's solid chips. A club cell (the opponent's code over H or A) takes the step's class, .fd-e (1 and 2),
+   .fd-n (3), .fd-h (4) or .fd-x (5), and the numbered chip .ps-fdr f1 to f5; both read the one set of tokens in
+   02-components.css (--fdb the fill, --fdt the text on it) */
 export const fdK = n => n <= 2 ? 'e' : n === 3 ? 'n' : n === 4 ? 'h' : 'x';
 /* opt.crest: the opponent's PL crest at that many px before the short name (UI.badge, the same image the Plates wear; it hides itself if it fails to load) */
 export function oppChip(club, f, opt = {}) {
   const home = f.Home === club, opp = home ? f.Away : f.Home, n = fdrOf(club, f);
   return '<span class="tm-fd fd-' + fdK(n) + (opt.cls ? ' ' + opt.cls : '') + '" title="' + esc(clubName(opp)) + ' (' + (home ? 'H' : 'A') + '), ' + FDRLAB[n].toLowerCase() + '">' + (opt.crest ? UI.badge(opp, opt.crest) : '') + '<b>' + esc(opp) + '</b><i>' + (home ? 'H' : 'A') + '</i></span>';
+}
+/* a club's matches in gameweek g (two in a double, none in a blank) */
+export const clubFx = (c, g) => (D.cf || []).filter(x => num(x.GW) === g && (x.Home === c || x.Away === c));
+/* one gameweek's cell of a club fixtures grid: its match's chip, two halves for a double, a quiet dash for a blank */
+export function fdCell(c, fs) {
+  if (!fs.length) return '<span class="tm-gc blank" title="No fixture">-</span>';
+  return '<span class="tm-gc' + (fs.length > 1 ? ' dbl' : '') + '">' + fs.map(f => oppChip(c, f)).join('') + '</span>';
+}
+/* a club fixtures grid: the gameweeks' heads, then a row a club, its head (rows[i].head, HTML) and a cell a gameweek. My
+   team's Fixtures and the manager sheet's clubs draw this one grid */
+export function fdGrid(gws, rows) {
+  return '<div class="tm-gbody" style="--cols:' + gws.length + '">'
+    + '<div class="tm-gr tm-gh"><span></span>' + gws.map(g => '<span class="n">GW' + g + '</span>').join('') + '</div>'
+    + rows.map(r => '<div class="tm-gr">' + r.head + gws.map(g => fdCell(r.c, clubFx(r.c, g))).join('') + '</div>').join('')
+    + '</div>';
+}
+/* the key under a grid: the player sheet's numbered chips on the same fills, each step with its word (the engine's
+   FDRLAB, the cells' titles: 1 and 2 easy, 3 medium, 4 hard, 5 very hard); note, a line of the grid's own after them */
+export const FD_KEY = [[1, 2], [3], [4], [5]];
+export function fdLegend(note) {
+  return '<div class="tm-leg">' + FD_KEY.map(ns => '<span class="tm-legk">' + ns.map(n => '<i class="ps-fdr f' + n + '"><b class="n">' + n + '</b></i>').join('') + esc(FDRLAB[ns[0]]) + '</span>').join('')
+    + (note ? '<span class="tm-legn">' + note + '</span>' : '') + '</div>';
 }
 /* a player's fixture this gameweek as a short state: upcoming (difficulty chip), live score, or full-time score */
 export function gwFix(p) {

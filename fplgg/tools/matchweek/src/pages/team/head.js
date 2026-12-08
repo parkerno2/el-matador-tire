@@ -1,15 +1,20 @@
-/* My team: the compact club-coloured title row (every tab) and the context strip under the pill row (Overview).
+/* My team: the compact club-coloured title row (every tab) and Overview's header under the pill row.
    Wave 6 (5 Dec 2026, the second review's item 13): the club hero (the name at 27 px caps, a glass of four figures, the
-   form row) became the one 64 px context strip that the manager sheet and Stats show too (src/context.js): crest,
-   team name, the manager, "8th · 4-0-9", the form. The crest is the way to the club's identity (colours, shape). */
+   form row) became the one 64 px context strip that the manager sheet and Stats show too (src/context.js). Wave 11b
+   (8 Dec 2026; Parker: keep your header "without repeating what the Season box says"): Overview's header keeps the
+   strip's crest, the way to the club's identity (colours, shape), your team's name and you; the place, the record and
+   the form are the Season box's, the box under it. The strip's own markup and classes (cx-*), its figures left out. */
 import * as UI from '../../ui.js';
-import { contextStrip } from '../../context.js';
+import { mgrOf } from '../../context.js';
 import { frame } from './bits.js';
 
 const PEN = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
 export function strip(team) {
+  if (!TEAMS[team]) return '';
   const lead = '<button type="button" class="cx-ed" data-open="identity" aria-label="Edit club identity">' + UI.crest(team, 40) + '<i>' + PEN + '</i></button>';
-  return contextStrip(team, { lead });
+  return '<div class="cx tm-me"><span class="cx-c">' + lead + '</span>'
+    + '<span class="cx-m"><span class="cx-l1"><b class="t-lab cx-n">' + UI.esc(team) + '</b></span>'
+    + '<span class="cx-l2"><span class="t-meta cx-mt">' + UI.esc(mgrOf(team)) + ' · you</span></span></span></div>';
 }
 
 export function compactHead(team) {

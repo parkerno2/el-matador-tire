@@ -69,13 +69,17 @@ function healthBlock(team) {
   const H = health(team);
   const avail = '<div class="tm-avail"><span><i class="ok"></i><b class="n">' + fit + '</b> available</span>'
     + flagged('dbt', dbt, 'doubtful', ' ') + flagged('out', outs, 'out', ', ') + '</div>';
-  /* each trend a lane of its own: its head (the arrow and the word in the status colour), then its rows */
-  const lane = (rows, up) => '<div class="tm-hlane"><span class="t-sec tm-hk ' + (up ? 'win-c' : 'loss-c') + '">' + UI.icon('up', 12, 'currentColor', 2.6).replace('<svg', '<svg' + (up ? '' : ' style="transform:rotate(180deg)"')) + (up ? 'Trending up' : 'Trending down') + '</span>'
-    + (rows.length ? rows.map(r => trendRow(r, up)).join('') : '<p class="t-meta tm-hnone">Nobody' + (up ? ' above' : ' below') + ' his usual</p>') + '</div>';
   return K.box({
     title: 'Squad health', cls: 'tm-health',
-    body: avail + (H ? lane(H.up, 1) + lane(H.dn, 0) : '<p class="t-meta tm-hnone pad">Form trends show once two gameweeks are played.</p>'),
+    body: avail + (H ? trendLane(H.up, 1) + trendLane(H.dn, 0) : '<p class="t-meta tm-hnone pad">' + NO_TREND + '</p>'),
   });
+}
+export const NO_TREND = 'Form trends show once two gameweeks are played.';
+/* each trend a lane of its own: its head (the arrow and the word in the status colour), then its rows. head: the lane's
+   word: In form and Fading on Squad health and Overview alike (the wave 11b review: the same rows read the same words) */
+export function trendLane(rows, up, head) {
+  return '<div class="tm-hlane"><span class="t-sec tm-hk ' + (up ? 'win-c' : 'loss-c') + '">' + UI.icon('up', 12, 'currentColor', 2.6).replace('<svg', '<svg' + (up ? '' : ' style="transform:rotate(180deg)"')) + (head || (up ? 'In form' : 'Fading')) + '</span>'
+    + (rows.length ? rows.map(r => trendRow(r, up)).join('') : '<p class="t-meta tm-hnone">Nobody' + (up ? ' above' : ' below') + ' his usual</p>') + '</div>';
 }
 
 /* the figure column: the season's points, or the rating when the squad is sorted by it */

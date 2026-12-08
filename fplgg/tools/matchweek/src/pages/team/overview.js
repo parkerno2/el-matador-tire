@@ -1,12 +1,18 @@
-/* My team · Overview: the context strip (in head.js), This gameweek (your matchup as the one 48 px row that opens the
-   Matchup, wave 6: the scoreboard is Home's; then your XI's faces), To do: the claim window (wave 8: it moved here from
-   the Players tab, which went), the top target and Jive's jobs, one box (wave 11). */
+/* My team · Overview (wave 11b, 8 Dec 2026; Parker: "Overview, I don't feel like that's giving me a ton to work with";
+   asked what it should give him, he chose "Your own manager sheet"): your season, this week v your opponent, your
+   in-form and fading players and your top scorer, with To do first before the deadline. Built from the manager sheet's
+   own boxes (src/sheets/manager.js: Season, This gameweek, Top scorer), so your Overview and the sheet a league-mate
+   opens for you never drift (tests/app-myteam11b.js holds them equal); no You v him box, you are not your own
+   opponent. Your players are Squad health's (squad.js health, the same rows); the header (head.js) keeps your crest and
+   your name, the Season box the figures.
+   To do: the claim window, the top target and Jive's jobs, one box (wave 11), before the deadline only. */
 import * as UI from '../../ui.js';
 import * as K from '../../kit.js';
 import { jiveTodo } from '../../feed/index.js';
-import { matchRow } from '../../matchcard.js';   /* your matchup as one row, "GW14 v Ravi 16-17" (wave 6, 5 Dec 2026) */
 import { claims } from '../../data/claims.js';   /* the Transfer scout's first suggestion, the top target (7 Dec 2026) */
-import { esc, safe, memo, curFx, dlText, f1, mgrName, chev, asOf, projOfTeam, ord } from './bits.js';
+import { seasonBox, nextBox, topScorer } from '../../sheets/manager.js';   /* the manager sheet's own boxes (wave 11b) */
+import { health, trendLane, NO_TREND } from './squad.js';   /* Squad health's form trends (wave 11b) */
+import { esc, safe, memo, dlText, f1, mgrName, ord, projOfTeam } from './bits.js';
 
 const DRAFT = 'https://draft.premierleague.com/';
 
@@ -72,8 +78,12 @@ const JOBS = { xi: 1, bench: 1, call: 1 };
 export function todoItems(team) {
   return (safe(() => jiveTodo(team), []) || []).filter(it => JOBS[it.kind]);
 }
+/* before the deadline only (wave 11b, as Lineup's To do): from the deadline nothing is left to claim for the week. A
+   box when there is something to do: the claim window open, a top target or a job */
 export function todoBlock(team) {
-  const c = topTarget(team), jobs = todoItems(team);
+  if (UI.weekState() !== 'pre') return '';
+  const c = topTarget(team), jobs = todoItems(team), W = UI.waivers();
+  if (!c && !jobs.length && !(W && (W.phase === 'waivers' || W.phase === 'free'))) return '';
   const n = (c ? 1 : 0) + jobs.length;
   const body = windowRow() + (c ? targetRow(c) : '') + jobs.map(jobRow).join('');
   return K.box({
@@ -82,7 +92,8 @@ export function todoBlock(team) {
   });
 }
 
-/* ---------- This gameweek: your matchup, you on the left in blue ---------- */
+/* ---------- the week from your side: projected, live or a result (Lineup's toolbar reads it; the Overview's matchup is
+   the manager sheet's This gameweek box) ---------- */
 export function gwState(team, f) { return memo('gws|' + team, () => gwState0(team, f)); }
 /* deadline passed but no ball kicked: still a projection, now with the lineups locked */
 const kicked = () => (D.cf || []).some(x => num(x.GW) === D.gw && (fin(x.Started) || fin(x.Finished)));
@@ -112,28 +123,20 @@ function gwState0(team, f) {
   }
   return o;
 }
-function xiStrip(team, live) {
-  const as = asOf(team, true), order = { GKP: 0, DEF: 1, MID: 2, FWD: 3 };
-  const xi = as.xi.slice().sort((a, b) => order[a.Pos] - order[b.Pos]);
-  let toPlay = 0;
-  const faces = xi.map(p => {
-    let ring = '', cls = '';
-    const started = fxStarted(p.Club), done = fxFinished(p.Club);
-    if (live && started) { if (done) cls = 'done'; else ring = 'var(--live)'; }
-    else { toPlay++; if (p.Status === 'd') ring = 'var(--doubt)'; else if (flaggedOut(p)) ring = 'var(--loss)'; }
-    return UI.face(p, 28, { ring, ringW: 2, cls });
-  }).join('');
-  /* the players to play are the matchup card's figure (one home per figure): this strip is the way to the Lineup */
-  return '<a class="tm-xi" href="#/team/lineup" aria-label="Lineup' + (live ? ', ' + toPlay + ' to play' : '') + '"><span class="tm-xif">' + faces + '</span><span class="tm-xil">Lineup ' + chev + '</span></a>';
+
+/* ---------- your players: in form and fading (wave 11b), Squad health's two lanes in Parker's words, each name his sheet ---------- */
+export function playersBlock(team) {
+  const H = health(team);
+  return K.box({
+    title: 'Your players', cls: 'tm-yp',
+    body: H ? trendLane(H.up, 1, 'In form') + trendLane(H.dn, 0, 'Fading') : '<p class="t-meta tm-hnone pad">' + NO_TREND + '</p>',
+  });
 }
-/* your matchup as one row that opens the Matchup (the scoreboard lives on Home), then your XI's faces as the way to the
-   Lineup: a green ring is on the pitch now, a dimmed face has played. One box (wave 11), the two rows split by a
-   hairline */
-export function gwBlock(team) {
-  const f = curFx(team);
-  if (!f) return K.box({ title: 'This gameweek', body: '<div class="k-box-p">' + UI.empty('No match this gameweek', 'Your next matchup shows here when the fixtures list has one.') + '</div>' });
-  const o = gwState(team, f);
-  return K.box({ title: 'This gameweek', cls: 'tm-gw', body: matchRow(f, team) + xiStrip(team, o.st === 'live' || o.st === 'prov') });
+
+/* the page under the header: To do first (before the deadline), then the manager sheet's Season, This gameweek, your
+   players and the manager sheet's Top scorer */
+export function overviewPage(team) {
+  return todoBlock(team) + seasonBox(team) + nextBox(team) + playersBlock(team) + topScorer(team) + switchLine(team);
 }
 
 export function switchLine(team) {

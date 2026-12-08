@@ -4,7 +4,7 @@
    Wave 11: two bounded boxes; the matchups are the kit's rows with each opponent's crest tab and the kit's win bar. */
 import * as UI from '../../ui.js';
 import * as K from '../../kit.js';
-import { esc, memo, fdK, f1, dayDate } from './bits.js';
+import { esc, memo, f1, dayDate, clubFx, fdGrid, fdLegend } from './bits.js';
 
 export const FIX = { sort: 'players' };
 try { const v = localStorage.getItem('emt-tm-fsort'); if (v === 'players' || v === 'easy') FIX.sort = v; } catch (e) { }
@@ -15,6 +15,9 @@ function gwsAhead() {
   const out = []; for (let g = g0; g <= Math.min(max, g0 + 4); g++) out.push(g);
   return out;
 }
+/* your clubs over the next five: each club's code with your players at it (a bench player grey), then each gameweek's
+   cell, the opponent's code over H or A on FPL's difficulty as a solid fill (wave 11b, Parker: "Solid chips
+   everywhere"; the player sheet's chips), the key under it. The grid and the key are the manager sheet's too (bits.js) */
 function grid(team) {
   const gws = gwsAhead();
   if (!gws.length) return UI.empty('No fixtures left', 'The season’s fixture list is complete.');
@@ -22,23 +25,13 @@ function grid(team) {
   const sq = squadOf(team);
   const clubs = [...new Set(sq.map(p => p.Club))].map(c => {
     const ps = sq.filter(p => p.Club === c).sort((a, b) => (xi.has(b.Code) ? 1 : 0) - (xi.has(a.Code) ? 1 : 0));
-    const cells = gws.map(g => (D.cf || []).filter(x => num(x.GW) === g && (x.Home === c || x.Away === c)));
+    const cells = gws.map(g => clubFx(c, g));
     const diff = cells.reduce((s, fs) => s + (fs.length ? fs.reduce((t, f) => t + fdrOf(c, f), 0) / fs.length - (fs.length - 1) * 1.5 : 4.5), 0);
     return { c, ps, cells, diff, nXi: ps.filter(p => xi.has(p.Code)).length };
   });
   clubs.sort(FIX.sort === 'easy' ? (a, b) => a.diff - b.diff || b.ps.length - a.ps.length : (a, b) => b.nXi - a.nXi || b.ps.length - a.ps.length || a.diff - b.diff);
-  const cell = (c, fs) => {
-    if (!fs.length) return '<span class="tm-gc blank" title="No fixture">-</span>';
-    return '<span class="tm-gc' + (fs.length > 1 ? ' dbl' : '') + '">' + fs.map(f => {
-      const h = f.Home === c, o = h ? f.Away : f.Home, n = fdrOf(c, f);
-      return '<span class="tm-fd fd-' + fdK(n) + '" title="' + esc(clubName(o)) + ' (' + (h ? 'H' : 'A') + '), ' + FDRLAB[n].toLowerCase() + '"><b>' + esc(o) + '</b><i>' + (h ? 'H' : 'A') + '</i></span>';
-    }).join('') + '</span>';
-  };
-  return '<div class="tm-gbody" style="--cols:' + gws.length + '">'
-    + '<div class="tm-gr tm-gh"><span></span>' + gws.map(g => '<span class="n">GW' + g + '</span>').join('') + '</div>'
-    + clubs.map(r => '<div class="tm-gr"><span class="tm-gcl"><b>' + esc(r.c) + '</b><span class="sub">' + r.ps.map(p => '<span' + (xi.has(p.Code) ? '' : ' class="bn"') + '>' + esc(p.Player) + '</span>').join(', ') + '</span></span>' + r.cells.map(fs => cell(r.c, fs)).join('') + '</div>').join('')
-    + '<div class="tm-leg">' + [['e', 'Easy'], ['n', 'Medium'], ['h', 'Hard'], ['x', 'Very hard']].map(([k, l]) => '<span><i class="fd-' + k + '"></i>' + l + '</span>').join('') + '<span class="tm-legn">Grey names are on your bench</span></div>'
-    + '</div>';
+  return fdGrid(gws, clubs.map(r => ({ c: r.c, head: '<span class="tm-gcl"><b>' + esc(r.c) + '</b><span class="sub">' + r.ps.map(p => '<span' + (xi.has(p.Code) ? '' : ' class="bn"') + '>' + esc(p.Player) + '</span>').join(', ') + '</span></span>' })))
+    + fdLegend('Grey names are on your bench');
 }
 
 function matchups(team) {
