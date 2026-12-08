@@ -1,24 +1,26 @@
-// fplgg/ingest/supabase/functions/tabs/index.ts — the W3 read endpoint.
+// supabase/functions/tabs/index.ts: the public, read-only read endpoint.
 //
-//   GET /functions/v1/tabs/league/{fplDraftLeagueId}/tab/{Tab Name}   →  { header: [...], rows: [[...]] }
+//   GET /functions/v1/tabs/league/{fplDraftLeagueId}/tab/{Tab Name}   ->  { header: [...], rows: [[...]] }
+//   GET /functions/v1/tabs/league/{fplDraftLeagueId}/config           ->  { ok: true, config } (league.json shape)
+//   GET /functions/v1/tabs/health                                     ->  the ingest's last runs, per league freshness
 //
-// Exactly the body tab_server.js serves locally and demo.html's readTab() consumes when
-// LEAGUE_CONFIG.datasource.apiBase is set (apiBase = 'https://<ref>.supabase.co/functions/v1/tabs').
-// The app appends '/league/' + fplDraftLeagueId + '/tab/' + name itself — so the URL shape above is
-// the contract, not a choice.
+// The routes are ../_shared/tabsapi.js (pure, tested by tests/supabase.js); this file gives them the database. The
+// app (src/data/tabs.js, ?data=supabase and the Matchweek product build) appends '/league/' + id + '/tab/' + name
+// itself, so the URL shape above is the contract. Since wave 13 (8 Dec 2026, the Matchweek beta) /config serves the
+// league's config in the league.json shape the app reads (tools/league.js), made from the league's row and the slim
+// copy of FPL's league details the ingest keeps (tab League), and matchweek.gg's Worker composes /l/<id>/ from it;
+// a product league's own tabs (Players, GW Stats, Matchweeks) never come from the global copy.
 //
 // Two storage backends, picked by TABS_SOURCE (default 'snapshots'):
-//   snapshots — schema-ingest.sql `tab_snapshots`: per-league rows first; if the tab has none, the
-//               global copy (league_id null). Per-GW blocks concatenate in numeric block order, which
-//               is exactly how the sheet laid GW Stats / Predictions out.
-//   v2        — db/schema-v2.sql `tab_rows(league uuid, tab text)` RPC: returns an array of
-//               {header: value} objects; we rebuild header/rows from it so the wire shape is identical.
-//
-// STATUS (25 Aug 2026): written, not yet run against a real project (needs Parker's Supabase account —
-// NEXT.md #2). Read-only; anon key is fine until W4 puts membership behind RLS.
-// Deploy: supabase functions deploy tabs --no-verify-jwt   (public read; W4 adds auth)
+//   snapshots  tab_snapshots: per-league rows first; if the tab has none, the global copy (league_id null). Per-GW
+//              blocks concatenate in numeric block order, which is exactly how the sheet laid GW Stats / Predictions out.
+//   v2         db/schema-v2.sql `tab_rows(league uuid, tab text)` RPC: returns an array of {header: value} objects; we
+//              rebuild header/rows from it so the wire shape is identical (never switched on).
+// Deploy: from main by .github/workflows/supabase.yml (verify_jwt off: public read, gated by TAB_ALLOW).
 
 import { createClient } from 'npm:@supabase/supabase-js@2';
+import { route, CORS } from '../_shared/tabsapi.js';
+import { LITE_TAB } from '../_shared/ingestplan.js';
 
 const SEASON = Deno.env.get('FPL_SEASON') ?? '2026/27';
 const SOURCE = (Deno.env.get('TABS_SOURCE') ?? 'snapshots').toLowerCase();
@@ -26,34 +28,25 @@ const CACHE_S = Number(Deno.env.get('TABS_CACHE_SECONDS') ?? '60');
 
 const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY') ?? Deno.env.get('SUPABASE_ANON_KEY')!);
 
-const CORS = { 'Access-Control-Allow-Origin': '*', 'Access-Control-Allow-Methods': 'GET, OPTIONS', 'Access-Control-Allow-Headers': 'authorization, content-type' };
-
 /* The tabs this public function serves (S1, 11 Oct 2026): exactly what the app reads from Supabase behind
  * ?data=supabase (src/data/tabs.js TABS less SHEET_ONLY and the EA tabs, plus Meta for the stale banner). Everything
  * else is refused with 403: Managers (logins, tokens), Social and Posts (the web app's own tabs, never on Supabase),
  * Specials (the web app's address; the app reads it from the Sheet), FC27 and EA Map (EA data), Ratings, Grades,
- * Draft Board, MOTM. tests/supabase.js holds this list against the app's. */
+ * Draft Board, MOTM, and League (the ingest's slim copy of FPL's details, with the managers' full names). tests/supabase.js
+ * holds this list against the app's. */
 const TAB_ALLOW = new Set(['Rosters', 'Standings', 'H2H Fixtures', 'Matchweeks', 'Club Fixtures', 'Clubs', 'Transactions',
   'Predictions', 'GW Stats', 'Players', 'GW Log', 'Fixture BPS', 'Meta']);
-/* the league config without anyone's full name or picture (S1): a team keeps its name, first name, monogram, colour,
- * entry id and projection; manager and faqFace are dropped, and so is the legacy datasource block */
-function publicConfig(cfg: unknown): unknown {
-  if (!cfg || typeof cfg !== 'object') return cfg;
-  const c = { ...(cfg as Record<string, unknown>) };
-  delete c.legacyDatasource;
-  if (Array.isArray(c.teams)) c.teams = (c.teams as Record<string, unknown>[]).map(t => { const o = { ...t }; delete o.manager; delete o.faqFace; return o; });
-  return c;
-}
+
 const json = (code: number, body: unknown, extra: Record<string, string> = {}) =>
   new Response(JSON.stringify(body), { status: code, headers: { 'Content-Type': 'application/json; charset=utf-8', ...CORS, ...extra } });
 
 type Row = unknown[];
 
-/** fpl league id → leagues.id (uuid) for the current season; null if unknown. */
-async function leagueUuid(fplId: number): Promise<string | null> {
-  const { data, error } = await sb.from('leagues').select('id').eq('fpl_league_id', fplId).eq('season', SEASON).maybeSingle();
+/** the league's row for the current season (any status), or null */
+async function league(fplId: number) {
+  const { data, error } = await sb.from('leagues').select('id, name, config, status').eq('fpl_league_id', fplId).eq('season', SEASON).maybeSingle();
   if (error) throw error;
-  return data?.id ?? null;
+  return data ?? null;
 }
 
 /** snapshots backend: rows for one (league|global) scope, blocks concatenated in numeric order. */
@@ -80,24 +73,24 @@ async function v2Tab(leagueId: string, tab: string): Promise<{ header: string[] 
   return { header, rows: objs.map(o => header.map(h => o[h] ?? '')) };
 }
 
+/** the slim FPL details the ingest keeps for the league (ingestplan.js LITE_TAB), or null before its first run */
+async function lite(leagueId: string) {
+  const { data, error } = await sb.from('tab_snapshots').select('meta').eq('league_id', leagueId).eq('season', SEASON).eq('tab', LITE_TAB).eq('block', 'all').maybeSingle();
+  if (error) throw error;
+  return data?.meta ?? null;
+}
+
+const store = {
+  league,
+  lite,
+  read: (leagueId: string | null, tab: string) => (SOURCE === 'v2' ? (leagueId ? v2Tab(leagueId, tab) : Promise.resolve(null)) : snapshotTab(leagueId, tab)),
+};
+
 Deno.serve(async (req) => {
-  if (req.method === 'OPTIONS') return new Response(null, { status: 204, headers: CORS });
-  if (req.method !== 'GET') return json(405, { error: 'GET only' });
   const path = new URL(req.url).pathname;
 
-  // /league/{id}/config — the app shell's boot call (added 31 Aug for the per-league URL)
-  const mc = path.match(/\/league\/(\d+)\/config\/?$/);
-  if (mc) {
-    try {
-      const { data, error } = await sb.from('leagues').select('name, fpl_league_id, config, status').eq('fpl_league_id', Number(mc[1])).eq('season', SEASON).maybeSingle();
-      if (error) throw error;
-      if (!data || data.status !== 'active') return json(404, { error: `no league ${mc[1]} for ${SEASON}` });
-      return json(200, { name: data.name, fplLeagueId: data.fpl_league_id, config: publicConfig(data.config) }, { 'Cache-Control': 'public, max-age=300' });
-    } catch (e) { return json(500, { error: String((e as Error).message ?? e) }); }
-  }
-
-  // /health — ingest freshness for the status page (last runs + per-league staleness)
-  if (/\/health\/?$/.test(path)) {
+  // /health: ingest freshness for the status page (last runs + per-league staleness)
+  if (req.method === 'GET' && /\/health\/?$/.test(path)) {
     try {
       const { data: runs } = await sb.from('ingest_runs').select('started_at, finished_at, ok, error').order('id', { ascending: false }).limit(10);
       const { data: lgs } = await sb.from('leagues').select('id, name, fpl_league_id').eq('season', SEASON).eq('status', 'active');
@@ -110,19 +103,11 @@ Deno.serve(async (req) => {
     } catch (e) { return json(500, { error: String((e as Error).message ?? e) }); }
   }
 
-  const m = path.match(/\/league\/(\d+)\/tab\/([^/]+)\/?$/);
-  if (!m) return json(404, { error: 'expected /league/{fplDraftLeagueId}/tab/{name}, /league/{id}/config, or /health' });
-  const fplId = Number(m[1]), tab = decodeURIComponent(m[2]);
-  if (!TAB_ALLOW.has(tab)) return json(403, { error: `the tab "${tab}" is not served` });
   try {
-    const uuid = await leagueUuid(fplId);
-    if (!uuid) return json(404, { error: `no league ${fplId} for ${SEASON}` });
-    let t: { header: string[] | null; rows: Row[] } | null;
-    if (SOURCE === 'v2') t = await v2Tab(uuid, tab);
-    else t = (await snapshotTab(uuid, tab)) ?? (await snapshotTab(null, tab));
-    if (!t) return json(404, { error: `no such tab \"${tab}\"` });          // a real 404 — gviz's 'first sheet' trap (bug list #5) does not exist here
-    return json(200, t, { 'Cache-Control': `public, max-age=${CACHE_S}` });
+    const r = await route(req.method, path, store, { allow: TAB_ALLOW, season: SEASON, cacheS: CACHE_S });
+    if (!r) return json(404, { error: 'expected /league/{fplDraftLeagueId}/tab/{name}, /league/{id}/config, or /health' });
+    return new Response(r.body === null ? null : JSON.stringify(r.body), { status: r.status, headers: r.headers });
   } catch (e) {
-    return json(500, { error: String((e as Error).message ?? e) });
+    return json(500, { ok: false, error: String((e as Error).message ?? e) });
   }
 });
