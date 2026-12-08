@@ -1,25 +1,27 @@
 {
- "at": "2026-12-04T23:13:42.322Z",
- "snapshot": "2026-12-04T15:40:15.066Z",
+ "at": "2026-12-08T01:39:00.579Z",
+ "snapshot": "2026-12-07T20:08:01.969Z",
  "width": 360,
  "browsers": [
   "chromium",
   "webkit"
  ],
  "states": {
-  "pre": "Before kick-off (2 h before the deadline of 2026-12-01 18:30 UTC), GW14",
-  "snap": "At the snapshot (2026-12-04 15:40 UTC), GW14"
+  "pre": "Before kick-off (2 h before the deadline of 2026-12-05 11:00 UTC), GW15",
+  "snap": "At the snapshot (2026-12-07 20:08 UTC), GW15"
  },
  "screens": [
   "matchday home",
-  "matchup 1 pitch (Palmer Violets v Wirtz Case Scenario)",
+  "matchday home, every matchup open",
+  "matchup 1 pitch (Haaland Oates v Wirtz Case Scenario)",
   "matchup 1 pitch, the other side",
-  "matchup 1 list",
-  "matchup 1 list, the numbers open",
-  "matchup 2 pitch (Haaland Oates v Saka Potatoes)",
-  "matchup 3 pitch (Rice Rice Baby v Bruno Mars FC)",
-  "matchup 4 pitch (The Gakpo Gang v Isak Newton)",
+  "matchup 1 head to head",
+  "matchup 1 head to head, the numbers open",
+  "matchup 2 pitch (Rice Rice Baby v Palmer Violets)",
+  "matchup 3 pitch (The Gakpo Gang v Saka Potatoes)",
+  "matchup 4 pitch (Isak Newton v Bruno Mars FC)",
   "matchday gameweek",
+  "matchday gameweek, every matchup open",
   "matchday gameweek, players shown",
   "matchday gameweek, the one before",
   "matchday gameweek, the next",
@@ -27,145 +29,3449 @@
   "team lineup pitch",
   "team lineup list",
   "team squad",
-  "team transfers",
   "team season",
+  "team fixtures",
+  "team squad, scout open",
   "league overview",
   "league results",
-  "league money",
   "league derbies",
-  "league stats",
   "league alltime",
-  "league players",
   "league moves",
   "league moves/draft",
-  "feed league",
-  "feed foryou",
-  "feed articles",
-  "feed messages",
+  "league motm",
+  "stats results",
+  "stats positions",
+  "stats scoring",
+  "stats decisions",
   "player sheet, owned",
-  "player sheet, owned, all fixtures",
   "player sheet, owned, matches",
   "player sheet, owned, history",
-  "player sheet, owned, ratings",
+  "player sheet, owned, ICT",
   "player sheet, free agent",
   "player sheet, a doubt",
+  "player sheet, returning",
   "manager sheet",
-  "manager sheet, season",
+  "manager sheet, results",
   "manager sheet, squad",
+  "manager sheet, squad, sorted by form",
   "manager sheet, all-time",
+  "stats sheet, pf",
+  "stats sheet, pf, next, ap",
+  "stats sheet, pf, next, luck",
+  "stats sheet, pf, next, close",
+  "stats sheet, GKP",
+  "stats sheet, GKP, next, DEF",
+  "stats sheet, GKP, next, MID",
+  "stats sheet, GKP, next, FWD",
+  "stats sheet, goals",
+  "stats sheet, goals, next, assists",
+  "stats sheet, goals, next, cs",
+  "stats sheet, goals, next, bonus",
+  "stats sheet, goals, next, defcon",
+  "stats sheet, goals, next, cards",
+  "stats sheet, bench",
+  "stats sheet, bench, next, noshow",
+  "stats sheet, bench, next, moves",
   "menu",
   "menu, how it works",
   "search",
-  "club identity",
-  "feed post"
+  "club identity"
  ],
- "shots": 188,
- "texts": 44952,
+ "shots": 260,
+ "texts": 47380,
  "findings": [],
- "noted": [
+ "noted": [],
+ "typeScope": [
+  "matchday",
+  "matchup",
+  "player sheet",
+  "team",
+  "league",
+  "stats",
+  "manager sheet",
+  "menu",
+  "search"
+ ],
+ "type": [
   {
-   "screen": "matchday home [chromium, pre]",
-   "detail": "a secondary line cut by 912 px, div.md-hls div.md-hl span.sub: \"Next up in the booth: Palmer Violets v Wirtz Case Scenario. \""
+   "screen": "matchday home",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
   },
   {
-   "screen": "matchday home [chromium, pre]",
-   "detail": "a secondary line cut by 377 px, div.md-hls div.md-hl span.sub: \"BRIDGE DERBY. Tom’s best week is 48 and worst 22. Callum top\""
+   "screen": "matchday home, every matchup open",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
   },
   {
-   "screen": "team season [chromium, pre]",
-   "detail": "a secondary line cut by 19 px, button.row.tap.tm-nmr span.tm-nmm span.sub.ell: \"Sat, Dec 19 · The Harbour Derby\""
+   "screen": "matchup 1 pitch (Haaland Oates v Wirtz Case Scenario)",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
   },
   {
-   "screen": "team season [chromium, pre]",
-   "detail": "a secondary line cut by 19 px, button.row.tap.tm-nmr span.tm-nmm span.sub.ell: \"Tue, Dec 29 · The Orchard Derby\""
+   "screen": "matchup 1 pitch, the other side",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
   },
   {
-   "screen": "feed foryou [chromium, pre]",
-   "detail": "a secondary line cut by 25 px, a.row.tap.fth-r span.fth-t span.sub.ell: \"Start a rumour. Archizio never names a source.\""
+   "screen": "matchup 1 head to head",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
   },
   {
-   "screen": "feed messages [chromium, pre]",
-   "detail": "a secondary line cut by 25 px, a.row.tap.fth-r span.fth-t span.sub.ell: \"Start a rumour. Archizio never names a source.\""
+   "screen": "matchup 1 head to head, the numbers open",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
   },
   {
-   "screen": "manager sheet, squad [chromium, pre]",
-   "detail": "a secondary line cut by 5 px, div.row.tap.ms-pl div.ms-pn span.sub.ell: \"Nott’m Forest · bench · OVR 75\""
+   "screen": "matchup 2 pitch (Rice Rice Baby v Palmer Violets)",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
   },
   {
-   "screen": "matchday home [chromium, snap]",
-   "detail": "a secondary line cut by 912 px, div.md-hls div.md-hl span.sub: \"Next up in the booth: Palmer Violets v Wirtz Case Scenario. \""
+   "screen": "matchup 3 pitch (The Gakpo Gang v Saka Potatoes)",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
   },
   {
-   "screen": "matchday home [chromium, snap]",
-   "detail": "a secondary line cut by 377 px, div.md-hls div.md-hl span.sub: \"BRIDGE DERBY. Tom’s best week is 48 and worst 22. Callum top\""
+   "screen": "matchup 4 pitch (Isak Newton v Bruno Mars FC)",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
   },
   {
-   "screen": "team season [chromium, snap]",
-   "detail": "a secondary line cut by 19 px, button.row.tap.tm-nmr span.tm-nmm span.sub.ell: \"Sat, Dec 19 · The Harbour Derby\""
+   "screen": "matchday gameweek",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
   },
   {
-   "screen": "team season [chromium, snap]",
-   "detail": "a secondary line cut by 19 px, button.row.tap.tm-nmr span.tm-nmm span.sub.ell: \"Tue, Dec 29 · The Orchard Derby\""
+   "screen": "matchday gameweek, every matchup open",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
   },
   {
-   "screen": "feed foryou [chromium, snap]",
-   "detail": "a secondary line cut by 25 px, a.row.tap.fth-r span.fth-t span.sub.ell: \"Start a rumour. Archizio never names a source.\""
+   "screen": "matchday gameweek, players shown",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
   },
   {
-   "screen": "feed messages [chromium, snap]",
-   "detail": "a secondary line cut by 25 px, a.row.tap.fth-r span.fth-t span.sub.ell: \"Start a rumour. Archizio never names a source.\""
+   "screen": "matchday gameweek, the one before",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
   },
   {
-   "screen": "manager sheet, squad [chromium, snap]",
-   "detail": "a secondary line cut by 5 px, div.row.tap.ms-pl div.ms-pn span.sub.ell: \"Nott’m Forest · bench · OVR 75\""
+   "screen": "matchday gameweek, the next",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
   },
   {
-   "screen": "matchday home [webkit, pre]",
-   "detail": "a secondary line cut by 914 px, div.md-hls div.md-hl span.sub: \"Next up in the booth: Palmer Violets v Wirtz Case Scenario. \""
+   "screen": "team overview",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
   },
   {
-   "screen": "matchday home [webkit, pre]",
-   "detail": "a secondary line cut by 376 px, div.md-hls div.md-hl span.sub: \"BRIDGE DERBY. Tom’s best week is 48 and worst 22. Callum top\""
+   "screen": "team lineup pitch",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
   },
   {
-   "screen": "team season [webkit, pre]",
-   "detail": "a secondary line cut by 12 px, button.row.tap.tm-nmr span.tm-nmm span.sub.ell: \"Sat, Dec 19 · The Harbour Derby\""
+   "screen": "team lineup list",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
   },
   {
-   "screen": "team season [webkit, pre]",
-   "detail": "a secondary line cut by 14 px, button.row.tap.tm-nmr span.tm-nmm span.sub.ell: \"Tue, Dec 29 · The Orchard Derby\""
+   "screen": "team squad",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
   },
   {
-   "screen": "feed foryou [webkit, pre]",
-   "detail": "a secondary line cut by 23 px, a.row.tap.fth-r span.fth-t span.sub.ell: \"Start a rumour. Archizio never names a source.\""
+   "screen": "team season",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
   },
   {
-   "screen": "feed messages [webkit, pre]",
-   "detail": "a secondary line cut by 23 px, a.row.tap.fth-r span.fth-t span.sub.ell: \"Start a rumour. Archizio never names a source.\""
+   "screen": "team fixtures",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
   },
   {
-   "screen": "matchday home [webkit, snap]",
-   "detail": "a secondary line cut by 914 px, div.md-hls div.md-hl span.sub: \"Next up in the booth: Palmer Violets v Wirtz Case Scenario. \""
+   "screen": "team squad, scout open",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
   },
   {
-   "screen": "matchday home [webkit, snap]",
-   "detail": "a secondary line cut by 376 px, div.md-hls div.md-hl span.sub: \"BRIDGE DERBY. Tom’s best week is 48 and worst 22. Callum top\""
+   "screen": "league overview",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
   },
   {
-   "screen": "team season [webkit, snap]",
-   "detail": "a secondary line cut by 12 px, button.row.tap.tm-nmr span.tm-nmm span.sub.ell: \"Sat, Dec 19 · The Harbour Derby\""
+   "screen": "league results",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
   },
   {
-   "screen": "team season [webkit, snap]",
-   "detail": "a secondary line cut by 14 px, button.row.tap.tm-nmr span.tm-nmm span.sub.ell: \"Tue, Dec 29 · The Orchard Derby\""
+   "screen": "league derbies",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
   },
   {
-   "screen": "feed foryou [webkit, snap]",
-   "detail": "a secondary line cut by 23 px, a.row.tap.fth-r span.fth-t span.sub.ell: \"Start a rumour. Archizio never names a source.\""
+   "screen": "league alltime",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
   },
   {
-   "screen": "feed messages [webkit, snap]",
-   "detail": "a secondary line cut by 23 px, a.row.tap.fth-r span.fth-t span.sub.ell: \"Start a rumour. Archizio never names a source.\""
+   "screen": "league moves",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "league moves/draft",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "league motm",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats results",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats positions",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats scoring",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats decisions",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "player sheet, owned",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "player sheet, owned, matches",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "player sheet, owned, history",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "player sheet, owned, ICT",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "player sheet, free agent",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "player sheet, a doubt",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "player sheet, returning",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "manager sheet",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "manager sheet, results",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "manager sheet, squad",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "manager sheet, squad, sorted by form",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "manager sheet, all-time",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, pf",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, pf, next, ap",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, pf, next, luck",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, pf, next, close",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, GKP",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, GKP, next, DEF",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, GKP, next, MID",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, GKP, next, FWD",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, goals",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, goals, next, assists",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, goals, next, cs",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, goals, next, bonus",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, goals, next, defcon",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, goals, next, cards",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, bench",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, bench, next, noshow",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, bench, next, moves",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "menu",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "menu, how it works",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "search",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "club identity",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": false,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchday home",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchday home, every matchup open",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchup 1 pitch (Haaland Oates v Wirtz Case Scenario)",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchup 1 pitch, the other side",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchup 1 head to head",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchup 1 head to head, the numbers open",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchup 2 pitch (Rice Rice Baby v Palmer Violets)",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchup 3 pitch (The Gakpo Gang v Saka Potatoes)",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchup 4 pitch (Isak Newton v Bruno Mars FC)",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchday gameweek",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchday gameweek, every matchup open",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchday gameweek, players shown",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchday gameweek, the one before",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchday gameweek, the next",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "team overview",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "team lineup pitch",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "team lineup list",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "team squad",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "team season",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "team fixtures",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "team squad, scout open",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "league overview",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "league results",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "league derbies",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "league alltime",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "league moves",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "league moves/draft",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "league motm",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats results",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats positions",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats scoring",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats decisions",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "player sheet, owned",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "player sheet, owned, matches",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "player sheet, owned, history",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "player sheet, owned, ICT",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "player sheet, free agent",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "player sheet, a doubt",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "player sheet, returning",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "manager sheet",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "manager sheet, results",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "manager sheet, squad",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "manager sheet, squad, sorted by form",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "manager sheet, all-time",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, pf",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, pf, next, ap",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, pf, next, luck",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, pf, next, close",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, GKP",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, GKP, next, DEF",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, GKP, next, MID",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, GKP, next, FWD",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, goals",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, goals, next, assists",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, goals, next, cs",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, goals, next, bonus",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, goals, next, defcon",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, goals, next, cards",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, bench",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, bench, next, noshow",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, bench, next, moves",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "menu",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "menu, how it works",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "search",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "club identity",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": false,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchday home",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchday home, every matchup open",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchup 1 pitch (Haaland Oates v Wirtz Case Scenario)",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchup 1 pitch, the other side",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchup 1 head to head",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchup 1 head to head, the numbers open",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchup 2 pitch (Rice Rice Baby v Palmer Violets)",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchup 3 pitch (The Gakpo Gang v Saka Potatoes)",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchup 4 pitch (Isak Newton v Bruno Mars FC)",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchday gameweek",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchday gameweek, every matchup open",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchday gameweek, players shown",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchday gameweek, the one before",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchday gameweek, the next",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "team overview",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "team lineup pitch",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "team lineup list",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "team squad",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "team season",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "team fixtures",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "team squad, scout open",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "league overview",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "league results",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "league derbies",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "league alltime",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "league moves",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "league moves/draft",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "league motm",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats results",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats positions",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats scoring",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats decisions",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "player sheet, owned",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "player sheet, owned, matches",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "player sheet, owned, history",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "player sheet, owned, ICT",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "player sheet, free agent",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "player sheet, a doubt",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "player sheet, returning",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "manager sheet",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "manager sheet, results",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "manager sheet, squad",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "manager sheet, squad, sorted by form",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "manager sheet, all-time",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, pf",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, pf, next, ap",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, pf, next, luck",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, pf, next, close",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, GKP",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, GKP, next, DEF",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, GKP, next, MID",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, GKP, next, FWD",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, goals",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, goals, next, assists",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, goals, next, cs",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, goals, next, bonus",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, goals, next, defcon",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, goals, next, cards",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, bench",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, bench, next, noshow",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, bench, next, moves",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "menu",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "menu, how it works",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "search",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "club identity",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": false,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchday home",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchday home, every matchup open",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchup 1 pitch (Haaland Oates v Wirtz Case Scenario)",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchup 1 pitch, the other side",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchup 1 head to head",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchup 1 head to head, the numbers open",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchup 2 pitch (Rice Rice Baby v Palmer Violets)",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchup 3 pitch (The Gakpo Gang v Saka Potatoes)",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchup 4 pitch (Isak Newton v Bruno Mars FC)",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchday gameweek",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchday gameweek, every matchup open",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchday gameweek, players shown",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchday gameweek, the one before",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchday gameweek, the next",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "team overview",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "team lineup pitch",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "team lineup list",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "team squad",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "team season",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "team fixtures",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "team squad, scout open",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "league overview",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "league results",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "league derbies",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "league alltime",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "league moves",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "league moves/draft",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "league motm",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats results",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats positions",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats scoring",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats decisions",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "player sheet, owned",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "player sheet, owned, matches",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "player sheet, owned, history",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "player sheet, owned, ICT",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "player sheet, free agent",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "player sheet, a doubt",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "player sheet, returning",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "manager sheet",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "manager sheet, results",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "manager sheet, squad",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "manager sheet, squad, sorted by form",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "manager sheet, all-time",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, pf",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, pf, next, ap",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, pf, next, luck",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, pf, next, close",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, GKP",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, GKP, next, DEF",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, GKP, next, MID",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, GKP, next, FWD",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, goals",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, goals, next, assists",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, goals, next, cs",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, goals, next, bonus",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, goals, next, defcon",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, goals, next, cards",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, bench",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, bench, next, noshow",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "stats sheet, bench, next, moves",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "menu",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "menu, how it works",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "search",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "club identity",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": false,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
   }
  ]
 }
