@@ -18,7 +18,7 @@ import * as UI from '../../ui.js';
 import * as K from '../../kit.js';
 import * as I from '../../data/insights.js';
 import { recordLine } from '../../context.js';
-import { GROUPS, STATS, groupOf, label, first, names, span, avgText, gaps, f1 } from './board.js';
+import { GROUPS, STATS, groupOf, label, first, names, span, avgText, gaps, f1, endsOf } from './board.js';
 
 const esc = UI.esc;
 const ORDN = v => (typeof ORD === 'function' ? ORD(v) : v + 'th');
@@ -41,7 +41,19 @@ export function youWords(id) {
   if (S.rank[t] === 1) return S.lead.length > 1 ? 'You share the lead' : 'You lead';
   return 'You ' + ORDN(S.rank[t]) + ', <span class="n">' + STATS[id].fmt(t) + '</span>';
 }
+/* a Decisions card (wave 11): the stat's name, then its two ends a line each, the end's word first ("Fewest", "Most"),
+   then you; a decision has no leader, and "Fewest left on the bench" answered the opposite question */
+function endsCard(id) {
+  const E = endsOf(id), yw = youWords(id);
+  const end = e => '<span class="sx-c2 sx-e"><span class="t-meta sx-ew">' + esc(e.word) + '</span><span class="sx-cc">' + e.teams.slice(0, 3).map(t => UI.crest(t, 26)).join('') + '</span><b class="t-lab sx-cn">' + esc(e.teams.length > 3 ? e.teams.length + ' tied' : names(e.teams)) + '</b><b class="t-fig sx-cv">' + e.fig + '</b></span>';
+  const say = e => e.word + ': ' + (e.teams.length > 3 ? e.teams.length + ' tied' : names(e.teams)) + ', ' + e.fig;
+  const aria = label(id) + '. ' + say(E.a) + (E.b ? '. ' + say(E.b) : '') + (yw ? '. ' + yw.replace(/<[^>]+>/g, '') : '');
+  return '<button type="button" class="sx-card sx-ends" data-open="stat:' + id + '" aria-label="' + esc(aria) + '">'
+    + '<span class="sx-c1"><span class="t-sec">' + esc(label(id)) + '</span>' + CHEV_R + '</span>' + end(E.a) + (E.b ? end(E.b) : '')
+    + (yw ? '<span class="t-meta sx-cy">' + yw + '</span>' : '') + '</button>';
+}
 export function card(id) {
+  if (STATS[id].ends) return endsCard(id);
   const S = I.leaders().stats[id], M = STATS[id], lead = S.lead.length ? S.lead : S.order.slice(0, 1);
   const who = lead.length > 3 ? lead.length + ' tied' : names(lead), v = M.fmt(lead[0]), yw = youWords(id);
   const aria = label(id) + ': ' + who + (lead.length > 1 ? ' lead' : ' leads') + ' with ' + v + (yw ? '. ' + yw.replace(/<[^>]+>/g, '') : '');
@@ -81,7 +93,9 @@ export function chart(id) {
   const head = '<div class="sx-r sx-rh" aria-hidden="true"><span></span><span></span><span></span><span class="sx-b"><span class="t-meta sx-al' + al + '" style="left:' + pc(a) + '">Average <span class="n">' + avgText(id) + '</span></span></span><span></span></div>';
   const rows = S.order.map(t => {
     const v = S.v[t], p = P(v), x = Math.min(p, z), w = Math.abs(p - z), mine = t === you;
-    const bar = !gap ? 'left:' + pc(x) + ';width:' + pc(w) : v < 0 ? 'left:' + pc(x) + ';width:calc(' + pc(w) + ' - ' + gap + 'px)' : 'left:calc(' + pc(x) + ' + ' + gap + 'px);width:calc(' + pc(w) + ' - ' + gap + 'px)';
+    /* a bar below zero is anchored at the axis (right), so its least length (8 px, 65-stats.css: a +0.2 read as a
+       sliver) grows away from the axis, never across it */
+    const bar = !gap ? 'left:' + pc(x) + ';width:' + pc(w) : v < 0 ? 'right:calc(' + pc(100 - z) + ' + ' + gap + 'px);width:calc(' + pc(w) + ' - ' + gap + 'px)' : 'left:calc(' + pc(x) + ' + ' + gap + 'px);width:calc(' + pc(w) + ' - ' + gap + 'px)';
     const cls = [v < 0 ? 'neg' : '', mine ? 'me' : ''].filter(Boolean).join(' ');
     return '<div class="sx-r' + (mine ? ' you' : '') + '" role="listitem"' + tab(t) + ' aria-label="' + esc(ORDN(S.rank[t]) + ', ' + first(t) + (mine ? ', you' : '') + ', ' + M.fmt(t)) + '">'
       + '<span class="t-sfig sx-i">' + S.rank[t] + '</span>' + UI.crest(t, 22) + '<b class="t-lab sx-n">' + esc(first(t)) + '</b>'
@@ -101,7 +115,11 @@ function luckTable(id) {
 export function detail(id) {
   if (id === 'luck') return luckTable(id);
   const S = I.leaders().stats[id], M = STATS[id], you = me();
-  const rows = S.order.map(t => {
+  /* a list of each manager's top player is sorted by that player's figure, most first (by size: points lost are below
+   zero); a manager with nobody last; the chart's order breaks a tie */
+  const mag = t => { const L = M.detail.lines(t); return L[0] && L[0].v != null ? Math.abs(L[0].v) : -1; };
+  const order = M.detail.sort ? S.order.map((t, i) => ({ t, i, m: mag(t) })).sort((a, b) => b.m - a.m || a.i - b.i).map(o => o.t) : S.order;
+  const rows = order.map(t => {
     const L = M.detail.lines(t), open = L.length === 1 && L[0].open ? L[0].open : '';
     const attrs = open ? ' data-open="player:' + esc(open) + '" role="button" tabindex="0" aria-label="' + esc(first(t) + ': ' + L[0].html.replace(/<[^>]+>/g, '') + ', ' + (L[0].fig || '')) + '"' : '';
     return '<div class="sx-d' + (t === you ? ' you' : '') + '"' + attrs + tab(t) + '>' + UI.crest(t, 22) + '<b class="t-lab sx-dn">' + esc(first(t)) + '</b><span class="sx-dl">'

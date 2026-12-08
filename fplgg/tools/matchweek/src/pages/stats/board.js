@@ -19,7 +19,13 @@
    ("137 pts"; Luck stays in league points, a record and a share say theirs already). you(t): the card's line for you
    when the plain "You 6th, 81 pts" would answer the wrong question: a Decisions card shows the other end of the league
    too ("Most: Callum 97 pts" under the fewest), and Luck says lucky or unlucky in words beside the figure, as its
-   sheet's line does (gaps()), never a race behind the luckiest. */
+   sheet's line does (gaps()), never a race behind the luckiest.
+
+   Wave 11 (7 Dec 2026; the audit's item 10): a detail that lists each manager's top player is sorted by that player's
+   figure, most first (detail.sort), and says what it is ("Each manager's top scorer from goals"; it read "Most points
+   from goals" over the eight in league order). A Decisions stat has no leader, it has two ends (ends: their words): its
+   card is the stat's own name with both ends, each labelled ("Fewest  Jonah 14 pts", "Most  Callum 97 pts"), and you
+   under them (it read "Fewest left on the bench"). */
 import * as UI from '../../ui.js';
 import * as I from '../../data/insights.js';
 
@@ -57,7 +63,7 @@ export const groupOf = id => GROUPS.find(g => g.stats.includes(id)) || null;
 const board = () => I.leaders().stats;
 const val = id => t => board()[id].v[t];
 /* the top contributor lines: one player and his points, the row opens him */
-const topLine = p => (p ? [{ html: esc(p.name), fig: pts(p.pts), open: p.code }] : [{ html: 'None' }]);
+const topLine = p => (p ? [{ html: esc(p.name), fig: pts(p.pts), open: p.code, v: p.pts }] : [{ html: 'None' }]);
 const posTop = k => t => topLine((I.players().teams[t] || []).filter(p => p.pos === k && p.pts)[0]);
 const srcTop = k => t => topLine(((I.contributors().teams[t] || {})[k] || [])[0]);
 /* a move: who came in and what he scored, who went and what he scored in the same weeks */
@@ -65,13 +71,20 @@ const moveWords = m => esc(m.ins.map(p => p.name).join(', ')) + ' ' + n(nm(m.inP
 const tone = v => (v > 0 ? 'up' : v < 0 ? 'dn' : '');
 /* luck in words beside the figure (a tenth of a point either way is neither) */
 export const luckWord = v => (Math.round(v * 10) / 10 > 0 ? 'lucky' : Math.round(v * 10) / 10 < 0 ? 'unlucky' : 'neither lucky nor unlucky');
-/* a Decisions card's line: the other end of the league, then you ("Most: Callum 97 pts · You 5th, 40 pts") */
-const otherEnd = (id, word) => t => {
-  const S = board()[id], M = STATS[id], far = S.order[S.order.length - 1], ends = S.order.filter(x => S.v[x] === S.v[far]);
-  const end = word + ': ' + esc(ends.length > 3 ? ends.length + ' tied' : names(ends)) + ' <span class="n">' + M.fmt(far) + '</span>';
-  const me = !t || !(t in S.v) ? '' : S.rank[t] === 1 ? (S.lead.length > 1 ? 'You share the ' + (S.low ? 'fewest' : 'lead') : 'You ' + (S.low ? 'have the fewest' : 'lead'))
-    : ends.includes(t) ? 'You ' + (S.low ? 'have the most' : 'have the least') : 'You ' + ORDN(S.rank[t]) + ', <span class="n">' + M.fmt(t) + '</span>';
-  return end + (me ? ' · ' + me : '');
+/* a Decisions stat's two ends (wave 11): the managers at the good end (rank 1) and at the other, each end's figure;
+   { a: { teams, fig, word }, b: { teams, fig, word } } with the stat's own words (ends) */
+export function endsOf(id) {
+  const S = board()[id], M = STATS[id], far = S.order[S.order.length - 1];
+  const A = S.lead.length ? S.lead : S.order.slice(0, 1), B = S.order.filter(x => S.v[x] === S.v[far] && !A.includes(x));
+  return { a: { teams: A, fig: M.fmt(A[0]), word: M.ends[0] }, b: B.length ? { teams: B, fig: M.fmt(far), word: M.ends[1] } : null };
+}
+/* a Decisions card's line for you, under the two ends: where you sit, from the good end ("You 5th fewest, 40 pts") */
+const youEnd = id => t => {
+  const S = board()[id], M = STATS[id], E = endsOf(id); if (!t || !(t in S.v)) return '';
+  const w0 = M.ends[0].toLowerCase(), w1 = M.ends[1].toLowerCase();
+  if (E.a.teams.includes(t)) return E.a.teams.length > 1 ? 'You share the ' + w0 : 'You have the ' + w0;
+  if (E.b && E.b.teams.includes(t)) return E.b.teams.length > 1 ? 'You share the ' + w1 : 'You have the ' + w1;
+  return 'You ' + ORDN(S.rank[t]) + (S.low ? ' ' + w0 : '') + ', <span class="n">' + M.fmt(t) + '</span>';
 };
 
 export const STATS = {
@@ -91,24 +104,25 @@ export const STATS = {
     detail: { title: 'Every close game', lines: t => { const RS = I.results(), W = RS.teams[t].weeks.filter(w => Math.abs(w.margin) <= RS.close);
       return [{ html: W.length ? W.map(w => 'GW' + w.gw + ' ' + RESW[w.res] + ' ' + n(w.me + '-' + w.op)).join(', ') : 'None' }]; } } },
   /* ---------- Positions ---------- */
-  GKP: { name: 'Points from goalkeepers' }, DEF: { name: 'Points from defenders' }, MID: { name: 'Points from midfielders' }, FWD: { name: 'Points from forwards' },
+  GKP: { name: 'Points from goalkeepers', top: 'Each manager’s top goalkeeper' }, DEF: { name: 'Points from defenders', top: 'Each manager’s top defender' },
+  MID: { name: 'Points from midfielders', top: 'Each manager’s top midfielder' }, FWD: { name: 'Points from forwards', top: 'Each manager’s top forward' },
   /* ---------- Scoring: FPL's own breakdown of the points that counted ---------- */
-  goals: { name: 'Points from goals', def: () => 'Points your XI earned from goals.', top: 'Most points from goals' },
-  assists: { name: 'Points from assists', def: () => 'Points your XI earned from assists.', top: 'Most points from assists' },
-  cs: { name: 'Points from clean sheets', def: () => 'Points your XI earned from clean sheets.', top: 'Most points from clean sheets' },
-  bonus: { name: 'Bonus points', def: () => 'Bonus points your XI earned.', top: 'Most bonus points' },
-  defcon: { name: 'Points from defensive contributions', def: () => 'Points your XI earned for defensive contributions: tackles, blocks, interceptions and clearances.', top: 'Most points from defensive contributions' },
-  cards: { name: 'Points lost to cards', def: () => 'Points your XI lost to yellow and red cards.', top: 'Most points lost' },
+  goals: { name: 'Points from goals', def: () => 'Points your XI earned from goals.', top: 'Each manager’s top scorer from goals' },
+  assists: { name: 'Points from assists', def: () => 'Points your XI earned from assists.', top: 'Each manager’s top scorer from assists' },
+  cs: { name: 'Points from clean sheets', def: () => 'Points your XI earned from clean sheets.', top: 'Each manager’s top scorer from clean sheets' },
+  bonus: { name: 'Bonus points', def: () => 'Bonus points your XI earned.', top: 'Each manager’s top bonus earner' },
+  defcon: { name: 'Points from defensive contributions', def: () => 'Points your XI earned for defensive contributions: tackles, blocks, interceptions and clearances.', top: 'Each manager’s top scorer from defensive contributions' },
+  cards: { name: 'Points lost to cards', def: () => 'Points your XI lost to yellow and red cards.', top: 'Each manager’s most points lost' },
   /* ---------- Decisions ---------- */
-  bench: { name: 'Points left on the bench', card: 'Fewest left on the bench', fmt: t => pts(val('bench')(t)), unit: ' pts', you: otherEnd('bench', 'Most'),
+  bench: { name: 'Points left on the bench', ends: ['Fewest', 'Most'], fmt: t => pts(val('bench')(t)), unit: ' pts', you: youEnd('bench'),
     def: () => 'How many more points the best legal XI from your fifteen would have scored each week, after automatic subs.',
     detail: { title: 'Results it cost', lines: t => { const C = I.lineups().teams[t].cost;
       return C.length ? C.map(w => ({ html: 'GW' + w.gw + ' v ' + esc(first(w.opp)) + ': ' + RESW[w.res] + ' ' + n(w.act + '-' + w.op) + ', the best XI ' + RESW[w.bestRes] + ' ' + n(w.best + '-' + w.op) })) : [{ html: 'No result changed' }]; } } },
-  noshow: { name: 'No-shows', card: 'Fewest no-shows', fmt: t => String(val('noshow')(t)), you: otherEnd('noshow', 'Most'),
+  noshow: { name: 'No-shows', ends: ['Fewest', 'Most'], fmt: t => String(val('noshow')(t)), you: youEnd('noshow'),
     def: () => 'Starters who played no minutes and stayed in your XI because no sub could come on.',
     detail: { title: 'Who and when', lines: t => { const R = I.noShows().teams[t].rows.slice().sort((a, b) => a.gw - b.gw);
       return [{ html: R.length ? R.map(r => esc(r.name) + ' GW' + r.gw).join(', ') : 'None' }]; } } },
-  moves: { name: 'Transfers net', fmt: t => spts(val('moves')(t)), signed: true, unit: ' pts', you: otherEnd('moves', 'Lowest'),
+  moves: { name: 'Transfers net', ends: ['Highest', 'Lowest'], fmt: t => spts(val('moves')(t)), signed: true, unit: ' pts', you: youEnd('moves'),
     def: () => 'What the players you brought in scored while in your squad, minus what the players you let go scored in those weeks.',
     detail: { title: 'Best and worst move', lines: t => { const M = I.moves().teams[t];
       if (!M.done) return [{ html: M.pending ? 'No move finished yet' : 'No moves yet' }];
@@ -116,8 +130,9 @@ export const STATS = {
       return [{ html: 'Best: ' + moveWords(M.best), fig: spts(M.best.net), tone: tone(M.best.net) }, { html: 'Worst: ' + moveWords(M.worst), fig: spts(M.worst.net), tone: tone(M.worst.net) }]; } } },
 };
 /* the positions and the sources share their shape */
-I.POS.forEach(([k]) => Object.assign(STATS[k], { fmt: t => pts(val(k)(t)), unit: ' pts', def: () => 'Points your ' + POSW[k] + ' scored that counted for you.', detail: { title: 'Top scorer for you', lines: posTop(k) } }));
-['goals', 'assists', 'cs', 'bonus', 'defcon', 'cards'].forEach(k => Object.assign(STATS[k], { fmt: t => pts(val(k)(t)), unit: ' pts', detail: { title: STATS[k].top, lines: srcTop(k) } }));
+/* their details list each manager's top player, sorted by his figure (sort: most first, by size for the points lost) */
+I.POS.forEach(([k]) => Object.assign(STATS[k], { fmt: t => pts(val(k)(t)), unit: ' pts', def: () => 'Points your ' + POSW[k] + ' scored that counted for you.', detail: { title: STATS[k].top, lines: posTop(k), sort: true } }));
+['goals', 'assists', 'cs', 'bonus', 'defcon', 'cards'].forEach(k => Object.assign(STATS[k], { fmt: t => pts(val(k)(t)), unit: ' pts', detail: { title: STATS[k].top, lines: srcTop(k), sort: true } }));
 export const label = id => STATS[id].card || STATS[id].name;
 
 /* Luck's line under your figure: lucky or unlucky in plain words and by how many league points, then the two ends of
