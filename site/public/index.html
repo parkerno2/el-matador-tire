@@ -1,56 +1,48 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
-<title>Matchweek: Your FPL Draft League, Live</title>
-<meta name="description" content="Connect your FPL Draft league and give every manager live scoreboards, form-driven player cards, a luck index and money tracking. Beta open now.">
+<title>Matchweek · Your Draft league, live</title>
+<meta name="description" content="Add your FPL Draft league and every manager gets live scoreboards, player cards that move with form, projections and a luck index. Private beta.">
 <meta property="og:title" content="Matchweek">
 <meta property="og:description" content="The app for FPL Draft leagues. Private beta, founding leagues play free all season.">
 <meta property="og:image" content="icon-512.png">
 <link rel="icon" type="image/png" sizes="32x32" href="icon-32.png">
 <link rel="icon" type="image/png" sizes="512x512" href="icon-512.png">
 <link rel="apple-touch-icon" href="icon-180.png">
-<meta name="theme-color" content="#37003C">
+<meta name="theme-color" content="#060912">
+<script>/* the theme before the first paint (site.css): the app's own pick on this phone, else the phone's setting */(function(){var d=document.documentElement,v='',q=null;try{v=localStorage.getItem('emt-theme')||''}catch(e){}try{q=window.matchMedia?matchMedia('(prefers-color-scheme: light)'):null}catch(e){}function set(){var t=v==='light'||v==='dark'?v:(q&&q.matches?'light':'dark');d.setAttribute('data-theme',t);try{var c=document.querySelector('meta[name="theme-color"]');if(c)c.setAttribute('content',t==='light'?'#F3F4F7':'#060912')}catch(e){}}set();try{if(q&&v!=='light'&&v!=='dark'){if(q.addEventListener)q.addEventListener('change',set);else if(q.addListener)q.addListener(set)}}catch(e){}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="preconnect" href="https://resources.premierleague.com" crossorigin><link rel="preconnect" href="https://flagcdn.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Archivo+Black&family=Space+Grotesk:wght@400;500;700&family=Chakra+Petch:wght@500;600;700&family=Saira+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Barlow+Condensed:wght@500;600;700&family=Saira+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="site.css">
 <style>
-:root{--p1:#37003C;--p2:#5B1A66;--p3:#2E5BFF;--gold:#FFD23F;--cyan:#04F5FF;--ink:#1B1420;--mid:#6B6076;--bg:#F4F1F6;--card:#fff;--goldd:#B8860B;
---grn:#0E8A5F;--claret:#6E1239;
---disp:'Archivo Black','Space Grotesk',sans-serif;--body:'Space Grotesk',system-ui,sans-serif}
-*{box-sizing:border-box;margin:0}
-@media(min-width:1000px){html{zoom:1.35}}
-html{scroll-behavior:smooth}
-body{font-family:var(--body);color:var(--ink);background:var(--bg);line-height:1.6;font-size:16.5px}
-a{color:var(--p3)}
-.wrap{max-width:1060px;margin:0 auto;padding:0 22px}
-/* ---------- [M]atchweek lockup ---------- */
-.wmk{display:block;height:auto;filter:drop-shadow(0 3px 6px rgba(0,0,0,.5)) drop-shadow(0 10px 22px rgba(0,0,0,.4))}
-.top .wmk{width:172px}
-.herologo .wmk{width:min(360px,80vw)}
-.adb .wmk{width:158px}
-.foot .wmk{width:200px;margin:0 auto 10px}
-/* ---------- top bar ---------- */
-.top{background:linear-gradient(115deg,#2E5BFF -10%,#5B1A66 45%,#37003C 100%);color:#fff;position:sticky;top:0;z-index:20;box-shadow:0 3px 14px rgba(55,0,60,.3)}
-.top .in{max-width:1060px;margin:0 auto;display:flex;align-items:center;gap:12px;padding:11px 22px}
-
-.betapill{margin-left:auto;background:var(--gold);color:var(--p1);font-size:.6rem;font-weight:700;letter-spacing:.1em;padding:5px 13px;border-radius:14px;white-space:nowrap}
-/* ---------- hero ---------- */
-.hero{background:radial-gradient(130% 90% at 50% -20%,rgba(255,255,255,.13),transparent 55%),linear-gradient(150deg,#2A0030 0%,#4A0E56 45%,#2E3FB8 108%,#1897E0 155%);color:#fff;padding:56px 0 60px;position:relative;overflow:hidden;border-bottom:4px solid var(--gold)}
-.heroinner{display:flex;gap:44px;align-items:center;flex-wrap:wrap}
-.heroL{flex:1.15 1 440px;min-width:300px}
-.heroR{flex:1 1 380px;min-width:300px}
-.herologo{display:inline-flex;margin-bottom:26px}
-.hero .kick{font-size:.66rem;font-weight:700;letter-spacing:.32em;text-transform:uppercase;color:var(--cyan)}
-.hero h1{font-family:var(--disp);font-size:clamp(1.5rem,3.3vw,2.3rem);font-weight:400;line-height:1.28;margin:14px 0 18px;max-width:560px}
-.hero h1 em{font-style:normal;color:var(--gold)}
-.hero p.sub{max-width:540px;color:#D8CBE2;font-size:1rem}
-.ctas{display:flex;gap:12px;flex-wrap:wrap;margin-top:26px}
-.btn{display:inline-block;font-family:var(--body);font-weight:700;font-size:.78rem;letter-spacing:.08em;text-transform:uppercase;padding:15px 27px;border-radius:30px;text-decoration:none;cursor:pointer;border:none;transition:transform .12s ease,box-shadow .12s ease}
-.btn.gold{background:var(--gold);color:var(--p1);box-shadow:0 6px 18px rgba(0,0,0,.32)}
-.btn.ghost{background:rgba(255,255,255,.12);color:#fff;border:1px solid rgba(255,255,255,.4)}
-.btn:hover{transform:translateY(-2px);box-shadow:0 10px 24px rgba(0,0,0,.35)}
-.heronote{margin-top:15px;font-size:.74rem;color:#B9A6C6}
+/* the landing (wave 13, 8 Dec 2026): the app's system from site.css (Midnight, Daylight with the phone's light setting,
+   the type roles, Barlow figures); the Plate cards and the pitch keep their own art in both themes, as in the app */
+.wrap{max-width:1080px;margin:0 auto;padding:0 var(--gutter)}
+.mw-top .mw-pill{margin-left:auto}
+/* ---------- the head: the pitch, the two ways in, the cards ---------- */
+.lp-hero{padding:28px 0 40px;overflow:hidden}
+.heroinner{display:grid;grid-template-columns:minmax(0,1fr);gap:32px;align-items:center}
+.lp-hero .kick{display:block;margin-bottom:12px}
+.lp-hero h1{font-size:clamp(32px,8.6vw,52px);font-weight:800;font-stretch:96%;line-height:1.04;letter-spacing:-.02em;color:var(--tx);max-width:620px}
+.lp-hero h1 em{font-style:normal;color:var(--hue)}
+.lp-hero .sub{margin-top:14px;max-width:560px;font-size:16px;line-height:1.55;color:var(--tx2)}
+/* the two ways in: one box, a row to Add your league and a field to Open your league */
+.ways{margin-top:22px;max-width:560px;overflow:hidden}
+.ways-add{display:flex;align-items:center;gap:12px;min-height:64px;padding:12px 16px;color:var(--tx);text-decoration:none}
+.ways-add:hover{background:rgba(var(--ink),.03)}
+.ways-ic{flex:none;display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:var(--acc);color:var(--acc-tx)}
+.ways-tx{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.ways-chev{flex:none;color:var(--tx2)}
+.ways-open{padding:14px 16px 16px;border-top:var(--hairline)}
+.ways-open label{display:block;margin-bottom:10px}
+.ways-go{display:flex;gap:8px}
+.ways-go .inp{flex:1;min-width:0}
+.ways-go .btn{flex:none;min-width:84px;padding:0 18px}
+.ways-open .msg{margin-top:10px}
+.lp-hero .ctas{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:16px}
+.heronote{margin-top:12px}
 .cardhand{position:relative;display:flex;justify-content:center;align-items:flex-end;padding:18px 0 10px}
-.cardhand .fc{width:31%;max-width:186px;min-width:96px;cursor:default;flex:none;transform-origin:50% 100%;filter:drop-shadow(0 14px 26px rgba(10,0,15,.5))}
+.cardhand .fc{width:31%;max-width:186px;min-width:96px;cursor:default;flex:none;transform-origin:50% 100%;filter:drop-shadow(0 14px 26px rgba(1,3,10,.5))}
 .cardhand .fc+.fc{margin-left:-11.5%}
 .cardhand .fc:nth-child(1){transform:rotate(-13deg) translateY(26px)}
 .cardhand .fc:nth-child(2){transform:rotate(-6.5deg) translateY(7px);z-index:2}
@@ -58,8 +50,14 @@ a{color:var(--p3)}
 .cardhand .fc:nth-child(4){transform:rotate(6.5deg) translateY(7px);z-index:3}
 .cardhand .fc:nth-child(5){transform:rotate(13deg) translateY(26px);z-index:1}
 .cardhand .fc:hover{transform:rotate(0) translateY(-14px) scale(1.07);z-index:6}
-.cardcap{text-align:center;font-size:.7rem;color:#C9B8D6;font-weight:500;margin:24px auto 0;max-width:420px}
-.cardcap b{color:var(--gold)}
+.cardcap{text-align:center;margin:24px auto 0;max-width:420px}
+.cardcap b{color:var(--tx);font-weight:600}
+@media (min-width:900px){
+  .lp-hero{padding:56px 0 64px}
+  .heroinner{grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:48px}
+}
+/* ---------- the Plate cards (their own art in both themes, as in the app) ---------- */
+.fc{--p1:#37003C;--gold:#FFD23F;--cyan:#04F5FF}   /* the Plate art's own colours, the same in both themes (the page's --gold is a status colour, deeper in Daylight) */
 /* ---------- the real card system ---------- */
 .fc{position:relative;display:block;width:23.5%;max-width:132px;min-width:54px;aspect-ratio:150/210;border:none;background:none;
 padding:0;cursor:pointer;flex:none;container-type:inline-size;transition:transform .16s ease;-webkit-tap-highlight-color:transparent}
@@ -109,141 +107,124 @@ font-weight:700;padding:1.2% 4%;border-radius:8cqw;box-shadow:0 2px 5px rgba(0,0
 .fc.subin svg.bg>path:last-of-type{stroke:var(--cyan);stroke-width:2.6}
 .fc.subin .tag{background:var(--cyan);color:#06333A}
 /* ---------- sections ---------- */
-section{padding:64px 0}
-h2{font-family:var(--disp);font-size:.8rem;font-weight:400;letter-spacing:.18em;text-transform:uppercase;color:var(--p2);display:flex;align-items:center;gap:14px;margin-bottom:24px}
-h2:after{content:"";flex:1;height:3px;background:linear-gradient(90deg,var(--gold),transparent)}
-/* ---------- sample XI ---------- */
-.livewrap{background:linear-gradient(160deg,#1D0221,#37003C 45%,#1D3FCC 160%);border-radius:26px;padding:22px 14px 20px;color:#fff;box-shadow:0 24px 50px rgba(29,2,33,.5)}
-.sbug{display:flex;align-items:center;gap:16px;flex-wrap:wrap;background:linear-gradient(115deg,#37003C 0%,#5B1A66 55%,#0AA9C9 170%);border:1px solid rgba(255,255,255,.14);border-radius:16px;padding:13px 20px;margin:0 0 6px;box-shadow:0 8px 22px rgba(10,0,15,.35)}
-.mg2{width:40px;height:40px;border-radius:50%;background:#8E44AD;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:.8rem;box-shadow:inset 0 0 0 2.5px rgba(255,255,255,.55)}
-.sbteam b{display:block;font-family:var(--disp);font-size:1.02rem;line-height:1.15}
-.sbteam em{font-style:normal;font-size:.7rem;color:#D8CBE2}
-.sbmid{display:flex;gap:10px;margin:0 auto;align-items:center}
-.sbnum{text-align:center;min-width:74px;background:var(--gold);border-radius:14px;padding:7px 14px 6px;box-shadow:0 4px 12px rgba(0,0,0,.3)}
-.sbnum b{display:block;text-align:center;font-family:'Saira Condensed';font-size:1.8rem;font-weight:700;line-height:.95;color:var(--p1)}
-.sbnum i{display:block;text-align:center;font-style:normal;font-size:.54rem;font-weight:700;letter-spacing:.16em;color:#6E4F0E}
-.sbnum.proj{background:linear-gradient(160deg,#FDF9EC,#F7EFD4);border:1px solid #EDDFB2}
-.sbnum.proj b{color:var(--goldd)}
-.sbnum.proj i{color:var(--goldd)}
-.tapline{text-align:right;font-size:.7rem;color:var(--gold);font-weight:700;margin:0 6px 10px}
-.livepill{margin-left:auto;background:var(--gold);color:var(--p1);font-size:.6rem;font-weight:700;letter-spacing:.1em;padding:4px 11px;border-radius:12px}
+section.sec{padding:40px 0 0}
+.sec-h{display:flex;align-items:center;gap:12px;margin:0 0 14px}
+.sec-h::after{content:'';flex:1;height:1px;background:rgba(var(--ink),.08)}
+/* ---------- the sample XI: a box with the scorebug, the pitch and its boards ---------- */
+.livewrap{padding:14px 12px 18px;overflow:hidden}
+.sbug{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:12px 14px;border-radius:var(--r-m);background:var(--raised);box-shadow:var(--el-raised);margin:0 0 6px}
+.mg2{width:40px;height:40px;border-radius:50%;background:#8E44AD;color:#FFFFFF;display:flex;align-items:center;justify-content:center;font-weight:700;font-size:13px;flex:none;box-shadow:inset 0 0 0 2px rgba(255,255,255,.5)}
+.sbteam{min-width:0}
+.sbteam b{display:block;font-size:17px;font-weight:700;line-height:1.2;color:var(--tx)}
+.sbteam em{display:block;font-style:normal;font-size:13px;color:var(--tx2)}
+.sbmid{display:flex;gap:8px;margin-left:auto;align-items:center}
+.sbnum{text-align:center;min-width:64px;border-radius:var(--r-s);padding:6px 10px 5px;background:var(--top)}
+.sbnum b{display:block;font-family:var(--f-num);font-size:28px;font-weight:700;line-height:1;color:var(--tx)}
+.sbnum i{display:block;font-style:normal;font-size:11px;font-weight:700;letter-spacing:.1em;color:var(--tx2);margin-top:2px}
+.sbnum.proj{background:var(--well);box-shadow:var(--el-in)}
+.sbnum.proj b{font-weight:600;color:var(--tx2)}
+.livepill{display:inline-flex;align-items:center;min-height:24px;padding:0 10px;border-radius:999px;background:var(--top);font-size:11px;font-weight:800;letter-spacing:.06em;color:var(--tx);white-space:nowrap}
+.tapline{text-align:right;font-size:13px;font-weight:600;color:var(--tx2);margin:6px 4px 10px}
 .stadium{perspective:1600px}
 .pitchpl{position:relative;transform:rotateX(2.5deg);transform-origin:50% 0;border-radius:0 0 14px 14px;overflow:hidden;
-background:repeating-linear-gradient(0deg,#2E7D46 0 56px,#37945A 56px 112px);
-box-shadow:inset 0 0 0 2px rgba(255,255,255,.28),0 18px 36px rgba(10,0,15,.45);padding:14px 6px 16px}
-.pitchpl:before{content:"";position:absolute;inset:8px;border:2px solid rgba(255,255,255,.42);border-bottom:none;border-radius:6px 6px 0 0;pointer-events:none}
-.pitchpl .pbx{position:absolute;left:50%;transform:translateX(-50%);width:44%;height:56px;border:2px solid rgba(255,255,255,.42);border-top:none;top:8px;pointer-events:none}
-.pitchpl .six{position:absolute;left:50%;transform:translateX(-50%);width:20%;height:24px;border:2px solid rgba(255,255,255,.42);border-top:none;top:8px;pointer-events:none}
-.pitchpl .goal{position:absolute;left:50%;transform:translateX(-50%);width:11%;height:9px;border:2.5px solid rgba(255,255,255,.75);border-top:none;top:8px;pointer-events:none}
-.pitchpl .half{position:absolute;left:8px;right:8px;bottom:8px;border-top:2px solid rgba(255,255,255,.42);pointer-events:none}
-.pitchpl .arc{position:absolute;left:50%;bottom:8px;width:120px;height:60px;border:2px solid rgba(255,255,255,.42);border-radius:50%;transform:translate(-50%,50%);pointer-events:none}
+  background:repeating-linear-gradient(0deg,var(--pitch-a) 0 56px,var(--pitch-b) 56px 112px);
+  box-shadow:inset 0 0 0 2px rgba(255,255,255,.2),0 18px 36px rgba(1,3,10,.45);padding:14px 6px 16px}
+.pitchpl:before{content:"";position:absolute;inset:8px;border:2px solid rgba(255,255,255,.3);border-bottom:none;border-radius:6px 6px 0 0;pointer-events:none}
+.pitchpl .pbx{position:absolute;left:50%;transform:translateX(-50%);width:44%;height:56px;border:2px solid rgba(255,255,255,.3);border-top:none;top:8px;pointer-events:none}
+.pitchpl .six{position:absolute;left:50%;transform:translateX(-50%);width:20%;height:24px;border:2px solid rgba(255,255,255,.3);border-top:none;top:8px;pointer-events:none}
+.pitchpl .goal{position:absolute;left:50%;transform:translateX(-50%);width:11%;height:9px;border:2.5px solid rgba(255,255,255,.6);border-top:none;top:8px;pointer-events:none}
+.pitchpl .half{position:absolute;left:8px;right:8px;bottom:8px;border-top:2px solid rgba(255,255,255,.3);pointer-events:none}
+.pitchpl .arc{position:absolute;left:50%;bottom:8px;width:120px;height:60px;border:2px solid rgba(255,255,255,.3);border-radius:50%;transform:translate(-50%,50%);pointer-events:none}
 .boardsrow{display:flex;justify-content:space-between;align-items:flex-end;padding:0 3%;margin-bottom:-4px;position:relative;z-index:3}
 .adb{background:none;border:none;padding:0 0 6px}
+.adb .wmk{display:block;width:158px;height:auto}
 .lrow{display:flex;justify-content:center;gap:2.2%;margin:8px 0;position:relative;z-index:2}
 .lrow .fc{width:22.5%;max-width:152px;cursor:pointer}
 .livefoot{text-align:center;margin-top:18px}
-.livecap{text-align:center;font-size:.68rem;color:#C9B8D6;margin-top:12px}
-/* ---------- player sheet popover ---------- */
-.pop{position:fixed;inset:0;background:rgba(27,20,32,.62);backdrop-filter:blur(3px);display:none;align-items:center;justify-content:center;z-index:60;padding:18px}
+.livecap{text-align:center;margin-top:12px}
+/* ---------- the player sheet: the app's sheet over its scrim ---------- */
+.pop{position:fixed;inset:0;background:var(--scrim);display:none;align-items:center;justify-content:center;z-index:60;padding:18px}
 .pop.on{display:flex}
-.shp{background:#fff;border-radius:20px;max-width:600px;width:100%;box-shadow:0 24px 60px rgba(0,0,0,.5);position:relative;display:flex;flex-wrap:wrap;overflow:auto;
-max-height:92vh;max-height:calc(100dvh - 44px);overscroll-behavior:contain;-webkit-overflow-scrolling:touch;color:var(--ink)}
+.shp{background:var(--bar);border-radius:var(--r-xl);max-width:600px;width:100%;box-shadow:var(--el-sheet),0 24px 60px rgba(1,3,10,.5);position:relative;display:flex;flex-wrap:wrap;overflow:auto;
+  max-height:92vh;max-height:calc(100dvh - 44px);overscroll-behavior:contain;-webkit-overflow-scrolling:touch;color:var(--tx)}
 .shbar{position:sticky;top:0;height:0;width:100%;flex:none;z-index:8}
-.shp .px{position:absolute;top:10px;right:12px;background:rgba(255,255,255,.94);border:none;color:var(--p2);width:36px;height:36px;border-radius:50%;font-size:1.25rem;cursor:pointer;z-index:9;box-shadow:0 2px 8px rgba(0,0,0,.28)}
-.shgrip{position:absolute;top:7px;left:50%;width:40px;height:5px;margin-left:-20px;border-radius:3px;background:rgba(255,255,255,.55);display:none}
-.shpL{flex:0 0 230px;background:linear-gradient(160deg,#3A0640 0%,#5B1A66 55%,#3556D9 130%);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 14px;color:#fff}
+.shp .px{position:absolute;top:10px;right:12px;background:var(--raised);border:none;color:var(--tx);width:36px;height:36px;border-radius:50%;font-size:20px;line-height:1;cursor:pointer;z-index:9;box-shadow:var(--el-raised)}
+.shgrip{position:absolute;top:7px;left:50%;width:36px;height:5px;margin-left:-18px;border-radius:3px;background:rgba(var(--ink),.22);display:none}
+.shpL{flex:0 0 230px;background:var(--lit),var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;padding:18px 14px;color:var(--tx)}
 .shpL .fc{width:100%;max-width:150px;cursor:default}
 .shpH{width:100%;text-align:center;margin-top:10px}
-.shpH h4{font-family:var(--disp);font-size:1.02rem;font-weight:400;margin-bottom:2px;color:#fff}
-.shpH .subln{font-size:.68rem;color:#D8CBE2;margin-bottom:8px;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
+.shpH h4{font-size:18px;font-weight:700;margin:0 0 2px;color:var(--tx)}
+.shpH .subln{font-size:13px;color:var(--tx2);margin-bottom:8px;display:flex;align-items:center;justify-content:center;gap:6px;flex-wrap:wrap}
 .shpH .subln img{height:13px;width:auto;border-radius:2px}
 .shpH .chips{justify-content:center;margin-bottom:0}
-.shpH .chip{background:rgba(255,255,255,.16);color:#fff}
-.shpH .chip.gold{background:var(--gold);color:var(--p1)}
-.shpH .chip.grn{background:#E2F5EC;color:#0E8A5F}
-.shpH .chip.dark{background:#1B1420;color:var(--gold)}
-.shpH .chip.cyan{background:#DDF9FB;color:#067686}
 .shpR{flex:1 1 260px;min-width:250px;padding:16px 18px}
-@media(max-width:640px){
- .pop{padding:0;align-items:flex-end}
- .shp{border-radius:20px 20px 0 0;max-width:none;padding-bottom:env(safe-area-inset-bottom)}
- .shp.drag{transition:none}
- .shgrip{display:block}
- .shpL{flex:0 0 auto;width:100%;flex-direction:row;align-items:center;gap:12px;padding:20px 14px 14px}
- .shpL .fc{width:36%;max-width:150px;flex:none}
- .shpH{flex:1;min-width:0;text-align:left;margin-top:0}
- .shpH h4{font-size:1.1rem}
- .shpH .subln,.shpH .chips{justify-content:flex-start}
- .shpR{min-width:0;padding:12px 16px 18px}
-}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
-.chip{background:#F1ECF5;color:var(--p2);font-size:.58rem;font-weight:700;letter-spacing:.06em;text-transform:uppercase;padding:3px 9px;border-radius:20px}
-.chip.gold{background:var(--gold);color:var(--p1)}
-.chip.grn{background:#E2F5EC;color:#0E8A5F}
-.chip.dark{background:#1B1420;color:var(--gold)}
-.chip.cyan{background:#DDF9FB;color:#067686}
+.chip.gold{background:var(--acc);color:var(--acc-tx)}
+.chip.grn{background:var(--win-bg);color:var(--win)}
+.chip.dark,.chip.cyan{background:var(--raised);color:var(--tx);box-shadow:inset 0 0 0 1px var(--line)}
 .xpg{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-bottom:10px}
-.xpg div{background:#F4FBF7;border:1px solid #D9EFE3;border-radius:11px;padding:7px 4px;text-align:center}
-.xpg b{display:block;font-family:'Saira Condensed';font-size:1rem;color:#0E8A5F}
-.xpg span{font-size:.5rem;font-weight:700;letter-spacing:.06em;color:var(--mid)}
-.srow{display:flex;justify-content:space-between;align-items:baseline;padding:7px 0;border-bottom:1px solid #F1EEF7;font-size:.78rem}
+.xpg div{background:var(--raised);border-radius:var(--r-m);padding:8px 4px 7px;text-align:center}
+.xpg b{display:block;font-family:var(--f-num);font-size:22px;font-weight:700;line-height:1.05;color:var(--tx)}
+.xpg span{font-size:11px;font-weight:700;letter-spacing:.06em;color:var(--tx2)}
+.srow{display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:8px 0;border-bottom:var(--hairline);font-size:14px}
 .srow:last-of-type{border-bottom:none}
-.srow span{color:var(--mid)}
-.srow b{font-family:'Saira Condensed';font-size:.96rem}
-.shnote{margin-top:10px;font-size:.66rem;color:var(--mid);line-height:1.55}
-.sgrid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px 12px;margin:14px 4px 2px}
-.sg{font-size:.58rem;color:#D8CBE2;font-weight:700;letter-spacing:.06em}
-.sg b{display:block;font-family:'Saira Condensed';font-size:1rem;color:#fff;line-height:1.05}
-.sg .bar{height:3px;border-radius:2px;background:rgba(255,255,255,.2);margin-top:3px;overflow:hidden}
-.sg .bar i{display:block;height:100%;border-radius:2px}
-.bdh{display:grid;grid-template-columns:1fr 44px 70px;gap:6px;font-size:.6rem;font-weight:700;letter-spacing:.08em;color:var(--mid);text-transform:uppercase;border-bottom:2px solid #E7DEF0;padding:10px 0 5px;margin-top:4px}
-.bdh .bx,.bdr .bx{text-align:right;color:#0E8A5F}
-.bdh span:nth-child(2){text-align:right}
-.bdr{display:grid;grid-template-columns:1fr 44px 70px;gap:6px;font-size:.74rem;padding:5px 0;border-bottom:1px solid #F1EEF7}
-.bdr span{color:var(--ink)}
-.bdr b{font-family:'Saira Condensed';font-size:.86rem;text-align:right}
-.chip.cyan{background:#DDF9FB;color:#067686}
-
-/* ---------- features ---------- */
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:14px}
-.feat{position:relative;overflow:hidden;border-radius:16px;padding:22px 24px 20px;color:#fff;
-background:linear-gradient(150deg,var(--tc) -35%,#241329 130%);box-shadow:0 6px 18px rgba(27,20,32,.3)}
-.feat:before{content:"";position:absolute;top:-45%;left:-18%;width:52%;height:190%;background:rgba(255,255,255,.07);transform:rotate(22deg);pointer-events:none}
-.feat:nth-child(1){--tc:#2E5BFF}
-.feat:nth-child(2){--tc:#8E44AD}
-.feat:nth-child(3){--tc:#00A88F}
-.feat:nth-child(4){--tc:#D6001C}
-.feat:nth-child(5){--tc:#B8860B}
-.feat:nth-child(6){--tc:#E8710A}
-.feat h3{font-family:var(--disp);font-size:.88rem;font-weight:400;margin-bottom:8px}
-.feat p{font-size:.84rem;color:rgba(255,255,255,.78)}
-/* ---------- how / beta / footer ---------- */
-.how{background:linear-gradient(150deg,#3A0640,#5B1A66 55%,#2E3FB8 130%);color:#fff;border-radius:24px;padding:36px 32px;box-shadow:0 16px 38px rgba(55,0,60,.3)}
-.how h2{color:var(--cyan)}
-.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:22px;margin-top:8px}
-.step b.n{font-family:var(--disp);font-size:1.6rem;color:var(--gold);display:block;line-height:1}
-.step h3{font-family:var(--disp);font-size:.84rem;font-weight:400;margin:8px 0 5px}
-.step p{font-size:.82rem;color:#D8CBE2}
-.betacard{background:linear-gradient(140deg,#2A0030,#4A0E56 55%,#1D3FCC 140%);color:#fff;border-radius:24px;padding:34px 32px;display:flex;gap:30px;align-items:center;flex-wrap:wrap;box-shadow:0 20px 44px rgba(55,0,60,.35);border-top:5px solid var(--gold)}
-.betaL{flex:1.4 1 340px;min-width:280px}
-.betaR{flex:1 1 220px;min-width:220px;text-align:center}
-.betacard h3{font-family:var(--disp);font-size:1.2rem;font-weight:400;margin-bottom:10px}
-.betacard p{color:#D8CBE2;font-size:.9rem}
-.betamicro{margin-top:13px;font-size:.7rem;color:#B9A6C6}
-.foot{background:linear-gradient(115deg,#2A0030,#37003C 60%,#3A1160);color:#B9A6C6;padding:36px 0 40px;text-align:center;font-size:.7rem;line-height:1.9}
-
-@media(max-width:640px){
- .cardhand .fc+.fc{margin-left:-13%}
- .lrow{gap:1.8%}.lrow .fc{width:22%;min-width:60px}
- .liveprompt{margin-left:0}
- .adb .wmk{width:104px}
- .shpL{border-radius:0}
+.srow span{color:var(--tx2)}
+.srow b{font-family:var(--f-num);font-size:17px;font-weight:600;color:var(--tx)}
+.shnote{margin-top:12px;font-size:13px;line-height:1.5;color:var(--tx2)}
+.bdh{display:grid;grid-template-columns:1fr 44px 76px;gap:6px;font-size:11px;font-weight:700;letter-spacing:.08em;color:var(--tx2);text-transform:uppercase;border-bottom:var(--hairline);padding:12px 0 6px;margin-top:4px}
+.bdh span:nth-child(2),.bdh .bx{text-align:right}
+.bdr{display:grid;grid-template-columns:1fr 44px 76px;gap:6px;font-size:13px;padding:6px 0;border-bottom:var(--hairline)}
+.bdr span{color:var(--tx)}
+.bdr b{font-family:var(--f-num);font-size:16px;font-weight:600;text-align:right;color:var(--tx)}
+.bdr b.bx{color:var(--tx2)}
+@media (max-width:640px){
+  .pop{padding:0;align-items:flex-end}
+  .shp{border-radius:var(--r-xl) var(--r-xl) 0 0;max-width:none;padding-bottom:env(safe-area-inset-bottom)}
+  .shp.drag{transition:none}
+  .shgrip{display:block}
+  .shpL{flex:0 0 auto;width:100%;flex-direction:row;align-items:center;gap:12px;padding:22px 14px 14px;border-radius:0}
+  .shpL .fc{width:36%;max-width:150px;flex:none}
+  .shpH{flex:1;min-width:0;text-align:left;margin-top:0}
+  .shpH .subln,.shpH .chips{justify-content:flex-start}
+  .shpR{min-width:0;padding:12px 16px 18px}
 }
 .pop.on .shp{animation:shpUp .25s cubic-bezier(.2,.8,.25,1)}
 @keyframes shpUp{from{transform:translateY(24px);opacity:.6}to{transform:none;opacity:1}}
+/* ---------- what every manager gets: a box each, the edge in the hue of the app's tab it lives on ---------- */
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,300px),1fr));gap:12px}
+.feat{overflow:hidden;padding:18px 18px 18px 20px}
+.feat::before{content:'';position:absolute;left:0;top:14px;bottom:14px;width:3px;border-radius:0 3px 3px 0;background:var(--tc)}
+.feat.md{--tc:var(--hue-md)} .feat.tm{--tc:var(--hue-tm)} .feat.lg{--tc:var(--hue-lg)} .feat.sx{--tc:var(--hue-sx)}
+.feat .t-sec{display:block;margin-bottom:6px}
+.feat h3{font-size:17px;font-weight:700;line-height:1.25;color:var(--tx);margin-bottom:6px}
+.feat p{font-size:14px;line-height:1.55;color:var(--tx2)}
+.nw{white-space:nowrap}
+/* ---------- how it works: three steps ---------- */
+.steps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:0}
+.step{display:flex;gap:14px;align-items:flex-start;padding:16px}
+.step + .step{border-top:var(--hairline)}
+.step .t-fig{flex:none;width:28px;text-align:center}
+.step h3{font-size:16px;font-weight:700;line-height:1.25;color:var(--tx);margin:2px 0 4px}
+.step p{font-size:14px;line-height:1.5;color:var(--tx2)}
+@media (min-width:760px){.step + .step{border-top:0;border-left:var(--hairline)}}
+.how-go{padding:0 16px 16px}
+/* ---------- the waitlist ---------- */
+.betacard{display:flex;gap:20px 28px;align-items:center;flex-wrap:wrap;padding:22px 20px}
+.betaL{flex:1.4 1 320px;min-width:0}
+.betaR{flex:1 1 220px;min-width:0;text-align:center}
+.betacard h3{font-size:20px;font-weight:800;letter-spacing:-.01em;margin-bottom:8px;color:var(--tx)}
+.betacard p{font-size:15px;line-height:1.6;color:var(--tx2)}
+.betamicro{margin-top:10px}
+.mw-foot .mw-wm{width:132px}
+@media (max-width:640px){
+  .cardhand .fc+.fc{margin-left:-13%}
+  .lrow{gap:1.8%}.lrow .fc{width:22%;min-width:60px}
+  .adb .wmk{width:104px}
+}
+@media (max-width:379px){.ways-go .btn{min-width:72px;padding:0 14px}}
 </style></head><body>
 
-<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="lgM" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#5B1A66"/><stop offset=".55" stop-color="#37003C"/><stop offset="1" stop-color="#2E3FB8"/></linearGradient><linearGradient id="edgeF" x1="0" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#04F5FF"/><stop offset=".45" stop-color="#2E5BFF"/><stop offset="1" stop-color="#8E44AD"/></linearGradient><linearGradient id="innerF" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#101E4E"/><stop offset="1" stop-color="#060B24"/></linearGradient></defs></svg>
+<svg width="0" height="0" style="position:absolute"><defs><linearGradient id="edgeF" x1="0" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#04F5FF"/><stop offset=".45" stop-color="#2E5BFF"/><stop offset="1" stop-color="#8E44AD"/></linearGradient><linearGradient id="innerF" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#101E4E"/><stop offset="1" stop-color="#060B24"/></linearGradient></defs></svg>
 <svg width="0" height="0" style="position:absolute"><defs>
   <linearGradient id="gGold" x1="0" y1="0" x2="0.32" y2="1"><stop offset="0" stop-color="#FBE9A6"/><stop offset=".3" stop-color="#EFCB68"/><stop offset=".72" stop-color="#D2A73F"/><stop offset="1" stop-color="#B8892B"/></linearGradient>
   <linearGradient id="gSilver" x1="0" y1="0" x2="0.32" y2="1"><stop offset="0" stop-color="#FAFBFD"/><stop offset=".35" stop-color="#DCDFE6"/><stop offset=".8" stop-color="#ACB2C0"/><stop offset="1" stop-color="#979DAD"/></linearGradient>
@@ -253,22 +234,29 @@ background:linear-gradient(150deg,var(--tc) -35%,#241329 130%);box-shadow:0 6px 
   <linearGradient id="gPotm" x1="0" y1="0" x2="0.28" y2="1"><stop offset="0" stop-color="#8E2C55"/><stop offset=".5" stop-color="#6E1239"/><stop offset="1" stop-color="#B03A6A"/></linearGradient>
 </defs></svg>
 
-<div class="top"><div class="in">
-  <a href="#" style="text-decoration:none;color:#fff"><svg class="wmk" viewBox="0 0 564 152" role="img" aria-label="Matchweek"><path d="M16 8 H498 L556 66 V136 L548 144 H16 L8 136 V16 Z" fill="none" stroke="rgba(4,245,255,.2)" stroke-width="12"/><path d="M16 8 H498 L556 66 V136 L548 144 H16 L8 136 V16 Z" fill="url(#innerF)" stroke="url(#edgeF)" stroke-width="6"/><text x="272" y="98" text-anchor="middle" font-family="'Archivo Black',sans-serif" font-size="62" letter-spacing="3"><tspan fill="#FFD23F">MATCH</tspan><tspan fill="#FFFFFF">WEEK</tspan></text></svg></a>
-  <span class="betapill">PRIVATE BETA · 2026/27</span>
-</div></div>
+<header class="mw-top"><div class="in">
+  <a class="home" href="./" aria-label="Matchweek home"><svg class="mw-wm" viewBox="0 0 564 152" role="img" aria-label="Matchweek"><defs><linearGradient id="mwE1" x1="0" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#04F5FF"/><stop offset=".45" stop-color="#2E5BFF"/><stop offset="1" stop-color="#8E44AD"/></linearGradient><linearGradient id="mwI1" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#101E4E"/><stop offset="1" stop-color="#060B24"/></linearGradient></defs><path d="M16 8 H498 L556 66 V136 L548 144 H16 L8 136 V16 Z" fill="url(#mwI1)" stroke="url(#mwE1)" stroke-width="7"/><text x="270" y="99" text-anchor="middle" textLength="440" lengthAdjust="spacingAndGlyphs" style="font:900 62px Archivo,sans-serif;font-stretch:112%"><tspan fill="#FFD23F">MATCH</tspan><tspan fill="#FFFFFF">WEEK</tspan></text></svg></a>
+  <span class="mw-pill">Private beta · 2026/27</span>
+</div></header>
 
-<div class="hero"><div class="wrap"><div class="heroinner">
+<main>
+<section class="lp-hero mw-wash"><div class="wrap"><div class="heroinner">
   <div class="heroL">
-    <span class="herologo"><svg class="wmk" viewBox="0 0 564 152" role="img" aria-label="Matchweek"><path d="M16 8 H498 L556 66 V136 L548 144 H16 L8 136 V16 Z" fill="none" stroke="rgba(4,245,255,.2)" stroke-width="12"/><path d="M16 8 H498 L556 66 V136 L548 144 H16 L8 136 V16 Z" fill="url(#innerF)" stroke="url(#edgeF)" stroke-width="6"/><text x="272" y="98" text-anchor="middle" font-family="'Archivo Black',sans-serif" font-size="62" letter-spacing="3"><tspan fill="#FFD23F">MATCH</tspan><tspan fill="#FFFFFF">WEEK</tspan></text></svg></span>
-    <div class="kick">For FPL Draft leagues</div>
+    <span class="kick t-sec">For FPL Draft leagues</span>
     <h1>Your draft league deserves <em>better than a basic table.</em></h1>
-    <p class="sub">Send us your league ID and, once your league is set up, every manager gets the app: live scoreboards, player cards that move with form, an expected points engine, and a luck index that settles every argument.</p>
-    <div class="ctas">
-      <a class="btn gold" href="demo/">See a live league</a>
-      <a class="btn ghost" href="#beta">Join the beta waitlist</a>
+    <p class="sub">Add your league with an invite code and every manager gets the app: live scoreboards, player cards that move with form, an expected points engine, and a luck index that settles every argument.</p>
+    <div class="box hero ways" id="league">
+      <a class="ways-add" href="join/"><span class="ways-ic"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" aria-hidden="true"><path d="M12 5v14M5 12h14"/></svg></span><span class="ways-tx"><span class="t-lab">Add your league</span><span class="t-meta">With an invite code</span></span><svg class="ways-chev" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"/></svg></a>
+      <form class="ways-open" id="lp-open" novalidate>
+        <label class="t-lab" for="lp-id">Open your league</label>
+        <div class="ways-go"><input class="inp" id="lp-id" name="league" type="text" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="300" placeholder="League link or id"><button class="btn" type="submit">Open</button></div>
+        <div class="msg err" id="lp-err" role="alert" hidden></div>
+      </form>
     </div>
-    <div class="heronote">Installs on any phone in seconds. Founding leagues play free all season.</div>
+    <div class="ctas">
+      <a class="btn ghost" href="demo/">See a live league</a>
+    </div>
+    <p class="heronote t-meta">Installs on any phone in seconds. Founding leagues play free all season.</p>
   </div>
   <div class="heroR" aria-hidden="true">
     <div class="cardhand">
@@ -278,13 +266,13 @@ background:linear-gradient(150deg,var(--tc) -35%,#241329 130%);box-shadow:0 6px 
       <div class="fc elite" role="img" aria-label="BRUNO"><svg class="bg" viewBox="0 0 150 210" aria-hidden="true"><defs><clipPath id="cs4"><path d="M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z"/></clipPath><clipPath id="ct4"><rect x="0" y="0" width="150" height="134"/></clipPath></defs><path d="M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z" transform="translate(0 8)" fill="rgba(20,10,25,.16)"/><path d="M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z" transform="translate(0 3.5)" fill="rgba(20,10,25,.22)"/><path d="M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z" fill="url(#gElite)"/><g clip-path="url(#cs4)"><g clip-path="url(#ct4)"><path d="M-8 148 C30 128 62 92 148 26" fill="none" stroke="#04F5FF" stroke-width="16" opacity=".12" stroke-linecap="round"/><path d="M-8 132 C36 112 74 74 150 14" fill="none" stroke="#04F5FF" stroke-width="7" opacity=".2" stroke-linecap="round"/><path d="M-8 162 C48 142 92 106 152 62" fill="none" stroke="#04F5FF" stroke-width="4" opacity=".14" stroke-linecap="round"/><circle cx="34" cy="84" r="2.6" fill="#04F5FF" opacity=".38"/><circle cx="52" cy="62" r="2" fill="#04F5FF" opacity=".38"/><circle cx="74" cy="44" r="2.8" fill="#04F5FF" opacity=".38"/><circle cx="98" cy="30" r="2" fill="#04F5FF" opacity=".38"/><circle cx="118" cy="20" r="2.6" fill="#04F5FF" opacity=".38"/><circle cx="60" cy="100" r="1.6" fill="#04F5FF" opacity=".38"/><circle cx="88" cy="58" r="1.5" fill="#04F5FF" opacity=".38"/><circle cx="110" cy="42" r="1.8" fill="#04F5FF" opacity=".38"/><circle cx="128" cy="12" r="1.4" fill="#04F5FF" opacity=".38"/></g><path d="M-30 0 L64 0 L14 210 L-80 210 Z" fill="rgba(255,255,255,.07)"/></g><path d="M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z" fill="none" stroke="rgba(255,255,255,.35)" stroke-width=".7" transform="translate(75 105) scale(.965) translate(-75 -105)"/><path d="M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z" fill="none" stroke="#04F5FF" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg><span class="rt"><b>93</b><span>MID</span><span class="fdar up">▲1</span></span><span class="face"><img loading="lazy" src="https://resources.premierleague.com/premierleague25/photos/players/110x140/141746.png" alt=""></span><span class="nm">BRUNO</span><span class="meta"><img class="crest" decoding="async" src="https://resources.premierleague.com/premierleague/badges/50/t1.png" alt=""><span class="sep"></span><img class="flag" decoding="async" style="border-radius:2px" src="https://flagcdn.com/w80/pt.png" alt=""></span></div>
       <div class="fc potm" role="img" aria-label="SAKA"><svg class="bg" viewBox="0 0 150 210" aria-hidden="true"><defs><clipPath id="cs5"><path d="M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z"/></clipPath><clipPath id="ct5"><rect x="0" y="0" width="150" height="134"/></clipPath></defs><path d="M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z" transform="translate(0 8)" fill="rgba(20,10,25,.16)"/><path d="M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z" transform="translate(0 3.5)" fill="rgba(20,10,25,.22)"/><path d="M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z" fill="url(#gPotm)"/><g clip-path="url(#cs5)"><g clip-path="url(#ct5)"><path d="M-8 148 C30 128 62 92 148 26" fill="none" stroke="#FFD23F" stroke-width="16" opacity=".12" stroke-linecap="round"/><path d="M-8 132 C36 112 74 74 150 14" fill="none" stroke="#FFD23F" stroke-width="7" opacity=".2" stroke-linecap="round"/><path d="M-8 162 C48 142 92 106 152 62" fill="none" stroke="#FFD23F" stroke-width="4" opacity=".14" stroke-linecap="round"/><circle cx="34" cy="84" r="2.6" fill="#FFD23F" opacity=".38"/><circle cx="52" cy="62" r="2" fill="#FFD23F" opacity=".38"/><circle cx="74" cy="44" r="2.8" fill="#FFD23F" opacity=".38"/><circle cx="98" cy="30" r="2" fill="#FFD23F" opacity=".38"/><circle cx="118" cy="20" r="2.6" fill="#FFD23F" opacity=".38"/><circle cx="60" cy="100" r="1.6" fill="#FFD23F" opacity=".38"/><circle cx="88" cy="58" r="1.5" fill="#FFD23F" opacity=".38"/><circle cx="110" cy="42" r="1.8" fill="#FFD23F" opacity=".38"/><circle cx="128" cy="12" r="1.4" fill="#FFD23F" opacity=".38"/></g><path d="M-30 0 L64 0 L14 210 L-80 210 Z" fill="rgba(255,255,255,.07)"/></g><path d="M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z" fill="none" stroke="rgba(255,255,255,.35)" stroke-width=".7" transform="translate(75 105) scale(.965) translate(-75 -105)"/><path d="M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z" fill="none" stroke="#FFD23F" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg><span class="tag">POTM</span><span class="rt"><b>92</b><span>MID</span></span><span class="face"><img loading="lazy" src="https://resources.premierleague.com/premierleague25/photos/players/110x140/223340.png" alt=""></span><span class="nm">SAKA</span><span class="meta"><img class="crest" decoding="async" src="https://resources.premierleague.com/premierleague/badges/50/t3.png" alt=""><span class="sep"></span><img class="flag" decoding="async" style="border-radius:2px" src="https://flagcdn.com/w80/gb-eng.png" alt=""></span></div>
     </div>
-    <div class="cardcap">The actual cards. Round 1 picks wear the purple, ratings move with form, and <b>black &amp; gold</b> is earned with a 10+ point haul.</div>
+    <p class="cardcap t-meta">The actual cards. Round 1 picks wear the purple, ratings move with form, and <b>black and gold</b> is earned with a 10+ point haul.</p>
   </div>
-</div></div></div>
+</div></div></section>
 
-<section id="live"><div class="wrap">
-  <h2>Sample XI: Matchweek 1 data</h2>
-  <div class="livewrap">
+<section class="sec" id="live"><div class="wrap">
+  <h2 class="sec-h t-sec">Sample XI from Matchweek 1</h2>
+  <div class="box hero livewrap">
     <div class="sbug">
       <span class="mg2">WC</span>
       <div class="sbteam"><b>Wirtz Case Scenario</b><em>Dec Rowley</em></div>
@@ -295,7 +283,7 @@ background:linear-gradient(150deg,var(--tc) -35%,#241329 130%);box-shadow:0 6px 
       <span class="livepill">MATCHWEEK 1</span>
     </div>
     <div class="tapline">Tap any card to see more</div>
-    <div class="boardsrow"><div class="adb"><svg class="wmk" viewBox="0 0 564 152" role="img" aria-label="Matchweek"><path d="M16 8 H498 L556 66 V136 L548 144 H16 L8 136 V16 Z" fill="none" stroke="rgba(4,245,255,.2)" stroke-width="12"/><path d="M16 8 H498 L556 66 V136 L548 144 H16 L8 136 V16 Z" fill="url(#innerF)" stroke="url(#edgeF)" stroke-width="6"/><text x="272" y="98" text-anchor="middle" font-family="'Archivo Black',sans-serif" font-size="62" letter-spacing="3"><tspan fill="#FFD23F">MATCH</tspan><tspan fill="#FFFFFF">WEEK</tspan></text></svg></div><div class="adb"><svg class="wmk" viewBox="0 0 564 152" role="img" aria-label="Matchweek"><path d="M16 8 H498 L556 66 V136 L548 144 H16 L8 136 V16 Z" fill="none" stroke="rgba(4,245,255,.2)" stroke-width="12"/><path d="M16 8 H498 L556 66 V136 L548 144 H16 L8 136 V16 Z" fill="url(#innerF)" stroke="url(#edgeF)" stroke-width="6"/><text x="272" y="98" text-anchor="middle" font-family="'Archivo Black',sans-serif" font-size="62" letter-spacing="3"><tspan fill="#FFD23F">MATCH</tspan><tspan fill="#FFFFFF">WEEK</tspan></text></svg></div></div>
+    <div class="boardsrow"><div class="adb"><svg class="wmk" viewBox="0 0 564 152" role="img" aria-label="Matchweek"><path d="M16 8 H498 L556 66 V136 L548 144 H16 L8 136 V16 Z" fill="none" stroke="rgba(4,245,255,.2)" stroke-width="12"/><path d="M16 8 H498 L556 66 V136 L548 144 H16 L8 136 V16 Z" fill="url(#innerF)" stroke="url(#edgeF)" stroke-width="6"/><text x="270" y="99" text-anchor="middle" textLength="440" lengthAdjust="spacingAndGlyphs" style="font:900 62px Archivo,sans-serif;font-stretch:112%"><tspan fill="#FFD23F">MATCH</tspan><tspan fill="#FFFFFF">WEEK</tspan></text></svg></div><div class="adb"><svg class="wmk" viewBox="0 0 564 152" role="img" aria-label="Matchweek"><path d="M16 8 H498 L556 66 V136 L548 144 H16 L8 136 V16 Z" fill="none" stroke="rgba(4,245,255,.2)" stroke-width="12"/><path d="M16 8 H498 L556 66 V136 L548 144 H16 L8 136 V16 Z" fill="url(#innerF)" stroke="url(#edgeF)" stroke-width="6"/><text x="270" y="99" text-anchor="middle" textLength="440" lengthAdjust="spacingAndGlyphs" style="font:900 62px Archivo,sans-serif;font-stretch:112%"><tspan fill="#FFD23F">MATCH</tspan><tspan fill="#FFFFFF">WEEK</tspan></text></svg></div></div>
     <div class="stadium">
       <div class="pitchpl">
         <div class="pbx"></div><div class="six"></div><div class="goal"></div><div class="half"></div><div class="arc"></div>
@@ -305,54 +293,69 @@ background:linear-gradient(150deg,var(--tc) -35%,#241329 130%);box-shadow:0 6px 
         <div class="lrow"><div class="fc spec" data-p="haaland" role="button" tabindex="0" aria-label="Haaland"><svg class="bg" viewBox="0 0 150 210" aria-hidden="true"><defs><clipPath id="cs10"><path d="M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z"/></clipPath><clipPath id="ct10"><rect x="0" y="0" width="150" height="134"/></clipPath></defs><path d="M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z" transform="translate(0 8)" fill="rgba(20,10,25,.16)"/><path d="M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z" transform="translate(0 3.5)" fill="rgba(20,10,25,.22)"/><path d="M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z" fill="url(#gSpec)"/><g clip-path="url(#cs10)"><g clip-path="url(#ct10)"><defs><linearGradient id="wv10" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FFD23F" stop-opacity=".46"/><stop offset=".55" stop-color="#FFD23F" stop-opacity=".14"/><stop offset="1" stop-color="#FFD23F" stop-opacity="0"/></linearGradient></defs><path d="M-12 118 C36 102 70 58 152 12 L152 30 C76 72 34 108 -12 132 Z" fill="url(#wv10)" opacity=".75"/><path d="M-12 138 C30 118 52 74 152 34 L152 66 C72 98 40 132 -12 158 Z" fill="url(#wv10)"/><path d="M-12 156 C44 140 84 108 152 84 L152 100 C90 122 44 148 -12 170 Z" fill="url(#wv10)" opacity=".55"/><path d="M-12 128 C40 110 66 66 152 22" fill="none" stroke="#FFD23F" stroke-width="1" opacity=".3"/></g><path d="M-30 0 L64 0 L14 210 L-80 210 Z" fill="rgba(255,255,255,.07)"/></g><path d="M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z" fill="none" stroke="rgba(255,255,255,.35)" stroke-width=".7" transform="translate(75 105) scale(.965) translate(-75 -105)"/><path d="M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z" fill="none" stroke="#FFD23F" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg><span class="tag">R1</span><span class="rt"><b>94</b><span>FWD</span></span><span class="pts"><b>2</b><i>PTS</i></span><span class="face"><img loading="lazy" src="https://resources.premierleague.com/premierleague25/photos/players/110x140/223094.png" alt=""></span><span class="nm">Haaland</span><span class="meta"><img class="crest" decoding="async" src="https://resources.premierleague.com/premierleague/badges/50/t43.png" alt=""><span class="sep"></span><img class="flag" decoding="async" style="border-radius:2px" src="https://flagcdn.com/w80/no.png" alt=""></span></div><div class="fc gold" data-p="mateta" role="button" tabindex="0" aria-label="Mateta"><svg class="bg" viewBox="0 0 150 210" aria-hidden="true"><defs><clipPath id="cs11"><path d="M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z"/></clipPath><clipPath id="ct11"><rect x="0" y="0" width="150" height="134"/></clipPath></defs><path d="M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z" transform="translate(0 8)" fill="rgba(20,10,25,.16)"/><path d="M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z" transform="translate(0 3.5)" fill="rgba(20,10,25,.22)"/><path d="M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z" fill="url(#gGold)"/><g clip-path="url(#cs11)"><g clip-path="url(#ct11)"><defs><linearGradient id="wv11" x1="1" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#6E4F0E" stop-opacity=".46"/><stop offset=".55" stop-color="#6E4F0E" stop-opacity=".14"/><stop offset="1" stop-color="#6E4F0E" stop-opacity="0"/></linearGradient></defs><path d="M-12 118 C36 102 70 58 152 12 L152 30 C76 72 34 108 -12 132 Z" fill="url(#wv11)" opacity=".75"/><path d="M-12 138 C30 118 52 74 152 34 L152 66 C72 98 40 132 -12 158 Z" fill="url(#wv11)"/><path d="M-12 156 C44 140 84 108 152 84 L152 100 C90 122 44 148 -12 170 Z" fill="url(#wv11)" opacity=".55"/><path d="M-12 128 C40 110 66 66 152 22" fill="none" stroke="#6E4F0E" stroke-width="1" opacity=".3"/></g><path d="M-30 0 L64 0 L14 210 L-80 210 Z" fill="rgba(255,255,255,.07)"/></g><path d="M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z" fill="none" stroke="rgba(255,255,255,.35)" stroke-width=".7" transform="translate(75 105) scale(.965) translate(-75 -105)"/><path d="M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z" fill="none" stroke="#8A6A1D" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg><span class="rt"><b>80</b><span>FWD</span></span><span class="pts"><b>2</b><i>PTS</i></span><span class="face"><img loading="lazy" src="https://resources.premierleague.com/premierleague25/photos/players/110x140/231747.png" alt=""></span><span class="nm">Mateta</span><span class="meta"><img class="crest" decoding="async" src="https://resources.premierleague.com/premierleague/badges/50/t31.png" alt=""><span class="sep"></span><img class="flag" decoding="async" style="border-radius:2px" src="https://flagcdn.com/w80/fr.png" alt=""></span></div></div>
       </div>
     </div>
-    <div class="livefoot"><a class="btn gold" href="demo/">Open the full demo league</a></div>
-    <div class="livecap">Frozen from Matchweek 1. Real players, real numbers, every card design on one pitch.</div>
+    <div class="livefoot"><a class="btn" href="demo/">Open the full demo league</a></div>
+    <p class="livecap t-meta">Frozen from Matchweek 1. Real players, real numbers, every card design on one pitch.</p>
   </div>
 </div></section>
 
-<section style="padding-top:34px"><div class="wrap">
-  <h2>Matchweek features</h2>
+<section class="sec"><div class="wrap">
+  <h2 class="sec-h t-sec">What every manager gets</h2>
   <div class="grid">
-    <div class="feat"><h3>Live Scoring</h3><p>Every head-to-head scores live from kickoff: goals, assists, clean sheets and bonus, with your derby names on the marquee.</p></div>
-    <div class="feat"><h3>Dynamic OVRs</h3><p>Ratings rise on hot streaks and drop in cold spells. Haul 10-plus points and the card goes black and gold: Team of the Week.</p></div>
-    <div class="feat"><h3>Projected Points</h3><p>Forecasts before kickoff, a projected final while games run, and predicted auto-subs applied before the official game catches up.</p></div>
-    <div class="feat"><h3>Expected Points &amp; Luck Index</h3><p>See what every performance deserved. Won 41-38 but should have lost? Provable, and on permanent record.</p></div>
-    <div class="feat"><h3>Pot Tracker</h3><p>The pot, the payouts and the Manager of the Month races, tracked in one place all season. No spreadsheet required.</p></div>
-    <div class="feat"><h3>Trades &amp; Waiver Monitoring</h3><p>Every pickup, drop, trade and denied claim in a live feed, next to manager profiles and an analysis lab for settling debates.</p></div>
+    <div class="box feat md"><span class="t-sec">Matchday</span><h3>Live scoring</h3><p>Every head-to-head scores live from kickoff: goals, assists, clean sheets and bonus.</p></div>
+    <div class="box feat tm"><span class="t-sec">My team</span><h3>Ratings that move</h3><p>Card ratings rise on hot streaks and drop in cold spells. Haul 10 or more and the card turns black and gold: Team of the Week.</p></div>
+    <div class="box feat md"><span class="t-sec">Matchday</span><h3>Projected points</h3><p>Forecasts before kickoff, a projected final while games run, and predicted auto-subs applied before the official game catches up.</p></div>
+    <div class="box feat sx"><span class="t-sec">Stats</span><h3>Expected points and luck</h3><p>See what every performance deserved. Won <span class="nw">41-38</span> but should have lost? Provable, and on permanent record.</p></div>
+    <div class="box feat lg"><span class="t-sec">League</span><h3>Every rivalry</h3><p>The head-to-head series between every pair of managers, and the season's highest score, lowest score and biggest win.</p></div>
+    <div class="box feat lg"><span class="t-sec">League</span><h3>Every move</h3><p>Every pickup, drop and trade in one list, and the best and worst move of the season in Stats.</p></div>
   </div>
 </div></section>
 
-<section style="padding-top:0"><div class="wrap">
-  <div class="how">
-    <h2>How Matchweek works</h2>
-    <p style="font-size:.95rem;color:#D8CBE2;max-width:720px">Matchweek connects directly to your FPL Draft league and updates automatically: results, points, trades, waivers and every move of the table, all season long. Commissioners customize the rest, from derby names and team colors to the pot, the payouts and the prize calendar, so the app feels like it was built for your league. Because it was.</p>
-    <div class="ctas" style="margin-top:22px"><a class="btn gold" href="#beta">Set up your league</a></div>
+<section class="sec"><div class="wrap">
+  <h2 class="sec-h t-sec">How Matchweek works</h2>
+  <div class="box">
+    <div class="steps">
+      <div class="step"><b class="t-fig">1</b><div><h3>Add your league</h3><p>Your invite code and your league's link or id. Matchweek reads the rest from FPL Draft and keeps itself up to date all season.</p></div></div>
+      <div class="step"><b class="t-fig">2</b><div><h3>Send the link</h3><p>One link for the whole league, to the group chat.</p></div></div>
+      <div class="step"><b class="t-fig">3</b><div><h3>Tap your team</h3><p>Each manager picks their team once, on their own phone. No account, no password.</p></div></div>
+    </div>
+    <div class="how-go"><a class="btn block" href="join/">Add your league</a></div>
   </div>
 </div></section>
 
-<section id="beta" style="padding-top:0"><div class="wrap">
-  <div class="betacard">
+<section class="sec" id="waitlist"><div class="wrap">
+  <div class="box hero betacard">
     <div class="betaL">
       <h3>Founding leagues wanted</h3>
       <p>Matchweek is in private beta for the 2026/27 season and we are picking a handful of founding leagues. Get in and your whole league plays free all season, with discounted pricing locked for life. When the beta fills, the door shuts. Simple as that.</p>
     </div>
     <div class="betaR">
-      <a class="btn gold" href="https://tally.so/r/kd8Ldr">Claim your spot</a>
-      <div class="betamicro">One league ID and an email.<br>Leagues are switched on by hand, one at a time. We email you when yours is ready.</div>
+      <a class="btn block" href="https://tally.so/r/kd8Ldr">Claim your spot</a>
+      <p class="betamicro t-meta">One league id and an email. No invite code yet? We email you one when your spot opens.</p>
     </div>
   </div>
 </div></section>
+</main>
 
-<div class="foot">
-  <div><svg class="wmk" viewBox="0 0 564 152" role="img" aria-label="Matchweek"><path d="M16 8 H498 L556 66 V136 L548 144 H16 L8 136 V16 Z" fill="none" stroke="rgba(4,245,255,.2)" stroke-width="12"/><path d="M16 8 H498 L556 66 V136 L548 144 H16 L8 136 V16 Z" fill="url(#innerF)" stroke="url(#edgeF)" stroke-width="6"/><text x="272" y="98" text-anchor="middle" font-family="'Archivo Black',sans-serif" font-size="62" letter-spacing="3"><tspan fill="#FFD23F">MATCH</tspan><tspan fill="#FFFFFF">WEEK</tspan></text></svg></div>
-  matchweek.gg · <a href="privacy.html" style="color:#fff">Privacy</a> · <a href="terms.html" style="color:#fff">Terms</a><br>
-  Matchweek is an unofficial companion app for FPL Draft. Not affiliated with the Premier League, its clubs or players.<br>
-  Player imagery, club badges, names and marks are the property of their respective owners and are used for identification only.<br>
-  © 2026 Matchweek
-</div>
+<footer class="mw-foot">
+  <svg class="mw-wm" viewBox="0 0 564 152" role="img" aria-label="Matchweek"><defs><linearGradient id="mwE2" x1="0" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#04F5FF"/><stop offset=".45" stop-color="#2E5BFF"/><stop offset="1" stop-color="#8E44AD"/></linearGradient><linearGradient id="mwI2" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#101E4E"/><stop offset="1" stop-color="#060B24"/></linearGradient></defs><path d="M16 8 H498 L556 66 V136 L548 144 H16 L8 136 V16 Z" fill="url(#mwI2)" stroke="url(#mwE2)" stroke-width="7"/><text x="270" y="99" text-anchor="middle" textLength="440" lengthAdjust="spacingAndGlyphs" style="font:900 62px Archivo,sans-serif;font-stretch:112%"><tspan fill="#FFD23F">MATCH</tspan><tspan fill="#FFFFFF">WEEK</tspan></text></svg>
+  <p><a href="./">matchweek.gg</a><span class="sep" aria-hidden="true">·</span><a href="privacy.html">Privacy</a><span class="sep" aria-hidden="true">·</span><a href="terms.html">Terms</a></p>
+  <p>Matchweek is an unofficial companion app for FPL Draft. Not affiliated with the Premier League, its clubs or players.</p>
+  <p>Player imagery, club badges, names and marks are the property of their respective owners and are used for identification only.</p>
+  <p>© 2026 Matchweek</p>
+</footer>
 
 <div class="pop" id="pop"><div class="shp" id="shp"></div></div>
 
+<script src="league-id.js"></script>
+<script>
+/* Open your league: the id from whatever was pasted (league-id.js), then the league's own address */
+(function(){var f=document.getElementById('lp-open'),i=document.getElementById('lp-id'),m=document.getElementById('lp-err');if(!f||!window.MWLeague)return;
+  i.addEventListener('input',function(){m.hidden=true;i.removeAttribute('aria-invalid');});
+  f.addEventListener('submit',function(e){e.preventDefault();var p=MWLeague.parse(i.value);
+    if(!p.ok){m.textContent=MWLeague.WORDS[p.why]||MWLeague.WORDS.none;m.hidden=false;i.setAttribute('aria-invalid','true');try{i.focus()}catch(x){}return;}
+    location.assign(MWLeague.leagueHref(p.id));});
+})();
+</script>
 <script>
 const CARDS={"raya":"<div class=\"fc elite\" data-p=\"raya\" role=\"img\" tabindex=\"0\" aria-label=\"Raya\"><svg class=\"bg\" viewBox=\"0 0 150 210\" aria-hidden=\"true\"><defs><clipPath id=\"cs12\"><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\"/></clipPath><clipPath id=\"ct12\"><rect x=\"0\" y=\"0\" width=\"150\" height=\"134\"/></clipPath></defs><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" transform=\"translate(0 8)\" fill=\"rgba(20,10,25,.16)\"/><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" transform=\"translate(0 3.5)\" fill=\"rgba(20,10,25,.22)\"/><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" fill=\"url(#gElite)\"/><g clip-path=\"url(#cs12)\"><g clip-path=\"url(#ct12)\"><path d=\"M-8 148 C30 128 62 92 148 26\" fill=\"none\" stroke=\"#04F5FF\" stroke-width=\"16\" opacity=\".12\" stroke-linecap=\"round\"/><path d=\"M-8 132 C36 112 74 74 150 14\" fill=\"none\" stroke=\"#04F5FF\" stroke-width=\"7\" opacity=\".2\" stroke-linecap=\"round\"/><path d=\"M-8 162 C48 142 92 106 152 62\" fill=\"none\" stroke=\"#04F5FF\" stroke-width=\"4\" opacity=\".14\" stroke-linecap=\"round\"/><circle cx=\"34\" cy=\"84\" r=\"2.6\" fill=\"#04F5FF\" opacity=\".38\"/><circle cx=\"52\" cy=\"62\" r=\"2\" fill=\"#04F5FF\" opacity=\".38\"/><circle cx=\"74\" cy=\"44\" r=\"2.8\" fill=\"#04F5FF\" opacity=\".38\"/><circle cx=\"98\" cy=\"30\" r=\"2\" fill=\"#04F5FF\" opacity=\".38\"/><circle cx=\"118\" cy=\"20\" r=\"2.6\" fill=\"#04F5FF\" opacity=\".38\"/><circle cx=\"60\" cy=\"100\" r=\"1.6\" fill=\"#04F5FF\" opacity=\".38\"/><circle cx=\"88\" cy=\"58\" r=\"1.5\" fill=\"#04F5FF\" opacity=\".38\"/><circle cx=\"110\" cy=\"42\" r=\"1.8\" fill=\"#04F5FF\" opacity=\".38\"/><circle cx=\"128\" cy=\"12\" r=\"1.4\" fill=\"#04F5FF\" opacity=\".38\"/></g><path d=\"M-30 0 L64 0 L14 210 L-80 210 Z\" fill=\"rgba(255,255,255,.07)\"/></g><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" fill=\"none\" stroke=\"rgba(255,255,255,.35)\" stroke-width=\".7\" transform=\"translate(75 105) scale(.965) translate(-75 -105)\"/><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" fill=\"none\" stroke=\"#04F5FF\" stroke-width=\"1.6\" vector-effect=\"non-scaling-stroke\"/></svg><span class=\"rt\"><b>87</b><span>GKP</span></span><span class=\"pts\"><b>6</b><i>PTS</i></span><span class=\"face\"><img loading=\"lazy\" src=\"https://resources.premierleague.com/premierleague25/photos/players/110x140/154561.png\" alt=\"\"></span><span class=\"nm\">Raya</span><span class=\"meta\"><img class=\"crest\" decoding=\"async\" src=\"https://resources.premierleague.com/premierleague/badges/50/t3.png\" alt=\"\"><span class=\"sep\"></span><img class=\"flag\" decoding=\"async\" style=\"border-radius:2px\" src=\"https://flagcdn.com/w80/es.png\" alt=\"\"></span></div>","gabriel":"<div class=\"fc elite\" data-p=\"gabriel\" role=\"img\" tabindex=\"0\" aria-label=\"Gabriel\"><svg class=\"bg\" viewBox=\"0 0 150 210\" aria-hidden=\"true\"><defs><clipPath id=\"cs13\"><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\"/></clipPath><clipPath id=\"ct13\"><rect x=\"0\" y=\"0\" width=\"150\" height=\"134\"/></clipPath></defs><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" transform=\"translate(0 8)\" fill=\"rgba(20,10,25,.16)\"/><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" transform=\"translate(0 3.5)\" fill=\"rgba(20,10,25,.22)\"/><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" fill=\"url(#gElite)\"/><g clip-path=\"url(#cs13)\"><g clip-path=\"url(#ct13)\"><path d=\"M-8 148 C30 128 62 92 148 26\" fill=\"none\" stroke=\"#04F5FF\" stroke-width=\"16\" opacity=\".12\" stroke-linecap=\"round\"/><path d=\"M-8 132 C36 112 74 74 150 14\" fill=\"none\" stroke=\"#04F5FF\" stroke-width=\"7\" opacity=\".2\" stroke-linecap=\"round\"/><path d=\"M-8 162 C48 142 92 106 152 62\" fill=\"none\" stroke=\"#04F5FF\" stroke-width=\"4\" opacity=\".14\" stroke-linecap=\"round\"/><circle cx=\"34\" cy=\"84\" r=\"2.6\" fill=\"#04F5FF\" opacity=\".38\"/><circle cx=\"52\" cy=\"62\" r=\"2\" fill=\"#04F5FF\" opacity=\".38\"/><circle cx=\"74\" cy=\"44\" r=\"2.8\" fill=\"#04F5FF\" opacity=\".38\"/><circle cx=\"98\" cy=\"30\" r=\"2\" fill=\"#04F5FF\" opacity=\".38\"/><circle cx=\"118\" cy=\"20\" r=\"2.6\" fill=\"#04F5FF\" opacity=\".38\"/><circle cx=\"60\" cy=\"100\" r=\"1.6\" fill=\"#04F5FF\" opacity=\".38\"/><circle cx=\"88\" cy=\"58\" r=\"1.5\" fill=\"#04F5FF\" opacity=\".38\"/><circle cx=\"110\" cy=\"42\" r=\"1.8\" fill=\"#04F5FF\" opacity=\".38\"/><circle cx=\"128\" cy=\"12\" r=\"1.4\" fill=\"#04F5FF\" opacity=\".38\"/></g><path d=\"M-30 0 L64 0 L14 210 L-80 210 Z\" fill=\"rgba(255,255,255,.07)\"/></g><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" fill=\"none\" stroke=\"rgba(255,255,255,.35)\" stroke-width=\".7\" transform=\"translate(75 105) scale(.965) translate(-75 -105)\"/><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" fill=\"none\" stroke=\"#04F5FF\" stroke-width=\"1.6\" vector-effect=\"non-scaling-stroke\"/></svg><span class=\"rt\"><b>91</b><span>DEF</span></span><span class=\"pts\"><b>5</b><i>PTS</i></span><span class=\"face\"><img loading=\"lazy\" src=\"https://resources.premierleague.com/premierleague25/photos/players/110x140/226597.png\" alt=\"\"></span><span class=\"nm\">Gabriel</span><span class=\"meta\"><img class=\"crest\" decoding=\"async\" src=\"https://resources.premierleague.com/premierleague/badges/50/t3.png\" alt=\"\"><span class=\"sep\"></span><img class=\"flag\" decoding=\"async\" style=\"border-radius:2px\" src=\"https://flagcdn.com/w80/br.png\" alt=\"\"></span></div>","gvardiol":"<div class=\"fc gold\" data-p=\"gvardiol\" role=\"img\" tabindex=\"0\" aria-label=\"Gvardiol\"><svg class=\"bg\" viewBox=\"0 0 150 210\" aria-hidden=\"true\"><defs><clipPath id=\"cs14\"><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\"/></clipPath><clipPath id=\"ct14\"><rect x=\"0\" y=\"0\" width=\"150\" height=\"134\"/></clipPath></defs><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" transform=\"translate(0 8)\" fill=\"rgba(20,10,25,.16)\"/><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" transform=\"translate(0 3.5)\" fill=\"rgba(20,10,25,.22)\"/><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" fill=\"url(#gGold)\"/><g clip-path=\"url(#cs14)\"><g clip-path=\"url(#ct14)\"><defs><linearGradient id=\"wv14\" x1=\"1\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#6E4F0E\" stop-opacity=\".46\"/><stop offset=\".55\" stop-color=\"#6E4F0E\" stop-opacity=\".14\"/><stop offset=\"1\" stop-color=\"#6E4F0E\" stop-opacity=\"0\"/></linearGradient></defs><path d=\"M-12 118 C36 102 70 58 152 12 L152 30 C76 72 34 108 -12 132 Z\" fill=\"url(#wv14)\" opacity=\".75\"/><path d=\"M-12 138 C30 118 52 74 152 34 L152 66 C72 98 40 132 -12 158 Z\" fill=\"url(#wv14)\"/><path d=\"M-12 156 C44 140 84 108 152 84 L152 100 C90 122 44 148 -12 170 Z\" fill=\"url(#wv14)\" opacity=\".55\"/><path d=\"M-12 128 C40 110 66 66 152 22\" fill=\"none\" stroke=\"#6E4F0E\" stroke-width=\"1\" opacity=\".3\"/></g><path d=\"M-30 0 L64 0 L14 210 L-80 210 Z\" fill=\"rgba(255,255,255,.07)\"/></g><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" fill=\"none\" stroke=\"rgba(255,255,255,.35)\" stroke-width=\".7\" transform=\"translate(75 105) scale(.965) translate(-75 -105)\"/><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" fill=\"none\" stroke=\"#8A6A1D\" stroke-width=\"1.6\" vector-effect=\"non-scaling-stroke\"/></svg><span class=\"rt\"><b>84</b><span>DEF</span></span><span class=\"pts\"><b>9</b><i>PTS</i></span><span class=\"face\"><img loading=\"lazy\" src=\"https://resources.premierleague.com/premierleague25/photos/players/110x140/477424.png\" alt=\"\"></span><span class=\"nm\">Gvardiol</span><span class=\"meta\"><img class=\"crest\" decoding=\"async\" src=\"https://resources.premierleague.com/premierleague/badges/50/t43.png\" alt=\"\"><span class=\"sep\"></span><img class=\"flag\" decoding=\"async\" style=\"border-radius:2px\" src=\"https://flagcdn.com/w80/hr.png\" alt=\"\"></span></div>","milenkovic":"<div class=\"fc gold subin\" data-p=\"milenkovic\" role=\"img\" tabindex=\"0\" aria-label=\"Milenković\"><svg class=\"bg\" viewBox=\"0 0 150 210\" aria-hidden=\"true\"><defs><clipPath id=\"cs15\"><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\"/></clipPath><clipPath id=\"ct15\"><rect x=\"0\" y=\"0\" width=\"150\" height=\"134\"/></clipPath></defs><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" transform=\"translate(0 8)\" fill=\"rgba(20,10,25,.16)\"/><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" transform=\"translate(0 3.5)\" fill=\"rgba(20,10,25,.22)\"/><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" fill=\"url(#gGold)\"/><g clip-path=\"url(#cs15)\"><g clip-path=\"url(#ct15)\"><defs><linearGradient id=\"wv15\" x1=\"1\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#6E4F0E\" stop-opacity=\".46\"/><stop offset=\".55\" stop-color=\"#6E4F0E\" stop-opacity=\".14\"/><stop offset=\"1\" stop-color=\"#6E4F0E\" stop-opacity=\"0\"/></linearGradient></defs><path d=\"M-12 118 C36 102 70 58 152 12 L152 30 C76 72 34 108 -12 132 Z\" fill=\"url(#wv15)\" opacity=\".75\"/><path d=\"M-12 138 C30 118 52 74 152 34 L152 66 C72 98 40 132 -12 158 Z\" fill=\"url(#wv15)\"/><path d=\"M-12 156 C44 140 84 108 152 84 L152 100 C90 122 44 148 -12 170 Z\" fill=\"url(#wv15)\" opacity=\".55\"/><path d=\"M-12 128 C40 110 66 66 152 22\" fill=\"none\" stroke=\"#6E4F0E\" stroke-width=\"1\" opacity=\".3\"/></g><path d=\"M-30 0 L64 0 L14 210 L-80 210 Z\" fill=\"rgba(255,255,255,.07)\"/></g><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" fill=\"none\" stroke=\"rgba(255,255,255,.35)\" stroke-width=\".7\" transform=\"translate(75 105) scale(.965) translate(-75 -105)\"/><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" fill=\"none\" stroke=\"#8A6A1D\" stroke-width=\"1.6\" vector-effect=\"non-scaling-stroke\"/></svg><span class=\"tag\">SUB</span><span class=\"rt\"><b>83</b><span>DEF</span></span><span class=\"pts\"><b>2</b><i>PTS</i></span><span class=\"face\"><img loading=\"lazy\" src=\"https://resources.premierleague.com/premierleague25/photos/players/110x140/227444.png\" alt=\"\"></span><span class=\"nm\">Milenković</span><span class=\"meta\"><img class=\"crest\" decoding=\"async\" src=\"https://resources.premierleague.com/premierleague/badges/50/t17.png\" alt=\"\"><span class=\"sep\"></span><img class=\"flag\" decoding=\"async\" style=\"border-radius:2px\" src=\"https://flagcdn.com/w80/rs.png\" alt=\"\"></span></div>","richards":"<div class=\"fc silver\" data-p=\"richards\" role=\"img\" tabindex=\"0\" aria-label=\"Richards\"><svg class=\"bg\" viewBox=\"0 0 150 210\" aria-hidden=\"true\"><defs><clipPath id=\"cs16\"><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\"/></clipPath><clipPath id=\"ct16\"><rect x=\"0\" y=\"0\" width=\"150\" height=\"134\"/></clipPath></defs><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" transform=\"translate(0 8)\" fill=\"rgba(20,10,25,.16)\"/><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" transform=\"translate(0 3.5)\" fill=\"rgba(20,10,25,.22)\"/><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" fill=\"url(#gSilver)\"/><g clip-path=\"url(#cs16)\"><g clip-path=\"url(#ct16)\"><defs><linearGradient id=\"wv16\" x1=\"1\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#454C5C\" stop-opacity=\".46\"/><stop offset=\".55\" stop-color=\"#454C5C\" stop-opacity=\".14\"/><stop offset=\"1\" stop-color=\"#454C5C\" stop-opacity=\"0\"/></linearGradient></defs><path d=\"M-12 118 C36 102 70 58 152 12 L152 30 C76 72 34 108 -12 132 Z\" fill=\"url(#wv16)\" opacity=\".75\"/><path d=\"M-12 138 C30 118 52 74 152 34 L152 66 C72 98 40 132 -12 158 Z\" fill=\"url(#wv16)\"/><path d=\"M-12 156 C44 140 84 108 152 84 L152 100 C90 122 44 148 -12 170 Z\" fill=\"url(#wv16)\" opacity=\".55\"/><path d=\"M-12 128 C40 110 66 66 152 22\" fill=\"none\" stroke=\"#454C5C\" stroke-width=\"1\" opacity=\".3\"/></g><path d=\"M-30 0 L64 0 L14 210 L-80 210 Z\" fill=\"rgba(255,255,255,.07)\"/></g><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" fill=\"none\" stroke=\"rgba(255,255,255,.35)\" stroke-width=\".7\" transform=\"translate(75 105) scale(.965) translate(-75 -105)\"/><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" fill=\"none\" stroke=\"#767D8E\" stroke-width=\"1.6\" vector-effect=\"non-scaling-stroke\"/></svg><span class=\"rt\"><b>72</b><span>DEF</span></span><span class=\"pts\"><b>3</b><i>PTS</i></span><span class=\"face\"><img loading=\"lazy\" src=\"https://resources.premierleague.com/premierleague25/photos/players/110x140/427623.png\" alt=\"\"></span><span class=\"nm\">Richards</span><span class=\"meta\"><img class=\"crest\" decoding=\"async\" src=\"https://resources.premierleague.com/premierleague/badges/50/t31.png\" alt=\"\"><span class=\"sep\"></span><img class=\"flag\" decoding=\"async\" style=\"border-radius:2px\" src=\"https://flagcdn.com/w80/us.png\" alt=\"\"></span></div>","odegaard":"<div class=\"fc totw\" data-p=\"odegaard\" role=\"img\" tabindex=\"0\" aria-label=\"Ødegaard\"><svg class=\"bg\" viewBox=\"0 0 150 210\" aria-hidden=\"true\"><defs><clipPath id=\"cs17\"><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\"/></clipPath><clipPath id=\"ct17\"><rect x=\"0\" y=\"0\" width=\"150\" height=\"134\"/></clipPath></defs><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" transform=\"translate(0 8)\" fill=\"rgba(20,10,25,.16)\"/><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" transform=\"translate(0 3.5)\" fill=\"rgba(20,10,25,.22)\"/><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" fill=\"url(#gTotw)\"/><g clip-path=\"url(#cs17)\"><g clip-path=\"url(#ct17)\"><defs><linearGradient id=\"cp17\" x1=\"0\" y1=\"1\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#FFD23F\" stop-opacity=\"0\"/><stop offset=\".5\" stop-color=\"#FFD23F\" stop-opacity=\".42\"/><stop offset=\"1\" stop-color=\"#FFD23F\" stop-opacity=\".06\"/></linearGradient></defs><path d=\"M-24 128 C8 62 96 24 158 64\" fill=\"none\" stroke=\"url(#cp17)\" stroke-width=\"24\" stroke-linecap=\"round\"/><path d=\"M-18 142 C24 88 108 52 160 84\" fill=\"none\" stroke=\"url(#cp17)\" stroke-width=\"10\" opacity=\".8\" stroke-linecap=\"round\"/><path d=\"M-12 110 C22 58 92 22 150 42\" fill=\"none\" stroke=\"rgba(255,255,255,.16)\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M38 48 L40.6 52 L38 56 L35.4 52 Z\" fill=\"#FFD23F\" opacity=\".55\"/><path d=\"M104 22 L106.6 26 L104 30 L101.4 26 Z\" fill=\"#FFD23F\" opacity=\".55\"/><path d=\"M128 54 L130.6 58 L128 62 L125.4 58 Z\" fill=\"#FFD23F\" opacity=\".55\"/><path d=\"M62 28 L64.6 32 L62 36 L59.4 32 Z\" fill=\"#FFD23F\" opacity=\".55\"/></g><path d=\"M-30 0 L64 0 L14 210 L-80 210 Z\" fill=\"rgba(255,255,255,.07)\"/></g><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" fill=\"none\" stroke=\"rgba(255,255,255,.35)\" stroke-width=\".7\" transform=\"translate(75 105) scale(.965) translate(-75 -105)\"/><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" fill=\"none\" stroke=\"#FFD23F\" stroke-width=\"1.6\" vector-effect=\"non-scaling-stroke\"/></svg><span class=\"tag\">TOTW</span><span class=\"rt\"><b>84</b><span>MID</span></span><span class=\"pts\"><b>11</b><i>PTS</i></span><span class=\"face\"><img loading=\"lazy\" src=\"https://resources.premierleague.com/premierleague25/photos/players/110x140/184029.png\" alt=\"\"></span><span class=\"nm\">Ødegaard</span><span class=\"meta\"><img class=\"crest\" decoding=\"async\" src=\"https://resources.premierleague.com/premierleague/badges/50/t3.png\" alt=\"\"><span class=\"sep\"></span><img class=\"flag\" decoding=\"async\" style=\"border-radius:2px\" src=\"https://flagcdn.com/w80/no.png\" alt=\"\"></span></div>","bruno":"<div class=\"fc potm\" data-p=\"bruno\" role=\"img\" tabindex=\"0\" aria-label=\"B.Fernandes\"><svg class=\"bg\" viewBox=\"0 0 150 210\" aria-hidden=\"true\"><defs><clipPath id=\"cs18\"><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\"/></clipPath><clipPath id=\"ct18\"><rect x=\"0\" y=\"0\" width=\"150\" height=\"134\"/></clipPath></defs><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" transform=\"translate(0 8)\" fill=\"rgba(20,10,25,.16)\"/><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" transform=\"translate(0 3.5)\" fill=\"rgba(20,10,25,.22)\"/><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" fill=\"url(#gPotm)\"/><g clip-path=\"url(#cs18)\"><g clip-path=\"url(#ct18)\"><path d=\"M-8 148 C30 128 62 92 148 26\" fill=\"none\" stroke=\"#FFD23F\" stroke-width=\"16\" opacity=\".12\" stroke-linecap=\"round\"/><path d=\"M-8 132 C36 112 74 74 150 14\" fill=\"none\" stroke=\"#FFD23F\" stroke-width=\"7\" opacity=\".2\" stroke-linecap=\"round\"/><path d=\"M-8 162 C48 142 92 106 152 62\" fill=\"none\" stroke=\"#FFD23F\" stroke-width=\"4\" opacity=\".14\" stroke-linecap=\"round\"/><circle cx=\"34\" cy=\"84\" r=\"2.6\" fill=\"#FFD23F\" opacity=\".38\"/><circle cx=\"52\" cy=\"62\" r=\"2\" fill=\"#FFD23F\" opacity=\".38\"/><circle cx=\"74\" cy=\"44\" r=\"2.8\" fill=\"#FFD23F\" opacity=\".38\"/><circle cx=\"98\" cy=\"30\" r=\"2\" fill=\"#FFD23F\" opacity=\".38\"/><circle cx=\"118\" cy=\"20\" r=\"2.6\" fill=\"#FFD23F\" opacity=\".38\"/><circle cx=\"60\" cy=\"100\" r=\"1.6\" fill=\"#FFD23F\" opacity=\".38\"/><circle cx=\"88\" cy=\"58\" r=\"1.5\" fill=\"#FFD23F\" opacity=\".38\"/><circle cx=\"110\" cy=\"42\" r=\"1.8\" fill=\"#FFD23F\" opacity=\".38\"/><circle cx=\"128\" cy=\"12\" r=\"1.4\" fill=\"#FFD23F\" opacity=\".38\"/></g><path d=\"M-30 0 L64 0 L14 210 L-80 210 Z\" fill=\"rgba(255,255,255,.07)\"/></g><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" fill=\"none\" stroke=\"rgba(255,255,255,.35)\" stroke-width=\".7\" transform=\"translate(75 105) scale(.965) translate(-75 -105)\"/><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" fill=\"none\" stroke=\"#FFD23F\" stroke-width=\"1.6\" vector-effect=\"non-scaling-stroke\"/></svg><span class=\"tag\">POTM</span><span class=\"rt\"><b>93</b><span>MID</span></span><span class=\"pts\"><b>2</b><i>PTS</i></span><span class=\"face\"><img loading=\"lazy\" src=\"https://resources.premierleague.com/premierleague25/photos/players/110x140/141746.png\" alt=\"\"></span><span class=\"nm\">B.Fernandes</span><span class=\"meta\"><img class=\"crest\" decoding=\"async\" src=\"https://resources.premierleague.com/premierleague/badges/50/t1.png\" alt=\"\"><span class=\"sep\"></span><img class=\"flag\" decoding=\"async\" style=\"border-radius:2px\" src=\"https://flagcdn.com/w80/pt.png\" alt=\"\"></span></div>","rice":"<div class=\"fc spec\" data-p=\"rice\" role=\"img\" tabindex=\"0\" aria-label=\"Rice\"><svg class=\"bg\" viewBox=\"0 0 150 210\" aria-hidden=\"true\"><defs><clipPath id=\"cs19\"><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\"/></clipPath><clipPath id=\"ct19\"><rect x=\"0\" y=\"0\" width=\"150\" height=\"134\"/></clipPath></defs><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" transform=\"translate(0 8)\" fill=\"rgba(20,10,25,.16)\"/><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" transform=\"translate(0 3.5)\" fill=\"rgba(20,10,25,.22)\"/><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" fill=\"url(#gSpec)\"/><g clip-path=\"url(#cs19)\"><g clip-path=\"url(#ct19)\"><defs><linearGradient id=\"wv19\" x1=\"1\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#FFD23F\" stop-opacity=\".46\"/><stop offset=\".55\" stop-color=\"#FFD23F\" stop-opacity=\".14\"/><stop offset=\"1\" stop-color=\"#FFD23F\" stop-opacity=\"0\"/></linearGradient></defs><path d=\"M-12 118 C36 102 70 58 152 12 L152 30 C76 72 34 108 -12 132 Z\" fill=\"url(#wv19)\" opacity=\".75\"/><path d=\"M-12 138 C30 118 52 74 152 34 L152 66 C72 98 40 132 -12 158 Z\" fill=\"url(#wv19)\"/><path d=\"M-12 156 C44 140 84 108 152 84 L152 100 C90 122 44 148 -12 170 Z\" fill=\"url(#wv19)\" opacity=\".55\"/><path d=\"M-12 128 C40 110 66 66 152 22\" fill=\"none\" stroke=\"#FFD23F\" stroke-width=\"1\" opacity=\".3\"/></g><path d=\"M-30 0 L64 0 L14 210 L-80 210 Z\" fill=\"rgba(255,255,255,.07)\"/></g><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" fill=\"none\" stroke=\"rgba(255,255,255,.35)\" stroke-width=\".7\" transform=\"translate(75 105) scale(.965) translate(-75 -105)\"/><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" fill=\"none\" stroke=\"#FFD23F\" stroke-width=\"1.6\" vector-effect=\"non-scaling-stroke\"/></svg><span class=\"tag\">R2</span><span class=\"rt\"><b>89</b><span>MID</span></span><span class=\"pts\"><b>3</b><i>PTS</i></span><span class=\"face\"><img loading=\"lazy\" src=\"https://resources.premierleague.com/premierleague25/photos/players/110x140/204480.png\" alt=\"\"></span><span class=\"nm\">Rice</span><span class=\"meta\"><img class=\"crest\" decoding=\"async\" src=\"https://resources.premierleague.com/premierleague/badges/50/t3.png\" alt=\"\"><span class=\"sep\"></span><img class=\"flag\" decoding=\"async\" style=\"border-radius:2px\" src=\"https://flagcdn.com/w80/gb-eng.png\" alt=\"\"></span></div>","hinsh":"<div class=\"fc totw\" data-p=\"hinsh\" role=\"img\" tabindex=\"0\" aria-label=\"Hinshelwood\"><svg class=\"bg\" viewBox=\"0 0 150 210\" aria-hidden=\"true\"><defs><clipPath id=\"cs20\"><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\"/></clipPath><clipPath id=\"ct20\"><rect x=\"0\" y=\"0\" width=\"150\" height=\"134\"/></clipPath></defs><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" transform=\"translate(0 8)\" fill=\"rgba(20,10,25,.16)\"/><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" transform=\"translate(0 3.5)\" fill=\"rgba(20,10,25,.22)\"/><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" fill=\"url(#gTotw)\"/><g clip-path=\"url(#cs20)\"><g clip-path=\"url(#ct20)\"><defs><linearGradient id=\"cp20\" x1=\"0\" y1=\"1\" x2=\"1\" y2=\"0\"><stop offset=\"0\" stop-color=\"#FFD23F\" stop-opacity=\"0\"/><stop offset=\".5\" stop-color=\"#FFD23F\" stop-opacity=\".42\"/><stop offset=\"1\" stop-color=\"#FFD23F\" stop-opacity=\".06\"/></linearGradient></defs><path d=\"M-24 128 C8 62 96 24 158 64\" fill=\"none\" stroke=\"url(#cp20)\" stroke-width=\"24\" stroke-linecap=\"round\"/><path d=\"M-18 142 C24 88 108 52 160 84\" fill=\"none\" stroke=\"url(#cp20)\" stroke-width=\"10\" opacity=\".8\" stroke-linecap=\"round\"/><path d=\"M-12 110 C22 58 92 22 150 42\" fill=\"none\" stroke=\"rgba(255,255,255,.16)\" stroke-width=\"4\" stroke-linecap=\"round\"/><path d=\"M38 48 L40.6 52 L38 56 L35.4 52 Z\" fill=\"#FFD23F\" opacity=\".55\"/><path d=\"M104 22 L106.6 26 L104 30 L101.4 26 Z\" fill=\"#FFD23F\" opacity=\".55\"/><path d=\"M128 54 L130.6 58 L128 62 L125.4 58 Z\" fill=\"#FFD23F\" opacity=\".55\"/><path d=\"M62 28 L64.6 32 L62 36 L59.4 32 Z\" fill=\"#FFD23F\" opacity=\".55\"/></g><path d=\"M-30 0 L64 0 L14 210 L-80 210 Z\" fill=\"rgba(255,255,255,.07)\"/></g><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" fill=\"none\" stroke=\"rgba(255,255,255,.35)\" stroke-width=\".7\" transform=\"translate(75 105) scale(.965) translate(-75 -105)\"/><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" fill=\"none\" stroke=\"#FFD23F\" stroke-width=\"1.6\" vector-effect=\"non-scaling-stroke\"/></svg><span class=\"tag\">TOTW</span><span class=\"rt\"><b>75</b><span>MID</span></span><span class=\"pts\"><b>16</b><i>PTS</i></span><span class=\"face\"><img loading=\"lazy\" src=\"https://resources.premierleague.com/premierleague25/photos/players/110x140/532529.png\" alt=\"\"></span><span class=\"nm\">Hinshelwood</span><span class=\"meta\"><img class=\"crest\" decoding=\"async\" src=\"https://resources.premierleague.com/premierleague/badges/50/t36.png\" alt=\"\"><span class=\"sep\"></span><img class=\"flag\" decoding=\"async\" style=\"border-radius:2px\" src=\"https://flagcdn.com/w80/gb-eng.png\" alt=\"\"></span></div>","haaland":"<div class=\"fc spec\" data-p=\"haaland\" role=\"img\" tabindex=\"0\" aria-label=\"Haaland\"><svg class=\"bg\" viewBox=\"0 0 150 210\" aria-hidden=\"true\"><defs><clipPath id=\"cs21\"><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\"/></clipPath><clipPath id=\"ct21\"><rect x=\"0\" y=\"0\" width=\"150\" height=\"134\"/></clipPath></defs><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" transform=\"translate(0 8)\" fill=\"rgba(20,10,25,.16)\"/><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" transform=\"translate(0 3.5)\" fill=\"rgba(20,10,25,.22)\"/><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" fill=\"url(#gSpec)\"/><g clip-path=\"url(#cs21)\"><g clip-path=\"url(#ct21)\"><defs><linearGradient id=\"wv21\" x1=\"1\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#FFD23F\" stop-opacity=\".46\"/><stop offset=\".55\" stop-color=\"#FFD23F\" stop-opacity=\".14\"/><stop offset=\"1\" stop-color=\"#FFD23F\" stop-opacity=\"0\"/></linearGradient></defs><path d=\"M-12 118 C36 102 70 58 152 12 L152 30 C76 72 34 108 -12 132 Z\" fill=\"url(#wv21)\" opacity=\".75\"/><path d=\"M-12 138 C30 118 52 74 152 34 L152 66 C72 98 40 132 -12 158 Z\" fill=\"url(#wv21)\"/><path d=\"M-12 156 C44 140 84 108 152 84 L152 100 C90 122 44 148 -12 170 Z\" fill=\"url(#wv21)\" opacity=\".55\"/><path d=\"M-12 128 C40 110 66 66 152 22\" fill=\"none\" stroke=\"#FFD23F\" stroke-width=\"1\" opacity=\".3\"/></g><path d=\"M-30 0 L64 0 L14 210 L-80 210 Z\" fill=\"rgba(255,255,255,.07)\"/></g><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" fill=\"none\" stroke=\"rgba(255,255,255,.35)\" stroke-width=\".7\" transform=\"translate(75 105) scale(.965) translate(-75 -105)\"/><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" fill=\"none\" stroke=\"#FFD23F\" stroke-width=\"1.6\" vector-effect=\"non-scaling-stroke\"/></svg><span class=\"tag\">R1</span><span class=\"rt\"><b>94</b><span>FWD</span></span><span class=\"pts\"><b>2</b><i>PTS</i></span><span class=\"face\"><img loading=\"lazy\" src=\"https://resources.premierleague.com/premierleague25/photos/players/110x140/223094.png\" alt=\"\"></span><span class=\"nm\">Haaland</span><span class=\"meta\"><img class=\"crest\" decoding=\"async\" src=\"https://resources.premierleague.com/premierleague/badges/50/t43.png\" alt=\"\"><span class=\"sep\"></span><img class=\"flag\" decoding=\"async\" style=\"border-radius:2px\" src=\"https://flagcdn.com/w80/no.png\" alt=\"\"></span></div>","mateta":"<div class=\"fc gold\" data-p=\"mateta\" role=\"img\" tabindex=\"0\" aria-label=\"Mateta\"><svg class=\"bg\" viewBox=\"0 0 150 210\" aria-hidden=\"true\"><defs><clipPath id=\"cs22\"><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\"/></clipPath><clipPath id=\"ct22\"><rect x=\"0\" y=\"0\" width=\"150\" height=\"134\"/></clipPath></defs><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" transform=\"translate(0 8)\" fill=\"rgba(20,10,25,.16)\"/><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" transform=\"translate(0 3.5)\" fill=\"rgba(20,10,25,.22)\"/><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" fill=\"url(#gGold)\"/><g clip-path=\"url(#cs22)\"><g clip-path=\"url(#ct22)\"><defs><linearGradient id=\"wv22\" x1=\"1\" y1=\"0\" x2=\"0\" y2=\"1\"><stop offset=\"0\" stop-color=\"#6E4F0E\" stop-opacity=\".46\"/><stop offset=\".55\" stop-color=\"#6E4F0E\" stop-opacity=\".14\"/><stop offset=\"1\" stop-color=\"#6E4F0E\" stop-opacity=\"0\"/></linearGradient></defs><path d=\"M-12 118 C36 102 70 58 152 12 L152 30 C76 72 34 108 -12 132 Z\" fill=\"url(#wv22)\" opacity=\".75\"/><path d=\"M-12 138 C30 118 52 74 152 34 L152 66 C72 98 40 132 -12 158 Z\" fill=\"url(#wv22)\"/><path d=\"M-12 156 C44 140 84 108 152 84 L152 100 C90 122 44 148 -12 170 Z\" fill=\"url(#wv22)\" opacity=\".55\"/><path d=\"M-12 128 C40 110 66 66 152 22\" fill=\"none\" stroke=\"#6E4F0E\" stroke-width=\"1\" opacity=\".3\"/></g><path d=\"M-30 0 L64 0 L14 210 L-80 210 Z\" fill=\"rgba(255,255,255,.07)\"/></g><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" fill=\"none\" stroke=\"rgba(255,255,255,.35)\" stroke-width=\".7\" transform=\"translate(75 105) scale(.965) translate(-75 -105)\"/><path d=\"M18 6 H106 L142 42 V196 L136 202 H14 L8 196 V16 Z\" fill=\"none\" stroke=\"#8A6A1D\" stroke-width=\"1.6\" vector-effect=\"non-scaling-stroke\"/></svg><span class=\"rt\"><b>80</b><span>FWD</span></span><span class=\"pts\"><b>2</b><i>PTS</i></span><span class=\"face\"><img loading=\"lazy\" src=\"https://resources.premierleague.com/premierleague25/photos/players/110x140/231747.png\" alt=\"\"></span><span class=\"nm\">Mateta</span><span class=\"meta\"><img class=\"crest\" decoding=\"async\" src=\"https://resources.premierleague.com/premierleague/badges/50/t31.png\" alt=\"\"><span class=\"sep\"></span><img class=\"flag\" decoding=\"async\" style=\"border-radius:2px\" src=\"https://flagcdn.com/w80/fr.png\" alt=\"\"></span></div>"};
 const DATA={"raya": {"n": "Raya", "club": "ARS", "pos": "GKP", "tier": "elite", "ovr": 87, "dr": "R5.9", "pts": 6, "mins": 90, "xg": "0.0", "xa": "0.1", "xgc": 0.5, "g": 0, "a": 0, "cs": 1, "saves": 2, "defcon": 0, "yc": 0, "bonus": 0, "xp": "5.1", "nf": "AVL (A)", "nat": "Spain", "six": [["DIV", 84], ["HAN", 82], ["KIC", 85], ["REF", 87], ["SPD", 55], ["POS", 84]]}, "gabriel": {"n": "Gabriel", "club": "ARS", "pos": "DEF", "tier": "elite", "ovr": 91, "dr": "R2.4", "pts": 5, "mins": 90, "xg": "0.3", "xa": "0.1", "xgc": 0.5, "g": 0, "a": 0, "cs": 1, "saves": 0, "defcon": 0, "yc": 1, "bonus": 0, "xp": "5.5", "nf": "AVL (A)", "nat": "Brazil", "six": [["PAC", 78], ["SHO", 45], ["PAS", 74], ["DRI", 70], ["DEF", 90], ["PHY", 86]]}, "gvardiol": {"n": "Gvardiol", "club": "MCI", "pos": "DEF", "tier": "gold", "ovr": 84, "dr": "R4.3", "pts": 9, "mins": 90, "xg": "0.6", "xa": "0.0", "xgc": 1.2, "g": 1, "a": 0, "cs": 0, "saves": 0, "defcon": 0, "yc": 0, "bonus": 1, "xp": "6.8", "nf": "CRY (A)", "nat": "Croatia", "six": [["PAC", 82], ["SHO", 62], ["PAS", 80], ["DRI", 78], ["DEF", 85], ["PHY", 88]]}, "milenkovic": {"n": "Milenković", "club": "NFO", "pos": "DEF", "tier": "gold", "ovr": 83, "dr": "R6.8", "pts": 2, "mins": 90, "xg": "0.2", "xa": "0.0", "xgc": 1.4, "g": 0, "a": 0, "cs": 0, "saves": 0, "defcon": 0, "yc": 0, "bonus": 0, "xp": "4.2", "nf": "LIV (A)", "nat": "Serbia", "six": [["PAC", 66], ["SHO", 48], ["PAS", 62], ["DRI", 58], ["DEF", 87], ["PHY", 89]], "sub": 1}, "richards": {"n": "Richards", "club": "CRY", "pos": "DEF", "tier": "silver", "ovr": 72, "dr": "R11.4", "pts": 3, "mins": 90, "xg": "0.1", "xa": "0.0", "xgc": 1.1, "g": 0, "a": 0, "cs": 0, "saves": 0, "defcon": 1, "yc": 1, "bonus": 0, "xp": "4.2", "nf": "MCI (H)", "nat": "United States", "six": [["PAC", 80], ["SHO", 40], ["PAS", 64], ["DRI", 66], ["DEF", 84], ["PHY", 85]]}, "odegaard": {"n": "Ødegaard", "club": "ARS", "pos": "MID", "tier": "totw", "ovr": 84, "dr": "R3.5", "pts": 11, "mins": 90, "xg": "0.5", "xa": "0.6", "xgc": 0.5, "g": 1, "a": 0, "cs": 1, "saves": 0, "defcon": 0, "yc": 0, "bonus": 3, "xp": "6.9", "nf": "AVL (A)", "nat": "Norway", "six": [["PAC", 72], ["SHO", 78], ["PAS", 91], ["DRI", 87], ["DEF", 58], ["PHY", 68]]}, "bruno": {"n": "B.Fernandes", "club": "MUN", "pos": "MID", "tier": "potm", "ovr": 93, "dr": "R1.6", "pts": 2, "mins": 90, "xg": "0.4", "xa": "0.3", "xgc": 1.8, "g": 0, "a": 0, "cs": 0, "saves": 0, "defcon": 0, "yc": 0, "bonus": 0, "xp": "5.1", "nf": "IPS (H)", "nat": "Portugal", "six": [["PAC", 70], ["SHO", 86], ["PAS", 92], ["DRI", 84], ["DEF", 66], ["PHY", 76]]}, "rice": {"n": "Rice", "club": "ARS", "pos": "MID", "tier": "spec", "ovr": 89, "dr": "R2.7", "pts": 3, "mins": 67, "xg": "0.07", "xa": "0.08", "xgc": 0.06, "g": 0, "a": 0, "cs": 1, "saves": 0, "defcon": 0, "yc": 0, "bonus": 0, "xp": "3.5", "nf": "AVL (A)", "nat": "England", "six": [["PAC", 72], ["SHO", 73], ["PAS", 84], ["DRI", 80], ["DEF", 83], ["PHY", 83]]}, "hinsh": {"n": "Hinshelwood", "club": "BHA", "pos": "MID", "tier": "totw", "ovr": 75, "dr": "R13.8", "pts": 16, "mins": 63, "xg": "1.41", "xa": "0.02", "xgc": 0.21, "g": 2, "a": 0, "cs": 1, "saves": 0, "defcon": 0, "yc": 0, "bonus": 3, "xp": "9.9", "nf": "CHE (A)", "nat": "England", "six": [["PAC", 66], ["SHO", 65], ["PAS", 73], ["DRI", 73], ["DEF", 74], ["PHY", 72]]}, "haaland": {"n": "Haaland", "club": "MCI", "pos": "FWD", "tier": "spec", "ovr": 94, "dr": "R1.1", "pts": 2, "mins": 90, "xg": "1.1", "xa": "0.1", "xgc": 1.2, "g": 0, "a": 0, "cs": 0, "saves": 0, "defcon": 0, "yc": 0, "bonus": 0, "xp": "6.7", "nf": "CRY (A)", "nat": "Norway", "six": [["PAC", 89], ["SHO", 93], ["PAS", 66], ["DRI", 80], ["DEF", 45], ["PHY", 92]]}, "mateta": {"n": "Mateta", "club": "CRY", "pos": "FWD", "tier": "gold", "ovr": 80, "dr": "R7.2", "pts": 2, "mins": 78, "xg": "0.5", "xa": "0.1", "xgc": 1.1, "g": 0, "a": 0, "cs": 0, "saves": 0, "defcon": 0, "yc": 0, "bonus": 0, "xp": "4.3", "nf": "MCI (H)", "nat": "France", "six": [["PAC", 77], ["SHO", 81], ["PAS", 62], ["DRI", 74], ["DEF", 40], ["PHY", 88]]}};
@@ -360,7 +363,7 @@ const BADGE={"raya": "https://resources.premierleague.com/premierleague/badges/5
 const FLAG={"raya": "https://flagcdn.com/w80/es.png", "gabriel": "https://flagcdn.com/w80/br.png", "gvardiol": "https://flagcdn.com/w80/hr.png", "milenkovic": "https://flagcdn.com/w80/rs.png", "richards": "https://flagcdn.com/w80/us.png", "odegaard": "https://flagcdn.com/w80/no.png", "bruno": "https://flagcdn.com/w80/pt.png", "rice": "https://flagcdn.com/w80/gb-eng.png", "hinsh": "https://flagcdn.com/w80/gb-eng.png", "haaland": "https://flagcdn.com/w80/no.png", "mateta": "https://flagcdn.com/w80/fr.png"};
 const tierName={elite:"ELITE",gold:"GOLD",silver:"SILVER",totw:"TOTW",potm:"POTM",spec:"DRAFT SPECIAL"};
 const tierNote={totw:"Team of the Week: a 10+ point haul earns the black and gold at full time, worn until the next match finishes.",
- spec:"A round 1\u20132 draft pick carries the league colours all season. Expected numbers swap luck for underlying stats. Bonus is left out of xP.",
+ spec:"A round 1 or 2 draft pick carries the league colours all season. Expected numbers swap luck for underlying stats. Bonus is left out of xP.",
  elite:"Elite tier: the commissioner\u2019s 85+ list. Ratings breathe with form, so this card has to keep earning it.",
  gold:"Gold tier: the league\u2019s solid core. A hot month promotes; a cold one relegates.",
  silver:"Silver tier: rated under 78 for now. Form can promote a card into gold art.",
@@ -374,8 +377,8 @@ function bdRows(p){
   if(CSV[p.pos])r.push(["Clean sheet "+(p.cs?"\u2713":"\u2717")+" (xGC "+p.xgc+")",p.cs?("+"+CSV[p.pos]):"0","+"+(Math.exp(-p.xgc)*CSV[p.pos]).toFixed(2)]);
   if(p.pos==="GKP")r.push(["Saves "+p.saves,"+"+Math.floor(p.saves/3),"+"+(p.saves/3).toFixed(2)]);
   if(p.defcon)r.push(["Defensive contribution","+2","+1.30"]);
-  if(p.yc)r.push(["Yellow card","\u22121","\u2013"]);
-  if(p.bonus)r.push(["Bonus","+"+p.bonus,"\u2013"]);
+  if(p.yc)r.push(["Yellow card","\u22121","0.00"]);
+  if(p.bonus)r.push(["Bonus","+"+p.bonus,"0.00"]);
   return r;
 }
 const barCol=v=>v>=80?"#3DF59B":v>=65?"#FFD23F":"#FF7A8A";
@@ -390,7 +393,7 @@ document.addEventListener("click",e=>{
      +'<div class="shpL">'+CARDS[c.dataset.p]
      +'<div class="shpH"><h4>'+p.n+'</h4>'
      +'<div class="subln"><img src="'+BADGE[c.dataset.p]+'" alt=""> '+p.club+' \u00b7 <img src="'+FLAG[c.dataset.p]+'" alt=""> '+p.nat+' \u00b7 Wirtz Case Scenario</div>'
-     +'<div class="chips"><span class="chip gold">OVR '+p.ovr+'</span><span class="chip">'+p.pos+'</span>'
+     +'<div class="chips"><span class="chip gold">RATING '+p.ovr+'</span><span class="chip">'+p.pos+'</span>'
      +'<span class="chip">DRAFTED '+p.dr+'</span>'
      +'<span class="chip dark">'+tierName[p.tier]+'</span>'
      +(p.sub?'<span class="chip cyan">PREDICTED SUB</span>':'')
