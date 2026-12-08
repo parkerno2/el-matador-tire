@@ -237,7 +237,7 @@ async function boot(state, me) {
   class FD extends Date { constructor(...a) { if (a.length) super(...a); else super(NOW); } static now() { return NOW; } }
   const store = { 'emt-myteam': me || '' };
   const ctx = { console: { log() { }, warn() { }, error: console.error }, Date: FD, Math, JSON, Set, Map, Object, Array, String, Number, Boolean, parseFloat, parseInt, isNaN, isFinite, Promise, setTimeout, clearTimeout, Intl, RegExp, Error, Infinity, NaN, Symbol,
-    window: {}, document: { createElement: () => ({ remove() { } }), head: { appendChild() { } }, body: { getAttribute: () => 'gw', dataset: {} }, querySelector: () => null, querySelectorAll: () => [], getElementById: () => null, addEventListener() { } },
+    window: {}, document: { createElement: () => ({ remove() { } }), head: { appendChild() { } }, body: { getAttribute: () => 'gw', dataset: {}, insertAdjacentHTML() { } }, querySelector: () => null, querySelectorAll: () => [], getElementById: () => null, addEventListener() { } },   /* insertAdjacentHTML: sheets/kit.js puts the Plates' gradients in (wave 11b: Overview draws the manager sheet's boxes) */
     localStorage: { getItem: k => (k in store ? store[k] : null), setItem(k, v) { store[k] = String(v); }, removeItem(k) { delete store[k]; } }, navigator: {}, location: { search: '', hash: '' } };
   vm.createContext(ctx);
   vm.runInContext(ENGINE, ctx, { filename: 'core.js' });
@@ -476,9 +476,11 @@ function claimsByHand(A, team) {
       }
       /* wave 11 (the audit: two To do cards, two top targets, the deadline twice): one box, the claim window first, the
          scout's top target alone (his row opens his case on the scout), no deadline in it, the link out in its foot */
+      /* wave 11b: To do before the deadline only (Lineup's rule); after it the Overview has none */
       const top = wl[0], td = (ov.match(/<section class="k-box tm-todo" aria-label="To do">[\s\S]*?<\/section>/) || [''])[0];
-      if (!td || (ov.match(/class="k-box tm-todo"/g) || []).length !== 1 || !/<div class="k-row k-lane tm-tdw">/.test(td) || !/<footer class="k-box-f t-meta"><a class="tm-ext t-lab" href="https:\/\/draft\.premierleague\.com\/" target="_blank" rel="noopener">Opens FPL Draft/.test(td) || /Deadline|deadline in|tm-claim\b|From Jive/.test(td)) badW.push(t + ': To do box ' + td.slice(0, 200));
-      if (top ? !td.includes('<a data-scout="' + top.code + '" class="k-row k-lane tm-tdt" href="#/team/squad/claims"') || !td.includes('>Top target, in for <b>' + top.out.name.replace(/&/g, '&amp;').replace(/'/g, '&#39;') + '</b><') || (td.match(/Top target/g) || []).length !== 2 : /tm-tdt/.test(td)) badW.push(t + ': top target ' + (top ? top.name : 'none') + ': ' + td.slice(0, 300));
+      if (M.ui.weekState() !== 'pre') { if (/class="k-box tm-todo"/.test(ov)) badW.push(t + ': To do after the deadline'); }
+      else if (!td || (ov.match(/class="k-box tm-todo"/g) || []).length !== 1 || !/<div class="k-row k-lane tm-tdw">/.test(td) || !/<footer class="k-box-f t-meta"><a class="tm-ext t-lab" href="https:\/\/draft\.premierleague\.com\/" target="_blank" rel="noopener">Opens FPL Draft/.test(td) || /Deadline|deadline in|tm-claim\b|From Jive/.test(td)) badW.push(t + ': To do box ' + td.slice(0, 200));
+      if (M.ui.weekState() === 'pre' && top ? !td.includes('<a data-scout="' + top.code + '" class="k-row k-lane tm-tdt" href="#/team/squad/claims"') || !td.includes('>Top target, in for <b>' + top.out.name.replace(/&/g, '&amp;').replace(/'/g, '&#39;') + '</b><') || (td.match(/Top target/g) || []).length !== 2 : /tm-tdt/.test(td)) badW.push(t + ': top target ' + (top ? top.name : 'none') + ': ' + td.slice(0, 300));
       if (/is a free agent:|is on waivers:|Waivers close [^<]*\.<\/b> Claims go in/.test(td)) badW.push(t + ': a second top target or the waiver line twice');
     }
     check('S1 ' + label + ': Season for every manager equals insights: record and place, points for and rank, all-play and rank, Luck as League > Table draws it, results newest first, highs and lows, each manager, the points v the league, who scored, the transfers', badS.length === 0, badS.slice(0, 4).join(' | '));

@@ -47,5 +47,10 @@ check('P2 the Matchup\'s pitch, head to head and the manager sheet\'s pitch size
 console.log('--- T targets');
 check('T1 All-time\'s sort heads have a 44 px hit area over their 27 px', /\.at-th button\{position:relative\} \.at-th button::after\{content:'';position:absolute;inset:-9px -3px\}/.test(rd('src/css/45-alltime.css')));
 
+
+console.log('--- R the wave 11b review');
+check('R1 a remembered sub-page goes through the page\'s alias (a phone that last left League on Moves opens Transfers)', /const last = LAST\[page\] && \(\(mod\.alias && mod\.alias\[LAST\[page\]\]\) \|\| LAST\[page\]\);/.test(MAIN) && /\(!parts\[1\] && last && subs\.includes\(last\)\) \? last : subs\[0\]/.test(MAIN));
+check('R2 Squad health and Overview name the same rows with the same words (In form, Fading)', /\(head \|\| \(up \? 'In form' : 'Fading'\)\)/.test(rd('src/pages/team/squad.js')) && !/Trending (up|down)/.test(strip(rd('src/pages/team/squad.js'))));
+
 console.log(fails ? fails + ' FAILED' : 'ALL PASS');
 process.exit(fails ? 1 : 0);

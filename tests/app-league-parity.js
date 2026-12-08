@@ -1,4 +1,5 @@
-// League parity with the FPL app (the FPL-parity push, 4 Dec 2026): League > Moves (the league's waivers, free-agent
+// League parity with the FPL app (the FPL-parity push, 4 Dec 2026): League > Transfers (Moves until 8 Dec 2026, Parker:
+// "I think moves is great but I would probably have it be transfers instead"; #/league/moves still lands there; the league's waivers, free-agent
 // signings and trades by gameweek, newest first, a trade shown as both sides) and the Draft board (the optional Draft
 // Board tab, an empty state without it), the anonymous app-open counter (once per session, never without the web
 // app's address, never on the demo or offline; wave 11: with the team the phone follows) and the commissioner's App opens
@@ -133,8 +134,11 @@ check('M8 a waiver: the team, the type, the result in words (no dash from the da
 check('M9 result(): raw codes and dashes never reach the screen; accepted and processed are good, offered is pending', M.result('xx').main === 'Denied' && M.result('Denied \u2013 drop gone').main === 'Denied, drop gone' && M.result('Processed').ok && M.result('Offered').pend && !M.result('Withdrawn').ok);
 check('M10 a name two players share goes to the one the team had (GW Log), else the one it owns', (() => { const Ed = engine({ plr: PLR.concat([{ Code: '77', Player: 'Midfield', Pos: 'MID', Club: 'LIV', Owner: 'Gamma Town' }]), gl: [{ GW: '3', Team: 'Beta United', Player: 'Midfield', Code: '3' }] }); return Ed.codeFor('Midfield', 'Beta United') === '3' && Ed.codeFor('Midfield', 'Gamma Town') === '77' && Ed.codeFor('Midfield', '') === ''; })());
 let Hm = M.movesPage([]);
-check('M11 the page: no Moves or Draft switch before there is a board (the first-impression pass, 7 Dec 2026), a bounded box a gameweek newest first (wave 11), the count with the trades, the followed team marked', !/lg-mvsw/.test(Hm) && Hm.indexOf('<h2 class="t-sec">Gameweek 9</h2>') > 0 && Hm.indexOf('<h2 class="t-sec">Gameweek 9</h2>') < Hm.indexOf('<h2 class="t-sec">Gameweek 8</h2>') && /<span class="n">4<\/span> moves, <span class="n">1<\/span> trade/.test(Hm) && /class="lg-mv you k-lane"/.test(Hm) && !HOLE.test(Hm.replace(/data-[a-z0-9]+="[^"]*"/g, '')) && !DASH.test(Hm));
-check('M12 no moves, an empty state', /No moves yet/.test(engine({ tx: [] }).movesPage([])));
+check('M11 the page: no Transfers or Draft switch before there is a board (the first-impression pass, 7 Dec 2026), a bounded box a gameweek newest first (wave 11), the count with the trades, the followed team marked', !/lg-mvsw/.test(Hm) && Hm.indexOf('<h2 class="t-sec">Gameweek 9</h2>') > 0 && Hm.indexOf('<h2 class="t-sec">Gameweek 9</h2>') < Hm.indexOf('<h2 class="t-sec">Gameweek 8</h2>') && /<span class="n">4<\/span> transfers, <span class="n">1<\/span> trade/.test(Hm) && /class="lg-mv you k-lane"/.test(Hm) && !HOLE.test(Hm.replace(/data-[a-z0-9]+="[^"]*"/g, '')) && !DASH.test(Hm));
+check('M12 no transfers, an empty state', /<h2 class="t-sec">Transfers<\/h2>[^]*No transfers yet/.test(engine({ tx: [] }).movesPage([])));
+/* 8 Dec 2026: Moves is Transfers everywhere a person reads it: the section, each gameweek's count, the empty state */
+const T8 = engine({ tx: TX.slice(0, 1), gl: GL }).movesPage([]);
+check('M14 Transfers, not Moves, in what the page says: the section head, a gameweek\'s count ("1 transfer"), and no "move" left in its words', /<div class="k-sec"><h2 class="t-sec">Transfers<\/h2><span class="k-sec-s t-meta"><span class="n">1<\/span> transfer<\/span><\/div>/.test(T8) && /<h2 class="t-sec">Gameweek 7<\/h2><span class="k-box-s t-meta"><span class="n">1<\/span> transfer<\/span>/.test(Hm.replace(/[^]*(?=<h2 class="t-sec">Gameweek 7)/, '')) && !/\bmoves?\b/i.test(Hm.replace(/<[^>]+>/g, ' ').replace(/Transfers net/g, '')) && !/>Moves</.test(T8), Hm.replace(/<[^>]+>/g, ' ').match(/.{30}\bmoves?\b.{30}/i));
 const many = Array.from({ length: 55 }, (_, i) => ({ GW: String(1 + (i % 9)), Team: 'Alpha FC', In: 'Back', Out: 'Bench', Type: 'Free agent', Result: 'Accepted', 'When (UTC)': '2026-09-0' + (1 + (i % 9)) + 'T10:00:00Z' }));
 check('M13 forty moves at a time, then Show all', (() => { const e = engine({ tx: many }); const h = e.movesPage([]); return count(h, /<div class="lg-mv[ "]/g) === 40 && /data-mvall>Show all 55</.test(h); })());
 
@@ -146,11 +150,11 @@ const BOARD = [
   { Overall: '3', Round: '2', Pick: '1', Team: 'Beta United', Player: 'Keeper', Pos: 'GKP', Club: 'ARS', 'FPL rank': '40' },
 ];
 let Bd = engine({ board: [] });
-Bd.document.body.dataset.sub = 'moves';
+Bd.document.body.dataset.sub = 'transfers';
 check('B1 boardOf: no rows, no board; another sheet\'s rows (gviz answers an unknown tab with the first sheet) are refused', Bd.boardOf([]).length === 0 && Bd.boardOf(null).length === 0 && Bd.boardOf([{ Rank: '1', Team: 'Alpha FC', Manager: 'X', Grade: 'A' }]).length === 0 && Bd.BOARD_COLS.join() === 'Round,Pick,Team,Player');
 check('B2 boardOf: the picks in order', Bd.boardOf(BOARD).map(r => r.overall + ' ' + r.player).join('; ') === '1 Midfield; 2 Striker; 3 Keeper');
 let Hd = Bd.movesPage(['draft']);
-check('B3 the board is read once it is opened, through the engine\'s tab reader, and says it is loading meanwhile', Bd.__reads.join() === 'Draft Board' && /Loading the draft board/.test(Hd) && /<a href="#\/league\/moves\/draft" class="on" aria-current="page">Draft<\/a>/.test(Hd));
+check('B3 the board is read once it is opened, through the engine\'s tab reader, and says it is loading meanwhile', Bd.__reads.join() === 'Draft Board' && /Loading the draft board/.test(Hd) && /<a href="#\/league\/transfers\/draft" class="on" aria-current="page">Draft<\/a>/.test(Hd));
 await tick(); await tick();
 Hd = Bd.movesPage(['draft']);
 check('B4 a missing or empty Draft Board tab is an empty state, and the page was redrawn when the read landed', /No draft board yet/.test(Hd) && Bd.__renders >= 1);
@@ -165,11 +169,11 @@ const Bo = engine({ board: BOARD });
 Bo.movesPage(['draft']); await tick(); await tick();
 Hd = Bo.movesPage(['draft']);
 check('B8 the board: every round, every pick in order, the picking club, the player opening his sheet, yours marked', /<span class="n">2<\/span> rounds, <span class="n">3<\/span> picks/.test(Hd) && Hd.indexOf('<h2 class="t-sec">Round 1</h2>') > 0 && Hd.indexOf('<h2 class="t-sec">Round 1</h2>') < Hd.indexOf('<h2 class="t-sec">Round 2</h2>') && Hd.indexOf('>Midfield<') < Hd.indexOf('>Striker<') && /data-open="player:3"/.test(Hd) && /data-open="player:4"/.test(Hd) && count(Hd, /<div class="r k-lane you"/g) === 1 && !HOLE.test(Hd.replace(/data-[a-z0-9]+="[^"]*"/g, '')));
-/* the switch shows only once there is a board to show: Moves reads it, and a board that lands brings the switch */
-const Bs = engine({ board: BOARD }); Bs.document.body.dataset.sub = 'moves';
+/* the switch shows only once there is a board to show: Transfers reads it, and a board that lands brings the switch */
+const Bs = engine({ board: BOARD }); Bs.document.body.dataset.sub = 'transfers';
 const s0 = Bs.movesPage([]); await tick(); await tick(); const s1 = Bs.movesPage([]);
 const Be = engine({ board: [] }); Be.movesPage([]); await tick(); await tick();
-check('B10 Moves reads the board when it opens; the Moves or Draft switch shows once a board has landed, never for an empty one, and an old link to the draft keeps it to go back', Bs.__reads.join() === 'Draft Board' && !/lg-mvsw/.test(s0) && /<a href="#\/league\/moves" class="on" aria-current="page">Moves<\/a><a href="#\/league\/moves\/draft">Draft<\/a>/.test(s1) && Bs.__renders >= 1 && !/lg-mvsw/.test(Be.movesPage([])) && /<a href="#\/league\/moves\/draft" class="on" aria-current="page">Draft<\/a>/.test(Be.movesPage(['draft'])));
+check('B10 Transfers reads the board when it opens; the Transfers or Draft switch shows once a board has landed, never for an empty one, and an old link to the draft keeps it to go back', Bs.__reads.join() === 'Draft Board' && !/lg-mvsw/.test(s0) && /<nav class="seg" aria-label="Transfers or the draft"><a href="#\/league\/transfers" class="on" aria-current="page">Transfers<\/a><a href="#\/league\/transfers\/draft">Draft<\/a>/.test(s1) && Bs.__renders >= 1 && !/lg-mvsw/.test(Be.movesPage([])) && /<a href="#\/league\/transfers\/draft" class="on" aria-current="page">Draft<\/a>/.test(Be.movesPage(['draft'])));
 check('B11 the empty board speaks the league\'s words, not the sheet\'s', /once FPL Draft\u2019s board is in/.test(Be.movesPage(['draft'])) && !/league sheet/.test(rd('src/pages/league/moves.js')));
 const Bdemo = engine({ demo: true, board: BOARD });
 check('B9 the demo (its snapshot has no board): the empty board, and no request for a file that is not there', /No draft board yet/.test(Bdemo.movesPage(['draft'])) && Bdemo.__reads.length === 0);
@@ -222,18 +226,32 @@ const LEAGUE = rd('src/pages/league.js'), MAIN = rd('src/main.js'), MENU = rd('s
 const STATS = rd('src/css/65-stats.css'), LCSS = rd('src/css/40-league.css');
 const AUD = fs.readFileSync(ROOT + 'fplgg/tools/contrast/audit.js', 'utf8'), GAL = fs.readFileSync(ROOT + 'fplgg/tools/gallery/gallery.js', 'utf8');
 const TEAMJS = rd('src/pages/team.js');
-check('W1 League has Moves after the MOTM race (MOTM race since 7 Dec 2026; Parker, 6 Dec 2026: Manager of the Month its own tab, the results under the table, #/league/results on the Table); Players (My team\'s since wave 6) went in wave 8, its module with it, and #/league/players lands on My team > Season', /\{ id: 'overview', label: 'Table' \}, \{ id: 'motm', label: 'MOTM race' \}, \{ id: 'moves', label: 'Moves' \}/.test(LEAGUE) && !/label: 'Results'/.test(LEAGUE) && /alias: \{ money: 'overview', results: 'overview' \}/.test(LEAGUE) && /case 'motm': body = motmPage\(scoresGrid\(\)\); break;/.test(LEAGUE) && /default: body = overview\(results\(\)\);/.test(LEAGUE) && /if \(sub === 'overview' \|\| sub === 'motm'\) mountResults\(root\);/.test(LEAGUE) && !/playersPage/.test(LEAGUE) && /case 'moves': body = movesPage\(args\); break;/.test(LEAGUE) && /if \(sub === 'moves'\) mountMoves\(root\);/.test(LEAGUE)
+check('W1 League has Transfers after the MOTM race (MOTM race since 7 Dec 2026; Transfers, once Moves, since 8 Dec 2026; Parker, 6 Dec 2026: Manager of the Month its own tab, the results under the table, #/league/results on the Table); Players (My team\'s since wave 6) went in wave 8, its module with it, and #/league/players lands on My team > Season', /\{ id: 'overview', label: 'Table' \}, \{ id: 'motm', label: 'MOTM race' \}, \{ id: 'transfers', label: 'Transfers' \}/.test(LEAGUE) && !/label: 'Results'/.test(LEAGUE) && !/label: 'Moves'/.test(LEAGUE) && /alias: \{ money: 'overview', results: 'overview', moves: 'transfers' \}/.test(LEAGUE) && /case 'motm': body = motmPage\(scoresGrid\(\)\); break;/.test(LEAGUE) && /default: body = overview\(results\(\)\);/.test(LEAGUE) && /if \(sub === 'overview' \|\| sub === 'motm'\) mountResults\(root\);/.test(LEAGUE) && !/playersPage/.test(LEAGUE) && /case 'transfers': body = movesPage\(args\); break;/.test(LEAGUE) && /if \(sub === 'transfers'\) mountMoves\(root\);/.test(LEAGUE) && /b\.sub === 'transfers' && window\.MW/.test(rd('src/pages/league/moves.js')) && /b\.sub !== 'transfers'\) return;/.test(rd('src/pages/league/moves.js'))
   && !/playersPage|mountPlayers|players\.js/.test(TEAMJS) && !fs.existsSync(MW + 'src/pages/team/players.js') && /'league\/players': \['team', 'season'\]/.test(MAIN));
 check('W2 main.js counts the open once the data (and so the web app\'s address) has loaded', /import \{ countOpen \} from '\.\/usage\.js';/.test(MAIN) && /loadData\(quiet\)\.then\(\(\) => \{ BUSY = false; flushErrors\(\); render\(\{ keepScroll: true \}\); showIntro\(FRESH\); countOpen\(\);/.test(MAIN));
 check('W3 the menu holds the commissioner\'s card and asks for it when it opens', /import \{ usageHTML, usageWanted \} from '\.\.\/usage\.js';/.test(MENU) && /'<div data-usage>' \+ usageHTML\(\) \+ '<\/div>'/.test(MENU) && /usageWanted\(\(\) => \{ const u = el\.querySelector\('\[data-usage\]'\); if \(u\) u\.innerHTML = usageHTML\(\); \}\);/.test(MENU));
 check('W4 the tab reader keeps each tab\'s columns and the GW Stats rows as read (SEEN)', /export const SEEN = \{\};/.test(TABS) && /SEEN\[name\] = \{ cols: \(cols \|\| \[\]\)\.map\(String\), rows: name === 'GW Stats' \? rows : null \};/.test(TABS));
 check('W5 the Draft Board tab is read by the engine\'s tab reader, not added to the guarded list (TABS) the Supabase function and the parity report mirror', /readTab\('Draft Board'\)/.test(rd('src/pages/league/moves.js')) && !/'Draft Board'/.test(TABS));
 check('W6 the Players table\'s styles went with it (wave 8): no .lg-pl, .lg-sel or .lg-plctl rule left; Moves keeps its Show all button', !/\.lg-pl[ .{,:]|\.lg-sel|\.lg-plctl|\.lg-plc\b/.test(LCSS + rd('src/css/30-team.css')) && /\.lg-plmore\{/.test(LCSS));
-check('W7 the contrast audit and the gallery walk My team\'s Season (in place of Players, wave 8), Moves and the Draft board, and League\'s MOTM race (wave 11)', ["for (const s of ['moves', 'moves/draft']) { await go('#/league/' + s); await scan('league ' + s); }", "for (const s of ['squad', 'season', 'fixtures'])", "await go('#/league/motm'); await scan('league motm');"].every(x => AUD.includes(x) && GAL.includes(x)));
+check('W7 the contrast audit and the gallery walk My team\'s Season (in place of Players, wave 8), Transfers and the Draft board (at their new addresses, 8 Dec 2026), and League\'s MOTM race (wave 11)', ["for (const s of ['transfers', 'transfers/draft']) { await go('#/league/' + s); await scan('league ' + s); }", "for (const s of ['squad', 'season', 'fixtures'])", "await go('#/league/motm'); await scan('league motm');"].every(x => AUD.includes(x) && GAL.includes(x)));
 const src = ['src/pages/league/moves.js', 'src/usage.js'].map(rd).join('\n');
 check('W9 no em or en dash and no emoji in the new modules', !DASH.test(src) && !/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(src));
 check('W10 the hit carries no token or device id (wave 11: the team it follows, for the commissioner\'s opens per team)', !/action: 'hit'[^}]*(token|device|id:)/.test(rd('src/usage.js')) && /if \(team && typeof TEAMS !== 'undefined' && TEAMS\[team\]\) hit\.team = team;/.test(rd('src/usage.js')));
 check('W11 the menu\'s Privacy line and foot say the commissioner can see the opens per team', /for which team \(the team this phone follows\), and the commissioner can see the opens per team\./.test(MENU) && /App opens are counted per gameweek and team; only the commissioner sees them\./.test(MENU));
+/* the router, run (main.js parse and the canonical address render() settles on) with League's own sub-pages and aliases:
+   #/league/transfers is the page, and the old #/league/moves (and its draft) still land on it, in place (8 Dec 2026) */
+{
+  const pick = (src, start, end) => { const a = src.indexOf(start); return src.slice(a, src.indexOf(end, a) + end.length); };
+  const subsSrc = pick(LEAGUE, 'const SUBS = ', '];'), aliasSrc = /alias: (\{[^}]*\})/.exec(LEAGUE)[1];
+  const rc = { location: { hash: '' }, decodeURIComponent, encodeURIComponent };
+  vm.createContext(rc);
+  vm.runInContext(subsSrc + '\nvar PAGES = { matchday: { subs: [{ id: "home" }] }, league: { subs: SUBS, alias: ' + aliasSrc + ' } }, LAST = {};\n'
+    + pick(MAIN, 'export const MOVED = ', ';\n').replace(/^export /, '') + pick(MAIN, 'export function parse(', '\n}\n').replace(/^export /, '')
+    + '\nthis.__go = h => { const r = parse(h); const canon = "#/" + r.page + (r.sub ? "/" + r.sub : "") + (r.args.length ? "/" + r.args.map(encodeURIComponent).join("/") : ""); return r.sub + "|" + r.args.join("/") + "|" + canon; };', rc);
+  const go = rc.__go;
+  check('W12 #/league/transfers opens Transfers; the old #/league/moves and #/league/moves/draft land on Transfers and its draft, at the new address', go('#/league/transfers') === 'transfers||#/league/transfers' && go('#/league/moves') === 'transfers||#/league/transfers' && go('#/league/moves/draft') === 'transfers|draft|#/league/transfers/draft' && go('#/league/transfers/draft') === 'transfers|draft|#/league/transfers/draft' && go('#/league/derbies') === 'derbies||#/league/derbies', ['#/league/moves', '#/league/moves/draft'].map(go).join(' ; '));
+  check('W13 and render() replaces the old address with the new one (no extra history entry): a part that is no sub-page is settled in place', /if \(location\.hash !== canon && \(r\.moved \|\| !raw\.length \|\| !PAGES\[raw\[0\]\] \|\| \(raw\[1\] && !\(mod\.subs \|\| \[\]\)\.some\(s => s\.id === raw\[1\]\)\)\)\) history\.replaceState\(history\.state, '', canon\);/.test(MAIN));
+}
 
 console.log(fails ? '\n' + fails + ' FAILED' : '\nALL PASS');
 process.exit(fails ? 1 : 0);
