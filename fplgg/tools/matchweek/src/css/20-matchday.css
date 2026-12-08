@@ -34,7 +34,6 @@ body[data-page="matchday"] .demo-tag span{display:none}
 .md-shw{padding:12px var(--gutter) 0}
 .md-shw .md-show{margin:0}
 .md-shw .show-note{margin:0}
-.md-todo .k-pr .sub{display:block}
 /* live: who is on the pitch, a strip that scrolls sideways */
 .md-pn{display:flex;gap:8px;padding:0 var(--gutter) 2px;overflow-x:auto;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .md-pn::-webkit-scrollbar{display:none}
@@ -53,6 +52,15 @@ body[data-page="matchday"] .demo-tag span{display:none}
 .md-hl > b{flex:none;font:600 15px/1.25 var(--f-ui);white-space:nowrap}
 .md-hl > .sub{flex:1;min-width:0;font:400 13px/1.35 var(--f-ui);color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .md-hl-i{flex:none;display:flex;align-items:center;justify-content:center;width:24px;height:24px;border-radius:50%;background:var(--raised);color:var(--tx2)}
+
+/* ---------- Matchup: a stack of bounded boxes (wave 11) ---------- */
+.md-mu .k-box{margin-top:12px}
+.md-bx > .k-box-b{--gutter:12px}   /* the rows inside a box keep 12 px from its edge (the box keeps the page's 16) */
+/* the one colour rule (the audit's item 9): every bar between the two sides is the two managers' lanes, you white, set
+   once on the page (matchup.js md-mu) as the header's own win bar reads them: the pinned bar, the series, still to
+   come, the numbers behind it */
+.md-mu .k-pin .k-wb i:first-child,.md-ser-b .k-wb i:first-child,.md-stats .k-wb i:first-child{background:var(--mcL)}
+.md-mu .k-pin .k-wb i:last-child,.md-ser-b .k-wb i:last-child,.md-stats .k-wb i:last-child{background:var(--mcR)}
 
 /* ---------- Matchup: controls ---------- */
 /* the view switch sticks right under the pinned bar (56 px), so the view can change mid-scroll; solid, on the page's own
@@ -79,8 +87,10 @@ body[data-page="matchday"] .demo-tag span{display:none}
 .md-lines .ar{left:50%;width:64px;height:18px;margin-left:-32px;border-width:1.6px}
 .md-lines .ar.b{bottom:72px;border-bottom-width:0;border-radius:32px 32px 0 0/18px 18px 0 0}
 .md-lines{overflow:hidden}
-/* the formation, and "Likely XI" until the lineups lock, in the pitch's top corners */
-.md-pk{position:relative;z-index:1;display:flex;justify-content:space-between;padding:6px 18px 0;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--md-chip-tx)}
+/* the formation and "Likely XI" until the lineups lock in the pitch's top left corner; "Projected points" in the right
+   while every bubble is a projection (the bubbles wear no stamp, below) */
+.md-pk{position:relative;z-index:1;display:flex;align-items:baseline;gap:10px;padding:6px 18px 0;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--md-chip-tx)}
+.md-pk .md-pkp{margin-left:auto}
 .md-pk .n{font-size:13px;font-weight:700;letter-spacing:.02em}   /* Barlow ships 500 to 700: never a faked 800 */
 .md-half{position:relative;z-index:1}
 /* the XI on small Plates (UI.plateMini), 72 px where a row has room and shrinking evenly to fit five across; a row
@@ -114,20 +124,31 @@ body[data-page="matchday"] .demo-tag span{display:none}
 .md-sl.ex.db{background:var(--doubt);color:var(--base)}
 .md-sl.ex.ro{box-shadow:inset 0 0 0 1.5px var(--doubt);color:var(--doubt)}
 .md-sl.ex.fr{box-shadow:inset 0 0 0 1.5px var(--md-chip-tx)}
+/* the Plates keep their character; their figures become readable (wave 11, the audit's item 7: the bubble's PROJ stamp
+   read 4.9 px and its figure 8.6 px on a 64 px card): the figure 13 px in the card's own face, the stamp left off. The
+   bubble's outline still says what it is (dashed a projection, the green ring live, solid banked), the card's label
+   says it in words, and the pitch's corner says Projected points while every bubble is one */
+.md-tk .fc.mini .pts{min-width:0;padding:2px 5px 1px;border-radius:9px;line-height:1}
+.md-tk .fc.mini .pts b{font-size:13px;line-height:15px}
+.md-tk .fc.mini .pts i{display:none}
+/* the names on the Matchup's pitch and in head to head as My team's (wave 11 review): as big as the card allows on the
+   wider line, up to 11.5 px, sized from the name's length (--nl on the card, UI.plateMini), never cut */
+.md-tk .fc .nm,.k-hh .fc .nm{top:65.5%;left:4%;right:4%;font-size:min(11.5px,16.5cqw,calc(132cqw / var(--nl,10)));line-height:1.15}
+.md-tk .fc .meta,.k-hh .fc .meta{top:82%}
 .pb.haul{background:var(--gold);color:var(--base)}
 .pb.lv.haul{box-shadow:0 0 0 2px var(--live),0 1px 4px var(--md-shade)}
 
 /* ---------- Matchup: Head to head and the bench (the kit's h2h rows), in form (two-sided rows) ---------- */
-.md-hh{padding-top:2px}
-.md-bench{margin-top:6px}
-.md-bench .k-hh-h{border-top:1px solid var(--hair)}
+.md-hh{padding:8px 0 10px}
+.md-bench{padding:8px 0 4px}
+.md-bench > .k-hh-h:first-child{margin-top:0;border-top:0}
 .md-if .k-pp:first-child{border-top:0}
 /* the points over the last five on the names' baseline: a small figure and its unit */
 .md-ift{display:inline-flex;align-items:baseline;gap:3px;white-space:nowrap}
 .md-ift b{color:var(--tx)}
 .md-ift em{font-style:normal}
 /* auto-subs: one meta line each, the players named in white (the subject), nothing bold inside the line */
-.md-asl{display:flex;flex-direction:column;gap:8px;margin-top:8px;padding:10px 16px 2px;border-top:1px solid var(--hair)}
+.md-asl{display:flex;flex-direction:column;gap:8px;margin-top:8px;padding:10px 12px 6px;border-top:1px solid var(--hair)}
 .md-asr{display:flex;align-items:flex-start;gap:8px}
 .md-asr .t-meta b{font-weight:400;color:var(--tx)}
 .md-asi{flex:none;width:18px;height:18px;margin-top:0;border-radius:50%;background:var(--win);display:flex;align-items:center;justify-content:center}
@@ -136,17 +157,18 @@ body[data-page="matchday"] .demo-tag span{display:none}
 .md-asr.no .md-asi{background:var(--loss)} .md-asr.no .md-asi i{font:800 12px/1 var(--f-ui);font-style:normal;color:var(--base)}   /* did not play, no cover: the red "!" with a dark glyph, as on the card */
 
 /* ---------- Matchup: still to come (live) ---------- */
-/* a quiet chart: each name and its figure on one baseline, the bar centred between them; you (or the side with more in
-   hand) white, the other #6F82B5 */
-.md-sbg{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline;gap:8px 10px;padding:2px 16px 10px}
+/* a quiet chart: each name and its figure on one baseline, the bar centred between them; each side in its manager's
+   lane (the page's one colour rule) */
+.md-sbg{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:baseline;gap:8px 10px;padding:12px 16px 14px}
 .md-sbg b{text-align:right}
 .md-sb{display:flex;align-self:center;height:10px;border-radius:3px;overflow:hidden;background:var(--card)}
 .md-sb i{display:block;height:100%;background:var(--c)}
 .md-sb i.h{background:repeating-linear-gradient(135deg,var(--c) 0 3px,transparent 3px 6px)}
-.md-sb.you{--c:var(--bar-you)} .md-sb.them{--c:var(--bar-them)} .md-sb.lead{--c:var(--bar-lead)} .md-sb.trail{--c:var(--bar-trail)}
+.md-sb.l{--c:var(--mcL)} .md-sb.r{--c:var(--mcR)}
 .md-tc .k-pr:first-of-type{border-top:1px solid var(--hair)}
 
 /* ---------- Matchup: head to head ---------- */
+.md-h2h{padding-top:12px}
 .md-ser{display:flex;align-items:baseline;gap:10px;padding:0 16px}
 .md-ser-n{line-height:1;margin-left:auto}
 .md-ser-b{display:flex;padding:8px 16px 8px}
@@ -160,7 +182,10 @@ body[data-page="matchday"] .demo-tag span{display:none}
 .md-mtx .t-meta:first-child{margin-right:2px} .md-mtx .t-sfig + i + .t-sfig + .t-meta{margin-left:2px}
 
 /* ---------- Matchup: the numbers behind it, folded ---------- */
-.md-fold{display:flex;align-items:center;gap:8px;width:100%;margin-top:12px;padding:0 16px;min-height:48px;border-top:1px solid var(--hair);text-align:left}
+/* the fold is its box's header (wave 11) */
+.md-fold{display:flex;align-items:center;gap:8px;width:100%;padding:0 16px;min-height:48px;text-align:left}
+.md-why.open .md-fold{border-bottom:var(--hairline)}
+.md-why .md-stats{padding:8px 0 12px}
 .md-fold h2{margin:0}
 .md-fold svg{margin-left:auto;color:var(--tx2);transition:transform .2s}
 .md-fold.open svg{transform:rotate(90deg)}
@@ -168,6 +193,12 @@ body[data-page="matchday"] .demo-tag span{display:none}
 .md-wh{padding:14px 16px 4px;text-align:center}
 
 /* ---------- Gameweek ---------- */
+/* the one matchup card (wave 11): each name's record on the line under it, every card the same two lines (the audit: the
+   record wrapped under some names and not others, "Callum / 8-1-5"), a quiet figure; yours lifted, as Home's hero */
+.md-gameweek .k-mc.cp .k-mr-t > .k-nm{flex-direction:column;align-items:flex-start;row-gap:1px}
+.md-gameweek .k-mc.cp .k-mr-t.r > .k-nm{align-items:flex-end}
+.md-gameweek .k-mc.cp .k-nm > .t-sfig{color:var(--tx2)}
+.md-gameweek .k-mc.cp.mine{background:var(--lit),var(--mine-bg);box-shadow:var(--e2)}
 /* one meta line: the numbers in it at 600, nothing in another font */
 .md-gwl{padding:12px 16px 0;text-align:center}
 .md-gwl u{text-decoration:none;color:var(--tx4);margin:0 7px}
@@ -179,7 +210,7 @@ body[data-page="matchday"] .demo-tag span{display:none}
 .md-tr{min-height:48px;padding-top:12px;padding-bottom:12px;border-top:1px solid var(--hair);cursor:pointer}
 .md-tr > .cr{display:block;align-self:baseline;font:400 15px/1 var(--f-ui)}
 .md-tr > .cr svg{display:inline-block;vertical-align:middle}
-.md-tr.me{background:var(--card);box-shadow:inset 3px 0 0 var(--acc)}
+.md-tr.me{background:color-mix(in srgb,var(--tx) 4%,transparent)}   /* your row as on the League table: the white lane and a faint lift */
 .md-tp2{text-align:center}
 .md-tw,.md-tpf,.md-tlp{text-align:right}
 .md-tlp{color:var(--tx)}
@@ -189,6 +220,10 @@ body[data-page="matchday"] .demo-tag span{display:none}
 /* Premier League fixtures */
 .md-pls button{padding:0 12px}
 .md-day{padding:10px 16px 4px}
+/* wave 11 review: the If it ended now table and the fixtures sit in bounded boxes (kit box) like every other screen */
+.md-ien-box,.md-pl-box{margin-top:16px}
+.md-ien-box .md-th{min-height:32px}
+.md-pl-box .k-box-h{align-items:center}
 .md-pr{border-top:1px solid var(--hair)}
 .md-pl .md-pr:first-child{border-top:0}
 .md-pr.open > .k-fx > svg{transform:rotate(90deg)}

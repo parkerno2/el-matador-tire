@@ -1,35 +1,39 @@
-/* 45-alltime.css — League › All-time and the manager sheet's All-time tab (Parker's Q5, 10 Oct 2026). Numbers in the
-   numeric font on dark neutral cards; the sort header is the one purple accent (an active state). */
-.at-tbl{padding:0;overflow:hidden}
-.at-th,.at-tr{display:grid;grid-template-columns:18px 30px minmax(0,1fr) 22px 50px 28px 34px 32px;align-items:center;gap:4px;padding-left:8px;padding-right:10px}
-/* one line, one baseline (wave 6, the second review's baseline 3: Pts sat 3.0 px and the rank 2.0 px below the name):
-   the rank, the name and every figure share the name's baseline; the crest centres */
+/* 45-alltime.css: League > All-time and the manager sheet's All-time tab (Parker's Q5, 10 Oct 2026). Numbers in the
+   numeric font on the palette's cards; the sorted head takes the accent (an active state). */
+/* wave 11: the table is a bounded box (kit.js box), the crest lane on every row (his current team's), every head on one
+   line but Pts a game, two lines by design (the audit: it took three); the games played sit on the line under the name.
+   #, crest, Manager, W-D-L, Pts, Pts a game, Avg; the figures are cells (.t-cell), right-aligned on the name's
+   baseline, the sorted column white */
+.at-th,.at-tr{display:grid;grid-template-columns:16px 28px minmax(0,1fr) 46px 28px 50px 34px;column-gap:7px;padding-left:12px;padding-right:14px}
 .at-tr{align-items:baseline}
 .at-tr > .cr,.at-tr > .at-code{align-self:center}
-.at-th{padding-top:10px;padding-bottom:8px;font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2);border-bottom:1px solid var(--hair)}
-.at-th span:nth-child(1){text-align:center}
-.at-th button{appearance:none;background:none;border:0;border-bottom:2px solid transparent;padding:8px 0 4px;margin:-8px 0 -4px;font:inherit;color:inherit;letter-spacing:inherit;text-transform:inherit;text-align:center;white-space:nowrap;cursor:pointer;min-width:0}
+.at-th{align-items:end;padding-top:10px;padding-bottom:6px;font:700 11px/1.25 var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--tx2)}
+.at-th > span{white-space:nowrap}
+.at-th > span:nth-child(1){text-align:center}
+.at-th button{appearance:none;display:flex;flex-direction:column;align-items:flex-end;background:none;border:0;border-bottom:2px solid transparent;padding:8px 0 3px;margin:-8px 0 -5px;font:inherit;line-height:1.25;color:inherit;letter-spacing:inherit;text-transform:inherit;text-align:right;white-space:nowrap;cursor:pointer;min-width:0}
+.at-th button > span{display:block;white-space:nowrap}
+.at-th button{position:relative} .at-th button::after{content:'';position:absolute;inset:-9px -3px}   /* a 44 px target over a 27 px head (the wave 11 review) */
 .at-th button.on{color:var(--p100);border-bottom-color:var(--p300)}
-.at-tr{position:relative;min-height:54px;padding-top:8px;padding-bottom:8px;cursor:pointer;-webkit-tap-highlight-color:transparent}
-.at-tr + .at-tr{border-top:1px solid var(--hair)}
-.at-tr.you{background:linear-gradient(90deg,rgba(122,149,255,.16),rgba(122,149,255,.04))}
-.at-tr.you::before{content:"";position:absolute;left:0;top:0;bottom:0;width:4px;background:var(--you)}
-.at-tr .pos{line-height:1.15;text-align:center}
-.at-tr .nm{display:flex;flex-direction:column;min-width:0;gap:3px}
+main.lgx .at-th button{white-space:nowrap;line-height:1.25}
+.at-tr{position:relative;min-height:56px;padding-top:9px;padding-bottom:9px;border-top:var(--hairline);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.at-tr:active{background:color-mix(in srgb,var(--tx) 4%,transparent)}
+.at-tr.you{background:color-mix(in srgb,var(--tx) 4%,transparent)}
+.at-tr .pos{text-align:center}
+.at-tr .nm{display:flex;flex-direction:column;min-width:0;gap:2px}
 .at-tr .l1{display:flex;align-items:baseline;gap:5px;min-width:0}
-.at-tr .nm b{line-height:1.15;min-width:0;overflow-wrap:normal}
-.at-tr .tt{align-self:center}
-.at-tr .tt{display:inline-flex;flex:none;gap:1px;color:var(--gold);line-height:0}
-.at-tr .l2{line-height:1.3}
-.at-tr .v{line-height:1.15;text-align:center;white-space:nowrap}
+.at-tr .nm b{min-width:0;overflow-wrap:normal;word-break:keep-all}
+.at-tr .tt{align-self:center;display:inline-flex;flex:none;gap:1px;color:var(--gold);line-height:0}
+.at-tr .l2{white-space:nowrap}
+.at-tr .v{text-align:right;white-space:nowrap;color:var(--tx2)}
 .at-tr .v.on{color:var(--tx)}
 .at-code{display:inline-flex;align-items:center;justify-content:center;flex:none;border-radius:50%;background:var(--top);color:var(--tx2);font:800 11px/1 var(--f-num);letter-spacing:.02em}
 .at-code em{font-style:normal}
-.at-recs{grid-template-columns:repeat(2,minmax(0,1fr))}
-.at-rec b{font-size:28px}
-.at-rec .w{display:flex;align-items:center;gap:6px;font-size:12px;line-height:1.3;color:var(--tx2)}
-.at-rec .sub{font-size:11px;line-height:1.3;color:var(--tx2)}
-.at-rec.joint .w+.sub{margin-bottom:6px}.at-rec.joint .sub:last-child{margin-bottom:0}
+/* the records: kit rows, each holder a line with his crest and where, under the record */
+.at-hold{display:flex;flex-direction:column;gap:0}
+.at-hold + .at-hold{margin-top:4px}
+.at-hold .w{display:flex;align-items:center;gap:6px;color:var(--tx)}
+.at-hold .sub{font:400 13px/1.35 var(--f-ui);color:var(--tx2)}
+@media (max-width:374px){.at-th,.at-tr{column-gap:6px;padding-left:11px;padding-right:12px}}
 /* the sheet */
 .at-line{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));padding:4px 0}
 .at-line > div{display:flex;flex-direction:column;gap:3px;padding:10px 4px;text-align:center;min-width:0}
