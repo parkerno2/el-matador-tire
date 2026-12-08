@@ -129,11 +129,17 @@ body .sheet{--hue:var(--tx)}
 .fm{display:inline-flex;align-items:center;justify-content:center;width:22px;height:22px;border-radius:6px;font:800 11px/1 var(--f-ui);color:var(--base)}
 .fm.w{background:var(--win)} .fm.d{background:var(--tx3)} .fm.l{background:var(--loss)}
 
-/* fixture difficulty (FPL's 1-5): one palette for every grid and chip */
-.fd-e{--fdb:color-mix(in srgb,var(--win) 26%,var(--card));--fdt:color-mix(in srgb,var(--win) 35%,#fff)}
-.fd-n{--fdb:var(--top);--fdt:var(--tx2)}
-.fd-h{--fdb:color-mix(in srgb,var(--loss) 28%,var(--card));--fdt:color-mix(in srgb,var(--loss) 35%,#fff)}
-.fd-x{--fdb:color-mix(in srgb,var(--loss) 40%,var(--card));--fdt:#fff}   /* white reads 7.5:1 on this mix (the 62% mix of the lighter red read 3.5:1) */
+/* fixture difficulty (FPL's 1 to 5): one scheme everywhere, the player sheet's solid chips (wave 11b; Parker, 8 Dec
+   2026: "Solid chips everywhere"). 1 and 2 green, 3 amber, 4 red, each with dark text; 5 a deeper red with white text,
+   as FPL tells 4 and 5 apart. The one set of tokens: --fdb the fill, --fdt the text on it, for the numbered chip
+   (.ps-fdr f1 to f5: the player sheet's Upcoming, the Transfer scout's Next 3, a grid's key) and a club cell (.fd-e,
+   .fd-n, .fd-h, .fd-x: My team's Fixtures, the manager sheet's clubs, the Lineup's fixture). Every text reads 9:1 or
+   better on its fill in Midnight, the 5 7.2:1 (tests/app-myteam11b.js) */
+:root{--fdr5:#A3263F;--fdr5-tx:#FFFFFF}
+.fd-e,.ps-fdr.f1,.ps-fdr.f2{--fdb:var(--win);--fdt:var(--base)}
+.fd-n,.ps-fdr.f3{--fdb:var(--doubt);--fdt:var(--base)}
+.fd-h,.ps-fdr.f4{--fdb:var(--loss);--fdt:var(--base)}
+.fd-x,.ps-fdr.f5{--fdb:var(--fdr5);--fdt:var(--fdr5-tx)}
 
 /* points bubbles (matchup tokens, lists) */
 .pb{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:22px;padding:0 6px;border-radius:11px;font:700 15px/1 var(--f-num)}

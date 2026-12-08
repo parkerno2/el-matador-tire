@@ -6,16 +6,6 @@
 .tm .k{font-size:11px}
 .tm .sub b.n{font-weight:700}
 
-/* ---------- This gameweek ---------- */
-/* this gameweek: the kit's matchup card (src/matchcard.js), then your XI's faces as the way to the Lineup */
-.tm-gw .tm-xi{margin-top:8px}
-.tm-xi{position:relative;display:flex;align-items:center;gap:10px;padding:11px 14px;min-height:52px;color:var(--tx)}
-.tm-xi:active{background:var(--raised)}
-.tm-xif{display:flex;align-items:center;min-width:0}
-.tm-xif .fc-i{margin-left:-7px;outline:2px solid var(--card)}
-.tm-xif .fc-i:first-child{margin-left:0}
-.tm-xif .fc-i.done{background:var(--raised)} .tm-xif .fc-i.done img{opacity:.38} .tm-xif .fc-i.done .ini{color:var(--tx2)}   /* a played face dims its picture, never its initials (DESIGN.md: the fallback shows whenever a photo fails to load) */
-.tm-xil{margin-left:auto;font-size:13px;font-weight:700;white-space:nowrap}
 .tm-switch{display:flex;justify-content:center;padding:14px 16px 0}
 .tm-switch button{font-size:13px;font-weight:600;color:var(--tx2);min-height:40px;padding:0 12px}
 
@@ -75,11 +65,12 @@
 .tm-lpts.live{color:var(--live)}
 .tm-dgw{font:800 11px/1 var(--f-ui);letter-spacing:.05em;color:var(--p300)}
 
-/* difficulty chips (system palette: green-ish easy, neutral, red-ish hard) */
+/* the difficulty chip (bits.js oppChip): the opponent's code and H or A on FPL's difficulty, the one scheme's solid fill
+   and the text on it at full strength (02-components.css; wave 11b, Parker: "Solid chips everywhere") */
 .tm-fd{display:inline-flex;align-items:center;justify-content:center;gap:3px;min-width:46px;height:24px;padding:0 6px;border-radius:6px;font:700 12px/1 var(--f-ui);white-space:nowrap}
 .tm-fd b{font-weight:800;letter-spacing:.02em}
-.tm-fd i{font-style:normal;font-size:11px;font-weight:700;opacity:.8}
-.tm-fd[class*=fd-],.tm-leg i[class*=fd-]{background:var(--fdb);color:var(--fdt)}
+.tm-fd i{font-style:normal;font-size:11px;font-weight:600}
+.tm-fd[class*=fd-]{background:var(--fdb);color:var(--fdt)}
 .tm-fd.blank{background:none;box-shadow:inset 0 0 0 1px var(--line);color:var(--tx2);font-size:11px;letter-spacing:.05em}
 
 /* ---------- Squad and free-agent rows ---------- */
@@ -98,14 +89,19 @@
 .tm-gcl .sub{font-size:11px;line-height:1.25;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
 .tm-gcl .bn{color:var(--tx4)}
 .tm-gc{display:flex;flex-direction:column;gap:2px;min-width:0}
-.tm-gc .tm-fd{min-width:0;width:100%;height:36px;padding:0;flex-direction:column;gap:2px;font-size:11px}
+.tm-gc .tm-fd{min-width:0;width:100%;height:36px;padding:0;flex-direction:column;gap:3px;font-size:12px}
 .tm-gc.dbl .tm-fd{height:17px;flex-direction:row;font-size:11px;gap:2px}
 .tm-gc.dbl .tm-fd i{font-size:11px}
 .tm-gc.blank{height:36px;display:flex;align-items:center;justify-content:center;border-radius:6px;box-shadow:inset 0 0 0 1px var(--top);color:var(--tx4)}
-.tm-leg{display:flex;flex-wrap:wrap;align-items:center;gap:6px 12px;padding:10px 12px;border-top:1px solid var(--hair);font-size:11px;color:var(--tx2)}
-.tm-leg span{display:inline-flex;align-items:center}
-.tm-leg i{display:inline-block;width:10px;height:10px;border-radius:3px;margin-right:5px}
-.tm-legn{margin-left:auto}
+/* the key (bits.js fdLegend): the player sheet's numbered chips, small, on the grid's own fills, each step's word after
+   them; a grid's note on a line of its own */
+.tm-leg{display:flex;flex-wrap:wrap;align-items:center;gap:8px 16px;padding:12px 16px 14px;border-top:var(--hairline);font:400 13px/1.3 var(--f-ui);color:var(--tx2)}
+.tm-legk{display:inline-flex;align-items:center;gap:3px;white-space:nowrap}
+.tm-leg .ps-fdr{width:22px;height:20px;border-radius:5px}
+.tm-leg .ps-fdr b{font-size:13px}
+.tm-legk .ps-fdr + .ps-fdr{margin-left:1px}
+.tm-legk .ps-fdr:last-of-type{margin-right:4px}
+.tm-legn{flex-basis:100%}
 
 /* ---------- the club picker ---------- */
 .tm-pick{padding:4px 0 8px}
@@ -129,14 +125,10 @@
 /* ---------- narrow phones ---------- */
 @media (max-width:370px){
   .tm-gr{grid-template-columns:minmax(62px,1fr) repeat(var(--cols),40px)}   /* the club column gets the room, so a long name (Muharemović) is never broken */
-  .tm-xi{gap:8px;padding:11px 12px}
-  .tm-xif .fc-i{width:22px!important;height:22px!important;margin-left:-9px}
-  .tm-xil{font-size:12px}
 }
 
 /* quiet numbers (DESIGN.md: 7:1): the slot and bench labels, the gameweek of a row, the chart's axis and columns */
 .tm-lslot,.tm-bl.n,.tm-gh .n,.tm-nmg.n{color:var(--tx2)}
-.tm-fd i{opacity:1}
 
 /* wave 6 (the second review's baselines 4, 5 and 14, one line one baseline): a number inside a sentence is the
    sentence's font at 600 */
@@ -153,7 +145,7 @@
 .tm .tm-gcl .sub span{color:var(--tx)}
 .tm .tm-gcl .sub .bn{color:var(--tx2)}
 /* labels: Archivo 15/700 */
-.tm .tm-lm b,.tm .tm-xil{font-family:var(--f-ui);font-size:15px;font-weight:600;letter-spacing:0}
+.tm .tm-lm b{font-family:var(--f-ui);font-size:15px;font-weight:600;letter-spacing:0}
 /* a narrow column's head and a slot 11/800 (.t-th) */
 .tm .tm-gh span,.tm .tm-lslot,.tm .tm-bl{font-family:var(--f-ui);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2)}
 /* figures: a row's one figure 28/700; the rating, a lineup's points and a form change 17/600 */
@@ -313,11 +305,14 @@
 .tm-ctl{display:flex;align-items:center;gap:10px;padding:12px 16px 4px;flex-wrap:wrap}
 
 /* ---------- Overview ---------- */
-/* this gameweek: the matchup row (matchcard.js) and the way to the Lineup, two rows of one box */
-.tm-gw .mrw{margin:0;min-height:56px;padding:0 14px 0 16px;background:none;border:0;border-radius:0}
-.tm-gw .mrw-g{line-height:56px}
-.tm-gw .mrw:active,.tm-xi:active{background:color-mix(in srgb,var(--tx) 4%,transparent)}
-.tm-xi{border-top:var(--hairline);min-height:56px;padding:12px 14px 12px 16px}
+/* wave 11b: your own manager sheet. The header is the context strip's crest and name (head.js), the boxes the manager
+   sheet's own (Season, This gameweek, Top scorer: 60-sheets.css draws them); here only what the sheet's scope
+   (22-insights.css, .sheet.sk-manager) gives them on the sheet, so they read the same on your Overview */
+.tm-overview .k-box.hero .k-row-f .t-sfig{color:var(--tx)}
+.tm-overview .k-box.hero .k-row{min-height:50px}
+.tm-overview .ms-tn b{font-family:var(--f-num);font-size:28px;font-weight:700;line-height:1}
+.tm-overview .ms-tn span,.tm-overview .ms-tt > .t-meta{font-family:var(--f-ui);font-size:13px;font-weight:400;letter-spacing:0;text-transform:none;color:var(--tx2)}
+.tm-overview .ms-nx .mrw:active{background:color-mix(in srgb,var(--tx) 4%,transparent)}
 /* To do: the window (an info mark in a well), the top target (a face, FREE AGENT), Jive's jobs (faces, a sentence, a
    link word); the box's foot is the link out */
 .tm-tdi{display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:var(--well);box-shadow:var(--el-in);color:var(--tx2)}
@@ -409,7 +404,6 @@
 .tm-nmr:active{background:color-mix(in srgb,var(--tx) 4%,transparent)}
 .tm-grid .tm-gbody{padding-top:4px}
 .tm-gbody .tm-gr{padding:6px 12px 6px 16px}
-.tm-gbody .tm-leg{padding:12px 16px}
 
 @media (max-width:370px){
   /* a 360 px phone: the five closer and the face a step smaller, so a long name (Muharemović) keeps its line */

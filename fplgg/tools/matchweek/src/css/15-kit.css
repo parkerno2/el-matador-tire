@@ -303,15 +303,15 @@ header.k-mh .k-mh-n{font-size:18px;line-height:1.15}
 .k-xb{display:flex;margin-top:6px}
 .k-xb .k-wb{height:6px}
 .k-xt.nb .k-xm > .k-xr:first-child{border-top:0}
-/* the More panel's rows (wave 11, kit.js MORE_ORDER): both sides in their crest lanes, a 3 px tab each side inside the
-   well's padding, clear of the card's edge (the Matchday pass: on the edge they read as part of the card's outline) */
-.k-xr.ln{position:relative}
-.k-xr.ln::before,.k-xr.ln::after{content:'';position:absolute;top:5px;bottom:5px;width:3px;border-radius:1.5px;pointer-events:none}
-.k-xr.ln::before{left:-9px;background:var(--mcL)} .k-xr.ln::after{right:-9px;background:var(--mcR)}
+/* the More panel's rows (wave 11, kit.js MORE_ORDER; .ln a More line): no crest-lane tabs down the well's sides since
+   8 Dec 2026 (Parker: "instead of having it be the white and orange bars for each ... probably their club"); the
+   crests above say whose side is whose, and each player carries his club's badge */
 /* players a side: the label on a line of its own over the two sides (a name, its figure or its role chip need the
    half width: "Calvert-Lewin 33" in the centre lane's company ran into the label at 390, the Matchday pass), then one
-   line each, the name and its figure on one baseline; a chip that has no room goes under the name, never cut */
-.k-xr.pl{grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"e e" "l r";align-items:start;row-gap:1px;padding:4px 0 6px}
+   line each, the name and its figure on one baseline; a chip or a figure that has no room goes under the name, never
+   cut. Each side takes what it needs up to half the well, and a side that needs less (None) leaves the rest to the
+   other (8 Dec 2026: the badge took 24 px of each line, and "Semenyo RETURNING" opposite None stacked at 402) */
+.k-xr.pl{grid-template-columns:minmax(0,max-content) minmax(0,max-content);justify-content:space-between;grid-template-areas:"e e" "l r";align-items:start;row-gap:1px;padding:4px 0 6px}
 .k-xr.pl > em{grid-area:e;line-height:20px}
 .k-xr.pl > .k-xs{grid-area:l} .k-xr.pl > .k-xs.r{grid-area:r}
 .k-xs{display:flex;flex-direction:column;gap:2px;min-width:0}
@@ -320,11 +320,18 @@ header.k-mh .k-mh-n{font-size:18px;line-height:1.15}
 .k-xs.r .k-xp{flex-wrap:wrap-reverse;justify-content:flex-end}
 .k-xp .t-lab{overflow-wrap:normal;word-break:keep-all;white-space:nowrap}
 .k-xp .t-sfig{color:var(--tx)}
+/* his club's badge and his name hold together on the name's baseline, the badge centred on the 22 px line at the card's
+   edge (left of the name on the left, right of it on the right), as the fixture bands carry theirs (kit.js MORE_BADGE) */
+.k-xpn{display:inline-flex;align-items:baseline;gap:6px;min-width:0}
+.k-xpn .sk-cb{align-self:center}
 .k-xn{line-height:22px}   /* a side with nobody: None, quiet */
-/* a side whose chips have no room beside their names puts every chip under its name (UI.fitMore, wave 11 review) */
+/* a side whose chips (or figures) have no room beside their names puts every one under its name (UI.fitMore, wave 11
+   review) */
 .k-xs.stk .k-xp{flex-direction:column;align-items:flex-start;row-gap:2px}
 .k-xs.r.stk .k-xp{flex-direction:column-reverse;align-items:flex-end}
 .k-xs.stk .k-xp + .k-xp{margin-top:4px}
+/* a chip or a figure under its name starts where the name does, past the badge (18 px and the 6 px gap) */
+.k-xs.stk .k-xp > :not(.k-xpn){margin-left:24px} .k-xs.r.stk .k-xp > :not(.k-xpn){margin-left:0;margin-right:24px}
 /* one line across the well: the label, then the line (the series) */
 .k-xr.one{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
 .k-xr.one em{grid-column:1;text-align:left}
