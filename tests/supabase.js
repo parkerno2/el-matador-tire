@@ -46,6 +46,7 @@ const allowList = allowM ? allowM[1].split(',').map(x => x.trim().replace(/^'|'$
 check('tabs: TAB_ALLOW is exactly the tabs the app reads from Supabase (src/data/tabs.js TABS less SHEET_ONLY and the EA tabs) plus Meta; FC27, EA Map, Managers, Social, Posts, Specials and Ratings are not on it', allowList.join('|') === servedWant.join('|') && ['FC27', 'EA Map', 'Managers', 'Social', 'Posts', 'Specials', 'Ratings'].every(t => !allowList.includes(t)), allowList.join('|') + ' vs ' + servedWant.join('|'));
 /* wave 13: the routes moved to supabase/functions/_shared/tabsapi.js (the 403 and the config are checked on the routes
    themselves below); index.ts hands them TAB_ALLOW and the database */
+check('tabs: /health lists no league\'s id or name unless asked for one (?league=<id>, its Standings time without the name; wave 13)', /activeLeagues: \(lgs \?\? \[\]\)\.length/.test(tabsFn) && !/name: lg\.name/.test(tabsFn) && /select\('id, fpl_league_id'\)/.test(tabsFn) && /\/health\?league=' \+ LEAGUE/.test(fs.readFileSync(path.join(__dirname, '..', 'fplgg/tools/parity/parity.js'), 'utf8')));
 check('tabs: index.ts routes every GET through tabsapi.js with TAB_ALLOW, and keeps /health', /route\(req\.method, path, store, \{ allow: TAB_ALLOW, season: SEASON, cacheS: CACHE_S \}\)/.test(tabsFn) && /from '\.\.\/_shared\/tabsapi\.js'/.test(tabsFn) && /\/health/.test(tabsFn));
 const secMig = 'supabase/migrations/20261011140000_ingest_secret.sql';
 const secSql = exists(secMig) ? read(secMig) : '';
