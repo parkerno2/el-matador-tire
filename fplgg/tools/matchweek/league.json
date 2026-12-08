@@ -1,6 +1,7 @@
 {
  "name": "El Matador Tire",
  "fpl": 45380,
+ "sheet": "1rIj4A3-lkSfg1rTuAh3yJL-K7LP4EOYkwWZiItZaoHk",
  "ratings": "ea",
  "teams": {
   "Cold Palmers": {
@@ -11,7 +12,14 @@
    "col": "#2E5BFF",
    "xi": 1185,
    "lo": 904,
-   "hi": 1466
+   "hi": 1466,
+   "preset": "steel",
+   "shape": "pennant",
+   "crest": {
+    "c1": "#3D6BFF",
+    "c2": "#1E3FBF",
+    "emblem": "\n    <g stroke=\"#fff\" stroke-width=\"4.6\" stroke-linecap=\"round\" fill=\"none\">\n      <path d=\"M50 74 L50 46\"/>\n      <path d=\"M50 46 C 42 38, 32 36, 24 40\"/>\n      <path d=\"M50 46 C 44 34, 36 28, 26 28\"/>\n      <path d=\"M50 46 C 50 32, 46 24, 40 20\"/>\n      <path d=\"M50 46 C 56 32, 64 26, 74 26\"/>\n      <path d=\"M50 46 C 58 38, 68 36, 76 41\"/>\n    </g>\n    <g stroke=\"#BFE0FF\" stroke-width=\"3\" stroke-linecap=\"round\">\n      <path d=\"M63 60 v12 M57 66 h12 M58.8 61.8 l8.4 8.4 M67.2 61.8 l-8.4 8.4\"/>\n    </g>"
+   }
   },
   "Trophy Hunters": {
    "mgr": "Bryant Scantlebury",
@@ -21,7 +29,13 @@
    "col": "#8E44AD",
    "xi": 1215,
    "lo": 865,
-   "hi": 1565
+   "hi": 1565,
+   "preset": "orchid",
+   "crest": {
+    "c1": "#9B59C9",
+    "c2": "#5B1A66",
+    "emblem": "\n    <circle cx=\"50\" cy=\"47\" r=\"26\" fill=\"none\" stroke=\"#fff\" stroke-width=\"3\" opacity=\".55\"/>\n    <g stroke=\"#fff\" stroke-width=\"3\" stroke-linecap=\"round\" opacity=\".55\">\n      <path d=\"M50 15 v9 M50 70 v9 M18 47 h9 M73 47 h9\"/>\n    </g>\n    <g fill=\"#fff\">\n      <path d=\"M40 34 h20 v8 a10 10 0 0 1 -20 0 z\"/>\n      <path d=\"M38 36 a6 6 0 0 1 -6 6 M62 36 a6 6 0 0 0 6 6\" stroke=\"#fff\" stroke-width=\"3.4\" fill=\"none\" stroke-linecap=\"round\"/>\n      <rect x=\"47\" y=\"50\" width=\"6\" height=\"7\" rx=\"1\"/>\n      <rect x=\"42\" y=\"57\" width=\"16\" height=\"4.5\" rx=\"2\"/>\n    </g>"
+   }
   },
   "The Soaring Gulls": {
    "mgr": "CJ Taunt",
@@ -31,7 +45,13 @@
    "col": "#00A88F",
    "xi": 1170,
    "lo": 889,
-   "hi": 1451
+   "hi": 1451,
+   "preset": "teal",
+   "crest": {
+    "c1": "#12BFA0",
+    "c2": "#03705F",
+    "emblem": "\n    <g stroke=\"#fff\" stroke-width=\"5\" stroke-linecap=\"round\" fill=\"none\">\n      <path d=\"M26 40 C 34 30, 44 30, 50 38 C 56 30, 66 30, 74 40\"/>\n    </g>\n    <g stroke=\"#CFF6EE\" stroke-width=\"3.6\" stroke-linecap=\"round\" fill=\"none\">\n      <path d=\"M28 60 q6 -6 12 0 t12 0 t12 0 t12 0\" opacity=\".9\"/>\n      <path d=\"M33 69 q6 -6 12 0 t12 0 t12 0\" opacity=\".55\"/>\n    </g>"
+   }
   },
   "Devils U21s": {
    "mgr": "PJ Nolan",
@@ -41,7 +61,13 @@
    "col": "#D6001C",
    "xi": 1117,
    "lo": 846,
-   "hi": 1388
+   "hi": 1388,
+   "preset": "red",
+   "crest": {
+    "c1": "#EF3B4A",
+    "c2": "#9E0716",
+    "emblem": "\n    <g stroke=\"#fff\" stroke-width=\"4.4\" stroke-linecap=\"round\" fill=\"none\">\n      <path d=\"M50 76 V38\"/>\n      <path d=\"M38 34 v8 a12 12 0 0 0 24 0 v-8\"/>\n      <path d=\"M38 34 l-3 -7 M62 34 l3 -7\"/>\n      <path d=\"M50 38 l-6 -9 M50 38 l6 -9\"/>\n    </g>\n    <path d=\"M44 29 l6 -11 6 11\" stroke=\"#fff\" stroke-width=\"4.4\" stroke-linejoin=\"round\" fill=\"none\"/>"
+   }
   },
   "I Am a Baleba": {
    "mgr": "Ethan Gould",
@@ -51,7 +77,13 @@
    "col": "#F0B323",
    "xi": 1243,
    "lo": 946,
-   "hi": 1540
+   "hi": 1540,
+   "preset": "gold",
+   "crest": {
+    "c1": "#FFCB47",
+    "c2": "#C98A0A",
+    "emblem": "\n    <circle cx=\"50\" cy=\"47\" r=\"24\" fill=\"none\" stroke=\"#3B2A05\" stroke-width=\"4\" opacity=\".85\"/>\n    <path d=\"M55 20 L38 50 h10 L45 74 L64 42 h-11 z\" fill=\"#3B2A05\"/>"
+   }
   },
   "Kobbie Mainoo Fan": {
    "mgr": "Baha Kharoofa",
@@ -61,7 +93,13 @@
    "col": "#E8710A",
    "xi": 940,
    "lo": 703,
-   "hi": 1177
+   "hi": 1177,
+   "preset": "orange",
+   "crest": {
+    "c1": "#FF8A2A",
+    "c2": "#C24E00",
+    "emblem": "\n    <path d=\"M50 22 C 60 32, 64 40, 64 50 a14 14 0 0 1 -28 0 c0 -7 3 -11 7 -16 c0 6 2 9 6 11 c-1 -8 0 -16 11 -23z\" fill=\"#fff\" opacity=\".95\"/>\n    <path d=\"M50 56 l2.7 5.6 6.2.8 -4.5 4.3 1.1 6.1 -5.5 -2.9 -5.5 2.9 1.1 -6.1 -4.5 -4.3 6.2 -.8z\" fill=\"#FFE2B8\"/>"
+   }
   },
   "Team Jacob": {
    "mgr": "Jacob Sodini",
@@ -71,7 +109,13 @@
    "col": "#795548",
    "xi": 1137,
    "lo": 871,
-   "hi": 1403
+   "hi": 1403,
+   "preset": "brown",
+   "crest": {
+    "c1": "#A97B63",
+    "c2": "#5E4033",
+    "emblem": "\n    <g stroke=\"#fff\" stroke-width=\"4.4\" stroke-linecap=\"round\">\n      <path d=\"M38 78 L46 26 M62 78 L54 26\"/>\n      <path d=\"M40.5 66 h19 M43 52 h16.5 M45.5 38 h13\"/>\n    </g>\n    <path d=\"M50 14 l2.4 5 5.6.7 -4 3.9 1 5.5 -5 -2.6 -5 2.6 1 -5.5 -4 -3.9 5.6 -.7z\" fill=\"#FFD98F\"/>"
+   }
   },
   "In It to McGinn It": {
    "mgr": "Nate Grahn",
@@ -81,7 +125,13 @@
    "col": "#B5179E",
    "xi": 1051,
    "lo": 787,
-   "hi": 1315
+   "hi": 1315,
+   "preset": "magenta",
+   "crest": {
+    "c1": "#D643C0",
+    "c2": "#8A1279",
+    "emblem": "\n    <g fill=\"#fff\">\n      <path d=\"M50 30 c9 0 14 6 14 13 c0 8 -6 13 -14 13 c-8 0 -14 -5 -14 -13 c0 -7 5 -13 14 -13z\" opacity=\".95\"/>\n      <path d=\"M50 24 l3 7 h-6z\"/>\n    </g>\n    <g stroke=\"#F7CFF2\" stroke-width=\"2.6\" stroke-linecap=\"round\">\n      <path d=\"M42 38 v14 M50 36 v18 M58 38 v14\"/>\n    </g>\n    <g stroke=\"#fff\" stroke-width=\"4\" stroke-linecap=\"round\" fill=\"none\">\n      <path d=\"M50 56 V76 M50 66 C 44 64, 40 60, 39 56 M50 70 C 56 68, 60 64, 61 60\"/>\n    </g>"
+   }
   }
  },
  "aliases": {
@@ -235,5 +285,54 @@
   "third": 60,
   "half": 90,
   "motm": 30
+ },
+ "market": "Kobbie Mainoo Fan",
+ "rules": "Waivers are open all season, with no transfer or injury restrictions.",
+ "classic": "classic.html",
+ "recaps": [
+  {
+   "gw": 1,
+   "href": "recap-gw1.html",
+   "title": "El Clásico flips on Monday night, a 66 lands, and a penalty hits the post",
+   "sub": "Four matches, the numbers behind them, and the first waiver watch"
+  },
+  {
+   "gw": 2,
+   "href": "recap-gw2.html",
+   "title": "Bruno drops 23 in the Hasbulla Derby, Watkins starts from Saudi Arabia, and Baha matches the 66",
+   "sub": "Four matches, the numbers behind them, and the waiver watch"
+  },
+  {
+   "gw": 3,
+   "href": "recap-gw3.html",
+   "title": "The league’s first draw lands at 51 apiece, Richarlison starts from exile, and Thiaw scores at the wrong end",
+   "sub": "Four matches, the numbers behind them, and the waiver watch"
+  }
+ ],
+ "previews": [
+  {
+   "gw": 2,
+   "href": "preview-gw2.html",
+   "title": "The Mr. Marks Bowl, seven City players in the Hasbulla Derby, and Isak at Anfield",
+   "sub": "Who owns whom in every real game, predicted scores, and the transfer clock"
+  },
+  {
+   "gw": 3,
+   "href": "preview-gw3.html",
+   "title": "El Jlásico’s 26-point gap, 22 starters in Arsenal-Chelsea, and the Fortnite Derby’s first meeting",
+   "sub": "Who owns whom in every real game, predicted scores, and the last transfer clock of the window"
+  },
+  {
+   "gw": 4,
+   "href": "preview-gw4.html",
+   "title": "A 17-shirt Manchester derby, Gakpo’s 9.3 as the whole margin, and Hull’s zero",
+   "sub": "Who owns whom in every real game, predicted scores, and the injury clock, now with Malcolm Tyre in the booth"
+  }
+ ],
+ "faceSwap": {
+  "444102": {
+   "src": "hasbulla.png",
+   "until": "2026-08-30T16:30:00Z"
+  }
  }
 }
