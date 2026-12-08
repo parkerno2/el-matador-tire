@@ -44,10 +44,10 @@ function duplicates(codes) {
 }
 
 /* ---------- the findings ---------- */
-/* a finding: { kind, screen, browser, state, detail }; kinds: duplicate, text, dash, overflow, clipped, broken, console, ea, sheet, screen, baseline, type */
+/* a finding: { kind, screen, browser, state, detail }; kinds: duplicate, text, dash, overflow, clipped, broken, console, ea, thirdparty, sheet, screen, baseline, type */
 const KIND_WORDS = {
   duplicate: 'a player twice in one team view', text: 'NaN, undefined or null shown', dash: 'an em or en dash in UI text',
-  overflow: 'horizontal overflow', clipped: 'clipped text', broken: 'a word broken across lines', console: 'a console error', ea: 'an EA asset requested',
+  overflow: 'horizontal overflow', clipped: 'clipped text', broken: 'a word broken across lines', console: 'a console error', ea: 'an EA asset requested', thirdparty: 'a picture from another site under brand.images own',
   sheet: 'a sheet that did not render', screen: 'a screen that did not render',
   baseline: 'one line on two baselines (more than 1 px apart)', type: 'text outside the five roles',
 };
@@ -142,6 +142,10 @@ const ROLES = [
    be the separator grey, #8C97B0 (--tx4), the one place that grey is text */
 const ROLE_COLOURS = ['#FFFFFF', '#B9C1D0', '#42DB80', '#FF9C9B', '#FFC24D', '#FFD23F'];
 const SEP_RE = /^(?:[-·|/:,–]|v)$/, SEP_COLOUR = '#8C97B0';
+/* Daylight's (8 Dec 2026, 03-palettes.css): the navy, the one grey, win, loss, doubt, gold, and its separator grey. A
+   text takes the set of its own theme: its computed color-scheme (light under html[data-theme="light"], dark on the
+   islands that keep Midnight: the Plates, the pitch, the Show, the tactics board) */
+const ROLE_COLOURS_LIGHT = ['#0A1022', '#3F4859', '#054E28', '#841612', '#5C3800', '#5E4800'], SEP_COLOUR_LIGHT = '#5F687C';
 /* boxes whose content is centred whatever its size (a pill taller than 34 px, a segment, a button): read like a chip.
    .tm-fd and .ms-fd i: a fixture's difficulty box (the club over H or A), 36 px tall in the fixtures grid (wave 6 follow-up) */
 const CENTRED_SEL = '.k-pg-a, .k-seg button, .seg button, .pills a, .pills button, .btn, .k-mh-a, .sk-cb, .sk-pc, .ps-rb, .fc-i, .cr, .tm-fd, .ms-fd i';
@@ -163,7 +167,8 @@ const BASELINE_ALLOW = [
 /* a text's role from what is drawn: '' when it is none of them */
 function roleOf(t) {
   const fam = String(t.fam || '').replace(/['"]/g, '').split(',')[0].trim(), size = Math.round(+t.size * 2) / 2, w = +t.weight, col = String(t.color || '').toUpperCase();
-  if (ROLE_COLOURS.indexOf(col) < 0 && !(col === SEP_COLOUR && SEP_RE.test(String(t.text || '').trim()))) return '';
+  const cols = t.light ? ROLE_COLOURS_LIGHT : ROLE_COLOURS, sep = t.light ? SEP_COLOUR_LIGHT : SEP_COLOUR;
+  if (cols.indexOf(col) < 0 && !(col === sep && SEP_RE.test(String(t.text || '').trim()))) return '';
   for (let i = 0; i < ROLES.length; i++) { const r = ROLES[i]; if (r[1] === fam && r[2] === size && r[3] === w) return r[0]; }
   return '';
 }
@@ -232,7 +237,7 @@ function typePieces(rootSel) {
     if (!frags.length) continue;
     const allow = []; BASELINE_ALLOW.forEach((p, k) => { if (el.closest(p[0])) allow.push(k + ':0'); if (el.closest(p[1])) allow.push(k + ':1'); });
     out.push({ i: i++, text: t.trim().replace(/\s+/g, ' ').slice(0, 40), sel: sig(el), fam: cs.fontFamily.split(',')[0].replace(/['"]/g, '').trim(), size: parseFloat(cs.fontSize), weight: +cs.fontWeight, color: hex(cs.color),
-      chrome: !!el.closest(CHROME_SEL), ctx: chipOf(el), tile: tileOf(el), allow, frags });
+      chrome: !!el.closest(CHROME_SEL), ctx: chipOf(el), tile: tileOf(el), allow, frags, light: cs.colorScheme === 'light' });
   }
   return out;
 }
@@ -254,7 +259,7 @@ function inTypeScope(screen, scope) {
 
 /* ---------- in the page ---------- */
 /* the functions injected into the page by gallery.js (as source): they use only each other */
-const PAGE_FNS = { BAD_WORD_RE, badWords, dashKind, TEAM_VIEW_SEL, BASE_TOL, BASE_GAP, CHROME_SEL, CENTRED_SEL, LAYER_SEL, TILE_SEL, BASELINE_ALLOW, ROLES, ROLE_COLOURS, SEP_RE, SEP_COLOUR, roleOf, baselineMisses, typePieces, roleMisses };
+const PAGE_FNS = { BAD_WORD_RE, badWords, dashKind, TEAM_VIEW_SEL, BASE_TOL, BASE_GAP, CHROME_SEL, CENTRED_SEL, LAYER_SEL, TILE_SEL, BASELINE_ALLOW, ROLES, ROLE_COLOURS, ROLE_COLOURS_LIGHT, SEP_RE, SEP_COLOUR, SEP_COLOUR_LIGHT, roleOf, baselineMisses, typePieces, roleMisses };
 
 module.exports = { BAD_WORD_RE, badWords, dashKind, TEAM_VIEW_SEL, duplicates, KIND_WORDS, lines, indexHtml, esc, PAGE_FNS,
-  BASE_TOL, BASE_GAP, TYPE_SCOPE, ROLES, ROLE_COLOURS, SEP_RE, SEP_COLOUR, CHROME_SEL, CENTRED_SEL, LAYER_SEL, TILE_SEL, BASELINE_ALLOW, roleOf, baselineMisses, typePieces, roleMisses, inTypeScope };
+  BASE_TOL, BASE_GAP, TYPE_SCOPE, ROLES, ROLE_COLOURS, ROLE_COLOURS_LIGHT, SEP_RE, SEP_COLOUR, SEP_COLOUR_LIGHT, CHROME_SEL, CENTRED_SEL, LAYER_SEL, TILE_SEL, BASELINE_ALLOW, roleOf, baselineMisses, typePieces, roleMisses, inTypeScope };

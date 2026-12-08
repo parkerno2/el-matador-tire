@@ -12,6 +12,9 @@
        hides its overflow; an overflow on a secondary line, class sub, is the design and is noted, not failed);
      - zero console errors and page errors;
      - no request for an EA asset (faces/, fc27, ea-map; the demo carries none);
+     - under league.json's brand.images 'own' (wave 12; never the published demo, which shows the official pictures), no
+       request for a picture from another site at all (a player photo, a club crest, a flag) and none to
+       resources.premierleague.com of any kind;
      - no em dash, and no en dash in prose, in UI text (an en dash tight inside a figure is noted: BUGS.md #43);
      - one line, one baseline: on a line that mixes fonts or sizes the glyph baselines of neighbouring texts agree within
        1 px (the second review, 5 Dec 2026, Parker's "biggest overarching" note: "If it ended now 7th" sat 2 px low);
@@ -21,7 +24,7 @@
        separated) and are counted per screen, not failed, on the others until their own pass lands.
    Writes OUT/<state>/<browser>/NN-screen.jpg, OUT/index.html (every screen in walk order, the browsers side by side, the
    findings on top) and OUT/report.json, prints the readable list of findings and exits 1 when there is one.
-       NODE_PATH=... node fplgg/tools/gallery/gallery.js [--dir DIR] [--out DIR] [--width 390] [--browsers chromium,webkit] [--states pre,snap] [--quality 70] [--only sheets] [--pal NAME] [--at ISO] [--type-scope all|PREFIXES]
+       NODE_PATH=... node fplgg/tools/gallery/gallery.js [--dir DIR] [--out DIR] [--width 390] [--browsers chromium,webkit] [--states pre,snap] [--quality 70] [--only sheets] [--pal NAME] [--theme light|dark|auto] [--no-photos] [--at ISO] [--type-scope all|PREFIXES]
    --at ISO sets the snapshot state's clock elsewhere than the snapshot's own time (a demo made into another match state
    by tests/fixtures/matchday-states.js carries its own time).
    DIR holds the demo as demo/ (default: site/public). The Preview workflow runs it on the branch's app over the committed
@@ -36,6 +39,8 @@ const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > -1 ? process.argv[i + 1] : d; };
 const dbg = m => { if (process.env.MWG_DEBUG) console.error('  [' + new Date().toISOString().slice(11, 19) + '] ' + m); };
 const EA_RE = /\/faces\/|fc27|ea[-_]?map/i;
+/* a request brand.images 'own' must never make: any picture from another site, anything from the Premier League's hosts */
+const thirdParty = (u, type, origin) => /^https?:/i.test(u) && !u.startsWith(origin) && (type === 'image' || /(^|\.)premierleague\.com$/i.test(u.replace(/^https?:\/\/([^/:]+).*/i, '$1')));
 const slug = s => s.replace(/[^a-z0-9]+/gi, '-').replace(/^-|-$/g, '').toLowerCase();
 
 function serve(dir) {
@@ -123,7 +128,7 @@ function collectSrc(rootSel) {
 
 (async () => {
   const dir = path.resolve(arg('--dir', path.join(ROOT, 'site', 'public'))), out = path.resolve(arg('--out', path.join(ROOT, 'preview', 'shots'))), width = +arg('--width', 390), quality = +arg('--quality', 70);
-  const browsers = arg('--browsers', 'chromium,webkit').split(',').map(s => s.trim()).filter(Boolean), only = arg('--only', ''), alt = arg('--alt', ''), pal = arg('--pal', '');   /* --alt 360/index.html: a link on the index to the same screens at another width */
+  const browsers = arg('--browsers', 'chromium,webkit').split(',').map(s => s.trim()).filter(Boolean), only = arg('--only', ''), alt = arg('--alt', ''), pal = arg('--pal', ''), theme = arg('--theme', ''), noPhotos = process.argv.includes('--no-photos');   /* --alt 360/index.html: a link on the index to the same screens at another width */
   const tsArg = arg('--type-scope', ''), typeScope = !tsArg ? L.TYPE_SCOPE : tsArg === 'all' ? 'all' : tsArg.split(',').map(s => s.trim()).filter(Boolean);
   const demo = path.join(dir, 'demo');
   if (!fs.existsSync(path.join(demo, 'index.html'))) { console.error('no demo at ' + demo + ' (build it: node fplgg/tools/demo/build-demo.js --data site/public/demo/data --out ' + demo + ')'); process.exit(2); }
@@ -162,12 +167,20 @@ function collectSrc(rootSel) {
       await context.addInitScript(t => { try { if (t && !localStorage.getItem('emt-myteam')) localStorage.setItem('emt-myteam', t); localStorage.setItem('emt-tm-lview', 'pitch'); } catch (e) { } }, teamOnDisk);
       /* --pal <name>: the screens in one of the trial palettes (src/palette.js): the remembered choice is there before the page's own inline switch reads it */
       if (pal) await context.addInitScript(p => { try { localStorage.setItem('emt-pal', p); } catch (e) { } }, pal);
+      /* --theme light|dark|auto: the Appearance choice (Menu; src/palette.js THEMES) is there before the page's own inline
+         script reads it, so the first paint is already in that theme (Daylight, 8 Dec 2026) */
+      if (theme) await context.addInitScript(t => { try { localStorage.setItem('emt-theme', t); } catch (e) { } }, theme);
       const page = await context.newPage();
-      const errors = [], ea = [], offsite = [];
+      /* --no-photos: every image from another host is refused (the FPL photos, the crests, the flags), as the contrast
+         audit's flag: the screens show the initials fallback, and two runs of the same build photograph the same pixels
+         (the pixel comparison of a change that must not change the look) */
+      if (noPhotos) await page.route(u => !u.href.startsWith('http://127.0.0.1'), r => r.request().resourceType() === 'image' ? r.abort() : r.continue());
+      const errors = [], ea = [], offsite = [], third = [];
       const screenState = { name: 'boot' };
       page.on('console', m => { if (m.type() !== 'error') return; const loc = (m.location() || {}).url || ''; if (/\/show\/gw\d+\.json$/.test(loc)) return; if (/^https?:/.test(loc) && !loc.startsWith(base) && /Failed to load resource/.test(m.text())) { offsite.push(loc.slice(0, 80)); return; } errors.push({ screen: screenState.name, text: (loc ? loc.slice(-50) + ': ' : '') + m.text().slice(0, 160) }); });
       page.on('pageerror', e => errors.push({ screen: screenState.name, text: 'pageerror: ' + String(e && e.message || e).slice(0, 160) }));
-      page.on('request', r => { const u = r.url(); if (EA_RE.test(u.replace(base, ''))) ea.push({ screen: screenState.name, url: u.slice(0, 120) }); });
+      page.on('request', r => { const u = r.url(); if (EA_RE.test(u.replace(base, ''))) ea.push({ screen: screenState.name, url: u.slice(0, 120) }); if (thirdParty(u, r.resourceType(), 'http://127.0.0.1:' + port + '/')) third.push({ screen: screenState.name, url: u.slice(0, 120) }); });
+      let own = false;
       await page.clock.setFixedTime(new Date(S.at));
       const settled = async () => { await page.waitForSelector('.nav', { timeout: 60000 }); await page.waitForFunction(() => !document.querySelector('.boot'), null, { timeout: 60000 }); await page.waitForTimeout(350); };
       const sheetOpen = async () => { await page.waitForSelector('.sheet.in', { timeout: 8000 }); await page.waitForFunction(() => { const s = document.querySelector('.sheet.in'); return !!s && Math.abs(s.getBoundingClientRect().bottom - innerHeight) < 1; }, null, { timeout: 8000 }); await page.waitForTimeout(400); };
@@ -216,22 +229,26 @@ function collectSrc(rootSel) {
         const team = await page.evaluate(() => { try { return localStorage.getItem('emt-myteam') || ''; } catch (e) { return ''; } }) || teamOnDisk;
         const followed = await page.evaluate(() => !!document.querySelector('.k-mc.mine, .k-mh.mine, .tm-pk.on') || !/Pick your team to make this page yours/.test(document.body.textContent));
         if (!followed) find('screen', 'matchday home', bname, st, 'the page opened in the state nobody follows (the init script did not take)');
-        const state = await page.evaluate(() => ({ gw: D.gw, phase: (window.MW && window.MW.UI && window.MW.UI.statePill && window.MW.UI.statePill().replace(/<[^>]+>/g, '')) || '', now: new Date().toISOString() }));
-        console.log(' state ' + st + ' (' + S.label + '): page clock ' + state.now + ', GW' + state.gw + ' ' + state.phase + ', following ' + team);
+        const state = await page.evaluate(() => ({ gw: D.gw, phase: (window.MW && window.MW.UI && window.MW.UI.statePill && window.MW.UI.statePill().replace(/<[^>]+>/g, '')) || '', now: new Date().toISOString(), theme: document.documentElement.getAttribute('data-theme') || '' }));
+        console.log(' state ' + st + ' (' + S.label + '): page clock ' + state.now + ', GW' + state.gw + ' ' + state.phase + ', following ' + team + (theme ? ', theme ' + (state.theme || 'NOT SET (' + theme + ')') : ''));
+        if (theme && theme !== 'auto' && state.theme !== theme) find('screen', 'matchday home', bname, st, 'the page is not in the ' + theme + ' theme (data-theme "' + state.theme + '")');
         STATES[st].phase = state.phase; STATES[st].gw = state.gw;
+        own = await page.evaluate(() => typeof LEAGUE !== 'undefined' && !!LEAGUE && !!LEAGUE.brand && LEAGUE.brand.images === 'own').catch(() => false);
 
         if (only !== 'sheets') {
           await scan('matchday home');
           /* design D (7 Dec 2026, Parker's change 1): every matchup card expands in place; read them all open, then close them */
           if (await page.$('[data-md-more]')) { await page.evaluate(() => document.querySelectorAll('[data-md-more]').forEach(b => b.click())); await page.waitForTimeout(300); await scan('matchday home, every matchup open'); await page.evaluate(() => document.querySelectorAll('[data-md-more][aria-expanded="true"]').forEach(b => b.click())); await page.waitForTimeout(200); }
           const fx = await page.evaluate(() => (D.fx || []).filter(f => +f.GW === D.gw).map(f => f.Home + ' v ' + f.Away));
+          /* the switches and the numbers on the first matchup between two managers (an odd league's against the average team has none) */
+          const pairAt = Math.max(0, (await page.evaluate(() => (D.fx || []).filter(f => +f.GW === D.gw).map(f => typeof isAvg === 'function' && (isAvg(f.Home) || isAvg(f.Away))))).indexOf(false));
           for (let i = 0; i < fx.length; i++) {
             await go('#/matchday/matchup/' + i); await page.evaluate(() => { const b = document.querySelector('[data-md-view="pitch"]'); b && b.click(); }); await page.waitForTimeout(300);
             await scan('matchup ' + (i + 1) + ' pitch (' + fx[i] + ')');
-            if (i === 0) {
-              await tap('[data-md-side="R"]'); await scan('matchup 1 pitch, the other side'); await tap('[data-md-side="L"]');
-              await tap('[data-md-view="h2h"]'); await scan('matchup 1 head to head');
-              await tap('[data-md-fold="why"]'); await scan('matchup 1 head to head, the numbers open'); await tap('[data-md-fold="why"]'); await tap('[data-md-view="pitch"]');
+            if (i === pairAt) {
+              await tap('[data-md-side="R"]'); await scan('matchup ' + (i + 1) + ' pitch, the other side'); await tap('[data-md-side="L"]');
+              await tap('[data-md-view="h2h"]'); await scan('matchup ' + (i + 1) + ' head to head');
+              await tap('[data-md-fold="why"]'); await scan('matchup ' + (i + 1) + ' head to head, the numbers open'); await tap('[data-md-fold="why"]'); await tap('[data-md-view="pitch"]');
             }
           }
           await go('#/matchday/gameweek'); await scan('matchday gameweek');
@@ -283,6 +300,7 @@ function collectSrc(rootSel) {
       }
       errors.forEach(e => find('console', e.screen, bname, st, e.text));
       ea.forEach(e => find('ea', e.screen, bname, st, e.url));
+      if (own) { third.forEach(e => find('thirdparty', e.screen, bname, st, e.url)); console.log('  brand.images own: ' + third.length + ' requests for a picture from another site or to the Premier League\'s hosts'); }
       if (offsite.length) console.log('  note: ' + offsite.length + ' third-party image or font requests failed on this network (a crest, flag or font host): ' + [...new Set(offsite.map(u => u.replace(/^https?:\/\/([^/]+).*/, '$1')))].join(', '));
       await context.close();
     }

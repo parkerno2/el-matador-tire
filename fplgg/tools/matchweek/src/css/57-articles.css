@@ -7,10 +7,14 @@
 /* hero */
 .ar-hero{padding:8px 16px 2px}
 .ar-kick{display:flex;align-items:center;gap:9px;margin-bottom:12px;min-width:0}
-.ar-gw{display:inline-flex;align-items:center;height:26px;padding:0 9px;border-radius:7px;background:linear-gradient(160deg,#37003C,#5B2D8E);box-shadow:inset 0 0 0 1px rgba(205,189,240,.22);font-size:17px;font-weight:700;color:#fff;letter-spacing:.03em}
+/* the article's own colours (Daylight, 8 Dec 2026: tokens): the gameweek badge's purples and rim, the scoreboard's two
+   inks, and the old look's accents as r,g,b (purple 500 and 300, the blue, a quiet grey, the amber, the red) */
+:root{--ar-gw:linear-gradient(160deg,#37003C,#5B2D8E);--ar-gw-rim:rgba(205,189,240,.22);--ar-sb:linear-gradient(180deg,#1C1526 0%,#140F1A 100%);
+  --rgb-p500:123,82,211;--rgb-p300:168,139,235;--rgb-b500:46,91,255;--rgb-q:163,152,178;--rgb-doubt:245,185,66;--rgb-loss:240,89,94}
+.ar-gw{display:inline-flex;align-items:center;height:26px;padding:0 9px;border-radius:7px;background:var(--ar-gw);box-shadow:inset 0 0 0 1px var(--ar-gw-rim);font-size:17px;font-weight:700;color:var(--tx);letter-spacing:.03em}
 .ar-kd{font-size:11px;font-weight:800;letter-spacing:.14em;text-transform:uppercase;color:var(--p300)}
 .ar-when{margin-left:auto;font-size:12px;color:var(--tx3);white-space:nowrap}
-.ar-h1{margin:0;font-size:25px;line-height:1.2;font-weight:800;letter-spacing:-.012em;color:#fff}
+.ar-h1{margin:0;font-size:25px;line-height:1.2;font-weight:800;letter-spacing:-.012em;color:var(--tx)}
 @supports (text-wrap-style:balance){.ar-h1{text-wrap-style:balance}}
 .ar-sub{margin:10px 0 0;font-size:15px;line-height:1.45;color:var(--tx3)}
 .ar-lede{margin:16px 0 0;padding:16px 0 0;border-top:1px solid var(--top);font-size:16.5px;line-height:1.6;color:var(--tx2)}
@@ -19,20 +23,20 @@
 /* one matchup */
 .arms{display:flex;flex-direction:column;gap:14px;padding:20px 0 0}
 .arm{margin:0 var(--gutter);background:var(--card);border:1px solid var(--top);border-radius:var(--r-xl);overflow:hidden;box-shadow:var(--sh-1)}
-.arm-sb{position:relative;overflow:hidden;padding:14px 12px 16px;background:linear-gradient(180deg,#1C1526 0%,#140F1A 100%)}
+.arm-sb{position:relative;overflow:hidden;padding:14px 12px 16px;background:var(--ar-sb)}
 .arm-sbk{position:relative;z-index:1;display:flex;align-items:center;gap:10px;margin-bottom:12px;min-width:0}
 .arm-sbk .wide{flex:1;min-width:0;font-size:12px;letter-spacing:.08em;color:var(--p100);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.arm-tag{flex:none;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:4px 8px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--tx2)}
-.arm-tag.pred{background:none;color:var(--b300);box-shadow:inset 0 0 0 1.5px rgba(122,149,255,.55)}
+.arm-tag{flex:none;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;padding:4px 8px;border-radius:999px;background:rgba(var(--ink),.08);color:var(--tx2)}
+.arm-tag.pred{background:none;color:var(--b300);box-shadow:inset 0 0 0 1.5px rgba(var(--you-rgb),.55)}
 .arm-sbv{position:relative;z-index:1;display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:start;gap:6px}
 .arm-s{display:flex;flex-direction:column;align-items:center;gap:5px;text-align:center;min-width:0}
-.arm-s .cr{filter:drop-shadow(0 4px 10px rgba(0,0,0,.35))}
-.arm-s b{font-size:14px;line-height:1.15;font-weight:800;color:#fff;max-width:100%;overflow-wrap:anywhere}
+.arm-s .cr{filter:drop-shadow(0 4px 10px rgba(var(--shade-k),.35))}
+.arm-s b{font-size:14px;line-height:1.15;font-weight:800;color:var(--tx);max-width:100%;overflow-wrap:anywhere}
 @supports (text-wrap-style:balance){.arm-s b{text-wrap-style:balance}}
 .arm-s .sub{font-size:12px;color:var(--tx2)}
 /* the score sits level with the crests and the first line of the names, whichever side wraps */
 .arm-c{display:flex;align-items:center;justify-content:center;height:66px;padding:0 2px}
-.arm-big{font-size:46px;line-height:1;font-weight:700;color:#fff;white-space:nowrap;letter-spacing:.01em}
+.arm-big{font-size:46px;line-height:1;font-weight:700;color:var(--tx);white-space:nowrap;letter-spacing:.01em}
 .arm-big.dec{font-size:36px;color:var(--tx2)}
 .arm-d{font-style:normal;color:var(--tx4);margin:0 3px}
 .arm-v{font-size:22px;color:var(--tx3)}
@@ -40,19 +44,19 @@
 
 /* the star strip */
 .arm-star{display:flex;align-items:center;gap:12px;width:100%;padding:12px 14px;text-align:left;border-top:1px solid var(--top);
-  background:linear-gradient(90deg,rgba(123,82,211,.2) 0%,rgba(123,82,211,0) 75%)}
-.arm-star:active{background:rgba(123,82,211,.26)}
-.arm-star .fc-i{box-shadow:0 0 0 2px rgba(168,139,235,.55)}
+  background:linear-gradient(90deg,rgba(var(--rgb-p500),.2) 0%,rgba(var(--rgb-p500),0) 75%)}
+.arm-star:active{background:rgba(var(--rgb-p500),.26)}
+.arm-star .fc-i{box-shadow:0 0 0 2px rgba(var(--rgb-p300),.55)}
 .arm-st{display:flex;flex-direction:column;gap:2px;min-width:0;flex:1}
 .arm-st em{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--p300)}
-.arm-st b{font-size:17px;font-weight:800;line-height:1.2;color:#fff;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.arm-st b{font-size:17px;font-weight:800;line-height:1.2;color:var(--tx);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .arm-st span{font-size:12px;color:var(--tx3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .arm-sp{flex:none;display:flex;flex-direction:column;align-items:center;min-width:48px}
-.arm-sp b{font-size:32px;line-height:1;font-weight:700;color:#fff}
+.arm-sp b{font-size:32px;line-height:1;font-weight:700;color:var(--tx)}
 .arm-sp em{font-style:normal;font-size:11px;font-weight:800;letter-spacing:.1em;color:var(--tx3);margin-top:3px}
-.arm-star.zero{background:linear-gradient(90deg,rgba(163,152,178,.14) 0%,rgba(163,152,178,0) 75%)}
+.arm-star.zero{background:linear-gradient(90deg,rgba(var(--rgb-q),.14) 0%,rgba(var(--rgb-q),0) 75%)}
 .arm-star.zero em{color:var(--tx3)} .arm-star.zero .fc-i{box-shadow:0 0 0 2px var(--line)}
-.arm-star.limbo em{color:var(--doubt)} .arm-star.limbo .fc-i{box-shadow:0 0 0 2px rgba(245,185,66,.55)}
+.arm-star.limbo em{color:var(--doubt)} .arm-star.limbo .fc-i{box-shadow:0 0 0 2px rgba(var(--rgb-doubt),.55)}
 
 /* the story */
 .arm-body{padding:2px 16px 16px}
@@ -64,12 +68,12 @@
 .arm-chs.n2{grid-template-columns:repeat(2,minmax(0,1fr))} .arm-chs.n1{grid-template-columns:1fr}
 .arm-ch{display:flex;flex-direction:column;gap:3px;padding:10px 10px 11px;background:var(--raised);min-width:0}
 .arm-ch .k{font-size:11px;letter-spacing:.1em}
-.arm-ch b{font-size:clamp(17px,5.4vw,22px);line-height:1.05;font-weight:700;color:#fff;white-space:nowrap}
+.arm-ch b{font-size:clamp(17px,5.4vw,22px);line-height:1.05;font-weight:700;color:var(--tx);white-space:nowrap}
 .arm-ch .arm-d{margin:0 2px}
 .arm-who{font-size:11.5px;color:var(--tx3);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .arm-num{display:flex;align-items:center;gap:14px;margin-top:10px;padding:13px 14px;border-radius:var(--r-m);
-  background:linear-gradient(120deg,rgba(46,91,255,.2) 0%,rgba(123,82,211,.14) 100%);box-shadow:inset 0 0 0 1px rgba(122,149,255,.28)}
-.arm-num>b{flex:none;min-width:52px;text-align:center;font-size:42px;line-height:1;font-weight:700;color:#fff}
+  background:linear-gradient(120deg,rgba(var(--rgb-b500),.2) 0%,rgba(var(--rgb-p500),.14) 100%);box-shadow:inset 0 0 0 1px rgba(var(--you-rgb),.28)}
+.arm-num>b{flex:none;min-width:52px;text-align:center;font-size:42px;line-height:1;font-weight:700;color:var(--tx)}
 .arm-num>span{min-width:0;font-size:13.5px;line-height:1.45;color:var(--tx2)}
 .arm-num em{display:block;font-style:normal;font-size:11px;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--b300);margin-bottom:3px}
 
@@ -90,15 +94,15 @@
 
 /* the commissioner's draft */
 .ar-draft{display:flex;align-items:center;gap:10px;margin:6px var(--gutter) 12px;padding:11px 10px 11px 14px;border-radius:14px;font-size:13.5px;line-height:1.4;color:var(--tx2);
-  background:color-mix(in oklab,var(--b500) 18%,var(--card));box-shadow:inset 0 0 0 1px rgba(122,149,255,.42)}
-.ar-draft b{color:#fff}
+  background:color-mix(in oklab,var(--b500) 18%,var(--card));box-shadow:inset 0 0 0 1px rgba(var(--you-rgb),.42)}
+.ar-draft b{color:var(--tx)}
 .ar-draft>span:nth-child(2){flex:1;min-width:0}
-.ar-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--b300);box-shadow:0 0 0 4px rgba(122,149,255,.18)}
-.ar-draft.wip{background:color-mix(in oklab,var(--p500) 16%,var(--card));box-shadow:inset 0 0 0 1px rgba(168,139,235,.4)}
+.ar-dot{flex:none;width:8px;height:8px;border-radius:50%;background:var(--b300);box-shadow:0 0 0 4px rgba(var(--you-rgb),.18)}
+.ar-draft.wip{background:color-mix(in oklab,var(--p500) 16%,var(--card));box-shadow:inset 0 0 0 1px rgba(var(--rgb-p300),.4)}
 .ar-draft.wip .ar-dot{background:var(--p300);animation:arp 1.6s infinite}
-.ar-jump{flex:none;min-height:36px;padding:0 13px;border-radius:10px;background:var(--b500);color:#fff;font-size:13px;font-weight:700}
-@keyframes arp{0%{box-shadow:0 0 0 0 rgba(168,139,235,.5)}70%{box-shadow:0 0 0 7px rgba(168,139,235,0)}100%{box-shadow:0 0 0 0 rgba(168,139,235,0)}}
-.ar-rev{margin-top:20px;padding:15px 14px 14px;border-color:rgba(122,149,255,.45);background:linear-gradient(180deg,color-mix(in oklab,var(--b500) 10%,var(--card)) 0%,var(--card) 100%)}
+.ar-jump{flex:none;min-height:36px;padding:0 13px;border-radius:10px;background:var(--b500);color:var(--tx);font-size:13px;font-weight:700}
+@keyframes arp{0%{box-shadow:0 0 0 0 rgba(var(--rgb-p300),.5)}70%{box-shadow:0 0 0 7px rgba(var(--rgb-p300),0)}100%{box-shadow:0 0 0 0 rgba(var(--rgb-p300),0)}}
+.ar-rev{margin-top:20px;padding:15px 14px 14px;border-color:rgba(var(--you-rgb),.45);background:linear-gradient(180deg,color-mix(in oklab,var(--b500) 10%,var(--card)) 0%,var(--card) 100%)}
 .ar-revh{display:flex;flex-direction:column;gap:3px}
 .ar-revh b{font-size:16px;font-weight:800}
 .ar-acts{display:flex;flex-direction:column;gap:8px;margin-top:12px}
@@ -106,7 +110,7 @@
 .ar-acts .ar-acts.two{margin-top:0}
 .ar-acts.two .btn{flex:1 1 0;min-width:0;padding:0 10px}
 .ar-rev>.ar-acts.two{margin-top:12px}
-.btn.danger{background:var(--loss-bg);color:#FFD0D2;box-shadow:inset 0 0 0 1px rgba(240,89,94,.5)}
+.btn.danger{background:var(--loss-bg);color:var(--loss-on);box-shadow:inset 0 0 0 1px rgba(var(--rgb-loss),.5)}
 .ar-rl{display:block;margin-top:14px;font-size:11px;font-weight:800;letter-spacing:.1em;text-transform:uppercase;color:var(--tx3)}
 .ar-nw{position:relative;margin:8px 0 12px}
 .ar-nw textarea{display:block;width:100%;min-height:104px;padding:11px 12px 24px;border-radius:12px;border:1px solid var(--line);background:var(--base);color:var(--tx);font:16px/1.45 var(--f-ui);resize:none}
@@ -114,10 +118,10 @@
 .ar-nn{position:absolute;right:11px;bottom:8px;font-size:12px;color:var(--tx4)}
 .ar-rn{margin:10px 0 0;font-size:12px;line-height:1.45;color:var(--tx3)}
 .ar-rq{margin:12px 0;font-size:14.5px;line-height:1.5;color:var(--tx2)}
-.ar-rq b{color:#fff}
+.ar-rq b{color:var(--tx)}
 
-.ar-draft.bad{background:color-mix(in oklab,var(--loss) 10%,var(--card));box-shadow:inset 0 0 0 1px rgba(240,89,94,.4)}
-.ar-draft.bad .ar-dot{background:var(--loss);box-shadow:0 0 0 4px rgba(240,89,94,.16)}
+.ar-draft.bad{background:color-mix(in oklab,var(--loss) 10%,var(--card));box-shadow:inset 0 0 0 1px rgba(var(--rgb-loss),.4)}
+.ar-draft.bad .ar-dot{background:var(--loss);box-shadow:0 0 0 4px rgba(var(--rgb-loss),.16)}
 
 /* v3.14: the commissioner's panel at the end of a live article, and the quiet "Rewrite in progress" line (his eyes only) */
 .ar-com{border-color:var(--line);background:linear-gradient(180deg,color-mix(in oklab,var(--p500) 8%,var(--card)) 0%,var(--card) 100%)}
@@ -138,7 +142,7 @@
 /* design D (7 Dec 2026): an E1 card, lanes [icon][label over the title][chevron] */
 .ar-line{display:flex;align-items:center;gap:12px;min-height:52px;padding:14px 12px 14px 14px;background:var(--lit),var(--card);border:0;border-radius:var(--r-l);box-shadow:var(--e1);color:var(--tx)}
 .ar-line:active{background:var(--raised)}
-.ar-line-i{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--top);box-shadow:inset 0 1px 0 rgba(255,255,255,.08);color:var(--tx2)}
+.ar-line-i{flex:none;display:grid;place-items:center;width:36px;height:36px;border-radius:10px;background:var(--top);box-shadow:inset 0 1px 0 rgba(var(--glint),.08);color:var(--tx2)}
 /* the label over the title, the title whole however long (7 Dec 2026: "every fixture r..." read as unfinished) */
 .ar-line-t{flex:1;min-width:0;display:flex;flex-direction:column;align-items:flex-start;gap:2px}
 .ar-line-t .t-lab{flex:none;font:600 15px/1.25 var(--f-ui);color:var(--tx);white-space:nowrap}

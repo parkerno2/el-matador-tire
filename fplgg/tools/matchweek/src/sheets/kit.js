@@ -80,12 +80,14 @@ export const rec = s => UI.rec(s);
 export const recL = s => UI.recL(s);
 
 /* ---------- visual atoms ---------- */
-/* a PL club badge in a light circle; the club's code shows only when there is no badge or it fails to load (Parker,
-   11 Oct 2026: behind a loaded badge the code's letters poked out at both sides of a narrow crest, "MCI" in an 18 px
-   circle is 21 px wide). Class im marks a circle with a badge; the badge's own error handler takes it off. */
+/* a PL club badge in a light circle (Parker, 11 Oct 2026: behind a loaded badge the code's letters poked out at both
+   sides of a narrow crest, "MCI" in an 18 px circle is 21 px wide). Class im marks a circle with a badge. When there is no
+   badge, or it fails to load (core's CMFAIL takes im off), our club mark fills the circle (cmk, wave 12) */
 export function cb(club, px = 28) {
-  const img = UI.badge(club, Math.round(px * .72)).replace(/onerror="([^"]*)"/, (m, a) => 'onerror="' + a + ';this.parentNode.classList.remove(\'im\')"');
-  return '<span class="sk-cb' + (img ? ' im' : '') + '" style="width:' + px + 'px;height:' + px + 'px;font-size:' + Math.max(6, Math.round(px * .3)) + 'px" title="' + esc(clubName(club)) + '"><em>' + esc(club || '') + '</em>' + img + '</span>';
+  const img = UI.badge(club, Math.round(px * .72));
+  /* no badge to load (brand.images 'own', none for this club, or it failed this session): our club mark fills the circle */
+  if (!/^<img /.test(img)) return '<span class="sk-cb cmk" style="width:' + px + 'px;height:' + px + 'px" title="' + esc(clubName(club)) + '">' + UI.badge(club, px) + '</span>';
+  return '<span class="sk-cb im" style="width:' + px + 'px;height:' + px + 'px;font-size:' + Math.max(6, Math.round(px * .3)) + 'px" title="' + esc(clubName(club)) + '"><em>' + esc(club || '') + '</em>' + img + '</span>';
 }
 /* points chip (Parker, 10 Oct 2026): green 6 points or more (p3), amber 3 to 5 (p2), red 0 to 2 (p1), grey for no minutes (z) */
 export function ptsCls(v, dnp) { return dnp ? 'z' : v >= 6 ? 'p3' : v >= 3 ? 'p2' : 'p1'; }

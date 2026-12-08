@@ -77,6 +77,33 @@
   --safe-b-nav:max(calc(var(--safe-b) - 12px),6px);
   --safe-b:env(safe-area-inset-bottom,0px);
   --safe-t:env(safe-area-inset-top,0px);
+  /* the theme layer (Daylight, 8 Dec 2026): a rule paints with tokens only, so a theme is a set of tokens and no rule.
+     The triples are r,g,b for rgba(var(--x),alpha):
+       --ink      the foreground at a low alpha: a hairline, a track, a tint, a dashed rim, the grab bar
+       --glint    the light on a lifted edge (a lit top edge, a sheen): white in every theme
+       --shade    the navy shadow of the elevation scale; --shade-2 the kit's, a touch bluer; --shade-k the old black one
+       --pal-scrim the glass behind a sticky bar (each palette sets its own); --live-rgb the live pulse; --you-rgb the
+                  old blue of "you" (the look before the palettes)
+     and the colours a rule used to write itself: the words on a status tint (--win-on, --doubt-on, --loss-on and the
+     softer --loss-on2), the marks of a clean sheet and a red card (--win-mk, --loss-mk), the white disc under a club
+     badge (--disc) and the letters on it (--disc-tx), a slider's knob (--knob), the goal ball of a match row (--ev-ball,
+     --ev-patch), the colour picker's two spectra, the pitch's two stripes (--pitch-a, --pitch-b: the pitch keeps its
+     art in every theme), the head, the bar and the scrim of the look before the palettes */
+  --ink:255,255,255; --glint:255,255,255; --shade:1,3,10; --shade-2:1,4,14; --shade-k:0,0,0;
+  --pal-scrim:14,10,19; --live-rgb:25,210,122; --you-rgb:122,149,255;
+  --win-on:#9FE8BF; --doubt-on:#FFE7B0; --loss-on:#FFD0D2; --loss-on2:#FFB3B5; --win-mk:#5FE09A; --loss-mk:#FF8A8D;
+  --disc:#FFFFFF; --disc-tx:var(--base); --knob:#FFFFFF; --ev-ball:#FFFFFF; --ev-patch:#0E0A13;
+  /* a figure on a status fill (a fixture's difficulty, a points chip, a rating badge): the status colour itself in the
+     dark, the bright Midnight fills under navy figures in Daylight (a figure's colour there is too deep for a fill) */
+  --win-fill:var(--win); --doubt-fill:var(--doubt); --loss-fill:var(--loss); --on-status:var(--base);
+  --lift:var(--raised);   /* a lifted surface (a hero, a raised tile with its shadow): the raised step in the dark, white in Daylight */
+  --el-well:inset 0 1px 0 rgba(1,4,14,.4),inset 0 2px 6px rgba(1,4,14,.25);   /* the well under a matchup card's score: recessed */
+  --mc-wash:7%; --tx-wash:6%;   /* a manager's colour on the hero's top corner; the light on a stat's hero */
+  --wash:15%; --wash2:7%; --wash-s:12%;   /* the tab's wash behind the title row: its top, 64 px down, the status strip */
+  --spectrum:conic-gradient(#ff5a5a,#ffd23f,#6ad06a,#3bc6c6,#4a7bff,#b86bff,#ff5a5a);
+  --spectrum-h:linear-gradient(90deg,#e05858,#e0a040,#c8c840,#58c058,#40c0b0,#40a0e0,#4a6ee8,#9a60e0,#d058b0,#e05858);
+  --pitch-a:#1A4029; --pitch-b:#1D472D;
+  --phead-top:#2A0B33; --nav-glass:rgba(18,13,24,.92); --scrim:rgba(5,3,8,.6);
   color-scheme:dark;
 }
 *{box-sizing:border-box}

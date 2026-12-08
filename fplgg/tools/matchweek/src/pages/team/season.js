@@ -48,7 +48,7 @@ function summary(team) {
   return '<div class="tm-scg">'
     + cell('Record', rec(R), X.real.rank, n(X.real.pts) + ' league points')
     + cell('Points for', String(R.pf), R.pfRank, n(R.avg.toFixed(1)) + ' a gameweek')
-    + cell('All-play', rec(X.ap), X.ap.rank, 'Against all seven')
+    + cell('All-play', rec(X.ap), X.ap.rank, 'Against ' + I.allRivals())
     + cell('Luck', luckTxt(X.luck.sched), 0, 'Table ' + n(ord(X.real.rank)) + ' · all-play ' + n(ord(X.ap.rank)), 'lk' + (X.luck.sched >= 0.05 ? ' up' : X.luck.sched <= -0.05 ? ' dn' : ''))
     + '</div>';
 }
@@ -61,6 +61,7 @@ function openOf(team, w) {
     const i = (D.fx || []).filter(f => num(f.GW) === D.gw).findIndex(f => f.Home === team || f.Away === team);
     if (i >= 0) return { tag: 'a', attrs: 'href="#/matchday/matchup/' + i + '"' };
   }
+  if (!TEAMS[w.opp]) return { tag: 'div', attrs: 'role="group"' };   /* League average (an odd league) opens nothing */
   return { tag: 'button', attrs: 'type="button" data-open="manager:' + esc(w.opp) + '"' };
 }
 const homeAt = (team, g) => (D.fx || []).some(f => num(f.GW) === g && f.Home === team);

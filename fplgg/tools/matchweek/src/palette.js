@@ -25,11 +25,13 @@ export const SLOTS = {
      mark; the lane is that mark one notch quieter for the navy (the volt, the red and the pink were too loud for a bar).
      White is you (kit.js gives your own side var(--you)), so no other team's lane is white: the White team's is its
      steel, and Violet's a cool silver-blue (Parker: "makes sense"), a different colour from that steel. A slot without
-     a fourth colour uses its mark */
+     a fourth colour uses its mark. The fifth (Daylight, 8 Dec 2026) is the lane on Daylight's white: the same colour
+     a notch deeper, 3:1 or better on the card and the page, the eight apart from each other and from the trailing bar
+     (the White team's a warm stone: its steel sat on the trailing bar's grey) */
   matchnight: {
     light: '#B9C1D0',
-    red: ['Red', '#F8033E', '#621C20', '#EE4B5F'], orange: ['Orange', '#FF903C', '#592900', '#F0904A'], gold: ['Volt', '#BDFD19', '#2C3F00', '#B3DD4F'], teal: ['Mint', '#6BCCB4', '#004336', '#5CC6AE'],
-    brown: ['White', '#F2F5FA', '#323843', '#9AA6BC'], steel: ['Cornflower', '#6F85FF', '#28316B', '#7B8FF5'], orchid: ['Violet', '#E3ACF8', '#4C245A', '#B8C8F2'], magenta: ['Pink', '#F826AE', '#5B1D41', '#EE5FA0'],
+    red: ['Red', '#F8033E', '#621C20', '#EE4B5F', '#D12A43'], orange: ['Orange', '#FF903C', '#592900', '#F0904A', '#C55A10'], gold: ['Volt', '#BDFD19', '#2C3F00', '#B3DD4F', '#5E8A00'], teal: ['Mint', '#6BCCB4', '#004336', '#5CC6AE', '#0E8A72'],
+    brown: ['White', '#F2F5FA', '#323843', '#9AA6BC', '#857A6A'], steel: ['Cornflower', '#6F85FF', '#28316B', '#7B8FF5', '#2F4BE0'], orchid: ['Violet', '#E3ACF8', '#4C245A', '#B8C8F2', '#7286D0'], magenta: ['Pink', '#F826AE', '#5B1D41', '#EE5FA0', '#C8327E'],
   },
 };
 export const SLOT_KEYS = ['red', 'orange', 'gold', 'teal', 'orchid', 'steel', 'magenta', 'brown'];
@@ -51,13 +53,19 @@ const dist = (a, b) => { const p = rgb(a), q = rgb(b); return Math.hypot(p[0] - 
 /* eight teams onto eight slots. teams: [{ team, key, accent }] in a stable order (key: the team's current colour, a
    preset's name or 'custom'; accent: its hex). A team whose colour has a slot takes it; anyone left (a second team in
    the same colour, a preset the review did not map, a custom colour) takes the free slot nearest its own colour, so
-   the eight stay eight different colours. Returns { team: { slot, key, accent, deep, light, lane } }. */
-export function assign(pal, teams) {
+   the eight stay eight different colours. th: the theme ('light' takes a slot's Daylight lane). Returns { team: { slot,
+   key, accent, deep, light, lane } }. */
+export function assign(pal, teams, th) {
   const T = SLOTS[pal], out = {}; if (!T) return out;
-  const free = SLOT_KEYS.slice(), take = (t, k) => { free.splice(free.indexOf(k), 1); out[t.team] = { slot: T[k][0], from: k, accent: T[k][1], deep: T[k][2], light: T.light, lane: T[k][3] || T[k][1] }; };
+  const free = SLOT_KEYS.slice(), used = {}, take = (t, k) => { if (free.indexOf(k) > -1) free.splice(free.indexOf(k), 1); used[k] = (used[k] || 0) + 1; out[t.team] = { slot: T[k][0], from: k, accent: T[k][1], deep: T[k][2], light: T.light, lane: (th === 'light' && T[k][4]) || T[k][3] || T[k][1] }; };
   const later = [];
   teams.forEach(t => { if (free.indexOf(t.key) > -1) take(t, t.key); else later.push(t); });
-  later.forEach(t => { if (!free.length) return; take(t, free.slice().sort((a, b) => dist(t.accent, T[a][1]) - dist(t.accent, T[b][1]))[0]); });
+  /* a league of more than eight (wave 12): once the eight slots are taken, a team shares the least-used slot nearest its
+     own colour, so every team still wears a palette colour and no slot is worn three times while another is worn once */
+  later.forEach(t => {
+    const pool = free.length ? free.slice() : (m => SLOT_KEYS.filter(k => (used[k] || 0) === m))(Math.min(...SLOT_KEYS.map(k => used[k] || 0)));
+    take(t, pool.sort((a, b) => dist(t.accent, T[a][1]) - dist(t.accent, T[b][1]))[0]);
+  });
   return out;
 }
 let MEMO = { sig: '', map: {} };
@@ -65,8 +73,8 @@ let MEMO = { sig: '', map: {} };
 export function remap(team, names, own) {
   const pal = current(); if (!pal) return null;
   const list = names.map(t => { const c = own(t) || {}; return { team: t, key: c.key || '', accent: c.accent || '#808080' }; });
-  const sig = pal + '|' + list.map(t => t.team + ':' + t.key + ':' + t.accent).join('|');
-  if (MEMO.sig !== sig) MEMO = { sig, map: assign(pal, list) };
+  const th = theme(), sig = pal + '|' + th + '|' + list.map(t => t.team + ':' + t.key + ':' + t.accent).join('|');
+  if (MEMO.sig !== sig) MEMO = { sig, map: assign(pal, list, th) };
   return MEMO.map[team] || null;
 }
 /* once at boot: the engine's own team colours (TEAMS[t].col, CREST[ini].c1 and c2) follow the palette too */
@@ -80,6 +88,58 @@ export function applyEngine(teams, crest, names, own) {
 export const BAR = { you: 'var(--bar-you)', them: 'var(--bar-them)', hi: 'var(--bar-lead)', lo: 'var(--bar-trail)' };
 export function bars(aIsYou, bIsYou) { return aIsYou ? [BAR.you, BAR.them] : bIsYou ? [BAR.them, BAR.you] : [BAR.hi, BAR.hi]; }
 export function favour(a, b, ca, cb) { return ca === BAR.hi && cb === BAR.hi ? (a >= b ? [BAR.hi, BAR.lo] : [BAR.lo, BAR.hi]) : [ca, cb]; }
+/* ---------- the theme (Daylight, 8 Dec 2026) ----------
+   Parker, 7 Dec 2026: "a dark mode and a light mode option for people". Midnight is the dark theme, Daylight the light
+   one: html[data-theme="dark"|"light"], beside the palette's attribute. Menu > Appearance picks Auto (follows the
+   phone), Light or Dark; the pick is kept per phone in localStorage emt-theme (inside try/catch: the app works without
+   it). The inline script in index.template.html applies the pick before the first paint (its own copy of themeOf, kept
+   to these rules by tests/app-daylight.js), with the browser's bar colour; this module re-applies it when the pick
+   changes or, on Auto, when the phone's appearance does. With nothing kept the theme is THEME_DEFAULT. Daylight's
+   tokens are in 03-palettes.css; every rule reads tokens, so a change of theme needs no re-render. */
+export const THEMES = ['auto', 'light', 'dark'];
+export const THEME_KEY = 'emt-theme';
+export const THEME_DEFAULT = 'dark';
+/* the browser's bar: each theme's --base */
+export const THEME_BAR = { dark: '#060912', light: '#F3F4F7' };
+/* the kept pick: 'auto', 'light' or 'dark'; THEME_DEFAULT when nothing (or nothing readable) is kept */
+export function themePick(store) {
+  let v = '';
+  try { const ls = store || (typeof localStorage !== 'undefined' ? localStorage : null); v = ls ? String(ls.getItem(THEME_KEY) || '') : ''; } catch (e) { v = ''; }
+  return THEMES.indexOf(v) > -1 ? v : THEME_DEFAULT;
+}
+/* the theme a pick shows: Auto follows the phone (light when the phone prefers light, else dark) */
+export function themeOf(pick, prefersLight) { return pick === 'light' || (pick === 'auto' && !!prefersLight) ? 'light' : pick === 'auto' || pick === 'dark' ? 'dark' : themeOf(THEME_DEFAULT, prefersLight); }
+const prefersLight = () => { try { return !!(typeof matchMedia === 'function' && matchMedia('(prefers-color-scheme: light)').matches); } catch (e) { return false; } };
+/* the theme on screen ('dark' or 'light'): the attribute the inline script set */
+export function theme() {
+  if (typeof document === 'undefined' || !document.documentElement) return 'dark';
+  return document.documentElement.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+}
+/* show a pick: the attribute, the pick's own attribute (Menu reads it), the browser's bar and the status bar's style
+   (a light page takes dark status text on an installed iPhone app). Keeps the pick when keep is true. Returns the theme */
+export function applyTheme(pick, keep) {
+  if (THEMES.indexOf(pick) < 0) pick = THEME_DEFAULT;
+  if (keep) { try { localStorage.setItem(THEME_KEY, pick); } catch (e) { } }
+  const t = themeOf(pick, prefersLight());
+  if (typeof document === 'undefined' || !document.documentElement) return t;
+  const d = document.documentElement;
+  d.setAttribute('data-theme', t); d.setAttribute('data-theme-pick', pick);
+  try {
+    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.setAttribute('content', THEME_BAR[t]);
+    const sb = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]'); if (sb) sb.setAttribute('content', t === 'light' ? 'default' : 'black-translucent');
+  } catch (e) { }
+  return t;
+}
+/* on Auto the app follows the phone while it is open (an evening's switch to dark): once at boot */
+let WATCHING = false;
+export function watchTheme(onChange) {
+  if (WATCHING || typeof matchMedia !== 'function') return; WATCHING = true;
+  try {
+    const mq = matchMedia('(prefers-color-scheme: light)'), go = () => { if (themePick() === 'auto') { applyTheme('auto'); if (onChange) onChange(theme()); } };
+    if (mq.addEventListener) mq.addEventListener('change', go); else if (mq.addListener) mq.addListener(go);
+  } catch (e) { }
+}
+
 /* the crest with a palette on: one family at every size. One shape for all eight, a flat dark fill, a rim in the
    team's colour, the white emblem at one stroke weight, no gloss and no glow */
 export const CREST_SHAPE = 'M50 4 L88 12 C90 46 84 78 50 104 C16 78 10 46 12 12 Z';

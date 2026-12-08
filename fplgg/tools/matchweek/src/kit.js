@@ -197,6 +197,7 @@ export function appBar(opt = {}) {
 
 /* ---------- FormStrip ---------- */
 export function formStrip(team, opt = {}) {
+  if (UI.isAvgT(team)) return '';   /* the average team has no form of its own (an odd league) */
   const rec = typeof mpxRecord === 'function' ? mpxRecord(team) : null;
   const res = teamForm(team, FORM_N);
   const pos = opt.pos !== false && rec && rec.played ? ORD(rec.pos) : '';
@@ -237,6 +238,7 @@ export function winCls(win, k, mine) {
 const winLine = (win, mine, cls) => '<' + cls.tag + ' class="' + cls.c + '"><b class="t-sfig ' + winCls(win, 0, mine) + '">' + win.l + '%</b><span class="k-wl"><em class="t-sec">Win chance</em>' + winBar(win, { mine }) + '</span><b class="t-sfig ' + winCls(win, 1, mine) + '">' + win.r + '%</b></' + cls.tag + '>';
 /* the record a name line carries: "4-0-9", always three parts */
 export function recOf(team) {
+  if (UI.isAvgT(team)) return '';   /* the average team keeps no record */
   const r = typeof mpxRecord === 'function' ? mpxRecord(team) : null;
   return r && r.played ? r.w + '-' + r.d + '-' + r.l : '';
 }
@@ -331,13 +333,14 @@ const cmpRow = (label, a, b, cls) => {
 };
 /* one side's players: a line each, his club's badge, the name (a label) and its figure (a small figure), mirrored on the
    right, the badge at the card's edge as the fixture bands carry theirs; p.role (a playerRole) puts the role's chip
-   where the figure goes (Doubts); a side with nobody says None (wave 11, Matchday). 8 Dec 2026 (Parker, on the crest-lane
-   bars down both sides: "it should probably be either their image or their club, probably their club"): the club's
+   where the figure goes (Doubts); a side with nobody says None (wave 11, Matchday), the average team's side (null, an odd
+   league) nothing. 8 Dec 2026 (Parker, on the crest-lane bars down both sides: "it should probably be either their image
+   or their club, probably their club"): the club's
    badge (clubBadge: the light circle, the club's code when the badge is missing), sized to the 22 px line. The badge
    and the name hold together (k-xpn), so a chip that goes under the name (UI.fitMore) starts where the name does */
 export const MORE_BADGE = 18;
 const clubOfP = p => p.club || (p.code && typeof UI.player === 'function' ? (UI.player(p.code) || {}).Club : '') || '';
-const morePl = (list, r) => '<span class="k-xs' + (r ? ' r' : '') + '">' + ((list || []).length ? list.map(p => {
+const morePl = (list, r) => '<span class="k-xs' + (r ? ' r' : '') + '">' + (list === null ? '' : (list || []).length ? list.map(p => {
   const f = p.role ? roleTag(p.role) : '<b class="t-sfig">' + esc(p.fig == null ? '' : p.fig) + '</b>';
   const c = clubOfP(p), bd = c ? clubBadge(c, MORE_BADGE) : '', nm = '<b class="t-lab">' + esc(p.name) + '</b>';
   const who = '<span class="k-xpn">' + (r ? nm + bd : bd + nm) + '</span>';
@@ -433,10 +436,10 @@ export function matchupHeader(d, opt = {}) {
   /* the Matchup page: the crest, the full team name, the manager under it with the record (Parker, 4 Dec 2026: the
      team name big, the manager as its subtitle; the second review: "you can't see the records of people"), the form.
      The card: the crest (with "You" on your side), the first name and the record on one line, the form */
-  const side = (s, r) => '<div class="k-mh-t' + (r ? ' r' : '') + '"' + (opt.card ? '' : ' data-open="manager:' + esc(s.team) + '" role="button" tabindex="0" aria-label="' + esc(s.team) + ', manager sheet"') + '><span class="k-mh-c">' + UI.crest(s.team, 26)
+  const side = (s, r) => '<div class="k-mh-t' + (r ? ' r' : '') + '"' + (opt.card || !TEAMS[s.team] ? '' : ' data-open="manager:' + esc(s.team) + '" role="button" tabindex="0" aria-label="' + esc(s.team) + ', manager sheet"') + '><span class="k-mh-c">' + UI.crest(s.team, 26)
     + (opt.card && s.you ? '<span class="t-meta">You</span>' : '') + '</span>'
     + (opt.card ? nameLine(s.name, recFor(s))
-      : '<span class="k-mh-nb"><b class="k-mh-n t-lab">' + twoLines(s.full || s.name) + '</b></span><span class="k-nm k-mh-m"><span class="t-meta">' + esc(s.mgr) + '</span>' + (recFor(s) ? '<u>·</u><span class="t-sfig">' + esc(recFor(s)) + '</span>' : '') + '</span>')
+      : '<span class="k-mh-nb"><b class="k-mh-n t-lab">' + twoLines(s.full || s.name) + '</b></span>' + (s.mgr || recFor(s) ? '<span class="k-nm k-mh-m"><span class="t-meta">' + esc(s.mgr) + '</span>' + (recFor(s) ? '<u>·</u><span class="t-sfig">' + esc(recFor(s)) + '</span>' : '') + '</span>' : ''))
     + formStrip(s.team, { side: r ? 'r' : '' }) + '</div>';
   /* the kicker may come in parts ([the derby, the series]): a line breaks between them, never inside the last */
   const kparts = (Array.isArray(d.kicker) ? d.kicker : [d.kicker]).filter(Boolean);
@@ -471,11 +474,13 @@ export function roleWord(role) {
   return 'OUT';   /* injured, suspended, unavailable */
 }
 const ROLE_CLS = { starter: 'st', rotation: 'chip warn', returning: 'chip warn', fringe: 'chip', doubt: 'chip warn' };
-/* a Premier League club's badge in a light circle, the same atom as the sheets' (sheets/kit.js cb, class sk-cb): the
-   club's code shows only when the badge is missing or fails to load */
+/* a Premier League club's badge in a light circle, the same atom as the sheets' (sheets/kit.js cb, class sk-cb); when the
+   badge is missing or fails to load, our club mark fills the circle (core's CMFAIL, wave 12) */
 export function clubBadge(club, px = 16) {
-  const img = UI.badge(club, Math.round(px * .72)).replace(/onerror="([^"]*)"/, (m, a) => 'onerror="' + a + ';this.parentNode.classList.remove(\'im\')"');
-  return '<span class="sk-cb' + (img ? ' im' : '') + '" style="width:' + px + 'px;height:' + px + 'px;font-size:' + Math.max(6, Math.round(px * .3)) + 'px" title="' + esc(UI.club(club)) + '"><em>' + esc(club || '') + '</em>' + img + '</span>';
+  const img = UI.badge(club, Math.round(px * .72));
+  /* no badge to load (brand.images 'own', none for this club, or it failed this session): our club mark fills the circle */
+  if (!/^<img /.test(img)) return '<span class="sk-cb cmk" style="width:' + px + 'px;height:' + px + 'px" title="' + esc(UI.club(club)) + '">' + UI.badge(club, px) + '</span>';
+  return '<span class="sk-cb im" style="width:' + px + 'px;height:' + px + 'px;font-size:' + Math.max(6, Math.round(px * .3)) + 'px" title="' + esc(UI.club(club)) + '"><em>' + esc(club || '') + '</em>' + img + '</span>';
 }
 export function roleTag(code, opt = {}) {
   const role = code && typeof code === 'object' ? code : playerRole(code);

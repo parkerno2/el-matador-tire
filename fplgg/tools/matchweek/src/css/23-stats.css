@@ -55,7 +55,7 @@
 
 /* ---------- you: the sheet's hero (E2): the crest, your figure and its place, the gaps on a recessed strip ---------- */
 .sx-you{display:grid;grid-template-columns:36px minmax(0,1fr);column-gap:12px;row-gap:0;align-items:baseline;margin:16px 16px 0;padding:16px 16px 0;overflow:hidden;border-radius:var(--r-l);
-  background:radial-gradient(90% 120% at 0% 0%,color-mix(in srgb,var(--tx) 6%,transparent),transparent 60%),var(--lit),var(--raised);box-shadow:var(--e2)}
+  background:radial-gradient(90% 120% at 0% 0%,color-mix(in srgb,var(--tx) var(--tx-wash),transparent),transparent 60%),var(--lit),var(--lift);box-shadow:var(--e2)}
 .sx-you > .cr{grid-row:1;align-self:center;line-height:0}
 .sx-yv{display:flex;align-items:baseline;gap:8px}
 .sx-yv .t-fig{line-height:1}

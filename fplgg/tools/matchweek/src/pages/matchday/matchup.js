@@ -287,6 +287,10 @@ export function render(args) {
   /* the arrows walk the one order, yours first ("1 of 4"; the audit: yours was "4 of 4"), the address the fixture's */
   const ord = M.order(), at = Math.max(0, ord.indexOf(i)), href = k => '#/matchday/matchup/' + ord[(k + n) % n];
   const head = K.matchupHeader(d, { id: 'md-mh', nav: n > 1 ? { i: at, n, prev: href(at - 1), next: href(at + 1) } : null }) + K.pinBar(d);
+  /* against the average team (an odd league): your XI against League average, no opponent pitch and no switches; the
+     bench is yours, Still to come sets your figure against the league's mean */
+  if (m.avg) return '<div class="md-mu md-avg"' + (K.lane(m.L) ? ' style="--mcL:' + K.lane(m.L) + '"' : '') + '>' + head + pitch(m, m.tl)
+    + K.box({ cls: 'md-bx md-bn', label: 'Bench', body: benches(m) }) + toCome(m) + '</div>';
   const T = ST.side === 'R' ? m.tr : m.tl;
   const pitchOn = ST.view === 'pitch', sc = !(m.ph === 'pre' || m.ph === 'locked');
   const controls = '<div class="md-ctl">' + K.seg([{ id: 'h2h', label: 'Head to head', on: !pitchOn }, { id: 'pitch', label: 'Pitch', on: pitchOn }], { attr: 'md-view', label: 'View' })

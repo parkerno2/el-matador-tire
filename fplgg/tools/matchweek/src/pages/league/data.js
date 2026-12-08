@@ -42,16 +42,31 @@ export function normals(seed) {
   };
 }
 
-/* the pot from the league's config (league.json, ROADMAP C1): the engine's LEAGUE global carries it */
-export const PAY = Object.assign({ first: 0, second: 0, third: 0, half: 0, motm: 0, buyin: 0 }, (typeof LEAGUE !== 'undefined' && LEAGUE.pot) || {});
+/* the pot from the league's config (league.json, ROADMAP C1): the engine's LEAGUE global carries it. Any league (wave 12):
+   the pot is optional (none: no prize lines and no money boxes, HAS_POT false), the prize places any number (PAY.places,
+   1st first; first, second and third are the older spelling of three), the halfway prize after PAY.halfGw (19 by
+   default) and the monthly prize only where the league has Manager of the Month periods (HAS_MOTM) */
+const CFG_POT = (typeof LEAGUE !== 'undefined' && LEAGUE && LEAGUE.pot) || null;
+export const HAS_POT = !!CFG_POT;
+export const HAS_MOTM = typeof PERIODS !== 'undefined' && Array.isArray(PERIODS) && PERIODS.length > 0;
+function placesOf(p) {
+  if (!p) return [];
+  if (Array.isArray(p.places)) return p.places.slice();
+  const a = [p.first, p.second, p.third].map(v => +v || 0); while (a.length && !a[a.length - 1]) a.pop(); return a;
+}
+export const PAY = Object.assign({ first: 0, second: 0, third: 0, half: 0, motm: 0, buyin: 0 }, CFG_POT || {});
+PAY.places = placesOf(CFG_POT); PAY.halfGw = +PAY.halfGw || 19; if (!HAS_MOTM) PAY.motm = 0;
+[PAY.first, PAY.second, PAY.third] = [0, 1, 2].map(i => PAY.places[i] || 0);
 export const POT = PAY.buyin * Object.keys(TEAMS).length;
-export const FINAL = PAY.first + PAY.second + PAY.third;
+export const FINAL = PAY.places.reduce((a, b) => a + b, 0);
+/* the league's size in words, for copy that counts the other managers ("against all seven") */
+export const NTEAMS = Object.keys(TEAMS).length;
 export const ord = n => n + (n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th');
 export const money = v => '$' + Math.round(v).toLocaleString('en-US');
 export const sgn = (v, d = 1) => { const r = +(Math.round(v * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d); return r > 0 ? '+' + r.toFixed(d) : r < 0 ? '−' + Math.abs(r).toFixed(d) : (0).toFixed(d); };
 export const teams = () => Object.keys(TEAMS);
 export const perName = p => String(p[0]).replace(' & ', '-');
-export const words = n => ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten'][n] || String(n);
+export const words = n => ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen'][n] || String(n);
 
 /* ---------- the week ---------- */
 export function wk() {
@@ -86,12 +101,14 @@ export function tableAfter(g) {
   return memo('after|' + g, () => {
     const t = {}; teams().forEach(n => { t[n] = { pts: 0, pf: 0, w: 0, d: 0, l: 0 }; });
     D.fx.forEach(f => {
-      if (num(f.GW) > g || !fin(f.Finished) || !t[f.Home] || !t[f.Away]) return;
-      const h = num(f['Home pts']), a = num(f['Away pts']);
-      t[f.Home].pf += h; t[f.Away].pf += a;
-      if (h > a) { t[f.Home].pts += 3; t[f.Home].w++; t[f.Away].l++; }
-      else if (a > h) { t[f.Away].pts += 3; t[f.Away].w++; t[f.Home].l++; }
-      else { t[f.Home].pts++; t[f.Away].pts++; t[f.Home].d++; t[f.Away].d++; }
+      if (num(f.GW) > g || !fin(f.Finished) || (!t[f.Home] && !t[f.Away])) return;
+      /* a match against the average team (an odd league) counts for the real side, as in FPL's own table */
+      const h = num(f['Home pts']), a = num(f['Away pts']), H = t[f.Home] || {}, A = t[f.Away] || {};
+      H.pf = (H.pf || 0) + h; A.pf = (A.pf || 0) + a;
+      const bump = (o, k, v) => { o[k] = (o[k] || 0) + v; };
+      if (h > a) { bump(H, 'pts', 3); bump(H, 'w', 1); bump(A, 'l', 1); }
+      else if (a > h) { bump(A, 'pts', 3); bump(A, 'w', 1); bump(H, 'l', 1); }
+      else { bump(H, 'pts', 1); bump(A, 'pts', 1); bump(H, 'd', 1); bump(A, 'd', 1); }
     });
     const order = teams().sort((p, q) => t[q].pts - t[p].pts || t[q].pf - t[p].pf);
     const pos = {}; order.forEach((n, i) => { pos[n] = i + 1; });
@@ -132,18 +149,20 @@ export function tableSummary() {
 export const oddsReady = () => UI.oddsReady();
 export const odds = () => UI.titleOdds();
 export const pctTxt = v => v == null ? '-' : v < 1 ? (v > 0 ? '<1%' : '0%') : v > 99 && v < 100 ? '>99%' : Math.round(v) + '%';
-export function bahaTeam() { return teams().find(t => FIRSTOF(t) === 'Baha') || 'Kobbie Mainoo Fan'; }
+/* the league's market on one team finishing last (league.json market, wave 12; none: no market) */
+export function marketTeam() { const t = typeof LEAGUE !== 'undefined' && LEAGUE && LEAGUE.market; return t && TEAMS[t] ? t : null; }
 
 /* ---------- Manager of the Month ---------- */
-export const curPeriodIdx = () => { const i = PERIODS.findIndex(p => D.gw >= p[1] && D.gw <= p[2]); return i < 0 ? PERIODS.length - 1 : i; };
+export const curPeriodIdx = () => { if (!HAS_MOTM) return -1; const i = PERIODS.findIndex(p => D.gw >= p[1] && D.gw <= p[2]); return i < 0 ? PERIODS.length - 1 : i; };
 function seedOf(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 /* a finished period's totals (finished fixtures only), or a running one's banked points (+ the live week, scored like the scoreboard) */
 export function periodTotals(p) {
   const t = {}; teams().forEach(n => { t[n] = 0; });
   D.fx.forEach(f => {
     const g = num(f.GW); if (g < p[1] || g > p[2]) return;
-    if (fin(f.Finished)) { t[f.Home] += num(f['Home pts']); t[f.Away] += num(f['Away pts']); return; }
-    if (g === D.gw && D.dlPassed) { t[f.Home] += effPtsOf(f, f.Home); t[f.Away] += effPtsOf(f, f.Away); }
+    const add = (k, v) => { if (k in t) t[k] += v; };   /* a side the league does not know (an average opponent) counts for nobody */
+    if (fin(f.Finished)) { add(f.Home, num(f['Home pts'])); add(f.Away, num(f['Away pts'])); return; }
+    if (g === D.gw && D.dlPassed) { add(f.Home, effPtsOf(f, f.Home)); add(f.Away, effPtsOf(f, f.Away)); }
   });
   return t;
 }
@@ -154,6 +173,7 @@ export function periodState(p) {
   return { n, done, complete: done === n, started: done > 0 || (D.gw >= p[1] && D.gw <= p[2] && D.dlPassed), future: D.gw < p[1] };
 }
 export function motm() {
+  if (!HAS_MOTM) return null;   /* no Manager of the Month in this league (wave 12) */
   return heavy('motm', () => fastXi(() => {
     const idx = curPeriodIdx(), per = PERIODS[idx], [name, a, b] = per, { fxDone } = wk();
     const gws = [];
@@ -230,9 +250,9 @@ export const dayMonth = d => d ? d.toLocaleDateString(undefined, { day: 'numeric
 /* ---------- the prize pool ---------- */
 export function payouts() {
   return memo('pay', () => {
-    const list = PERIODS.map(p => ({ gw: p[2], amt: PAY.motm, kind: 'motm', per: p }));
-    list.push({ gw: 19, amt: PAY.half, kind: 'half' });
-    list.push({ gw: 38, amt: FINAL, kind: 'final' });
+    const list = PAY.motm ? PERIODS.map(p => ({ gw: p[2], amt: PAY.motm, kind: 'motm', per: p })) : [];
+    if (PAY.half) list.push({ gw: PAY.halfGw, amt: PAY.half, kind: 'half' });
+    if (FINAL) list.push({ gw: 38, amt: FINAL, kind: 'final' });
     const done = D.gwsDone;
     const paid = list.filter(x => x.gw <= done && (x.kind !== 'motm' || periodState(x.per).complete)).reduce((s, x) => s + x.amt, 0);
     const byGw = {}; list.forEach(x => { (byGw[x.gw] = byGw[x.gw] || []).push(x); });
@@ -241,11 +261,12 @@ export function payouts() {
     return { list, stops, paid, left: POT - paid, next };
   });
 }
-/* the halfway prize: the leader after GW19 (decided), or whoever leads now */
+/* the halfway prize: the leader after GW19 (PAY.halfGw: decided), or whoever leads now */
 export function halfway() {
   return memo('half', () => {
-    if (D.gwsDone >= 19) { const a = tableAfter(19); return { decided: true, team: a.order[0], pts: a.t[a.order[0]].pts }; }
-    const r = table(); return { decided: false, team: r[0].team, second: r[1] && r[1].team, gap: r[1] ? r[0].pts - r[1].pts : 0, pfgap: r[1] ? r[0].pf - r[1].pf : 0, togo: 19 - D.gwsDone };
+    const hg = PAY.halfGw;
+    if (D.gwsDone >= hg) { const a = tableAfter(hg); return { decided: true, team: a.order[0], pts: a.t[a.order[0]].pts }; }
+    const r = table(); return { decided: false, team: r[0].team, second: r[1] && r[1].team, gap: r[1] ? r[0].pts - r[1].pts : 0, pfgap: r[1] ? r[0].pf - r[1].pf : 0, togo: hg - D.gwsDone };
   });
 }
 
@@ -281,7 +302,9 @@ export function grid() {
     return { gws, cell, top, bot };
   });
 }
-/* records across finished fixtures: every holder of a shared record is listed */
+/* records across finished fixtures: every holder of a shared record is listed. An odd league's average team (wave 12)
+   holds none: the highest and lowest scores are the real teams' own, and a win over League average is a result (it
+   can be the biggest or the closest), a win by it never a record */
 export function records() {
   return memo('recs', () => {
     let hi = null, lo = null, big = null, close = null;
@@ -289,11 +312,12 @@ export function records() {
     D.fx.forEach(f => {
       if (!fin(f.Finished)) return;
       const g = num(f.GW), h = num(f['Home pts']), a = num(f['Away pts']);
-      hi = add(hi, h, { t: f.Home, g }, (x, y) => x > y); hi = add(hi, a, { t: f.Away, g }, (x, y) => x > y);
-      lo = add(lo, h, { t: f.Home, g }, (x, y) => x < y); lo = add(lo, a, { t: f.Away, g }, (x, y) => x < y);
+      [[f.Home, h], [f.Away, a]].filter(x => TEAMS[x[0]]).forEach(([t, v]) => {
+        hi = add(hi, v, { t, g }, (x, y) => x > y); lo = add(lo, v, { t, g }, (x, y) => x < y);
+      });
       if (h !== a) {
         const w = h > a ? { t: f.Home, g, o: f.Away, s: h, os: a } : { t: f.Away, g, o: f.Home, s: a, os: h }, m = Math.abs(h - a);
-        big = add(big, m, w, (x, y) => x > y); close = add(close, m, w, (x, y) => x < y);
+        if (TEAMS[w.t]) { big = add(big, m, w, (x, y) => x > y); close = add(close, m, w, (x, y) => x < y); }
       }
     });
     return { hi, lo, big, close };

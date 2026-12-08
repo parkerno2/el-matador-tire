@@ -15,7 +15,7 @@ import { esc, firstOf } from './util.js';
 import { parseShow, wordsOn, wordsByShare, stripTags, showPlayable, showNote } from './showsync.js';
 
 const HOLD = { open: 7200, intro: 3400, xi: 5800, face: 5400, close: 5200 };
-const ORD = ['', '1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th'];
+const ORD = n => n + (n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th');   /* any place in a league of up to sixteen */
 let Q = null;
 
 /* ---------- audio: where the clips live ----------
@@ -89,7 +89,7 @@ function sceneIntro(c, side, s) {
   let proj = null; try { if (live && M.hasProj()) proj = M.team(t).proj; } catch (e) { }
   return '<div class="gs-intro ' + side + '">' + crestBig(t, 168)
     + '<h2 class="gs-tn f-cond">' + esc(t) + '</h2><span class="gs-mg">' + esc(firstOf(t)) + '’s week</span>'
-    + '<div class="gs-stats">' + (live && pos ? '<span><b class="n">' + ORD[pos] + '</b><em>in the table</em></span>' : '') + (live && r ? '<span><b class="n">' + UI.rec(r.w, r.d, r.l) + '</b><em>W-D-L</em></span>' : '')
+    + '<div class="gs-stats">' + (live && pos ? '<span><b class="n">' + ORD(pos) + '</b><em>in the table</em></span>' : '') + (live && r ? '<span><b class="n">' + UI.rec(r.w, r.d, r.l) + '</b><em>W-D-L</em></span>' : '')
     + (proj ? '<span><b class="n">' + M.f1(proj) + '</b><em>projected</em></span>' : '') + '</div>'
     + chips(results(t, s.gw - 1)) + '</div>';
 }
@@ -213,7 +213,7 @@ export function open(gw, only) {
   wire(el);
   try {
     if (navigator.mediaSession && window.MediaMetadata) {
-      navigator.mediaSession.metadata = new MediaMetadata({ title: 'The Gameweek ' + gw + ' Show', artist: 'Malcolm Tyre · El Matador Tire', album: 'Matchweek', artwork: [{ src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }] });
+      navigator.mediaSession.metadata = new MediaMetadata({ title: 'The Gameweek ' + gw + ' Show', artist: 'Malcolm Tyre · ' + ((typeof LEAGUE !== 'undefined' && LEAGUE && LEAGUE.name) || 'Matchweek'), album: 'Matchweek', artwork: [{ src: 'icons/icon-512.png', sizes: '512x512', type: 'image/png' }] });
       navigator.mediaSession.setActionHandler('pause', () => setPaused(true)); navigator.mediaSession.setActionHandler('play', () => setPaused(false));
     }
   } catch (e) { }

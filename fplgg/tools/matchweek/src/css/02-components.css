@@ -15,7 +15,7 @@ body .sheet{--hue:var(--tx)}
 /* app bar: the page's one top row, the title then the state pill, search and your crest (11 Oct 2026) */
 .abar{position:relative;z-index:3;display:flex;align-items:center;gap:8px;padding:calc(16px + var(--safe-t)) 16px 8px;min-height:calc(64px + var(--safe-t))}   /* room under the status bar (Parker, 5 Dec 2026: "cramped up top") */
 .abar .pt{display:flex;align-items:center;gap:8px;flex:none}   /* the title never shrinks and is never run under the pill (wave 11; UI.fitBar gives the pill what is left) */
-.abar .pt .cr{flex:none;filter:drop-shadow(0 3px 8px rgba(0,0,0,.3))}
+.abar .pt .cr{flex:none;filter:drop-shadow(0 3px 8px rgba(var(--shade-k),.3))}
 /* the page title role (Archivo 24/800) at every width (wave 6 follow-up: it was 26, and 23 under 375 px; design D, 7 Dec
    2026: 24, the size Parker picked in B) */
 .abar .pt-t{margin:0;font-size:24px;font-weight:800;letter-spacing:-.01em;line-height:1.1;color:var(--tx);white-space:nowrap}
@@ -25,7 +25,7 @@ body .sheet{--hue:var(--tx)}
 @media (max-width:429px){.abar,.abar .pt{gap:6px}.abar .pt .cr svg{width:26px;height:28px}}
 @media (max-width:389px){.abar .pt .cr{display:none}}
 .abar .sp{margin-left:auto;display:flex;justify-content:flex-end;min-width:0;flex:0 1 auto}
-.abar .ib{width:34px;height:34px;border-radius:50%;background:rgba(255,255,255,.08);display:flex;align-items:center;justify-content:center;flex:none}
+.abar .ib{width:34px;height:34px;border-radius:50%;background:rgba(var(--ink),.08);display:flex;align-items:center;justify-content:center;flex:none}
 .abar .ib svg{stroke:var(--tx2)}
 .abar .me{display:flex;align-items:center;justify-content:center;width:36px;height:36px;flex:none}
 .abar .ib,.abar .me{position:relative}
@@ -35,28 +35,28 @@ body .sheet{--hue:var(--tx)}
 .state.live i{width:7px;height:7px;border-radius:50%;background:var(--live);display:block;animation:pulse 1.6s infinite}
 .state.dl{background:var(--top)}
 .state.ft{background:var(--gold-bg);color:var(--gold)}
-@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(25,210,122,.55)}70%{box-shadow:0 0 0 6px rgba(25,210,122,0)}100%{box-shadow:0 0 0 0 rgba(25,210,122,0)}}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(var(--live-rgb),.55)}70%{box-shadow:0 0 0 6px rgba(var(--live-rgb),0)}100%{box-shadow:0 0 0 0 rgba(var(--live-rgb),0)}}
 
 /* page head + sub-page switcher */
-.phead{position:relative;overflow:hidden;background:linear-gradient(180deg,#2A0B33 0%,var(--base) 100%)}
+.phead{position:relative;overflow:hidden;background:linear-gradient(180deg,var(--phead-top) 0%,var(--base) 100%)}
 .phead .ttl{display:flex;align-items:center;gap:10px;min-height:44px;padding:2px 16px 4px}
-.phead .ttl .cr{filter:drop-shadow(0 4px 10px rgba(0,0,0,.3))}
+.phead .ttl .cr{filter:drop-shadow(0 4px 10px rgba(var(--shade-k),.3))}
 .phead .ttl h1{margin:0;font-size:28px;font-weight:800;letter-spacing:-.01em;line-height:1.1}
 .phead .ttl .aside{margin-left:auto;font-size:13px;color:var(--tx3)}
 /* the sub-page switcher is one track that fits the phone (11 Oct 2026: six pills ran off the screen, the last one cut
    in half): the segments share the width, the active one is the purple pill inside the track. A set too long for a
    very narrow phone still scrolls sideways. */
 .pills{position:sticky;top:var(--safe-t);z-index:20;display:flex;gap:0;padding:8px 16px 10px;overflow-x:auto;scrollbar-width:none;
-  background:rgba(14,10,19,.86);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%)}
+  background:rgba(var(--pal-scrim),.86);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%)}
 .pills::-webkit-scrollbar{display:none}
 .pills a,.pills button{position:relative;isolation:isolate;flex:1 0 auto;justify-content:center;padding:8px 7px;border-radius:0;background:var(--raised);color:var(--tx2);font-size:12px;font-weight:700;white-space:nowrap;min-height:40px;display:inline-flex;align-items:center;gap:5px}
 .pills>:first-child{border-radius:999px 0 0 999px;padding-left:10px}
 .pills>:last-child{border-radius:0 999px 999px 0;padding-right:10px}
 .pills>:only-child{border-radius:999px}
-.pills .on{color:#fff}
+.pills .on{color:var(--tx)}
 .pills .on::before{content:'';position:absolute;inset:3px;z-index:-1;border-radius:999px;background:var(--p500)}
-.pills .ct{font:700 11px/1 var(--f-num);padding:2px 5px;border-radius:6px;background:rgba(255,255,255,.18);color:#fff}
-.pills .on .ct{background:#fff;color:var(--base)}   /* a count is a number: never on the purple of the active tab */
+.pills .ct{font:700 11px/1 var(--f-num);padding:2px 5px;border-radius:6px;background:rgba(var(--ink),.18);color:var(--tx)}
+.pills .on .ct{background:var(--tx);color:var(--base)}   /* a count is a number: never on the purple of the active tab */
 
 /* ===== the five text roles (the second review, 5 Dec 2026): every text is one of these, or chrome (the page title
    24/800, a pill 13/700, a chip, the Plate cards). Bold belongs to the role, never to emphasis inside a line; white is
@@ -100,9 +100,9 @@ body .sheet{--hue:var(--tx)}
 .row{display:flex;align-items:center;gap:10px;padding:12px 14px;border-top:1px solid var(--hair)}
 .row:first-child{border-top:0}
 .row.tap{cursor:pointer}
-.row.tap:active{background:rgba(255,255,255,.03)}
+.row.tap:active{background:rgba(var(--ink),.03)}
 .foot{padding:11px 14px;border-top:1px solid var(--hair);background:var(--bar);font-size:13px;line-height:1.45;color:var(--tx2)}   /* a meta line */
-.cta{display:flex;align-items:center;justify-content:center;gap:6px;padding:13px;background:var(--raised);font-size:14px;font-weight:700;color:#fff;width:100%}
+.cta{display:flex;align-items:center;justify-content:center;gap:6px;padding:13px;background:var(--raised);font-size:14px;font-weight:700;color:var(--tx);width:100%}
 .cta .ch{color:var(--b300)}
 .divider{height:1px;background:var(--hair);margin:0 14px}
 
@@ -136,16 +136,16 @@ body .sheet{--hue:var(--tx)}
    .fd-n, .fd-h, .fd-x: My team's Fixtures, the manager sheet's clubs, the Lineup's fixture). Every text reads 9:1 or
    better on its fill in Midnight, the 5 7.2:1 (tests/app-myteam11b.js) */
 :root{--fdr5:#A3263F;--fdr5-tx:#FFFFFF}
-.fd-e,.ps-fdr.f1,.ps-fdr.f2{--fdb:var(--win);--fdt:var(--base)}
-.fd-n,.ps-fdr.f3{--fdb:var(--doubt);--fdt:var(--base)}
-.fd-h,.ps-fdr.f4{--fdb:var(--loss);--fdt:var(--base)}
+.fd-e,.ps-fdr.f1,.ps-fdr.f2{--fdb:var(--win-fill);--fdt:var(--on-status)}
+.fd-n,.ps-fdr.f3{--fdb:var(--doubt-fill);--fdt:var(--on-status)}
+.fd-h,.ps-fdr.f4{--fdb:var(--loss-fill);--fdt:var(--on-status)}
 .fd-x,.ps-fdr.f5{--fdb:var(--fdr5);--fdt:var(--fdr5-tx)}
 
 /* points bubbles (matchup tokens, lists) */
 .pb{display:inline-flex;align-items:center;justify-content:center;min-width:24px;height:22px;padding:0 6px;border-radius:11px;font:700 15px/1 var(--f-num)}
-.pb.bk{background:#fff;color:var(--base)}
+.pb.bk{background:var(--tx);color:var(--base)}
 .pb.lv{background:var(--live);color:var(--base)}
-.pb.pj{background:rgba(14,10,19,.85);color:#fff;border:1.5px dashed rgba(255,255,255,.55)}
+.pb.pj{background:rgba(var(--pal-scrim),.85);color:var(--tx);border:1.5px dashed rgba(var(--ink),.55)}
 
 /* faces and crests */
 .fc-i{display:inline-flex;flex:none;align-items:flex-end;justify-content:center;border-radius:50%;overflow:hidden;background:var(--top)}
@@ -162,6 +162,10 @@ body .sheet{--hue:var(--tx)}
 .cr svg{display:block;overflow:visible}
 
 /* Plate card wrapper: lets the locked card fill any width */
+/* the Plate's own colours (Daylight, 8 Dec 2026): art, the same in every theme (DESIGN.md 7): the status badge's ring and
+   drop, its glyph's shadow, the dark tiers' shaded corner (r,g,b), a subbed-off card's wash, the rating's gold on the
+   Special and POTM tiers, a haul's figure */
+.fc{--fc-ring:rgba(14,10,19,.6);--fc-drop:rgba(0,0,0,.4);--fc-glyph:rgba(0,0,0,.35);--fc-shade:8,6,12;--fc-dimw:rgba(10,8,14,.6);--fc-rt-hi:#FFDA5C;--fc-haul:#FFE896}
 .plate{display:block;flex:none}
 .plate .fc{width:100%;max-width:none;min-width:0}
 .fc .nm.l{font-size:9cqw}.fc .nm.xl{font-size:7.8cqw}   /* a name of 12 letters or more (Dewsbury-Hall) steps down a size, 15 or more (Alexander-Arnold) two: a name is never cut */
@@ -182,8 +186,8 @@ body .sheet{--hue:var(--tx)}
    status colours only: green confirmed (.ok), amber likely or doubtful (.wn), red out (.no); a white arrow for a sub
    (up: on, down: off) or a white "!" for availability; a subbed-off card is dimmed (.dim). No tag, frame or swap icon.
    On the full card the overall rating owns the top left corner, so the badge sits under it, where the INJ pill was */
-.fc .st{position:absolute;z-index:4;top:3.5%;left:4%;width:clamp(16px,19cqw,26px);height:clamp(16px,19cqw,26px);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px rgba(14,10,19,.6),0 2px 5px rgba(0,0,0,.4)}
-.fc .st svg{width:62%;height:62%;display:block;filter:drop-shadow(0 1px 1px rgba(0,0,0,.35))}
+.fc .st{position:absolute;z-index:4;top:3.5%;left:4%;width:clamp(16px,19cqw,26px);height:clamp(16px,19cqw,26px);border-radius:50%;display:flex;align-items:center;justify-content:center;box-shadow:0 0 0 2px var(--fc-ring),0 2px 5px var(--fc-drop)}
+.fc .st svg{width:62%;height:62%;display:block;filter:drop-shadow(0 1px 1px var(--fc-glyph))}
 .fc .st b{font:900 clamp(10px,12cqw,16px)/1 var(--f-ui);color:var(--base)}   /* a dark glyph: 8:1 on green, 11:1 on amber, 9:1 on red (white read 1.8:1 on amber) */
 .fc .st.ok{background:var(--win)} .fc .st.wn{background:var(--doubt)} .fc .st.no{background:var(--loss)}
 .fc:not(.mini) .st{top:26%;left:7%}
@@ -200,7 +204,7 @@ body .sheet{--hue:var(--tx)}
    for the figure to read 7:1 (the contrast audit reads the middle 70% of the figure's glyph box, all inside the shade's
    solid part) */
 .fc.spec::before,.fc.elite::before,.fc.totw::before,.fc.potm::before{content:'';position:absolute;inset:0;z-index:1;pointer-events:none;
-  background:radial-gradient(ellipse 50% 36% at 19% 18%,rgba(8,6,12,.62) 58%,rgba(8,6,12,0) 100%);
+  background:radial-gradient(ellipse 50% 36% at 19% 18%,rgba(var(--fc-shade),.62) 58%,rgba(var(--fc-shade),0) 100%);
   clip-path:polygon(13.9% 5.21%,69.63% 5.21%,92.43% 21.5%,92.43% 91.17%,88.63% 93.88%,11.37% 93.88%,7.57% 91.17%,7.57% 9.74%)}
 .fc .rt span{color:var(--sub)}
 .fc .face img{filter:none}   /* no drop shadow on the photos (Parker, 11 Oct 2026, iPhone: photos disappearing on scroll): a filtered image is a layer of its own on iOS, and a pitch carries thirty of them */
@@ -215,14 +219,14 @@ body .sheet{--hue:var(--tx)}
 .fc.silver{--tx:#1E222B;--sub:#3A3F4A;--up:#0F5C33;--dn:#8E0F18;--rtb:rgba(255,255,255,.84);--bub:#363C4A;--bubp:#F7F8FA;--bubpl:#363C4A;--bubpt:#1E222B;--nf:rgba(255,255,255,.82);--nfl:rgba(38,42,51,.3)}
 .fc.spec,.fc.elite,.fc.totw,.fc.potm{--up:#5FE09A;--dn:#FFA3A5;--rtb:rgba(8,6,12,.62);--bubp:#15111D;--bubpl:rgba(255,255,255,.6);--bubpt:#FFFFFF;--nf:rgba(8,6,12,.55);--nfl:rgba(255,255,255,.4)}
 .fc.spec{--sub:#E6DCEC} .fc.elite{--sub:#D6F2FF} .fc.totw{--sub:#E9D98C;--bubn:#FFE27A} .fc.potm{--sub:#F6D9E5;--bub:#3A0A1E}   /* the TOTW figure #FFE27A: 7:1 where the small card's bubble meets the card's gold (the audit, 5 Dec 2026: #FFD23F read 6.7:1 against #50431C) */
-.fc.spec .rt b,.fc.potm .rt b{color:#FFDA5C}   /* the rating at 7:1 on the Special card's lightest purple (#FFD23F read 6.96:1) */
+.fc.spec .rt b,.fc.potm .rt b{color:var(--fc-rt-hi)}   /* the rating at 7:1 on the Special card's lightest purple (#FFD23F read 6.96:1) */
 /* a subbed-off card dims its art and its photo under a dark wash, never its words (DESIGN.md): the text goes light
    and keeps its backings, so the name reads 4.5:1 and the figures 7:1 on every tier */
 .fc.dim{opacity:1;--tx:#F3EFE6;--sub:#D9D2C2;--up:#5FE09A;--dn:#FFA3A5;--rtb:rgba(8,6,12,.62);--bub:#2A2230;--bubn:#fff;--bubp:#15111D;--bubpl:rgba(255,255,255,.6);--bubpt:#fff;--nf:rgba(8,6,12,.55);--nfl:rgba(255,255,255,.4)}
-.fc.dim::after{content:'';position:absolute;inset:0;z-index:1;border-radius:7%;background:rgba(10,8,14,.6);pointer-events:none}
+.fc.dim::after{content:'';position:absolute;inset:0;z-index:1;border-radius:7%;background:var(--fc-dimw);pointer-events:none}
 /* a haul's figure: #FFE896 reads 7:1 on the bubble and on the pitch that shows at the small card's corner bubble's
    rounded edge (the CI audit on 5 Dec 2026, live: #FFDC6B read 6.6:1 against #40501B there) */
-.fc .pts.haul b,.fc.mini .pts.haul b{color:#FFE896}
+.fc .pts.haul b,.fc.mini .pts.haul b{color:var(--fc-haul)}
 
 /* bars */
 .wbar{display:flex;height:8px;border-radius:4px;overflow:hidden;gap:2px}
@@ -242,10 +246,10 @@ body .sheet{--hue:var(--tx)}
 .seg{display:inline-flex;border-radius:999px;background:var(--raised);padding:3px;font-size:12px;font-weight:700}
 .seg button{padding:6px 13px;border-radius:999px;color:var(--tx3);min-height:36px}
 .seg{position:relative}.seg button{position:relative}.seg button::after{content:'';position:absolute;inset:-4px 0}
-.seg .on{background:var(--top);color:#fff}
+.seg .on{background:var(--top);color:var(--tx)}
 
 /* buttons */
-.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;font-size:14px;font-weight:700;background:var(--p500);color:#fff}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;padding:0 18px;border-radius:12px;font-size:14px;font-weight:700;background:var(--p500);color:var(--acc-tx)}
 .btn.ghost{background:var(--raised);color:var(--tx)}
 .btn.line{background:none;border:1.5px solid var(--line);color:var(--tx)}
 .btn.block{display:flex;width:100%}
@@ -265,9 +269,9 @@ body .sheet{--hue:var(--tx)}
 .boot .bar{width:120px;height:3px;border-radius:2px;background:var(--top);overflow:hidden}
 .boot .bar i{display:block;width:40%;height:100%;background:var(--logo);animation:bt 1s ease-in-out infinite alternate}
 @keyframes bt{from{transform:translateX(-20%)}to{transform:translateX(170%)}}
-.err{margin:16px var(--gutter);padding:16px;border-radius:var(--r-l);background:var(--loss-bg);color:#FFD0D2;font-size:14px;line-height:1.45}
+.err{margin:16px var(--gutter);padding:16px;border-radius:var(--r-l);background:var(--loss-bg);color:var(--loss-on);font-size:14px;line-height:1.45}
 /* the stale-data banner (A5): the sheet's refresh time is old */
-.stale{margin:10px var(--gutter) 0;padding:10px 12px;border-radius:var(--r-l);background:var(--loss-bg);color:#FFD0D2;font-size:13px;line-height:1.4}
+.stale{margin:10px var(--gutter) 0;padding:10px 12px;border-radius:var(--r-l);background:var(--loss-bg);color:var(--loss-on);font-size:13px;line-height:1.4}
 /* the demo league's label (Q2): one small line at the top of every page */
 .demo-tag{margin:10px var(--gutter) 0;padding:7px 11px;border-radius:var(--r-l);background:var(--raised);border:1px solid var(--line);color:var(--tx3);font-size:12px;line-height:1.35;display:flex;gap:8px;align-items:baseline}
 .demo-tag b{color:var(--p100);font-weight:700;letter-spacing:.02em;text-transform:uppercase;font-size:11px;white-space:nowrap}
@@ -276,17 +280,17 @@ body .sheet{--hue:var(--tx)}
    never depends on the viewport's height. It stays put because the page cannot rubber-band (html, 01-tokens.css), a
    short page no longer scrolls (#app above) and a redraw that moved nothing scrolls nothing (src/sheets/lock.js). */
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:40;height:calc(var(--nav-h) + var(--safe-b-nav));padding:6px 6px var(--safe-b-nav);display:flex;justify-content:space-around;align-items:flex-start;
-  background:rgba(18,13,24,.92);-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);border-top:1px solid var(--hair)}
+  background:var(--nav-glass);-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);border-top:1px solid var(--hair)}
 .nav a{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--tx3);width:80px;min-height:52px}
 .nav em{display:flex;align-items:center;justify-content:center;width:56px;height:30px;border-radius:15px;transition:background .2s}
 .nav svg{fill:none;stroke:var(--tx3);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
-.nav .on{color:#fff;font-weight:700}
+.nav .on{color:var(--tx);font-weight:700}
 .nav .on em{background:var(--p500)}
-.nav .on svg{stroke:#fff}
+.nav .on svg{stroke:var(--acc-tx)}
 .nav u{position:absolute;top:2px;left:50px;width:9px;height:9px;border-radius:50%;background:var(--p300);border:2px solid var(--bar)}
 
 /* sheets (bottom sheet overlays) */
-.scrim{position:fixed;inset:0;z-index:60;background:rgba(5,3,8,.6);opacity:0;transition:opacity .22s}
+.scrim{position:fixed;inset:0;z-index:60;background:var(--scrim);opacity:0;transition:opacity .22s}
 .scrim.in{opacity:1}
 /* the lock (src/sheets/lock.js, wave 11): a class and nothing else. The page cannot scroll, the scrim takes no gesture,
    the sheet keeps its own scroll; no body style, so the viewport is never resized (the nav bar that sat 57 pt up) */
@@ -298,21 +302,21 @@ html.sheet-open{overflow:hidden}
    inside a sheet uses backdrop-filter (the close button, the search bar, the owner pill): a blur inside a transformed
    scroller is painted late or not at all on iOS. The page behind is locked by src/sheets/lock.js. */
 .sheet{position:fixed;left:0;right:0;bottom:0;z-index:61;max-height:calc(100vh - 28px - var(--safe-t));max-height:calc(100dvh - 28px - var(--safe-t));overflow-y:auto;overscroll-behavior:contain;overscroll-behavior-y:none;-webkit-overflow-scrolling:touch;
-  background:var(--base);border-radius:22px 22px 0 0;box-shadow:0 -12px 40px rgba(0,0,0,.5);transform:translate3d(0,100%,0);transition:transform .22s cubic-bezier(.2,.8,.2,1);padding-bottom:calc(24px + var(--safe-b));will-change:transform}
+  background:var(--base);border-radius:22px 22px 0 0;box-shadow:0 -12px 40px rgba(var(--shade-k),.5);transform:translate3d(0,100%,0);transition:transform .22s cubic-bezier(.2,.8,.2,1);padding-bottom:calc(24px + var(--safe-b));will-change:transform}
 .sheet.in{transform:translate3d(0,0,0)}
 .sheet .grab{position:sticky;top:0;z-index:5;display:flex;justify-content:center;padding:8px 0 4px;pointer-events:none}
-.sheet .grab i{width:40px;height:5px;border-radius:3px;background:rgba(255,255,255,.3)}
+.sheet .grab i{width:40px;height:5px;border-radius:3px;background:rgba(var(--ink),.3)}
 /* the sheet's head (wave 11, main.js CHROME): the grab bar and the close button in one 44 px strip that sticks to the
    sheet's top. Over the sheet's own top it is clear and takes 17 px of the flow; once the sheet scrolls (.sc) it takes
    the sheet's surface and a hairline, so what scrolls passes under it and the close is always in reach, never a button
    floating over a figure (the first-look pass of 7 Dec had let it scroll away; the audit: keep it reachable) */
 .sheet-hd{position:sticky;top:0;z-index:25;height:44px;margin-bottom:-27px;pointer-events:none;transition:background-color .15s,box-shadow .15s}
-.sheet.sc .sheet-hd{background:inherit;box-shadow:0 1px 0 rgba(255,255,255,.07)}
+.sheet.sc .sheet-hd{background:inherit;box-shadow:0 1px 0 rgba(var(--ink),.07)}
 .sheet-hd .grab{position:static}
 .sheet.sk-search.sc .sheet-hd{background:none;box-shadow:none}   /* the search bar is that sheet's solid head */
 /* the close button stays in reach while a long sheet scrolls: sticky, taking no room in the flow */
 .sheet .sheet-x{position:sticky;top:10px;z-index:25;display:flex;align-items:center;justify-content:center;width:36px;height:36px;margin:-7px 12px -29px auto;border-radius:50%;
-  background:rgba(14,10,19,.72);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16)}
+  background:rgba(var(--pal-scrim),.72);box-shadow:inset 0 0 0 1px rgba(var(--ink),.16)}
 .sheet .sheet-x::after{content:'';position:absolute;inset:-4px}
 .sheet .pills{padding-right:54px}
 .sheet .pills a,.sheet .pills button{padding-left:6px;padding-right:6px}
@@ -320,7 +324,7 @@ html.sheet-open{overflow:hidden}
 
 /* toast */
 .toast{position:fixed;left:50%;bottom:calc(var(--nav-h) + var(--safe-b) + 14px);z-index:80;transform:translate(-50%,20px);opacity:0;transition:all .25s;
-  background:var(--top);color:#fff;font-size:13px;font-weight:600;padding:10px 16px;border-radius:12px;box-shadow:var(--sh-2);max-width:calc(100vw - 32px)}
+  background:var(--top);color:var(--tx);font-size:13px;font-weight:600;padding:10px 16px;border-radius:12px;box-shadow:var(--sh-2);max-width:calc(100vw - 32px)}
 .toast.in{transform:translate(-50%,0);opacity:1}
 
 /* desktop: keep the phone column centred */
@@ -333,7 +337,7 @@ html.sheet-open{overflow:hidden}
 }
 
 /* installed on an iPhone the page runs under the status bar: keep a base-coloured strip behind it */
-body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--safe-t);background:rgba(14,10,19,.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);z-index:35;pointer-events:none}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--safe-t);background:rgba(var(--pal-scrim),.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);z-index:35;pointer-events:none}
 /* things that open a sheet without looking like a button still answer the finger */
 [role=button][data-open]{cursor:pointer}
 .tm-tdf:active,.tm-tds [data-open]:active,.lg-step[data-open]:active,.md-gt[data-open]:active,.md-nx .md-mt:active,.tm-tx[data-open]:active{opacity:.7}

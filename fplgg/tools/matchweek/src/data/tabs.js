@@ -118,7 +118,7 @@ export const demoFile = name => DEMO_DATA + String(name).toLowerCase().replace(/
 /* the EA tabs are not part of the demo (Parker, 9 Oct 2026: no EA assets on matchweek.gg): answered empty without a request;
    a league on house ratings (league.json "ratings": "house", ROADMAP C3) leaves them out the same way from any source */
 export const DEMO_EMPTY = ['EA Map', 'FC27'];
-export const HOUSE = typeof LEAGUE !== 'undefined' && !!LEAGUE && LEAGUE.ratings === 'house';
+export const HOUSE = typeof LEAGUE !== 'undefined' && !!LEAGUE && (LEAGUE.ratings === 'house' || !!(LEAGUE.brand && LEAGUE.brand.clean === true));   /* the rights-clean mode (brand.clean, wave 12) rates every player itself and reads no EA tab either */
 const demoEmpty = name => ({ cols: (TABS[name] || []).map(c => c.split('|')[0]), rows: [] });
 /* a tab from the demo's data folder: { cols, rows } as written, the GW Stats trim applied; no file is an empty tab */
 export function readDemo(name) {
@@ -138,7 +138,7 @@ export function readDemo(name) {
 }
 
 /* ---------- the data source (ROADMAP B3): the Sheet, or Supabase behind the flag ---------- */
-export const SUPABASE = { base: 'https://vcokquhzqpqvwrybndnr.supabase.co/functions/v1/tabs', league: 45380 };
+export const SUPABASE = { base: 'https://vcokquhzqpqvwrybndnr.supabase.co/functions/v1/tabs', league: (typeof LEAGUE !== 'undefined' && LEAGUE && LEAGUE.fpl) || 0 };   /* the league's FPL Draft id from league.json (wave 12) */
 /* the tabs the web app (Code.gs) writes itself, which the Supabase ingest never has: logins and profiles, the social
    log, the voices' posts, and Specials, which carries the web app's own URL (API URL). The Sheet keeps them. */
 export const SHEET_ONLY = ['Managers', 'Social', 'Posts', 'Specials'];

@@ -22,6 +22,10 @@ installReadTab();
    the browser's bar takes the palette's page colour */
 UI.setPalette(Pal);
 try { if (Pal.applyEngine(TEAMS, CREST, Object.keys(TEAMS), UI.ownColors)) { const m = document.querySelector('meta[name="theme-color"]'), c = getComputedStyle(document.documentElement).getPropertyValue('--base').trim(); if (m && c) m.setAttribute('content', c); } } catch (e) { }
+/* the theme (Daylight, 8 Dec 2026): the inline script showed the kept pick before the first paint (index.template.html);
+   on Auto the app follows the phone while it is open, and a change redraws the page and an open sheet, whose crest
+   lanes are written per theme (src/palette.js) */
+Pal.watchTheme(() => { try { render({ keepScroll: true }); if (STACK.length) refreshSheet(); } catch (e) { } });
 /* the demo league (Q2): nobody is signed in, whatever an older page on this origin left in localStorage; the engine's
    authRead is a classic-script global, so the window property is what its own calls resolve to */
 if (DEMO) try { window.authRead = () => null; } catch (e) { }
@@ -93,7 +97,7 @@ export function render(opt = {}) {
   catch (e) { console.error(e); html = UI.pageHead(mod.title || '') + '<div class="err">Something went wrong drawing this page. ' + UI.esc(e.message) + '</div>'; }
   swapHTML(app, staleBanner() + demoTag() + html + UI.navBar(mod.tab || r.page));
   document.body.dataset.page = r.page; document.body.dataset.sub = r.sub;
-  document.title = (mod.title || 'Matchweek') + (DEMO ? ' · Matchweek demo' : PREVIEW ? ' · El Matador Tire · preview' : ' · El Matador Tire');
+  document.title = (mod.title || 'Matchweek') + (DEMO ? ' · Matchweek demo' : PREVIEW ? ' · ' + UI.leagueName() + ' · preview' : ' · ' + UI.leagueName());
   try { mod.mount && mod.mount(app, r.sub, r.args); } catch (e) { console.error(e); }
   UI.fitBar(app);   /* the top row's pill fits beside the title (wave 11) */
   RENDERING = false;
@@ -107,7 +111,7 @@ export function render(opt = {}) {
 const STACK = [];
 /* the sheet's head (wave 11): the grab bar and the close button in one strip that stays at the sheet's top, clear over
    the sheet's own top and solid once it scrolls (.sc), so the close is always in reach and never floats over a figure */
-const CHROME = () => '<div class="sheet-hd"><div class="grab"><i></i></div><button class="sheet-x" data-close aria-label="Close">' + UI.icon('close', 15, '#fff', 2.6) + '</button></div>';
+const CHROME = () => '<div class="sheet-hd"><div class="grab"><i></i></div><button class="sheet-x" data-close aria-label="Close">' + UI.icon('close', 15, 'var(--tx)', 2.6) + '</button></div>';
 export function openSheet(kind, arg, opt = {}) {
   const S = SHEETS[kind]; if (!S) return;
   let body;
@@ -282,7 +286,7 @@ document.addEventListener('visibilitychange', () => { if (document.visibilitySta
 setInterval(() => { if (D && D.ro && D.ro.length) { document.querySelectorAll('#app [data-k-pill]').forEach(p => { p.outerHTML = UI.statePill({ full: p.getAttribute('data-k-pill') === 'full' }); }); UI.fitBar(app); } const b = document.querySelector('#app > .stale'), want = staleBanner(); if (!!b !== !!want && D && D.ro && D.ro.length && !RENDERING) render({ keepScroll: true }); }, 30e3);
 
 function boot() {
-  app.innerHTML = '<div class="boot">' + UI.leagueCrest(44) + UI.mwMark(30) + '<div class="bar"><i></i></div><span>' + (DEMO ? 'Loading the demo league' : 'Loading El Matador Tire') + '</span></div>';
+  app.innerHTML = '<div class="boot">' + UI.leagueCrest(44) + UI.mwMark(30) + '<div class="bar"><i></i></div><span>' + (DEMO ? 'Loading the demo league' : 'Loading ' + UI.esc(UI.leagueName())) + '</span></div>';
   reload(false);
 }
 window.MW = { render, openSheet, closeSheet, reload, refreshSheet, UI, facts: { preview: computeFacts, recap: computeRecapFacts }, data: { source: dataSource, report: dataReport }, form };
@@ -293,7 +297,7 @@ function warmImages() {
   if (warmImages.done || !D || !D.ro || !D.ro.length) return; warmImages.done = 1;
   const me = UI.you(), ro = D.ro.slice().sort((a, b) => (b.Team === me) - (a.Team === me));
   const urls = [];
-  Object.values(D.clubs || {}).forEach(c => { if (c) urls.push('https://resources.premierleague.com/premierleague/badges/50/t' + c + '.png'); });
+  if (!UI.ownImages()) Object.values(D.clubs || {}).forEach(c => { if (c) urls.push('https://resources.premierleague.com/premierleague/badges/50/t' + c + '.png'); });   /* brand.images 'own' draws our club marks: nothing to fetch */
   [...new Set(ro.map(p => UI.flagSrc(p.Nation)).filter(Boolean))].forEach(u => urls.push(u));   /* the app's own flags (icons/flags/) */
   ro.forEach(p => { const u = UI.faceSrcs(p.Code)[0]; if (u) urls.push(u); });
   let i = 0, live = 0;
@@ -318,7 +322,7 @@ function imgFailed(e) {
   try { const c = navigator.serviceWorker && navigator.serviceWorker.controller; c && c.postMessage({ type: 'img-bad', url: u }); } catch (er) { }
 }
 document.addEventListener('error', imgFailed, true);
-const retryFaces = () => { try { if (typeof FACEBAD !== 'undefined' && FACEBAD.size) FACEBAD.clear(); } catch (e) { } };
+const retryFaces = () => { try { if (typeof FACEBAD !== 'undefined' && FACEBAD.size) FACEBAD.clear(); if (typeof BADGEBAD !== 'undefined' && BADGEBAD.size) BADGEBAD.clear(); } catch (e) { } };   /* and the badges that failed (core's BADGEBAD, wave 12) */
 setInterval(retryFaces, 600e3);
 addEventListener('online', retryFaces);
 const idle = f => (window.requestIdleCallback ? requestIdleCallback(f, { timeout: 4000 }) : setTimeout(f, 300));

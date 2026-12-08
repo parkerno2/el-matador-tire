@@ -12,7 +12,7 @@
    The hero box is the screen's one E2. Rows run edge to edge inside the box, so the crest tab sits on its left edge. */
 .k-box{position:relative;margin:0 var(--gutter);overflow:hidden;border-radius:var(--r-l);background:var(--lit),var(--card);box-shadow:var(--el-card);color:var(--tx)}
 .k-box + .k-box,.k-box + .k-sec{margin-top:12px}
-.k-box.hero{border-radius:var(--r-xl);background:var(--lit),var(--raised);box-shadow:var(--el-hero)}
+.k-box.hero{border-radius:var(--r-xl);background:var(--lit),var(--lift);box-shadow:var(--el-hero)}
 .k-box-h{display:flex;align-items:baseline;gap:8px;min-height:40px;padding:12px 16px 8px}
 .k-box-h h2{margin:0}
 .k-box-a{margin-left:auto;display:inline-flex;align-items:baseline;gap:2px;min-height:24px;padding-left:8px;font:600 13px/1.35 var(--f-ui);color:var(--tx);position:relative;white-space:nowrap}
@@ -82,7 +82,7 @@ a.k-row:active,.k-row[data-open]:active{background:color-mix(in srgb,var(--tx) 4
    the tile's optical centre (Parker's change 7: measured by ink at 390 and 360 px, not by box): caps sit high in their
    line box, so the letter's box is lowered half a pixel */
 .k-fs-c{gap:3px}
-.k-fs i,.k-rd{display:flex;align-items:center;justify-content:center;flex:none;width:18px;height:18px;padding-top:var(--rd-nudge,.5px);border-radius:4px;font:600 11px/1 var(--f-ui);font-style:normal;color:var(--res-tx);box-shadow:inset 0 1px 0 rgba(255,255,255,.12),0 1px 1px rgba(1,4,14,.5)}
+.k-fs i,.k-rd{display:flex;align-items:center;justify-content:center;flex:none;width:18px;height:18px;padding-top:var(--rd-nudge,.5px);border-radius:4px;font:600 11px/1 var(--f-ui);font-style:normal;color:var(--res-tx);box-shadow:inset 0 1px 0 rgba(var(--glint),.12),0 1px 1px rgba(var(--shade-2),.5)}
 .k-fs i.w,.k-rd.w{background:var(--res-w)} .k-fs i.l,.k-rd.l{background:var(--res-l)} .k-fs i.d,.k-rd.d{background:var(--res-d)}
 .k-fs i.e{box-shadow:inset 0 0 0 1px var(--top)}
 /* the one form indicator everywhere (the consistency pass, 5 Dec 2026): the same circles in the League table's rows at
@@ -215,7 +215,9 @@ header.k-mh .k-mh-n{font-size:18px;line-height:1.15}
 .k-mc{position:relative;display:block;color:var(--tx);overflow:hidden;border-radius:var(--r-l);background:var(--lit),var(--card);box-shadow:var(--e1)}
 .k-mc + .k-mc{margin-top:10px}
 .k-mc.hero{margin:0 var(--gutter);border-radius:var(--r-xl);box-shadow:var(--e2);
-  background:radial-gradient(110% 80% at 0% 0%,color-mix(in srgb,var(--mcL) 7%,transparent),transparent 62%),radial-gradient(110% 80% at 100% 0%,color-mix(in srgb,var(--mcR) 7%,transparent),transparent 62%),var(--lit),var(--raised)}
+  background:radial-gradient(110% 208px at 0% 0%,color-mix(in srgb,var(--mcL) var(--mc-wash),transparent),transparent 62%),radial-gradient(110% 208px at 100% 0%,color-mix(in srgb,var(--mcR) var(--mc-wash),transparent),transparent 62%),var(--lit),var(--lift)}
+/* the washes' depth is the closed card's (80% of its 260 px at 390): a card opened to its More rows kept 80% of 540 px, so
+   the lanes' wash reached down over the records and, with a light lane (Violet) opposite, took them under 7:1 (wave 12) */
 .k-mc-top{display:block;color:var(--tx)}
 .k-mc-top:active{background:color-mix(in srgb,var(--tx) 3%,transparent)}
 .k-mc-k{display:block;padding:12px 16px 0}
@@ -288,7 +290,7 @@ header.k-mh .k-mh-n{font-size:18px;line-height:1.15}
 /* a win bar in a card: the two managers' colours (kit.js lane()) */
 .k-mc .k-wb i:first-child{background:var(--mcL)} .k-mc .k-wb i:last-child{background:var(--mcR)}
 /* the table: a recessed well across the card's foot, the value left, its label in the centre lane, the value right */
-.k-xt{display:block;padding:10px 16px 0;background:var(--well);box-shadow:inset 0 1px 0 rgba(1,4,14,.4),inset 0 2px 6px rgba(1,4,14,.25)}
+.k-xt{display:block;padding:10px 16px 0;background:var(--well);box-shadow:var(--el-well)}
 .k-mc.hero .k-xt.nb{padding-top:0}
 .k-mc.cp .k-xt{display:none;margin-top:10px}
 .k-mc.cp.open .k-xt{display:block}
@@ -299,7 +301,7 @@ header.k-mh .k-mh-n{font-size:18px;line-height:1.15}
 .k-xr > b.lo{color:var(--tx2)}
 .k-xr > b:last-child{text-align:right}
 .k-xr em{font:700 11px/26px var(--f-ui);font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:var(--tx2);text-align:center}
-.k-xr + .k-xr,.k-xm > .k-xr:first-child{border-top:1px solid rgba(255,255,255,.05)}
+.k-xr + .k-xr,.k-xm > .k-xr:first-child{border-top:1px solid rgba(var(--ink),.05)}
 .k-xb{display:flex;margin-top:6px}
 .k-xb .k-wb{height:6px}
 .k-xt.nb .k-xm > .k-xr:first-child{border-top:0}
@@ -347,12 +349,12 @@ header.k-mh .k-mh-n{font-size:18px;line-height:1.15}
 .k-xf svg{color:var(--tx2)}
 .k-xf:active{background:var(--raised)}
 /* More and Less: one quiet control at the foot of every card */
-.k-mc-tg{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;min-height:40px;border-top:1px solid rgba(255,255,255,.05);font:600 13px/1 var(--f-ui);color:var(--tx2)}
+.k-mc-tg{display:flex;align-items:center;justify-content:center;gap:4px;width:100%;min-height:40px;border-top:1px solid rgba(var(--ink),.05);font:600 13px/1 var(--f-ui);color:var(--tx2)}
 .k-mc.cp .k-mc-tg{min-height:36px}
 .k-mc.cp:not(.open) .k-mc-tg{border-top-color:transparent;margin-top:-4px}
 /* a card with no foot (provisional, full time: no one to play, no win chance) keeps a hairline over its More */
-.k-mc.cp:not(.open) .k-mc-top + .k-xt + .k-mc-tg{margin-top:10px;border-top-color:rgba(255,255,255,.05)}
-.k-mc .k-xt + .k-mc-tg{border-top-color:rgba(255,255,255,.05)}
+.k-mc.cp:not(.open) .k-mc-top + .k-xt + .k-mc-tg{margin-top:10px;border-top-color:rgba(var(--ink),.05)}
+.k-mc .k-xt + .k-mc-tg{border-top-color:rgba(var(--ink),.05)}
 /* while the table shows, the control is the foot of its well (no band of the card's own surface between them, the
    panel that peeked under C's hero); a hero with no table yet (provisional, closed) shows none */
 .k-mc.hero .k-xt,.k-mc.cp.open .k-xt{padding-bottom:8px}

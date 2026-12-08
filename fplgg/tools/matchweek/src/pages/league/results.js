@@ -4,7 +4,7 @@
    "Top score" line. Managers by first name (one name per person). */
 import * as UI from '../../ui.js';
 import * as K from '../../kit.js';   /* the bounded box and the crest lane (wave 11) */
-import { table, grid, resultGws, scoreOf } from './data.js';
+import { table, grid, resultGws, scoreOf, HAS_MOTM } from './data.js';
 import { tap } from './overview.js';
 import { allArticles } from '../../feed/articles.js';   /* the recaps (the sheet's and the built-in pages) */
 import { shows, showsWanted } from '../../feed/facts.js';   /* the voiced Gameweek Shows */
@@ -88,7 +88,7 @@ function extras(g, live) {
 
 export function results() {
   if (!resultGws().length) return K.box({ title: 'Results', body: UI.empty('No results yet', 'Scores land here once gameweek 1 kicks off.') });
-  return gwCards();
+  return gwCards() + (HAS_MOTM ? '' : gridCard());   /* a league with no Manager of the Month (wave 12): the scores by gameweek here, as it has no MOTM tab */
 }
 /* every manager's score each gameweek: on the MOTM tab since 6 Dec 2026 */
 export function scoresGrid() { return resultGws().length ? gridCard() : ''; }

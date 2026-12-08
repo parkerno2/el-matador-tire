@@ -171,6 +171,42 @@ builds on. A screen agent uses these pieces and adds no colour of its own: token
   back short, and Menu > Data shows the viewport's figures in one line. The close sits in the sheet's head strip, which
   sticks to the top and turns solid once the sheet scrolls: always in reach, never over a figure.
 
+## 8. Daylight, the light theme (wave 12, 8 Dec 2026)
+
+Parker, 7 Dec 2026: "a dark mode and a light mode option for people and pick like an off white and then like a deep blue
+almost black". Midnight (section 7) is the dark theme; Daylight is its light twin. One front end, two token sets.
+
+- **A theme is tokens, never rules.** Every colour a rule paints is a token (`tests/app-daylight.js` T1: no hex, rgb() or
+  named colour outside a custom property in any stylesheet but the Plate's generated art). The theme layer in
+  `01-tokens.css`: `--ink` (r,g,b of the foreground at a low alpha: a hairline, a track, a tint), `--glint` (the light on
+  a lifted edge, white in both), `--shade` (the shadow's navy), the words and marks on a status tint (`--win-on`, `--doubt-on`, `--loss-on`), a
+  figure's status fill (`--win-fill`, `--doubt-fill`, `--loss-fill` under `--on-status`), `--lift` (a lifted surface: the
+  raised step in the dark, white in the light), the badge disc, the goal ball, the pitch's stripes. A rule writes
+  `rgba(var(--ink),.08)`, never `rgba(255,255,255,.08)`. A new colour is a token in both themes or it is not added.
+- **The switch.** `html[data-theme="light"|"dark"]` beside the palette's attribute. Menu > The app > Appearance: Auto
+  (follows the phone), Light, Dark; the pick kept per phone in `emt-theme` (inside try/catch; the app works without it).
+  The inline script in `index.template.html` applies it before the first paint, with the browser's bar (`theme-color`)
+  and the status bar's style; `src/palette.js` (`themePick`, `themeOf`, `applyTheme`, `watchTheme`) re-applies it on a
+  change and, on Auto, when the phone's appearance changes while the app is open. Nothing kept is Dark (`THEME_DEFAULT`).
+  `?theme=light` sets and keeps it for a review.
+- **Daylight's values** (`03-palettes.css`, `html[data-pal][data-theme="light"]`): the page #F3F4F7, cards white, the well
+  #EBEEF3, the strongest fill (`--top`) #E3E7EE; the navy #0A1022 for every primary text; one grey #3F4859 for every
+  secondary text and quiet number (7.4:1 on `--top`); the separator #5F687C; win #054E28, loss #841612, doubt #5C3800,
+  gold #5E4800 (7:1 as a figure on every surface and on their own chip over a card); the trailing bar #7F8AA2. A figure on
+  a status fill (a fixture's difficulty, a points chip, a rating badge) sits on Midnight's bright fills in navy. Each
+  tab's hue a deeper twin under a white icon (azure #1660C8, blue-violet #4F49D6, indigo #2F4FD0, cyan #0B7488), the wash
+  behind the title row lighter. No purple fill.
+- **Depth in the light**: soft cool shadows (a navy, never black) with a hairline ring where a shadow alone is too faint
+  on white; a hero is white and lifts most (`--lift`, `--el-hero`); the well is recessed. The type roles do not change.
+- **White is you in Midnight; the navy is you in Daylight**: `--you`, your bar, the leader's bar, your crest lane, the
+  league crest's rim and the accent are the text's own navy. The managers' lanes have Daylight twins (`src/palette.js`, a
+  slot's fifth colour: 3:1 on white, apart from each other, the trailing bar and the navy).
+- **What keeps its character**: the Plates, the three pitches, the Gameweek Show's stage, the tactics board and the
+  podium's gold steps are dark islands in Daylight: they take Midnight's tokens whole (the island block after
+  Midnight's, held equal to it by the test). Chips keep their meaning: green, amber and red stay status.
+- **Checks in both themes**: the contrast audit and the gallery take `--theme light|dark`; both run in both themes at 390
+  and 360. The gallery's roles check reads each text in its own theme (its computed `color-scheme`).
+
 ## Checking a change
 
 - `node tests/app-contrast.js`: the tokens' pairs, the stats scope, the Plate's text block, the Gameweek Show's

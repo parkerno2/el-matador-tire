@@ -82,7 +82,7 @@ function engine(opt = {}) {
   };
   ctx.window = ctx; ctx.MW = { render: () => { ctx.__renders = (ctx.__renders || 0) + 1; } }; ctx.window.MW = ctx.MW;
   ctx.UI = {
-    esc: s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
+    say: (a) => a, clean: () => false, esc: s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
     you: () => (opt.you === undefined ? 'Alpha FC' : opt.you), short: t => String(t).split(' ')[0], first: t => 'M' + String(t).split(' ')[0], club: c => ({ ARS: 'Arsenal', LIV: 'Liverpool', MCI: 'Man City' }[c] || c),
     crest: (t, px) => (TEAMS[t] ? '<i class="cr" data-t="' + t + '" data-px="' + px + '"></i>' : ''), face: (p, px) => '<span class="fc-i" data-c="' + ((p && p.Code) || '') + '"></span>',
     icon: (n, px) => '<svg data-icon="' + n + '" width="' + px + '"></svg>', day: d => d.toISOString().slice(0, 10),

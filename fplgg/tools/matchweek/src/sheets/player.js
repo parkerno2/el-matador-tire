@@ -38,7 +38,9 @@ function ownerChip(x) {
   if (!x.own) return '<span class="ps-own fa">Free agent</span>';
   const t = x.own.Team, w = draftWords(x.own.Drafted);
   return '<button type="button" class="ps-own" data-open="manager:' + esc(t) + '">'
-    + UI.crest(t, 20) + '<span class="ell">' + esc(t) + (w ? ' · ' + esc(w) : '') + '</span></button>';
+    /* a long team name (any league, wave 12: "The Expected Goals Collective · round 6, pick 10" was cut at 390) goes by its
+       short name, so the chip's one line is always whole */
+    + UI.crest(t, 20) + '<span class="ell">' + esc((t + (w ? ' · ' + w : '')).length > 38 ? UI.short(t) : t) + (w ? ' · ' + esc(w) : '') + '</span></button>';
 }
 function hero(x) {
   /* decoded before it paints (Parker, 11 Oct 2026, iPhone: the photo was sometimes missing when a sheet opened); the photo
@@ -111,7 +113,7 @@ function banner(x) {
   else if (st === 's') { chip = 'OUT'; text = /^suspended/i.test(news) ? '<b>Suspended</b> ' + esc(news.replace(/^suspended\s*/i, '').replace(/\.$/, '')) + '.' : '<b>Suspended.</b> ' + esc(sentence(news)); }
   else if (st === 'i') { chip = 'OUT'; text = '<b>Injured.</b> ' + esc(sentence(why || 'Injury')) + (rest ? ' ' + esc(sentence(rest)) : ''); }
   else { chip = 'OUT'; text = '<b>Unavailable.</b> ' + esc(sentence(news || 'Not available to pick')); }
-  return '<div class="ps-ban ' + cls + '" role="note"><span class="chip ' + cls + '">' + chip + '</span><span class="tx">' + text + '</span><span class="src">FPL news</span></div>';
+  return '<div class="ps-ban ' + cls + '" role="note"><span class="chip ' + cls + '">' + chip + '</span><span class="tx">' + text + '</span><span class="src">' + UI.say('FPL news', 'Official news') + '</span></div>';
 }
 
 /* ---------- overview: next match ---------- */
@@ -193,7 +195,7 @@ function gwBlock(x) {
     : '<div class="ps-bd two none"><span>Not expected to play' + (x.news ? ': ' + esc(x.news) : '') + '</span></div>';
   /* one row, closed by default (Parker, 10 Oct 2026): "Projected 4.4"; a tap opens the breakdown */
   const head = '<div class="ps-bd two"><span>Start chance</span><b class="n">' + Math.round(h.pStart * 100) + '%</b></div><div class="ps-bd two"><span>Expected minutes</span><b class="n">' + Math.round(h.eMin) + '</b></div>'
-    + (fpl !== null && fpl !== undefined ? '<div class="ps-bd two"><span>FPL projection</span><b class="n">' + K.f1(fpl) + '</b></div>' : '');
+    + (fpl !== null && fpl !== undefined ? '<div class="ps-bd two"><span>' + UI.say('FPL projection', 'Official projection') + '</span><b class="n">' + K.f1(fpl) + '</b></div>' : '');
   return fold('Projected', '<b class="n">' + K.f1(h.pts) + '</b>', head + list, 'ps-proj', 'Gameweek ' + D.gw + (h.nfx > 1 ? ', double' : ''));
 }
 /* a folded card: one tappable row (label, a figure, a chevron), the body under it hidden until the tap (mount wires it) */
@@ -281,7 +283,7 @@ function histRows(code) {
   });
   return out;
 }
-const BALL = '<svg class="ps-ev" width="12" height="12" viewBox="0 0 12 12" aria-label="goal"><circle cx="6" cy="6" r="5.3" fill="#fff"/><path d="M6 3.3 L8.4 5 L7.5 7.8 H4.5 L3.6 5 Z" fill="#0E0A13"/></svg>';
+const BALL = '<svg class="ps-ev" width="12" height="12" viewBox="0 0 12 12" aria-label="goal"><circle cx="6" cy="6" r="5.3" style="fill:var(--ev-ball)"/><path d="M6 3.3 L8.4 5 L7.5 7.8 H4.5 L3.6 5 Z" style="fill:var(--ev-patch)"/></svg>';
 const ASSIST = '<span class="ps-ev as" aria-label="assist">A</span>';
 function events(r, pos) {
   let s = '';
@@ -333,6 +335,15 @@ function ratingLine(x) {
   const ea = !HOUSE && p.OVR !== '' && p.OVR !== undefined && p.OVR !== null && p.OVR != 0;
   const base = 'his base rating ' + P.base + ' (' + (ea ? 'FC 27' : 'projected points') + ')';
   const form = fd ? ', ' + (fd > 0 ? 'plus ' : 'minus ') + Math.abs(fd) + ' for form' : ', with no change for form';
+  /* the clean mode (wave 12): the rating is the engine's clean rating, his place in his position by this season's
+     numbers (cleanTable: rank of the position's players); under ICT_FULL minutes the official Draft ranking fills in */
+  if (P.clean) {
+    const e = typeof cleanTable === 'function' ? cleanTable()[String(p.Code)] : null, of = (D.plr || []).filter(q => q.Pos === x.pos).length;
+    const full = typeof ICT_FULL !== 'undefined' ? ICT_FULL : 900, mins = num((x.prow || {}).Mins);
+    const what = x.pos === 'GKP' ? 'points per 90 and minutes' : 'ICT index, points per 90 and minutes';
+    return 'The card’s <b class="n">' + o + '</b> is his rating of ' + P.base + ' from this season’s ' + what + (e ? ', <b class="n">' + K.ord(e.rank) + '</b> of the ' + of + ' ' + (K.POSPL[x.pos] || 'players').toLowerCase() : '') + form
+      + (x.prow && mins < full ? '; under ' + full + ' minutes the official Draft ranking fills in the rest' : '') + '.';
+  }
   if (P.ict !== null) {
     const bw = Math.round(P.w * 100), full = typeof ICT_FULL !== 'undefined' ? ICT_FULL : 0;
     const mix = bw === 50 ? 'half and half' : bw + ' to ' + (100 - bw) + ' (half and half from ' + full + ' minutes)';
@@ -364,7 +375,7 @@ export default {
   cls: 'sk-player',
   render(arg) {
     const x = resolve(arg);
-    if (!x) return '<div class="sk-miss">' + UI.empty('Player not found', 'He may have left the Premier League or the data is still loading.') + '</div>';
+    if (!x) return '<div class="sk-miss">' + UI.empty('Player not found', UI.say('He may have left the Premier League or the data is still loading.', 'He may have left the league or the data is still loading.')) + '</div>';
     const nm = (x.full || x.p.Player || '').trim(), size = nm.length > 22 ? 24 : nm.length > 15 ? 28 : 34;
     return hero(x)
       + '<div class="ps-id"><h2 class="wide ps-name" style="font-size:' + size + 'px">' + esc(nm) + '</h2>' + (webName(x.full, x.p.Player) ? '<div class="sub ps-web">' + esc(x.p.Player) + '</div>' : '') + factChips(x) + roleNote(x.code) + '</div>'

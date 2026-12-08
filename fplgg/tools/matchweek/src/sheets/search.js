@@ -63,7 +63,7 @@ function results(q) {
     const rec = recent().map(x => x.k === 't' ? (TEAMS[x.v] ? teamRow(x.v) : '') : (UI.player(x.v) ? playerRow(UI.player(x.v)) : '')).filter(Boolean);
     return (rec.length ? K.box('Recent', rec.join(''), { aside: '<button type="button" class="sr-clr" data-clear-recent>Clear</button>' }) : '')
       + K.box('Teams', '<div class="sr-teams">' + Object.keys(TEAMS).map(t => '<button type="button" data-open="manager:' + esc(t) + '" data-rk="t" data-rv="' + esc(t) + '" aria-label="' + esc(UI.first(t) + ', ' + t) + '">' + UI.crest(t, 36) + '<b class="t-lab sr-tm">' + esc(UI.first(t)) + '</b><span class="t-meta sr-tt">' + esc(UI.short(t)) + '</span></button>').join('') + '</div>')
-      + (rec.length ? '' : '<p class="t-meta sr-hint">Search any Premier League player by name, a club like “Brighton”, or a manager.</p>');
+      + (rec.length ? '' : '<p class="t-meta sr-hint">' + UI.say('Search any Premier League player by name', 'Search any player by name') + ', a club like “Brighton”, or a manager.</p>');
   }
   const ts = findTeams(q), ps = findPlayers(q, 30), club = !ps.length || ps.length < 3 ? findClub(q) : null;
   let html = '';

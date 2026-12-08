@@ -49,6 +49,8 @@ jobs:
           npx playwright install --with-deps webkit chromium
       - name: The contrast audit (docs/DESIGN.md) on the demo just built
         run: NODE_PATH=$PWD/fplgg/tools/factsbot/node_modules node fplgg/tools/contrast/audit.js --dir site/public --report /tmp/mw-contrast.json
+      - name: The contrast audit in Daylight, the light theme (wave 12)
+        run: NODE_PATH=$PWD/fplgg/tools/factsbot/node_modules node fplgg/tools/contrast/audit.js --dir site/public --theme light --report /tmp/mw-contrast-light.json
       - name: Keep the contrast report
         if: always()
         uses: actions/upload-artifact@v4

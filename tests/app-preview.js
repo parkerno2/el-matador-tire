@@ -36,7 +36,7 @@ check('sw.template.js: the rule is origin-bound and sits before the navigation b
 
 /* ---------- the flag and its guards ---------- */
 check('tabs.js: PREVIEW is the esbuild define __MW_PREVIEW__, false without it', /export const PREVIEW = typeof __MW_PREVIEW__ !== 'undefined' && !!__MW_PREVIEW__;/.test(TABS));
-check('main.js: no service worker, no error reports and no facts sent in the preview; the title and the label say preview', /if \(!DEMO && !PREVIEW && 'serviceWorker' in navigator/.test(MAIN) && /if \(!DEMO && !PREVIEW\) installErrorReporting\(\)/.test(MAIN) && /if \(!DEMO && !PREVIEW\) setTimeout\(\(\) => idle\(\(\) => \{ maybeSendRecapFacts\(\); maybeSendFacts\(\); articlesWanted\(\); \}\)/.test(MAIN) && /PREVIEW \? ' · El Matador Tire · preview'/.test(MAIN) && /PREVIEW \? '<div class="demo-tag" role="note"><b>Preview<\/b>/.test(MAIN));
+check('main.js: no service worker, no error reports and no facts sent in the preview; the title and the label say preview', /if \(!DEMO && !PREVIEW && 'serviceWorker' in navigator/.test(MAIN) && /if \(!DEMO && !PREVIEW\) installErrorReporting\(\)/.test(MAIN) && /if \(!DEMO && !PREVIEW\) setTimeout\(\(\) => idle\(\(\) => \{ maybeSendRecapFacts\(\); maybeSendFacts\(\); articlesWanted\(\); \}\)/.test(MAIN) && /PREVIEW \? ' · ' \+ UI\.leagueName\(\) \+ ' · preview'/.test(MAIN) && /PREVIEW \? '<div class="demo-tag" role="note"><b>Preview<\/b>/.test(MAIN));
 check('main.js: the preview keeps sign-in as it is (only the demo blanks authRead)', /if \(DEMO\) try \{ window\.authRead = \(\) => null; \}/.test(MAIN) && !/PREVIEW\) try \{ window\.authRead/.test(MAIN));
 
 /* ---------- the builder ---------- */
@@ -54,7 +54,7 @@ if (fs.existsSync(path.join(B.APP, 'node_modules', '.bin', 'esbuild'))) {
   check('a real build writes index.html, app.js, app.css, core.js, build.json and the asset folders, and no sw.js', ok && has('index.html') && has('app.js') && has('app.css') && has('core.js') && has('build.json') && has('icons') && has('faces') && !has('sw.js') && !has('manifest.webmanifest'), err);
   if (ok) {
     const app = fs.readFileSync(path.join(out, 'app.js'), 'utf8'), core = fs.readFileSync(path.join(out, 'core.js'), 'utf8');
-    check('the built app.js carries the preview label and title and no __MW_PREVIEW__ left unresolved', /El Matador Tire (·|\\xB7) preview/.test(app) && /<b>Preview<\/b>/.test(app) && !/__MW_PREVIEW__/.test(app));
+    check('the built app.js carries the preview label and title and no __MW_PREVIEW__ left unresolved', /(·|\\xB7) preview"/.test(app) && /<b>Preview<\/b>/.test(app) && !/__MW_PREVIEW__/.test(app));
     check('the built core.js is the league\'s engine with its LEAGUE header (not the demo\'s)', /^const LEAGUE=/.test(core) && /FC_FACES=new Set\('[0-9 ]+'\.split/.test(core));
   }
   fs.rmSync(out, { recursive: true, force: true });

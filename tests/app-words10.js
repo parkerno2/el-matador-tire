@@ -30,7 +30,7 @@ console.log('--- T the team tiles');
 }
 
 console.log('--- H How it works');
-check('H1 a paragraph on the matchup explains the link mark once, drawn as the Head to head rows draw it, with the projection and the pairing', /para\('The matchup', '<p>Head to head pairs the two elevens position by position, the best projection against the best\. A figure with a decimal is a projection for a player still to play; a whole number is his points\. The link mark ' \+ LINK \+ ' between two players means they play in the same Premier League match on opposite sides, so a goal for one can cost the other\.<\/p>'\)/.test(MENU)
+check('H1 a paragraph on the matchup explains the link mark once, drawn as the Head to head rows draw it, with the projection and the pairing', /para\('The matchup', '<p>Head to head pairs the two elevens position by position, the best projection against the best\. A figure with a decimal is a projection for a player still to play; a whole number is his points\. The link mark ' \+ LINK \+ ' between two players means they play in the same ' \+ UI\.say\('Premier League match', 'match'\) \+ ' on opposite sides, so a goal for one can cost the other\.<\/p>'\)/.test(MENU)
   && MENU.includes('<path d="M10 14a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1l-1.2 1.2"/><path d="M14 10a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1l1.2-1.2"/>') && rd('src/kit.js').includes('<path d="M10 14a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1l-1.2 1.2"/><path d="M14 10a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1l1.2-1.2"/>'));
 
 console.log('--- S the sheet\'s close button');

@@ -131,6 +131,7 @@ export const fxLabel = x => x ? x.Home + ' v ' + x.Away : '';
 
 /* ---------- a team this gameweek ---------- */
 export function team(t) {
+  if (UI.isAvgT(t)) return memo('team|' + t, () => avgTeam(t));
   return memo('team|' + t, () => {
     const as = autoSubs(t, true), lk = autoSubs(t, false);
     const xi = as.xi, xiL = lk.xi;
@@ -155,13 +156,29 @@ export function team(t) {
   });
 }
 
+/* the average team (an odd league): FPL Draft adds one that scores the league's average for the gameweek. It has no
+   XI; its figures are the means over every real team (the engine's AVG wrappers give the score, the projection and the
+   live split; the counts here are the mean of the teams' counts, one decimal, as a mean reads) */
+function avgTeam(t) {
+  const real = Object.keys(TEAMS).map(team), n = real.length || 1, mean = fn => real.reduce((s, T) => s + fn(T), 0) / n;
+  const fz = real.map(frozenProj);
+  return { t, avg: true, xi: [], xiL: [], players: [], bench: [], subs: [], lockedSubs: [], toPlay: [], playing: [], done: [],
+    proj: teamProj(t), split: hpLiveSplit(t), left: null, form: '', rec: null,
+    toPlayN: mean(T => T.toPlay.length), playingN: mean(T => T.playing.length), benchN: mean(benchPts),
+    frozen: real.length && fz.every(v => v !== null) ? fz.reduce((s, v) => s + v, 0) / n : null,
+    xp: D.hasXP ? mean(T => T.xp || 0) : null, xpBlend: D.hasXP ? mean(T => T.xpBlend || 0) : null, xpPlayed: D.hasXP ? mean(T => T.xpPlayed || 0) : null };
+}
+/* a count for the cards: the average team's is its mean, one decimal */
+const cnt = (T, k) => (T.avg ? f1(T[k + 'N']) : T[k].length);
+
 /* ---------- a matchup ---------- */
 export function mx(i) {
   const fx = gwFx(); const f = fx[i]; if (!f) return null;
   const me = UI.you();
   return memo('mx|' + i + '|' + me, () => {
     const mine = me === f.Home || me === f.Away;
-    const L = me === f.Away ? f.Away : f.Home, R = L === f.Home ? f.Away : f.Home, flip = L !== f.Home;
+    /* yours on the left, else the home side; the average team (an odd league) is always the right */
+    const L = me === f.Away || UI.isAvgT(f.Home) ? f.Away : f.Home, R = L === f.Home ? f.Away : f.Home, flip = L !== f.Home;
     const s = mscore(f);
     const ph = s.done ? 'ft' : D.provOver ? 'prov' : phase() === 'none' ? 'pre' : (phase() === 'ft' ? 'live' : phase());
     let win = null;
@@ -170,7 +187,7 @@ export function mx(i) {
     }
     const tl = team(L), tr = team(R);
     return {
-      i, f, mine, me, L, R, flip, s, ph, win, tl, tr,
+      i, f, mine, me, L, R, flip, s, ph, win, tl, tr, avg: UI.isAvgT(R),
       sl: flip ? s.as2 : s.hs, sr: flip ? s.hs : s.as2,
       derby: derbyName(f.Home, f.Away), series: series(f.Home, f.Away),
       final: ph === 'ft' || ph === 'prov',
@@ -231,6 +248,9 @@ export function events(x) {
   return { g: num(r.G), a: num(r.A), cs, hold: !cs && x.live && (CSPTS[x.pos] || 0) >= 4 && num(r.GC) === 0,
     b: num(r.Bonus) || x.pb || 0, yc: num(r.YC), rc: num(r.RC) };
 }
+/* the average team's side of a card (an odd league): "Average" on a card, "League average" as the full name, no manager
+   and no record, so nobody reads it as a person */
+export const avgSide = t => ({ team: t, name: t, full: UI.AVG_FULL, mgr: '', rec: '', you: false });
 /* a matchup as the kit's MatchupRow and MatchupHeader read it: you (or the home side) on the left, the projection
    before a ball is kicked, the score after, the win chance while it is open, the projected final and the players to
    play while it is live */
@@ -238,12 +258,14 @@ export function rowData(m) {
   const pre = m.ph === 'pre' || m.ph === 'locked';
   /* Parker, 4 Dec 2026: rows and the Home card name the manager ("Parker v Nate"); the Matchup page's header shows the
      full team name with the manager under it */
-  const side = t => ({ team: t, name: FIRSTOF(t), full: t, mgr: FIRSTOF(t), you: m.me === t });
+  /* a team name longer than FPL's 20 letters (a league's own long name, wave 12) goes by its short name in the header,
+     as in the table, so it keeps to two lines at 360 */
+  const side = t => (UI.isAvgT(t) ? avgSide(t) : { team: t, name: FIRSTOF(t), full: t.length > 20 ? UI.short(t) : t, mgr: FIRSTOF(t), you: m.me === t });
   const n = pre ? (hasProj() ? { l: f1(m.tl.proj), r: f1(m.tr.proj), kind: 'proj' } : { kind: 'vs' }) : { l: String(m.sl), r: String(m.sr), kind: m.final ? 'final' : 'live' };
   const fz = m.final ? [frozenProj(m.tl), frozenProj(m.tr)] : null;
   return { i: m.i, href: '#/matchday/matchup/' + m.i, mine: m.mine, kicker: m.derby || '', L: side(m.L), R: side(m.R), num: n, ph: m.ph,
     win: m.win ? { l: m.win.l, d: m.win.d, r: m.win.r } : null,
-    live: m.ph === 'live' && hasProj() ? { proj: [f1(m.tl.proj), f1(m.tr.proj)], toPlay: [m.tl.toPlay.length, m.tr.toPlay.length] } : null,
+    live: m.ph === 'live' && hasProj() ? { proj: [f1(m.tl.proj), f1(m.tr.proj)], toPlay: [cnt(m.tl, 'toPlay'), cnt(m.tr, 'toPlay')] } : null,
     frozen: fz && fz[0] !== null && fz[1] !== null ? { l: f1(fz[0]), r: f1(fz[1]) } : null,
     xt: xtOf(m), more: moreRows(m) };
 }
@@ -252,18 +274,19 @@ export function rowData(m) {
    before his match) summed over the XI, the same sum Home's projected score was before the deadline (teamProj) and the
    preview's "Predicted" line (feed/showfacts.js predictedAt) after it. T = team(t); null when no player has one */
 export function frozenProj(T) {
+  if (T && T.avg) return T.frozen;
   const xs = (T && T.players || []).filter(x => x && x.proj !== null && x.proj !== undefined);
   return xs.length ? xs.reduce((s, x) => s + x.proj, 0) : null;
 }
 /* the rows a matchup card's More opens (Parker's change 1): who is on the pitch now (live), the points the benches have
    scored (once a ball is kicked), the head-to-head wins over every season (record(), the Matchup page's series line);
    each [l, r] or null when it says nothing */
-export function benchPts(T) { return T.bench.map(pl).reduce((s, x) => s + (x && x.started ? x.pts : 0), 0); }
+export function benchPts(T) { if (T.avg) return T.benchN; return T.bench.map(pl).reduce((s, x) => s + (x && x.started ? x.pts : 0), 0); }
 export function xtOf(m) {
   const rec = record(m.L, m.R), begun = m.ph === 'live' || m.final;
   return {
-    playing: m.ph === 'live' ? [m.tl.playing.length, m.tr.playing.length] : null,
-    bench: begun ? [int(benchPts(m.tl)), int(benchPts(m.tr))] : null,
+    playing: m.ph === 'live' ? [cnt(m.tl, 'playing'), cnt(m.tr, 'playing')] : null,
+    bench: begun ? [m.tl.avg ? f1(benchPts(m.tl)) : int(benchPts(m.tl)), m.tr.avg ? f1(benchPts(m.tr)) : int(benchPts(m.tr))] : null,
     h2h: rec ? [rec.a, rec.b] : null,
     series: seriesLine(m) || null,   /* the More panel's series on one line (wave 11, kit.js MORE_ORDER) */
   };
@@ -306,12 +329,15 @@ function topOf(T) {
 }
 const sgn = v => (v > 0 ? '+' : v < 0 ? '\u2212' : '') + (Math.round(Math.abs(v) * 10) / 10).toFixed(1);
 export function moreRows(m) {
-  const rows = {}, x = xtOf(m), two = (a, b) => (a.length || b.length ? { l: a, r: b } : null);
+  /* the average team has no players: its side of a player row is null, drawn empty (never "None"), and a row only it
+     would fill is left out */
+  const rows = {}, x = xtOf(m), two = (a, b) => ((a && a.length) || (b && b.length) ? { l: a, r: b } : null);
+  const ofT = fn => T => (T.avg ? null : fn(T));
   const pre = m.ph === 'pre' || m.ph === 'locked';
   if (pre) {
-    const form = T => inForm(T.xi.map(p => p.Code), { n: FORM_N, limit: 2 }).map(o => ({ name: o.name, fig: String(o.pts), code: String(o.code), club: o.club }));
-    const big = T => { const xs = T.players.filter(y => y.proj !== null && !y.blank).sort((a, b) => b.proj - a.proj || String(a.p.Player).localeCompare(String(b.p.Player))); return xs.length ? [Object.assign(plOf(xs[0]), { fig: f1(xs[0].proj) })] : []; };
-    const dbt = T => doubts(T.xiL.map(pl)).map(o => Object.assign(plOf(o.x), { role: o.role }));
+    const form = ofT(T => inForm(T.xi.map(p => p.Code), { n: FORM_N, limit: 2 }).map(o => ({ name: o.name, fig: String(o.pts), code: String(o.code), club: o.club })));
+    const big = ofT(T => { const xs = T.players.filter(y => y.proj !== null && !y.blank).sort((a, b) => b.proj - a.proj || String(a.p.Player).localeCompare(String(b.p.Player))); return xs.length ? [Object.assign(plOf(xs[0]), { fig: f1(xs[0].proj) })] : []; });
+    const dbt = ofT(T => doubts(T.xiL.map(pl)).map(o => Object.assign(plOf(o.x), { role: o.role })));
     const a = two(form(m.tl), form(m.tr)); if (a) rows.inform = Object.assign(a, { label: 'In form · last ' + FORM_N });   /* the figure is his points over them */
     if (hasProj()) { const b = two(big(m.tl), big(m.tr)); if (b) rows.proj = b; }
     const c = two(dbt(m.tl), dbt(m.tr)); if (c) rows.doubts = c;
@@ -319,7 +345,7 @@ export function moreRows(m) {
     if (x.playing) rows.playing = { l: String(x.playing[0]), r: String(x.playing[1]) };
     if (hasProj()) rows.toCome = { l: '+' + f1(Math.max(0, m.tl.split.rem)), r: '+' + f1(Math.max(0, m.tr.split.rem)) };
   }
-  if (!pre) { const t = two(topOf(m.tl), topOf(m.tr)); if (t) rows.top = t; }
+  if (!pre) { const t = two(ofT(topOf)(m.tl), ofT(topOf)(m.tr)); if (t) rows.top = t; }
   if (m.final) { const fz = [frozenProj(m.tl), frozenProj(m.tr)]; if (fz[0] !== null && fz[1] !== null) rows.vsProj = { l: sgn(m.sl - +f1(fz[0])), r: sgn(m.sr - +f1(fz[1])) }; }
   if (x.bench) rows.bench = { l: x.bench[0], r: x.bench[1] };
   if (x.series && m.ph !== 'live') rows.series = { text: x.series };
@@ -343,7 +369,9 @@ export function liveTable() {
     const before = order(D.st.map(row)), now = {};
     D.st.forEach(s => { now[s.Team] = row(s); });
     gwFx().forEach(f => {
-      const sc = mscore(f), H = now[f.Home], A = now[f.Away]; if (!H || !A) return;
+      /* a match against the average team (an odd league) counts for the real side, as FPL's table does */
+      const nil = { lp: 0, pf: 0, w: 0, d: 0, l: 0 }, sc = mscore(f); if (!now[f.Home] && !now[f.Away]) return;
+      const H = now[f.Home] || nil, A = now[f.Away] || nil;
       H.pf += sc.hs; A.pf += sc.as2;
       if (sc.hs > sc.as2) { H.lp += 3; H.w++; A.l++; } else if (sc.as2 > sc.hs) { A.lp += 3; A.w++; H.l++; } else { H.lp++; A.lp++; H.d++; A.d++; }
     });

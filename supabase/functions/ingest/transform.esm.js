@@ -514,8 +514,12 @@ export default (function () {
       var totals = {};
       details.matches.forEach(function (m) {
         if (m.event < per.from || m.event > per.to || !m.started) return;
-        totals[leToEntry[m.league_entry_1]] = (totals[leToEntry[m.league_entry_1]] || 0) + m.league_entry_1_points;
-        totals[leToEntry[m.league_entry_2]] = (totals[leToEntry[m.league_entry_2]] || 0) + m.league_entry_2_points;
+        /* league teams only (wave 12): an odd league's average opponent is no entry of the league, and teams[undefined]
+           threw below and stopped the run (Code.gs v3.39 has the same fix) */
+        [[m.league_entry_1, m.league_entry_1_points], [m.league_entry_2, m.league_entry_2_points]].forEach(function (s) {
+          var e = leToEntry[s[0]]; if (e == null || !teams[e]) return;
+          totals[e] = (totals[e] || 0) + (s[1] || 0);
+        });
       });
       var ranked = Object.keys(totals).map(function (e) { return { name: teams[e].name, pts: totals[e] }; }).sort(function (a, b) { return b.pts - a.pts; });
       motmRows.push([per.name, 'GW' + per.from + '–' + per.to,

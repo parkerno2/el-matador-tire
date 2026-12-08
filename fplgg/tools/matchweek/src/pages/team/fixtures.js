@@ -53,17 +53,19 @@ function matchupsBlock(team) {
     title: 'Your next four matchups', aside: 'win chance', cls: 'tm-nm',
     body: rows.map(r => {
       const dl = gwDeadline(r.g), win = r.me !== null ? { l: r.me, d: r.d, r: r.them } : null;
-      return '<button type="button" class="k-row k-lane tm-nmr"' + K.tab(r.opp) + ' data-open="manager:' + esc(r.opp) + '" aria-label="' + esc('Gameweek ' + r.g + ', ' + (r.home ? 'v ' : 'at ') + UI.first(r.opp) + (win ? ', win chance ' + r.me + '%' : '') + (r.muMe !== null ? ', projected ' + f1(r.muMe) + ' to ' + f1(r.muThem) : '')) + '">'
+      /* League average (an odd league, wave 12) is a row that opens nothing */
+      const tg = TEAMS[r.opp] ? 'button' : 'div';
+      return '<' + tg + (TEAMS[r.opp] ? ' type="button"' : ' role="group"') + ' class="k-row k-lane tm-nmr"' + K.tab(r.opp) + (TEAMS[r.opp] ? ' data-open="manager:' + esc(r.opp) + '"' : '') + ' aria-label="' + esc('Gameweek ' + r.g + ', ' + (r.home ? 'v ' : 'at ') + UI.first(r.opp) + (win ? ', win chance ' + r.me + '%' : '') + (r.muMe !== null ? ', projected ' + f1(r.muMe) + ' to ' + f1(r.muThem) : '')) + '">'
         + '<span class="k-row-l"><span class="t-sfig tm-nmg">GW' + r.g + '</span>' + UI.crest(r.opp, 28) + '</span>'
         + '<span class="k-row-i"><b class="t-lab">' + (r.home ? 'v ' : 'at ') + esc(UI.first(r.opp)) + '</b>' + (dl ? '<span class="t-meta">' + esc(dayDate(dl)) + '</span>' : '') + (r.nm ? '<span class="t-meta">' + esc(r.nm) + '</span>' : '') + '</span>'
         + '<span class="k-row-f"><b class="t-fig' + (win && r.me < r.them ? ' lo' : '') + '">' + (r.me !== null ? r.me + '%' : '-') + '</b></span>'
         + (win || r.muMe !== null ? '<span class="tm-nmx">' + (win ? K.winBar(win, { mine: true }) : '<span></span>') + (r.muMe !== null ? '<span class="t-meta">proj <b>' + f1(r.muMe) + '-' + f1(r.muThem) + '</b></span>' : '') + '</span>' : '')
-        + '</button>';
+        + '</' + tg + '>';
     }).join(''),
   });
 }
 
 export function fixturesPage(team) {
   const seg = '<div class="tm-ctl">' + K.seg([{ id: 'players', label: 'Most starters', on: FIX.sort === 'players' }, { id: 'easy', label: 'Easiest run', on: FIX.sort === 'easy' }], { attr: 'fsort', label: 'Sort clubs' }) + '</div>';
-  return matchupsBlock(team) + K.box({ title: 'Club fixtures, next five', aside: 'FPL difficulty', cls: 'tm-grid', body: seg + grid(team) });
+  return matchupsBlock(team) + K.box({ title: 'Club fixtures, next five', aside: UI.say('FPL difficulty', 'Difficulty'), cls: 'tm-grid', body: seg + grid(team) });
 }

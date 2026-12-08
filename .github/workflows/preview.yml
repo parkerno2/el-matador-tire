@@ -67,6 +67,7 @@ jobs:
         run: |
           node fplgg/tools/demo/build-demo.js --data site/public/demo/data --out /tmp/mw-demo/demo
           NODE_PATH=$PWD/fplgg/tools/factsbot/node_modules node fplgg/tools/contrast/audit.js --dir /tmp/mw-demo --report /tmp/mw-contrast.json
+          NODE_PATH=$PWD/fplgg/tools/factsbot/node_modules node fplgg/tools/contrast/audit.js --dir /tmp/mw-demo --theme light --report /tmp/mw-contrast-light.json
       - name: Keep the contrast report
         if: always()
         uses: actions/upload-artifact@v4

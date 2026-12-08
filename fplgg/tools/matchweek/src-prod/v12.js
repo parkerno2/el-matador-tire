@@ -594,13 +594,13 @@ function tsxCalc(){return tsxMemo('calc',()=>{
   const byGw={};(D.fx||[]).forEach(f=>{const g=num(f.GW);(byGw[g]=byGw[g]||[]).push(f)});
   const ap={};T.forEach(t=>ap[t]={w:0,d:0,l:0,pf:0});let apLast=0,apLive=0;
   Object.keys(byGw).map(Number).sort((a,b)=>a-b).forEach(g=>{
-    const fs=byGw[g];if(fs.length<4||g>D.gw)return;
+    const fs=byGw[g];if(fs.length<LG_FX||g>D.gw)return;
     const sc={};let ready=true,live=false;
     fs.forEach(f=>{const s=mscore(f);if(!(s.done||s.liveNow)){ready=false;return}if(!s.done)live=true;sc[f.Home]=s.hs;sc[f.Away]=s.as2;});
-    if(!ready||Object.keys(sc).length<8)return;
+    if(!ready||Object.keys(sc).length<2*LG_FX)return;
     apLast=g;if(live)apLive=g;
     Object.keys(sc).forEach(t=>{if(!ap[t])return;ap[t].pf+=sc[t];
-      Object.keys(sc).forEach(o=>{if(o===t)return;if(sc[t]>sc[o])ap[t].w++;else if(sc[t]===sc[o])ap[t].d++;else ap[t].l++;});});
+      Object.keys(sc).forEach(o=>{if(o===t||isAvg(o))return;if(sc[t]>sc[o])ap[t].w++;else if(sc[t]===sc[o])ap[t].d++;else ap[t].l++;});});
   });
   const apOrder=T.slice().sort((a,b)=>(ap[b].w+ap[b].d/2)-(ap[a].w+ap[a].d/2)||ap[b].pf-ap[a].pf);
   const posNow=apLast&&typeof posAfter==='function'?posAfter(apLast):null; /* the results table's Pos column, same lens */
@@ -714,17 +714,17 @@ schedLuck=function(){
   const out={},byGw={};
   D.fx.forEach(f=>{const g=num(f.GW);(byGw[g]=byGw[g]||[]).push(f)});
   Object.keys(byGw).forEach(g=>{
-    const fs=byGw[g];if(fs.length<4||num(g)>D.gw)return;
+    const fs=byGw[g];if(fs.length<LG_FX||num(g)>D.gw)return;
     const sc={};let ready=true;
     fs.forEach(f=>{const s2=mscore(f);if(!(s2.done||s2.liveNow)){ready=false;return}sc[f.Home]=s2.hs;sc[f.Away]=s2.as2;});
-    if(!ready||Object.keys(sc).length<8)return;
-    fs.forEach(f=>{[f.Home,f.Away].forEach(t=>{
+    if(!ready||Object.keys(sc).length<2*LG_FX)return;
+    fs.forEach(f=>{[f.Home,f.Away].filter(t=>!isAvg(t)).forEach(t=>{
       const opp=f.Home===t?f.Away:f.Home,mine=sc[t],theirs=sc[opp];
       const act=mine>theirs?3:mine===theirs?1:0;
       let beat=0,tie=0;
-      Object.keys(sc).forEach(o=>{if(o===t)return;if(mine>sc[o])beat++;else if(mine===sc[o])tie++;});
+      Object.keys(sc).forEach(o=>{if(o===t||isAvg(o))return;if(mine>sc[o])beat++;else if(mine===sc[o])tie++;});
       const o2=out[t]=out[t]||{pts:0,ap:0,beat:0,opp:0,cw:0,cl:0,cd:0,gws:0};
-      o2.pts+=act;o2.ap+=(beat+tie*0.5)/7*3;o2.beat+=beat+tie*0.5;o2.opp+=7;o2.gws++;
+      const rv=Object.keys(sc).filter(x=>!isAvg(x)).length-1;o2.pts+=act;o2.ap+=(beat+tie*0.5)/rv*3;o2.beat+=beat+tie*0.5;o2.opp+=rv;o2.gws++;
       if(Math.abs(mine-theirs)<=CLOSE_MARGIN){if(act===3)o2.cw++;else if(act===0)o2.cl++;else o2.cd++;}
     });});
   });
@@ -1565,3 +1565,40 @@ if(D.ro&&D.ro.length){try{renderGW();renderTeam();renderTable();updateHeader();}
   arm(sh);
 })();
 
+/* ===== the average opponent (wave 12): its score is the gameweek's average of the league's managers' scores ===== */
+function avgFixtures(fx){ /* an odd league: the side that is no team is AVG, always the away side (home and away mean
+  nothing in Draft, so the manager reads "v Average" everywhere); a finished match without FPL's own figure for it gets
+  the gameweek's average of every manager's score, rounded as FPL's scores are whole */
+  if(!(LG_N%2))return fx;
+  const out=fx.map(f=>{const h=!!TEAMS[f.Home],a=!!TEAMS[f.Away];if(h===a)return f;
+    return Object.assign({},f,h?{Away:AVG}:{Home:f.Away,'Home pts':f['Away pts'],Away:AVG,'Away pts':f['Home pts']});});
+  const by={};out.forEach(f=>{(by[num(f.GW)]=by[num(f.GW)]||[]).push(f)});
+  out.forEach(f=>{if(!fin(f.Finished))return;const k=isAvg(f.Home)?'Home pts':isAvg(f.Away)?'Away pts':null;if(!k)return;
+    if(String(f[k]==null?'':f[k]).trim()!==''&&num(f[k])>0)return;
+    const sc=[];by[num(f.GW)].forEach(x=>{if(TEAMS[x.Home])sc.push(num(x['Home pts']));if(TEAMS[x.Away])sc.push(num(x['Away pts']));});
+    if(sc.length)f[k]=String(Math.round(sc.reduce((a,b)=>a+b,0)/sc.length));});
+  return out;}
+/* the mean of a figure over the league's managers */
+function avgOver(fn){const T=Object.keys(TEAMS);return T.length?T.reduce((s,t)=>s+fn(t),0)/T.length:0}
+const __liveScoreRaw=liveScoreOf;liveScoreOf=function(team){return isAvg(team)?Math.round(avgOver(__liveScoreRaw)*10)/10:__liveScoreRaw(team)};
+const __teamProjRaw=teamProj;teamProj=function(team){return isAvg(team)?avgOver(__teamProjRaw):__teamProjRaw(team)};
+const __hpTeamRaw=hpTeam;hpTeam=function(team,gw){return isAvg(team)?avgOver(t=>__hpTeamRaw(t,gw)):__hpTeamRaw(team,gw)};
+const __hpTeamSdRaw=hpTeamSd;hpTeamSd=function(team,gw){if(!isAvg(team))return __hpTeamSdRaw(team,gw);const T=Object.keys(TEAMS);
+  return T.length?Math.sqrt(T.reduce((s,t)=>{const v=__hpTeamSdRaw(t,gw);return s+v*v},0))/T.length:0};
+const __hpLiveSplitRaw=hpLiveSplit;hpLiveSplit=function(team){if(!isAvg(team))return __hpLiveSplitRaw(team);
+  const T=Object.keys(TEAMS),o={banked:0,rem:0,pre:0,started:0};T.forEach(t=>{const s=__hpLiveSplitRaw(t);o.banked+=s.banked/T.length;o.rem+=s.rem/T.length;o.pre+=s.pre/T.length;o.started+=s.started;});return o};
+/* a matchup against the average: no players to link, so the two projections and spreads as normals (the average's spread
+   is the mean of the managers', so much the narrower) */
+const __hpWinRaw=hpWin;hpWin=function(f,opt){opt=opt||{};if(!isAvg(f.Home)&&!isAvg(f.Away))return __hpWinRaw(f,opt);
+  const s=mscore(f);if(s.done&&!opt.pre)return {h:s.hs>s.as2?1:0,d:s.hs===s.as2?1:0,a:s.as2>s.hs?1:0,muH:s.hs,muA:s.as2,sd:0,done:1};
+  const gw=num(f.GW),live=gw===D.gw&&!opt.pre&&D.dlPassed;
+  const mu=t=>{if(live){const S=hpLiveSplit(t);return S.banked+S.rem}return hpTeam(t,gw)};
+  const sH=hpTeamSd(f.Home,gw),sA=hpTeamSd(f.Away,gw),muH=mu(f.Home),muA=mu(f.Away),sd=Math.max(1,Math.sqrt(sH*sH+sA*sA)),d=muH-muA;
+  const pH=1-hpNorm((.5-d)/sd),pA=hpNorm((-.5-d)/sd);
+  return {h:pH,d:Math.max(0,1-pH-pA),a:pA,muH,muA,sd,sdH:sH,sdA:sA,n:0}};
+/* the season model: the average's week is the mean of the managers' that week */
+const __hpSimModelRaw=hpSimModel;hpSimModel=function(){const m=__hpSimModelRaw();if(!(LG_N%2))return m;
+  m.remain.forEach(f=>{const g=num(f.GW);[f.Home,f.Away].forEach(t=>{if(!isAvg(t)||m.M[t+'|'+g])return;
+    const xs=Object.keys(TEAMS).map(x=>m.M[x+'|'+g]).filter(Boolean);if(!xs.length)return;
+    m.M[t+'|'+g]={mean:xs.reduce((s,x)=>s+x.mean,0)/xs.length,sd:Math.sqrt(xs.reduce((s,x)=>s+x.sd*x.sd,0))/xs.length};});});
+  return m};

@@ -237,7 +237,7 @@ function playerNames(players) {
    seeded pair is re-sorted and its two win counts swapped when the new order flips); a derby name's real names are
    replaced as whole words; the aliases are dropped (the demo's rows are mapped to the current fictional name already);
    the colours, the projection priors, the periods and the pot stay. */
-function anonymiseLeague(cfg, m) {
+function anonymiseLeague(cfg, m, opt) {   /* opt.clean false: today's ratings and words (build-demo.js --no-clean); opt.images 'own': no picture from another site (build-demo.js --own-images); side-by-side builds, never the published demo */
   const ini = k => (m.ini && m.ini[k]) || k;
   const teams = {};
   Object.keys(cfg.teams || {}).forEach(t => {
@@ -262,8 +262,16 @@ function anonymiseLeague(cfg, m) {
     const sorted = p.slice().sort();
     seeded[sorted.join('|')] = sorted[0] === p[0] ? v : [v[1], v[0], v[2]];
   });
-  const out = Object.assign({}, cfg, { name: DEMO_NAME, ratings: 'house', teams, aliases: {}, derbies, seeded });   /* house ratings: no EA figure in the demo (ROADMAP C3) */
+  const out = Object.assign({}, cfg, { name: DEMO_NAME, ratings: 'house', brand: Object.assign({}, cfg.brand, { clean: !(opt && opt.clean === false), images: opt && opt.images === 'own' ? 'own' : 'official' }), teams, aliases: {}, derbies, seeded });   /* house ratings: no EA figure in the demo (ROADMAP C3); brand.clean: the rights-clean mode, on in the demo by default (wave 12: the clean rating, our faces and club marks, no picture from another site, the clean words) */
   delete out.fpl;   /* no real league id in the demo (S1): it leads back to every real name through the FPL API */
+  /* wave 12: the league's other settings. No Sheet id, classic app or gag faces (the demo reads none of them); the
+     market's team fictional (the demo shows no market); the hand-built pages' titles and the rules with every real name
+     replaced, the derby names by their neutral ones */
+  ['sheet', 'classic', 'faceSwap'].forEach(k => { delete out[k]; });
+  if (cfg.market) { if (m.teams[cfg.market]) out.market = m.teams[cfg.market]; else delete out.market; }
+  const words2 = x => replaceNames(String(x), Object.assign({}, m, { ban }));
+  if (typeof cfg.rules === 'string') out.rules = words2(cfg.rules);
+  ['recaps', 'previews'].forEach(k => { if (Array.isArray(cfg[k])) out[k] = cfg[k].map(a => Object.assign({}, a, { title: words2(a.title), sub: a.sub == null ? a.sub : words2(a.sub) })); });
   return out;
 }
 

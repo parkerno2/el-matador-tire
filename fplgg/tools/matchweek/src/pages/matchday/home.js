@@ -72,8 +72,10 @@ const showRow = () => { const h = showCard(); return h ? '<div class="md-shw">' 
 export function render() {
   const fx = M.gwFx();
   if (!fx.length) return UI.empty('No matchups this gameweek', 'The fixtures for Gameweek ' + D.gw + ' aren’t in the sheet yet.') + showRow() + articleRow();
+  /* an odd league (wave 12): FPL Draft adds an average team, so every manager has a matchup every gameweek (yours may
+     be against League average, on the hero card as ever) */
   const yi = M.youIndex(), featured = yi < 0;
-  const hi = featured ? M.featuredIndex() : yi;
+  const hi = yi < 0 ? M.featuredIndex() : yi;
   const hm = M.mx(hi), d = M.rowData(hm);
   const others = M.order().filter(i => i !== hi).map(M.mx);
   /* your card: the derby's name alone over it (the series moved to the Matchup page's header, Parker, 5 Dec 2026); the

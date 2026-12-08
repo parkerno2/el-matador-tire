@@ -41,10 +41,19 @@ export function currentSeason() {
     T[a].PF += as; T[a].PA += bs; T[b].PF += bs; T[b].PA += as; T[a].P++; T[b].P++;
     if (as > bs) { T[a].W++; T[b].L++; } else if (bs > as) { T[b].W++; T[a].L++; } else { T[a].D++; T[b].D++; }
   });
+  /* an odd league (wave 12): a match against League average counts in the manager's standing (as in FPL's table) and
+     his score that week in the all-play (solo: [gw, code, score]), never in a series, a run or a record between managers */
+  const avgT = t => typeof isAvg === 'function' && isAvg(t), solo = [];
+  (D.fx || []).filter(f => fin(f.Finished) && (avgT(f.Home) || avgT(f.Away))).forEach(f => {
+    const home = !avgT(f.Home), c = codeOf(home ? f.Home : f.Away); if (!c || !T[c]) return;
+    const my = num(home ? f['Home pts'] : f['Away pts']), their = num(home ? f['Away pts'] : f['Home pts']);
+    T[c].PF += my; T[c].PA += their; T[c].P++; if (my > their) T[c].W++; else if (my < their) T[c].L++; else T[c].D++;
+    solo.push([num(f.GW), c, my]);
+  });
   const order = codes.slice().sort((p, q) => (3 * T[q].W + T[q].D) - (3 * T[p].W + T[p].D) || T[q].PF - T[p].PF);
   const standings = order.map((c, i) => ({ rank: i + 1, team: teams[c], mgr: c, P: T[c].P, W: T[c].W, D: T[c].D, L: T[c].L, PF: T[c].PF, PA: T[c].PA, Pts: 3 * T[c].W + T[c].D }));
   const all = (D.fx || []).filter(f => codeOf(f.Home) && codeOf(f.Away));
-  return { season: thisSeason(), teams, standings, fixtures, current: true, complete: all.length > 0 && all.every(f => fin(f.Finished)) && fixtures.length === all.length };
+  return { season: thisSeason(), teams, standings, fixtures, solo, current: true, complete: all.length > 0 && all.every(f => fin(f.Finished)) && fixtures.length === all.length };
 }
 
 /* a manager's matches across the seasons, oldest first: { season, gw, opp, my, their, res } */
@@ -70,6 +79,7 @@ function longestRun(ms, res) {
 function allPlayNow(cur, code) {
   const byGw = {};
   cur.fixtures.forEach(([g, a, as, bs, b]) => { (byGw[g] = byGw[g] || {})[a] = as; byGw[g][b] = bs; });
+  (cur.solo || []).forEach(([g, c, s]) => { (byGw[g] = byGw[g] || {})[c] = s; });   /* the week a manager met League average */
   let w = 0, l = 0, t = 0;
   Object.keys(byGw).forEach(g => {
     const row = byGw[g]; if (!(code in row)) return;

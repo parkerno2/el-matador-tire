@@ -17,7 +17,7 @@ function load(o) {
   const scripts = [], fetches = [], warns = [], store = Object.assign({}, o.kept ? { 'mw-data': o.kept } : {});
   const storage = o.noStorage ? { getItem() { throw new Error('no storage'); }, setItem() { throw new Error('no storage'); }, removeItem() { throw new Error('no storage'); } }
     : { getItem: k => (k in store ? store[k] : null), setItem: (k, v) => { store[k] = String(v); }, removeItem: k => { delete store[k]; } };
-  const ctx = { console: { warn: m => warns.push(m), log: () => {}, info: () => {} }, JSON, String, Date, Math, Number, Object, Array, Set, Error, RegExp, isNaN, encodeURIComponent, Promise, SHEET: 'SHEET_ID',
+  const ctx = { console: { warn: m => warns.push(m), log: () => {}, info: () => {} }, JSON, String, Date, Math, Number, Object, Array, Set, Error, RegExp, isNaN, encodeURIComponent, Promise, SHEET: 'SHEET_ID', LEAGUE: { fpl: JSON.parse(fs.readFileSync(__dirname + '/../fplgg/tools/matchweek/league.json', 'utf8')).fpl },
     canonTeam: v => (v === 'Cold Palmer' ? 'Cold Palmers' : v), window: {}, setTimeout: (f, ms) => 1, clearTimeout: () => {},
     localStorage: storage, location: { search: o.search || '' }, AbortController: class { constructor() { this.signal = 'sig'; } abort() {} },
     fetch: (url, opts) => { fetches.push(url); const name = decodeURIComponent(url.replace(/^.*\/tab\//, '')); let a = (o.answers || {})[name]; if (typeof a === 'function') a = a(); if (!a) a = { status: 404, body: { error: 'no such tab' } }; if (a.reject) return Promise.reject(new Error(a.reject)); return Promise.resolve({ status: a.status, ok: a.status >= 200 && a.status < 300, json: () => Promise.resolve(a.body) }); },

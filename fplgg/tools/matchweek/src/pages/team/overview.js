@@ -35,7 +35,7 @@ function claimText() {
     };
   }
   if (W && W.phase === 'free') return { head: 'Free agency is open', sub: 'Until the deadline' };
-  return { head: 'Claims are made in FPL Draft', sub: '' };
+  return { head: UI.say('Claims are made in FPL Draft', 'Claims are made in the official Draft game'), sub: '' };
 }
 export function topTarget(team) {
   const C = team ? safe(() => claims(team), null) : null;
@@ -88,7 +88,7 @@ export function todoBlock(team) {
   const body = windowRow() + (c ? targetRow(c) : '') + jobs.map(jobRow).join('');
   return K.box({
     title: 'To do', count: n || null, cls: 'tm-todo', label: 'To do', body,
-    foot: '<a class="tm-ext t-lab" href="' + DRAFT + '" target="_blank" rel="noopener">Opens FPL Draft' + CHEV + '</a>',
+    foot: '<a class="tm-ext t-lab" href="' + DRAFT + '" target="_blank" rel="noopener">' + UI.say('Opens FPL Draft', 'Opens the Draft game') + CHEV + '</a>',
   });
 }
 

@@ -51,7 +51,7 @@ function card(r, me) {
   const ln = [K.lane(r.a), K.lane(r.b)];
   return '<article class="lg-derby' + (r.thisGw ? ' wk' : '') + (r.nm ? '' : ' un') + (r.a === me || r.b === me ? ' mine' : '') + '"' + (ln[0] || ln[1] ? ' style="' + (ln[0] ? '--mcL:' + ln[0] + ';' : '') + (ln[1] ? '--mcR:' + ln[1] + ';' : '') + '"' : '') + '>'
     /* the rivalry's name heads its row; an unnamed pairing (its box says so) has a head only for its matchup link */
-    + (r.nm || r.fxIdx >= 0 ? '<div class="hd"><h3 class="t-sec">' + esc(r.nm || 'Unnamed pairing') + '</h3>' + (r.fxIdx >= 0 ? '<a class="lg-more" href="#/matchday/matchup/' + r.fxIdx + '">Matchup' + UI.icon('chev', 14, 'currentColor', 2.4) + '</a>' : '') + '</div>' : '')
+    + (r.nm || r.fxIdx >= 0 ? '<div class="hd"><h3 class="t-sec">' + esc(r.nm || (NAMED ? 'Unnamed pairing' : '')) + '</h3>'   /* a league with no names: the head holds the matchup link alone (its row says This week) */ + (r.fxIdx >= 0 ? '<a class="lg-more" href="#/matchday/matchup/' + r.fxIdx + '">Matchup' + UI.icon('chev', 14, 'currentColor', 2.4) + '</a>' : '') + '</div>' : '')
     + '<div class="vs" role="group" aria-label="' + esc(s.lead) + '">' + side(r.a, 'l')
     + '<span class="mid">' + (s.fig ? '<b class="t-fig rec">' + s.fig + '</b>' : '<span class="k-vs">v</span>') + '<span class="t-meta">' + esc(s.sub) + '</span></span>' + side(r.b, 'r') + '</div>'
     + '<div class="meta t-meta">' + meta.join('') + '</div>'
@@ -79,12 +79,27 @@ export function seasonRecords() {
     + (R.close ? row('Closest win', '+' + R.close.v, who(R.close.who, vs)) : '') });
 }
 
+/* a league with no named derbies (wave 12: "no named derbies: Derbies shows the head-to-head series between every
+   pair, with no names"): one box of every pairing, this week's meetings first; in a league of more than eight (more than
+   28 pairs) the pairings that do not meet this week fold under it, so the page stays a page */
+const NAMED = typeof MATCH !== 'undefined' && MATCH && Object.keys(MATCH).length > 0;
+const FOLD_OVER = 28;
 export function derbiesPage() {
   const rows = derbies(), me = UI.you();
   const named = rows.filter(r => r.nm), un = rows.filter(r => !r.nm), wkN = named.filter(r => r.thisGw).length;
   const CHEV = UI.icon('chev', 14, 'var(--tx3)', 2.4);
+  const fold = (title, list) => '<details class="k-box lg-un"><summary class="k-box-h"><h2 class="t-sec">' + title + '</h2><span class="k-box-s t-meta"><span class="n">' + list.length + '</span> pairings ' + CHEV + '</span></summary><div class="k-box-b">' + list.map(r => card(r, me)).join('') + '</div></details>';
+  const cap = typeof HISTORY !== 'undefined' && Array.isArray(HISTORY) && HISTORY.length ? '<p class="lg-cap t-meta">All-time series and biggest wins include the league’s earlier seasons.</p>' : '';
+  if (!NAMED) {
+    const wk = rows.filter(r => r.thisGw), rest = rows.filter(r => !r.thisGw), folds = rows.length > FOLD_OVER;
+    const shown = folds ? wk : rows;
+    return seasonRecords()
+      + (shown.length ? K.box({ title: 'Head to head', aside: '<span class="n">' + rows.length + '</span> pairings' + (wk.length ? ' · <span class="n">' + wk.length + '</span> this week' : ''), cls: 'lg-derbies', id: 'lg-derbies', body: shown.map(r => card(r, me)).join('') }) : '')
+      + (folds && rest.length ? fold(wk.length ? 'Every other pairing' : 'Every pairing', rest) : '')
+      + cap;
+  }
   return seasonRecords()
     + (named.length ? K.box({ title: 'Named rivalries', aside: '<span class="n">' + named.length + '</span> named' + (wkN ? ' · <span class="n">' + wkN + '</span> this week' : ''), cls: 'lg-derbies', id: 'lg-derbies', body: named.map(r => card(r, me)).join('') }) : '')
-    + (un.length ? '<details class="k-box lg-un"><summary class="k-box-h"><h2 class="t-sec">Still unnamed</h2><span class="k-box-s t-meta"><span class="n">' + un.length + '</span> pairings ' + CHEV + '</span></summary><div class="k-box-b">' + un.map(r => card(r, me)).join('') + '</div></details>' : '')
-    + '<p class="lg-cap t-meta">All-time series and biggest wins include the league’s earlier seasons.</p>';
+    + (un.length ? fold('Still unnamed', un) : '')
+    + cap;
 }

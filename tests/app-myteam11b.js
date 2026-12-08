@@ -24,7 +24,7 @@ const L = require(path.join(MW, 'tools/league.js'));
 const names = require(path.join(ROOT, 'fplgg/tools/demo/names.js')), build = require(path.join(ROOT, 'fplgg/tools/demo/build-demo.js'));
 const CFG = L.load(), MAP = names.mapping(Object.keys(CFG.teams).map(t => ({ Team: t, Manager: CFG.teams[t].mgr })), build.leagueInitials(CFG), build.leagueShorts(CFG), CFG.aliases);
 MAP.ban = names.banMap(CFG);
-const ENGINE = L.header(names.anonymiseLeague(CFG, MAP)) + names.substituteCode(rd('core.gen.js'), MAP);
+const ENGINE = L.header(names.anonymiseLeague(CFG, MAP, { clean: false })) + names.substituteCode(rd('core.gen.js'), MAP);   /* today's look (the rights-clean switch off); the clean mode is tests/app-clean.js (wave 12) */
 const DATA = path.join(ROOT, 'site/public/demo/data');
 const TABS = S.read(DATA), TAKEN = new Date(JSON.parse(fs.readFileSync(path.join(DATA, 'index.json'), 'utf8')).taken);
 const fileOf = name => String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
@@ -150,8 +150,9 @@ const rows = b => (String(b).match(/<div class="k-row k-lane tm-hr"[\s\S]*?<\/sp
   console.log('--- D one difficulty scheme');
   const COMP = strip(rd('src/css/02-components.css')), SH = strip(rd('src/css/60-sheets.css')), TM = strip(rd('src/css/30-team.css')), PAL = strip(rd('src/css/03-palettes.css')), TOK = strip(rd('src/css/01-tokens.css'));
   const ALLCSS = fs.readdirSync(path.join(MW, 'src/css')).filter(f => f.endsWith('.css')).map(f => strip(rd('src/css/' + f))).join('\n');
-  const SET = '.fd-e,.ps-fdr.f1,.ps-fdr.f2{--fdb:var(--win);--fdt:var(--base)}\n.fd-n,.ps-fdr.f3{--fdb:var(--doubt);--fdt:var(--base)}\n.fd-h,.ps-fdr.f4{--fdb:var(--loss);--fdt:var(--base)}\n.fd-x,.ps-fdr.f5{--fdb:var(--fdr5);--fdt:var(--fdr5-tx)}';
-  check('D1 one set of tokens: --fdb and --fdt are set in 02-components.css alone, the numbered chip and the grid\'s step by the same rule (1 and 2 green, 3 amber, 4 red, 5 the deeper red)', COMP.includes(SET) && (ALLCSS.match(/--fdb:/g) || []).length === 4 && (ALLCSS.match(/--fdt:/g) || []).length === 4 && /:root\{--fdr5:#A3263F;--fdr5-tx:#FFFFFF\}/.test(COMP) && !/--sk-fdr5/.test(ALLCSS));
+  /* the status fills are tokens since Daylight (8 Dec 2026): the status colour and --base in the dark (01-tokens.css) */
+  const SET = '.fd-e,.ps-fdr.f1,.ps-fdr.f2{--fdb:var(--win-fill);--fdt:var(--on-status)}\n.fd-n,.ps-fdr.f3{--fdb:var(--doubt-fill);--fdt:var(--on-status)}\n.fd-h,.ps-fdr.f4{--fdb:var(--loss-fill);--fdt:var(--on-status)}\n.fd-x,.ps-fdr.f5{--fdb:var(--fdr5);--fdt:var(--fdr5-tx)}';
+  check('D1 one set of tokens: --fdb and --fdt are set in 02-components.css alone, the numbered chip and the grid\'s step by the same rule (1 and 2 green, 3 amber, 4 red, 5 the deeper red)', COMP.includes(SET) && /--win-fill:var\(--win\); --doubt-fill:var\(--doubt\); --loss-fill:var\(--loss\); --on-status:var\(--base\);/.test(TOK) && (ALLCSS.match(/--fdb:/g) || []).length === 4 && (ALLCSS.match(/--fdt:/g) || []).length === 4 && /:root\{--fdr5:#A3263F;--fdr5-tx:#FFFFFF\}/.test(COMP) && !/--sk-fdr5/.test(ALLCSS));
   check('D2 every surface paints from them: the player sheet\'s chip, a grid cell (My team and the manager sheet), the key; no other fill for a difficulty and no faded text on one', /\.ps-fdr\{[^}]*background:var\(--fdb\);color:var\(--fdt\)\}/.test(SH) && /\.tm-fd\[class\*=fd-\]\{background:var\(--fdb\);color:var\(--fdt\)\}/.test(TM) && !/\.ps-fdr\.f\d\{background/.test(ALLCSS) && !/\.ms-fd\b/.test(ALLCSS) && !/\.tm-fd[^{]*\{[^}]*opacity/.test(TM) && !/\.tm-leg i\[class/.test(TM) && !/color-mix\([^)]*--win[^)]*\)[^;]*;--fdt|--fdb:color-mix/.test(ALLCSS));
   /* the four places Parker named, in the code */
   const PP = rd('src/sheets/player-parity.js'), FX = rd('src/pages/team/fixtures.js'), WO = rd('src/pages/team/worth.js'), BI = rd('src/pages/team/bits.js');
