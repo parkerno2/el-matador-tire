@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Matchweek · __MW_NAME__</title>
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#060912">
+<meta name="description" content="Your Draft league on Matchweek: live matchups, your team, the table and the stats.">
+<meta property="og:title" content="Matchweek">
+<meta property="og:description" content="Live matchups, projections, the table and the title odds for your Draft league.">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/png" href="icons/icon-32.png">
+<link rel="apple-touch-icon" href="icons/icon-180.png">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Matchweek">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="preconnect" href="https://vcokquhzqpqvwrybndnr.supabase.co" crossorigin>
+<link rel="preconnect" href="https://resources.premierleague.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Barlow+Condensed:wght@400;500;600;700&family=Saira+Condensed:wght@500;600;700&family=Anton&family=Caveat:wght@600&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+<script>/* the trial palettes: Matchnight is the app's palette (4 Dec 2026). ?pal=royal|graphite|matchnight sets html[data-pal] and remembers it, ?pal=off remembers the old look, ?pal= forgets the choice; set here so the first paint is already in the palette */
+(function(){var d=document.documentElement,D='matchnight';try{var R=/^(royal|graphite|matchnight)$/,k='emt-pal',m=/[?&]pal=([^&#]*)/.exec(location.search),v='';if(m){try{v=decodeURIComponent(m[1]).toLowerCase()}catch(e){}if(!R.test(v)&&v!=='off')v='';try{if(v)localStorage.setItem(k,v);else localStorage.removeItem(k)}catch(e){}}else{try{v=localStorage.getItem(k)||''}catch(e){}}if(v!=='off'&&!R.test(v))v=D;if(R.test(v))d.setAttribute('data-pal',v)}catch(e){d.setAttribute('data-pal',D)}})();</script>
+<script>/* the theme (Daylight, 8 Dec 2026): Menu > Appearance keeps auto, light or dark in emt-theme on this phone (?theme= sets it and keeps it, for a review); auto follows the phone, nothing kept is dark. Set here, with the browser's bar and the status bar's style, so the first paint is already in the theme (src/palette.js themeOf: the same rules) */
+(function(){var d=document.documentElement,R=/^(auto|light|dark)$/,v='',t;try{var k='emt-theme',m=/[?&]theme=([^&#]*)/.exec(location.search);if(m){try{v=decodeURIComponent(m[1]).toLowerCase()}catch(e){}try{if(R.test(v))localStorage.setItem(k,v);else localStorage.removeItem(k)}catch(e){}}else{try{v=localStorage.getItem(k)||''}catch(e){}}}catch(e){}if(!R.test(v))v='auto';try{t=v==='light'||(v==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark'}catch(e){t=v==='light'?'light':'dark'}d.setAttribute('data-theme',t);d.setAttribute('data-theme-pick',v);try{var c=document.querySelector('meta[name="theme-color"]'),b=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');if(c)c.setAttribute('content',t==='light'?'#F3F4F7':'#060912');if(b)b.setAttribute('content',t==='light'?'default':'black-translucent')}catch(e){}})();</script>
+<link rel="stylesheet" href="app.css?v=20261208225607">
+</head>
+<body>
+<div id="app"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true" focusable="false"><defs>
+  <linearGradient id="gGold" x1="0" y1="0" x2="0.32" y2="1"><stop offset="0" stop-color="#FBE9A6"/><stop offset=".3" stop-color="#EFCB68"/><stop offset=".72" stop-color="#D2A73F"/><stop offset="1" stop-color="#B8892B"/></linearGradient>
+  <linearGradient id="gSilver" x1="0" y1="0" x2="0.32" y2="1"><stop offset="0" stop-color="#FAFBFD"/><stop offset=".35" stop-color="#DCDFE6"/><stop offset=".8" stop-color="#ACB2C0"/><stop offset="1" stop-color="#979DAD"/></linearGradient>
+  <linearGradient id="gSpec" x1="0" y1="0" x2="0.28" y2="1"><stop offset="0" stop-color="#7E3190"/><stop offset=".42" stop-color="#37003C"/><stop offset="1" stop-color="#2E5BFF"/></linearGradient>
+  <linearGradient id="gElite" x1="0" y1="0" x2="0.28" y2="1"><stop offset="0" stop-color="#2A5AC2"/><stop offset=".45" stop-color="#0B3E9E"/><stop offset="1" stop-color="#0E63D6"/></linearGradient>
+  <linearGradient id="gTotw" x1="0" y1="0" x2="0.28" y2="1"><stop offset="0" stop-color="#3E3E4A"/><stop offset=".5" stop-color="#141419"/><stop offset="1" stop-color="#2B2416"/></linearGradient>
+  <linearGradient id="gPotm" x1="0" y1="0" x2="0.28" y2="1"><stop offset="0" stop-color="#8E2C55"/><stop offset=".5" stop-color="#6E1239"/><stop offset="1" stop-color="#B03A6A"/></linearGradient>
+</defs></svg>
+<script src="core.js?v=20261208225607"></script>
+<script src="app.js?v=20261208225607"></script>
+</body>
+</html>

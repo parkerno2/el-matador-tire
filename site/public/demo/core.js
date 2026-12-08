@@ -993,8 +993,11 @@ function leagueStats(p){
   const all=pool.map(m),me=m(p);
   const pc=k=>pctRank(me[k],all.map(a=>a[k]));
   const impactOf=x=>['pts','avg','l3','totw','par'].reduce((s,k)=>s+pctRank(x[k],all.map(a=>a[k])),0)/5;
-  const imp=pctRank(impactOf(me),all.map(impactOf));
-  return {pts:me.pts,avg:me.avg,totw:me.totw,imp,pc:{pts:pc('pts'),avg:pc('avg'),totw:pc('totw'),imp},n:pool.length};
+  const ia=all.map(impactOf),mi=impactOf(me),imp=pctRank(mi,ia);
+  /* his place on a figure (8 Dec 2026, the player sheet's In this league for a group under 50): at 1 the best, tie how many share his figure (him included), of the group */
+  const place=(v,a)=>({at:1+a.filter(x=>x>v).length,tie:a.filter(x=>x===v).length,of:a.length});
+  return {pts:me.pts,avg:me.avg,totw:me.totw,imp,pc:{pts:pc('pts'),avg:pc('avg'),totw:pc('totw'),imp},n:pool.length,
+    pl:{pts:place(me.pts,all.map(a=>a.pts)),totw:place(me.totw,all.map(a=>a.totw)),imp:place(mi,ia)}};
 }
 const PROFILE={};
 const CREST_DEFAULTS=Object.fromEntries(Object.entries(CREST).map(([k,v])=>[k,{c1:v.c1,c2:v.c2,shape:v.shape||'shield'}]));
