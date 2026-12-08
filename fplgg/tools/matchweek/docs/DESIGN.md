@@ -157,9 +157,10 @@ builds on. A screen agent uses these pieces and adds no colour of its own: token
   rows (compact; `rec` puts the record on the name line, `more: false` for a week with nothing to open). Barlow for every
   figure. Its More panel follows the week's state (`MORE_ORDER`): before the deadline In form, Biggest projection,
   Doubts, the series; live Playing now, Still to come, Top scorer so far, Bench points; after it Top scorer, Score v
-  projection, Bench points, the series. Each row is two-sided with both sides in their crest lanes; `d.more.rows`
-  carries the content (`{ l, r }` figures, `{ l: [players], r: [players] }`, or `{ text }`), and a row left out is not
-  drawn. `src/matchcard.js` draws the same card on My team and the manager sheet.
+  projection, Bench points, the series. Each row is two-sided, with no crest-lane bars down its sides; every player
+  carries his club's badge beside his name, at the card's outer edge (8 Dec 2026, Parker: "probably their club");
+  `d.more.rows` carries the content (`{ l, r }` figures, `{ l: [players], r: [players] }` with each player's `club`, or
+  `{ text }`), and a row left out is not drawn. `src/matchcard.js` draws the same card on My team and the manager sheet.
 - **The header**: the title never shrinks and is never covered. The state pill is compact on every page but Home (the
   lock for the word: "SAT 1:30PM · 5D"; within 24 hours "1:30PM · 19H"); Home's says DEADLINE. `UI.fitBar()` drops
   the word, then the countdown, when a row has no room (checked at 360, 390, 402 and 440). No shield before League.
