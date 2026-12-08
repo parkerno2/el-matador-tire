@@ -359,6 +359,68 @@ export function seriesLine(m) {
   const lead = rec.a > rec.b ? m.L : m.R, hi = Math.max(rec.a, rec.b), lo = Math.min(rec.a, rec.b);
   return (lead === m.me ? 'You lead ' : FIRSTOF(lead) + ' leads ') + hi + '-' + lo;
 }
+/* ---------- a finished matchup of an earlier gameweek (wave 14, the hands-on review's finding 9) ----------
+   Built from data already loaded, nothing projected:
+     the score     the H2H Fixtures row (Home pts, Away pts), as the Gameweek screen shows it
+     each XI       the GW Log's rows for that gameweek and team (Started XI), each man with his GW pts and GW mins. FPL
+                   writes the lineup after its auto subs (Code.gs logGwHistory reads the picks once the gameweek is over),
+                   so the XI's points are the score; the log keeps no record of who came on for whom
+     the bench     the rows marked BEN, each with what he scored
+     no cover      an XI man with no minutes: FPL had nobody on the bench it could bring on for him
+     event marks   that gameweek's GW Stats row (D.gwsByGw): goals, assists, the clean sheet, bonus, cards
+     the opponent  that gameweek's Club Fixtures for the club the log names
+   The address is #/matchday/matchup/<gw>/<i>, i the fixture's place in that gameweek's rows (as gwFx() for this one). */
+export const fxOfGw = g => memo('fxg|' + g, () => (D.fx || []).filter(f => num(f.GW) === g));
+/* the gameweeks the GW Log holds, oldest first (an older one has no lineups to show: the league's log starts later) */
+export const logGws = () => memo('loggws', () => [...new Set((D.gl || []).map(r => num(r.GW)))].filter(g => g > 0).sort((a, b) => a - b));
+/* one man of a logged lineup. p is his card's player (the Players tab), wearing the club the log names for that week */
+function pastPl(r, g) {
+  const code = String(r.Code), cur = UI.player(code), club = r.Club || (cur && cur.Club) || '';
+  const p = !cur ? { Code: code, Player: r.Player, Club: club, Pos: r.Pos } : cur.Club === club ? cur : Object.assign({}, cur, { Club: club });
+  const fxs = gwCf(g).filter(x => x.Home === club || x.Away === club);
+  return { p, code, pos: r.Pos || p.Pos, club, fxs, fx: fxs[0] || null, blank: !fxs.length, mins: num(r['GW mins']), pts: num(r['GW pts']),
+    row: ((D.gwsByGw || {})[g] || {})[code] || null, xi: r.Started === 'XI', g };
+}
+/* best first: the points, then FPL's own order for the bonus (BPS), then the name */
+const pastRank = (a, b) => b.pts - a.pts || num(b.row && b.row.BPS) - num(a.row && a.row.BPS) || String(a.p.Player).localeCompare(String(b.p.Player));
+export function pastTeam(t, g) {
+  return memo('pastT|' + g + '|' + t, () => {
+    if (UI.isAvgT(t)) return { t, avg: true, logged: false, xi: [], bench: [], top: null, benchPts: 0, noCover: [] };
+    /* one row a man (a repeated row keeps the last, as the engine's own reader of the log does) */
+    const seen = new Map();
+    (D.gl || []).forEach(r => { if (num(r.GW) === g && r.Team === t && (r.Started === 'XI' || r.Started === 'BEN')) seen.set(String(r.Code), r); });
+    const all = [...seen.values()].map(r => pastPl(r, g));
+    const xi = all.filter(x => x.xi), bench = all.filter(x => !x.xi);
+    const scored = xi.filter(x => x.pts > 0).sort(pastRank);
+    return { t, avg: false, logged: all.length > 0, xi, bench, top: scored[0] || null,
+      benchPts: bench.reduce((s, x) => s + x.pts, 0), noCover: xi.filter(x => !x.blank && !(x.mins > 0)) };
+  });
+}
+/* the event marks of a logged man, from that gameweek's GW Stats row (kit.js eventMarks); none without minutes */
+export function pastEvents(x) {
+  if (!x || !x.row || !(x.mins > 0)) return null;
+  const r = x.row;
+  return { g: num(r.G), a: num(r.A), cs: num(r.CS) > 0 && (CSPTS[x.pos] || 0) > 0, hold: false, b: num(r.Bonus), yc: num(r.YC), rc: num(r.RC) };
+}
+/* the opponent from his side, as FPL writes it ("HUL (H)"; a double gameweek names both) */
+export const pastOpp = x => (x.fxs || []).map(f => (x.club === f.Home ? f.Away + ' (H)' : f.Home + ' (A)')).join(', ');
+/* the matchups of an earlier gameweek in the one order, yours first (as order() for this one) */
+export function pastOrder(g) {
+  const fx = fxOfGw(g), me = UI.you(), all = fx.map((f, i) => i), yi = me ? fx.findIndex(f => f.Home === me || f.Away === me) : -1;
+  return yi < 0 ? all : [yi].concat(all.filter(i => i !== yi));
+}
+export function pastMx(g, i) {
+  const f = fxOfGw(g)[i]; if (!f) return null;
+  const me = UI.you();
+  return memo('pastM|' + g + '|' + i + '|' + me, () => {
+    const L = me === f.Away || UI.isAvgT(f.Home) ? f.Away : f.Home, R = L === f.Home ? f.Away : f.Home, flip = L !== f.Home;
+    const hs = num(f['Home pts']), as2 = num(f['Away pts']);
+    const tl = pastTeam(L, g), tr = pastTeam(R, g), from = logGws()[0] || 0;
+    return { g, i, f, me, mine: me === f.Home || me === f.Away, L, R, flip, sl: flip ? as2 : hs, sr: flip ? hs : as2, tl, tr,
+      avg: UI.isAvgT(R), derby: derbyName(f.Home, f.Away), logged: tl.logged || tr.logged, logFrom: from };
+  });
+}
+
 /* the table if every live score held: the official table plus this week's results as they stand (tiebreak: points
    for). rows in the new order, each with its place before (was) */
 export function liveTable() {
