@@ -100,6 +100,10 @@
   --el-well:inset 0 1px 0 rgba(1,4,14,.4),inset 0 2px 6px rgba(1,4,14,.25);   /* the well under a matchup card's score: recessed */
   --mc-wash:7%; --tx-wash:6%;   /* a manager's colour on the hero's top corner; the light on a stat's hero */
   --wash:15%; --wash2:7%; --wash-s:12%;   /* the tab's wash behind the title row: its top, 64 px down, the status strip */
+  /* the sticky chrome (the strip under the status bar, the section tabs, the bottom bar) is solid in both themes (Parker
+     on his iPhone, 8 Dec 2026: "a little bit of fog ... the different elements of the page are showing up": the frosted
+     glass let the cards and their names ghost through); its opacity, blur and the bottom bar's hairline */
+  --glass-strip:1; --glass-tabs:1; --glass-nav:1; --glass-blur:none; --glass-blur-tabs:none; --glass-blur-nav:none; --chrome-hair:.07;
   --spectrum:conic-gradient(#ff5a5a,#ffd23f,#6ad06a,#3bc6c6,#4a7bff,#b86bff,#ff5a5a);
   --spectrum-h:linear-gradient(90deg,#e05858,#e0a040,#c8c840,#58c058,#40c0b0,#40a0e0,#4a6ee8,#9a60e0,#d058b0,#e05858);
   --pitch-a:#1A4029; --pitch-b:#1D472D;

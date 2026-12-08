@@ -47,7 +47,7 @@ body .sheet{--hue:var(--tx)}
    in half): the segments share the width, the active one is the purple pill inside the track. A set too long for a
    very narrow phone still scrolls sideways. */
 .pills{position:sticky;top:var(--safe-t);z-index:20;display:flex;gap:0;padding:8px 16px 10px;overflow-x:auto;scrollbar-width:none;
-  background:rgba(var(--pal-scrim),.86);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%)}
+  background:rgba(var(--pal-scrim),.86);-webkit-backdrop-filter:var(--glass-blur-tabs);backdrop-filter:var(--glass-blur-tabs)}
 .pills::-webkit-scrollbar{display:none}
 .pills a,.pills button{position:relative;isolation:isolate;flex:1 0 auto;justify-content:center;padding:8px 7px;border-radius:0;background:var(--raised);color:var(--tx2);font-size:12px;font-weight:700;white-space:nowrap;min-height:40px;display:inline-flex;align-items:center;gap:5px}
 .pills>:first-child{border-radius:999px 0 0 999px;padding-left:10px}
@@ -280,7 +280,7 @@ body .sheet{--hue:var(--tx)}
    never depends on the viewport's height. It stays put because the page cannot rubber-band (html, 01-tokens.css), a
    short page no longer scrolls (#app above) and a redraw that moved nothing scrolls nothing (src/sheets/lock.js). */
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:40;height:calc(var(--nav-h) + var(--safe-b-nav));padding:6px 6px var(--safe-b-nav);display:flex;justify-content:space-around;align-items:flex-start;
-  background:var(--nav-glass);-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);border-top:1px solid var(--hair)}
+  background:var(--nav-glass);-webkit-backdrop-filter:var(--glass-blur-nav);backdrop-filter:var(--glass-blur-nav);border-top:1px solid var(--hair)}
 .nav a{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--tx3);width:80px;min-height:52px}
 .nav em{display:flex;align-items:center;justify-content:center;width:56px;height:30px;border-radius:15px;transition:background .2s}
 .nav svg{fill:none;stroke:var(--tx3);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -337,7 +337,7 @@ html.sheet-open{overflow:hidden}
 }
 
 /* installed on an iPhone the page runs under the status bar: keep a base-coloured strip behind it */
-body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--safe-t);background:rgba(var(--pal-scrim),.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);z-index:35;pointer-events:none}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--safe-t);background:rgba(var(--pal-scrim),.92);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);z-index:35;pointer-events:none}
 /* things that open a sheet without looking like a button still answer the finger */
 [role=button][data-open]{cursor:pointer}
 .tm-tdf:active,.tm-tds [data-open]:active,.lg-step[data-open]:active,.md-gt[data-open]:active,.md-nx .md-mt:active,.tm-tx[data-open]:active{opacity:.7}
