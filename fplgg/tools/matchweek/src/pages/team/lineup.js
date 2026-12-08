@@ -1,7 +1,12 @@
-/* My team · Lineup: small Plate cards on a pitch in your colours (or a list with the numbers alone), the bench in auto-sub order, Jive's selection call. */
+/* My team · Lineup: before the deadline, To do (your XI's starters who are not plain starters, Home's list until wave 11);
+   then small Plate cards on a pitch in your colours (or a list with the numbers alone), the bench in auto-sub order,
+   Jive's selection call. Wave 11: the Plates and the pitch keep their character; their small figures read (the
+   projection bubble's figure from 10.7 to 15 px, its 4.9 px PROJ stamp gone: the dashed bubble is the projection, the
+   toolbar names it; the names at 11 px or more, 30-team.css). */
 import * as UI from '../../ui.js';
 import * as K from '../../kit.js';
 import { jiveCall } from '../../feed/index.js';
+import { playerRole } from '../../data/form.js';
 import { mediaHTML } from '../../feed/render.js';
 import { esc, safe, frame, f1, words, list, plateMarked, subMarks, gwFix, oppChip, curFx, chanceOf, chanceTxt, POSN, asOf, projOfTeam } from './bits.js';
 import { gwState } from './overview.js';
@@ -33,6 +38,31 @@ export function lineupData(team) {
   /* doubts that still matter: flagged starters whose match hasn't begun */
   const doubts = xi.filter(p => p.Status === 'd' && !flaggedOut(p) && !fxStarted(p.Club));
   return { as, xi, marks, bench0, innSet, st, fm, doubts };
+}
+
+/* ---------- To do (wave 11; the audit's item 3: Home's list moved here, before the deadline only) ----------
+   The starters of your XI who are not plain starters (out, a doubt, fringe, rotation, returning: playerRole, the one
+   role every screen reads), whose match has not started, worst first and then the biggest projection: what to look at
+   before the lineup locks. Each row opens the player; his role's line says why. Home keeps the Doubts row in its More */
+const RANK = { injured: 0, suspended: 0, unavailable: 0, doubt: 1, fringe: 2, rotation: 3, returning: 3 };
+export function todoList(team) {
+  if (UI.weekState() !== 'pre') return [];
+  return asOf(team, true).xi.filter(p => !fxStarted(p.Club)).map(p => ({ p, role: playerRole(p.Code), e: epOf(String(p.Code)) }))
+    .filter(o => o.role && o.role.key !== 'starter')
+    .sort((a, b) => RANK[a.role.key] - RANK[b.role.key] || (b.e || 0) - (a.e || 0));
+}
+function todoStrip(team) {
+  const list = todoList(team);
+  if (!list.length) return '';
+  return K.box({
+    title: 'To do', count: list.length, cls: 'tm-todo-s',
+    body: list.map(o => K.boxRow({
+      cls: 'tm-tdr', open: 'player:' + o.p.Code, lead: UI.face(o.p, 32, o.role.key === 'doubt' ? { ring: 'var(--doubt)' } : RANK[o.role.key] === 0 ? { ring: 'var(--loss)' } : {}),
+      nameHTML: esc(o.p.Player) + K.roleTag(o.role), sub: esc(o.role.why),
+      figHTML: o.e === null || o.e === undefined ? '' : '<span class="t-meta tm-tdpj">proj</span><b class="t-sfig">' + f1(o.e) + '</b>',
+      label: o.p.Player + ', ' + o.role.label + ': ' + o.role.why + (o.e === null || o.e === undefined ? '' : ', projected ' + f1(o.e)),
+    })).join(''),
+  });
 }
 
 function toolbar(team, L) {
@@ -95,13 +125,15 @@ function benchBlock(L, asList) {
   const subs = L.as.subs;
   const subLine = subs.length ? '<div class="tm-subs">' + subs.map(s => '<span><b>' + esc(s.inn.Player) + '</b> on for ' + esc(s.out.Player) + (s.kind === 'likely' ? ' <i class="doubt-c">if he misses out</i>' : '') + '</span>').join('') + '</div>' : '';
   const body = asList
-    ? '<div class="card tm-list">' + slots.map(s => listRow(s.p, L, s.lab, s.swapped)).join('') + '</div>'
-    : '<div class="card tm-bench"><div class="tm-bslots">'
+    ? slots.map(s => listRow(s.p, L, s.lab, s.swapped)).join('')
+    : '<div class="tm-bslots">'
       + slots.map(s => {
         const p = s.p;
         return '<div class="tm-bs"><span class="tm-bl n">' + (s.swapped ? (L.marks[s.p.Code] === 'outl' ? 'Likely off' : 'Off') : s.lab) + '</span><span class="tm-bc">' + plateMarked(p, 80, L.marks, true) + '</span></div>';
-      }).join('') + '</div>' + subLine + coverNote(L) + '</div>';
-  return K.section('Bench') + (asList ? subLine.replace('tm-subs', 'tm-subs pad') : '') + body + (asList ? coverNote(L).replace(/tm-cover/g, 'tm-cover solo') : '');
+      }).join('') + '</div>';
+  /* the bench, one box (wave 11): the cards (or the rows), then who comes on and the cover warning under a hairline */
+  const foot = subLine + coverNote(L);
+  return K.box({ title: 'Bench', cls: 'tm-bench' + (asList ? ' ls' : ''), body: body + (foot ? '<div class="tm-bfoot">' + foot + '</div>' : '') });
 }
 
 /* list view row: face, name, position, the club's crest and short name, this week's opponent (its crest and short name:
@@ -132,13 +164,14 @@ export function lineupPage(team) {
   const L = lineupData(team);
   if (!L.xi.length) return UI.empty('No lineup yet', 'Your squad shows here once the draft is in.');
   const asList = VIEW.lineup === 'list';
-  const likely = !lineupsLocked() && !D.dlPassed ? '<p class="sub tm-pnote">Likely lineup until the deadline' + (UI.week().dl ? ' (' + esc(UI.dayHm(UI.week().dl)) + ')' : '') + '.</p>' : '';
+  /* the deadline's time is the state pill's alone (its one home) */
+  const likely = !lineupsLocked() && !D.dlPassed ? '<p class="t-meta tm-pnote">Likely lineup until the deadline.</p>' : '';
   const body = asList
-    ? '<div class="card tm-list">' + L.xi.map(p => listRow(p, L)).join('') + '</div>'
+    ? K.box({ title: lineupsLocked() ? 'Starting XI' : 'Likely XI', cls: 'tm-list', body: L.xi.map(p => listRow(p, L)).join('') })
     : pitch(team, L);
   const call = safe(() => jiveCall(team), null);
   const callHtml = call ? safe(() => mediaHTML(call, false), '') : '';
-  return toolbar(team, L) + body + likely
+  return todoStrip(team) + toolbar(team, L) + body + likely
     + benchBlock(L, asList)
     + (callHtml ? K.section('From Jive') + '<div class="tm-post">' + callHtml + '</div>' : '');
 }

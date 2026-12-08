@@ -1,12 +1,18 @@
-/* My team · Squad: all fifteen with status, rating and form, plus the squad health summary.
-   The first-impression pass (7 Dec 2026; a new member counted "1 doubtful · 1 out" but could not see who): squad health
-   names them, each a link to his sheet ("1 doubtful: Brobbey 50%", "1 out: Tarkowski, suspended"); a trend says what
-   it compares ("6.7 lately, 1.7 usually", points a gameweek over the last three and over the season); each row labels its rating ("Rating", never OVR), its
-   last five gameweeks ("Last 5") and, when they differ from his season total, the points he scored for you. */
+/* My team · Squad: squad health, then all fifteen; before the deadline the Transfer scout leads (team.js).
+   Wave 11 (7 Dec 2026; Parker: "the squad screen feels pretty dry, like we are using the old number and text size"; the
+   audit: three-line rows with seven figures, 63 pastel boxes where a 2-point week read as an error): rebuilt on the
+   system, a stack of bounded boxes (kit.js box) with the kit's row (boxRow): the face, the name with his one status
+   chip over the position and club, then one line of figures on the name's baseline under column heads: his last five
+   gameweeks as plain figures (playerForm, the same five as Home and the player sheet; a dash for a gameweek without
+   minutes) and his season's points (the column follows the sort: Rating shows the rating). One home per figure: the
+   points he scored for you are Season's (Who scored for you, "in your XI"), so this page shows his season alone and
+   says so ("Season").
+   Squad health names who is flagged, each a link to his sheet ("1 doubtful: Brobbey 50%", "1 out: Tarkowski,
+   suspended"), and who is above or below his usual, with what it compares ("6.7 lately, 1.6 usually": points a
+   gameweek over the last three and over the season). */
 import * as UI from '../../ui.js';
 import * as K from '../../kit.js';
-import { players as scoredFor, finishedGws } from '../../data/insights.js';   /* the points each player scored in your XI */
-import { esc, memo, f1, sgn, chips, ppg, seasonPts, seasonMins, lastSum, POSN, chanceOf } from './bits.js';
+import { esc, memo, f1, sgn, seasonPts, lastFive, lastSum, POSN, chanceOf } from './bits.js';
 
 export const SORT = { squad: 'lineup' };
 try { const v = localStorage.getItem('emt-tm-ssort'); if (['lineup', 'pts', 'form', 'ovr'].includes(v)) SORT.squad = v; } catch (e) { }
@@ -44,7 +50,18 @@ function flagged(dot, list, word, sep) {
   const who = p => '<a href="#" data-open="player:' + esc(p.Code) + '">' + esc(p.Player) + sep + esc(flagWords(p)) + '</a>';
   if (!list.length) return '<span><i class="' + dot + '"></i><b class="n">0</b> ' + word + '</span>';
   /* the spans are inline-flex, so a space at an edge would collapse: the one after the colon is a no-break space */
-  return list.map((p, i) => '<span>' + (i ? '' : '<i class="' + dot + '"></i><b class="n">' + list.length + '</b> ' + word + ':\u00a0') + who(p) + (i < list.length - 1 ? ',' : '') + '</span>').join('');
+  return list.map((p, i) => '<span>' + (i ? '' : '<i class="' + dot + '"></i><b class="n">' + list.length + '</b> ' + word + ': ') + who(p) + (i < list.length - 1 ? ',' : '') + '</span>').join('');
+}
+const ring = p => p.Status === 'd' ? { ring: 'var(--doubt)' } : flaggedOut(p) ? { ring: 'var(--loss)' } : {};
+/* a trend row: the face, the name over what it compares, the change in the status colour (a good run green, a poor one
+   red) on the name's baseline */
+function trendRow(r, up) {
+  return K.boxRow({
+    cls: 'tm-hr', open: 'player:' + r.p.Code, lead: UI.face(r.p, 32),
+    name: r.p.Player, sub: '<span class="n">' + f1(r.l3) + '</span> lately, <span class="n">' + f1(r.l3 - r.d) + '</span> usually',
+    figHTML: '<b class="t-sfig tm-hd ' + (up ? 'win-c' : 'loss-c') + '">' + sgn(r.d) + '</b>',
+    label: r.p.Player + ': ' + f1(r.l3) + ' points a gameweek lately, ' + f1(r.l3 - r.d) + ' usually',
+  });
 }
 function healthBlock(team) {
   const sq = squadOf(team);
@@ -52,31 +69,32 @@ function healthBlock(team) {
   const H = health(team);
   const avail = '<div class="tm-avail"><span><i class="ok"></i><b class="n">' + fit + '</b> available</span>'
     + flagged('dbt', dbt, 'doubtful', ' ') + flagged('out', outs, 'out', ', ') + '</div>';
-  const col = (rows, up) => '<div class="tm-hcol"><span class="tm-hk ' + (up ? 'win-c' : 'loss-c') + '">' + UI.icon('up', 12, 'currentColor', 2.6).replace('<svg', '<svg' + (up ? '' : ' style="transform:rotate(180deg)"')) + (up ? 'Trending up' : 'Trending down') + '</span>'
-    + (rows.length ? rows.map(r => '<button class="tm-hr" data-open="player:' + esc(r.p.Code) + '">' + UI.face(r.p, 26) + '<span class="tm-hn"><b class="ell">' + esc(r.p.Player) + '</b><span class="sub"><span class="n">' + f1(r.l3) + '</span> lately, <span class="n">' + f1(r.l3 - r.d) + '</span> usually</span></span><span class="tm-hd n ' + (up ? 'win-c' : 'loss-c') + '">' + sgn(r.d) + '</span></button>').join('')
-      : '<span class="sub tm-hnone">Nobody' + (up ? ' above' : ' below') + ' his usual</span>') + '</div>';
-  return K.section('Squad health')
-    + '<div class="card tm-health">' + avail + (H ? '<div class="tm-hcols">' + col(H.up, 1) + col(H.dn, 0) + '</div>' : '<p class="sub tm-hnone pad">Form trends show once two gameweeks are played.</p>') + '</div>';
+  /* each trend a lane of its own: its head (the arrow and the word in the status colour), then its rows */
+  const lane = (rows, up) => '<div class="tm-hlane"><span class="t-sec tm-hk ' + (up ? 'win-c' : 'loss-c') + '">' + UI.icon('up', 12, 'currentColor', 2.6).replace('<svg', '<svg' + (up ? '' : ' style="transform:rotate(180deg)"')) + (up ? 'Trending up' : 'Trending down') + '</span>'
+    + (rows.length ? rows.map(r => trendRow(r, up)).join('') : '<p class="t-meta tm-hnone">Nobody' + (up ? ' above' : ' below') + ' his usual</p>') + '</div>';
+  return K.box({
+    title: 'Squad health', cls: 'tm-health',
+    body: avail + (H ? lane(H.up, 1) + lane(H.dn, 0) : '<p class="t-meta tm-hnone pad">Form trends show once two gameweeks are played.</p>'),
+  });
 }
 
-function sqRow(p, bench, mine) {
-  const o = dynOvr(p), fd = formDelta(p), a = ppg(p), m = seasonMins(p), sp = seasonPts(p), fy = mine ? mine.pts[String(p.Code)] || 0 : null;
+/* the figure column: the season's points, or the rating when the squad is sorted by it */
+const figOf = (p, S) => S === 'ovr' ? String(dynOvr(p)) : String(seasonPts(p));
+function sqRow(p, S, bench) {
   const st = UI.statusChip(p);
-  return '<div class="row tap tm-sr" data-open="player:' + esc(p.Code) + '" role="button" tabindex="0">'
-    + UI.face(p, 40, p.Status === 'd' ? { ring: 'var(--doubt)' } : flaggedOut(p) ? { ring: 'var(--loss)' } : {})
-    + '<div class="tm-sm"><div class="tm-sn"><b class="ell">' + esc(p.Player) + '</b>' + st + (bench ? '<span class="chip mute">BENCH</span>' : '') + '</div>'
-    + '<span class="sub">' + POSN[p.Pos] + ' · ' + esc(p.Club) + ' · <span class="n">' + m + '</span> min</span>'
-    /* the five boxes labelled, then the points he scored for you when they are not his season's (Season's Who scored
-       for you counts these): on the boxes' line, which has the room */
-    + '<div class="tm-sc"><span class="t-meta tm-sck">Last 5</span>' + chips(p, 5, 1)
-    + (mine && fy !== mine.done(p.Code) ? '<span class="t-meta tm-scy"><span class="n">' + fy + '</span> for you</span>' : '') + '</div></div>'
-    /* two numbers, each labelled (11 Oct 2026: the rating and the points sat side by side in the same big type): the
-       rating small and quiet, OVR always under it with the form arrow, no box (5 Dec 2026: the boxed rating still
-       competed with the points); the points big, marked pts */
-    + '<div class="tm-ovr"><b class="n">' + o + '</b><span class="k">Rating' + (fd ? ' <i class="' + (fd > 0 ? 'win-c' : 'loss-c') + '">' + (fd > 0 ? '▲' : '▼') + Math.abs(fd) + '</i>' : '') + '</span></div>'
-    + '<div class="tm-spt"><b class="n">' + sp + '<small>pts</small></b>' + (a ? '<span class="sub"><span class="n">' + f1(a) + '</span> a game</span>' : '<span class="sub">no games</span>') + '</div>'
-    + '</div>';
+  return K.boxRow({
+    cls: 'tm-sr', open: 'player:' + p.Code, lead: UI.face(p, 36, ring(p)),
+    /* his one status chip on the meta line, which has the room (the name never shares its line with it) */
+    name: p.Player,
+    sub: POSN[p.Pos] + ' · ' + esc(p.Club) + st + (bench ? '<span class="chip mute">BENCH</span>' : ''),
+    figHTML: lastFive(p.Code) + '<b class="t-fig tm-sp">' + esc(figOf(p, S)) + '</b>',
+    label: p.Player + ', ' + POSN[p.Pos] + ', ' + p.Club + ', ' + (S === 'ovr' ? 'rating ' + dynOvr(p) : seasonPts(p) + ' points this season'),
+  });
 }
+/* a lane's head inside the box: its name (Likely XI, Bench) on the left and, over the first lane, the column heads over
+   the figures they name, on one baseline (aria-hidden: each row's label says it in words) */
+const sub = (t, S) => '<div class="tm-sgh">' + (t ? '<span class="t-sec">' + t + '</span>' : '<span></span>')
+  + (S ? '<span class="t-th tm-h5" aria-hidden="true">Last 5</span><span class="t-th tm-hs" aria-hidden="true">' + (S === 'ovr' ? 'Rating' : 'Season') + '</span>' : '') + '</div>';
 
 export function squadPage(team) {
   const xi = xiOf(team), bench = benchOf(team);
@@ -84,24 +102,18 @@ export function squadPage(team) {
   const xiSet = new Set(xi.map(p => p.Code));
   const all = xi.concat(bench);
   const S = SORT.squad;
-  /* his points in your XI over the finished gameweeks against all his points in them: a line only when they differ */
-  const gws = finishedGws(), mine = { pts: {}, done: c => gws.reduce((t, g) => t + num((((D.gwsByGw || {})[g] || {})[String(c)] || {}).Pts), 0) };
-  ((scoredFor().teams || {})[team] || []).forEach(x => { mine.pts[x.code] = x.pts; });
-  const seg = '<div class="tm-ctl"><span class="sub">Sort</span><span class="seg" role="tablist" aria-label="Sort the squad">'
-    + [['lineup', 'Lineup'], ['pts', 'Points'], ['form', 'Last 5'], ['ovr', 'Rating']].map(([k, l]) => '<button data-ssort="' + k + '" role="tab" aria-selected="' + (S === k) + '"' + (S === k ? ' class="on"' : '') + '>' + l + '</button>').join('') + '</span></div>';
+  const seg = '<div class="tm-ctl">' + K.seg([['lineup', 'Lineup'], ['pts', 'Points'], ['form', 'Last 5'], ['ovr', 'Rating']].map(([k, l]) => ({ id: k, label: l, on: S === k })), { attr: 'ssort', label: 'Sort the squad' }) + '</div>';
   let rows;
   if (S === 'lineup') {
     const order = { GKP: 0, DEF: 1, MID: 2, FWD: 3 };
     const x = xi.slice().sort((a, b) => order[a.Pos] - order[b.Pos]);
-    rows = '<div class="tm-sgh k">' + (lineupsLocked() ? 'Starting XI' : 'Likely XI') + '</div><div class="card tm-sq">' + x.map(p => sqRow(p, false, mine)).join('') + '</div>'
-      + '<div class="tm-sgh k">Bench</div><div class="card tm-sq">' + bench.map(p => sqRow(p, false, mine)).join('') + '</div>';
+    rows = sub(lineupsLocked() ? 'Starting XI' : 'Likely XI', S) + x.map(p => sqRow(p, S, false)).join('')
+      + sub('Bench') + bench.map(p => sqRow(p, S, false)).join('');
   } else {
     const key = S === 'pts' ? seasonPts : S === 'form' ? lastSum : dynOvr;
     const sorted = all.slice().sort((a, b) => key(b) - key(a) || seasonPts(b) - seasonPts(a));
-    rows = '<div class="card tm-sq">' + sorted.map(p => sqRow(p, !xiSet.has(p.Code), mine)).join('') + '</div>';
+    rows = sub('', S) + sorted.map(p => sqRow(p, S, !xiSet.has(p.Code))).join('');
   }
-  const n = all.length;
   return healthBlock(team)
-    + K.section('Squad', { aside: n + ' players' })
-    + seg + rows;
+    + K.box({ title: 'Squad', aside: all.length + ' players', cls: 'tm-sq', body: seg + rows });
 }

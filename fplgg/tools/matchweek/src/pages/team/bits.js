@@ -1,8 +1,9 @@
 /* My team: small shared pieces (memo, team colour maths, chips, per-player series). Engine globals come from core.js. */
 import * as UI from '../../ui.js';
+import { playerForm } from '../../data/form.js';
 
 export const esc = UI.esc;
-export const BASE = '#0E0A13'; /* the --base token as a hex, for mixing team colours into the dark ground */
+export const BASE = '#060912'; /* Midnight's --base as a hex, for mixing team colours into the dark ground */
 
 /* ---------- memo: one cache per data load (and per week state, so test toggles and state flips never serve stale numbers) ---------- */
 let MEMO = {}, MKEY = null;
@@ -66,25 +67,19 @@ export function flaggedOutP(p) { return flaggedOut(p); }
 /* FPL's stated chance of playing for a doubt, or null when the news gives no percentage */
 export function chanceOf(p) { const m = String((p && p.News) || '').match(/(\d+)% chance/); return m ? +m[1] : null; }
 export const chanceTxt = p => { const c = chanceOf(p); return c === null ? 'doubtful' : c + '%'; };
-/* the last n gameweeks a player could have scored in (the live one once his club has kicked off) */
-export function lastN(p, n = 5) {
-  const code = String(p.Code), out = [];
-  const top = fxStarted(p.Club) ? D.gw : D.gw - 1;
-  for (let g = top; g >= 1 && out.length < n; g--) {
-    const r = (D.gwsByGw[g] || {})[code];
-    out.unshift({ g, pts: r ? num(r.Pts) : null, mins: r ? num(r.Mins) : 0, live: g === D.gw && !fxFinished(p.Club) });
-  }
-  return out;
+/* his last five as plain figures (wave 11; the audit: 63 pastel boxes, where a 2-point week read as an error): his points
+   in each of the last five gameweeks his club played (playerForm, the kit's source, so the same five as Home and the
+   player sheet), oldest first, a dash for one without minutes; an empty slot before his first. Figures in the one grey,
+   no box and no colour: the row's own figure is the white one */
+export function lastFive(code) {
+  const f = playerForm(code, 5), cells = [];
+  for (let i = f.gws.length; i < 5; i++) cells.push('<i class="e"></i>');
+  f.gws.forEach(g => cells.push(g.played ? '<i>' + g.pts + '</i>' : '<i class="z">-</i>'));
+  const label = f.gws.length ? 'Last ' + f.gws.length + ': ' + f.gws.map(g => g.played ? g.pts : 'did not play').join(', ') : 'No games yet';
+  return '<span class="tm-l5" role="img" aria-label="' + esc(label) + '">' + cells.join('') + '</span>';
 }
-export const lastSum = p => lastN(p, 5).reduce((s, x) => s + (x.mins > 0 ? x.pts : 0), 0);
-/* points chip (Parker, 10 Oct 2026): green 6 points or more, amber 3 to 5, red 0 to 2, grey for no minutes (the player
-   sheet's scale, kit.js ptsCls) */
-export function pc(x, sm) {
-  if (x.pts === null || !(x.mins > 0)) return '<span class="tm-pc dnp' + (sm ? ' sm' : '') + '" title="GW' + x.g + ': did not play">-</span>';
-  const v = x.pts, k = v >= 6 ? 'c3' : v >= 3 ? 'c2' : 'c1';
-  return '<span class="tm-pc ' + k + (x.live ? ' live' : '') + (sm ? ' sm' : '') + '" title="GW' + x.g + ': ' + v + ' pts' + (x.live ? ', live' : '') + '">' + v + '</span>';
-}
-export function chips(p, n = 5, sm) { const l = lastN(p, n); return l.length ? '<span class="tm-pcs">' + l.map(x => pc(x, sm)).join('') + '</span>' : ''; }
+/* the Last 5 sort: the same five's points */
+export const lastSum = p => playerForm(p.Code, 5).total;
 
 /* ---------- fixtures ---------- */
 export const fdK = n => n <= 2 ? 'e' : n === 3 ? 'n' : n === 4 ? 'h' : 'x';
@@ -161,7 +156,10 @@ export function plateDefs() {
 export function plateMarked(p, w, marks, mini) {
   const keep = SUBMARK;
   const opt = { title: ((marks || {}).titles || {})[p.Code] || '' };
-  try { SUBMARK = marks || {}; return mini ? UI.plateMini(p, w, opt) : UI.plate(p, w, opt); } finally { SUBMARK = keep; }
+  /* the name's length rides on the card (--nl), so My team's stylesheet sizes each name to the card it is on: as big as
+     fits, never cut (wave 11; the names had been 8.4 px whatever their length) */
+  const nl = ' style="--nl:' + Math.max(5, String(p.Player || '').length) + '" class="nm';
+  try { SUBMARK = marks || {}; return (mini ? UI.plateMini(p, w, opt) : UI.plate(p, w, opt)).replace(' class="nm', nl); } finally { SUBMARK = keep; }
 }
 export function subMarks(as) {
   const m = { titles: {} };
