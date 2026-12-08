@@ -41,11 +41,22 @@
      current club's last ROLE.matches finished matches (whole gameweeks, so a double at the edge can make it 7), never
      before he joined the club (a GW Stats row at another club marks a move), with the last ROLE.recent of them as the
      recent part (proposal, 4 Dec 2026):
-       Starter:  started every one of the last 3, or at least two thirds of the 6 (4 of 6) and of the last 3 (2 of 3).
        Fringe:   no minutes in the last 3, or under a third of the 6 started and under half off the bench (at most 1
-                 start and 2 sub appearances in 6).
+                 start and 2 sub appearances in 6). Read first, on every match of the window.
+       Starter:  started every one of the last 3, or at least two thirds of the 6 (4 of 6) and of the last 3 (2 of 3).
        Rotation: the rest (2 or 3 starts in 6; 3 or more sub appearances; a starter who started 1 of the last 3).
-     ROLE.recent = 0 turns the recent part off (starter 4 of 6, rotation 2 of 6 or 3 sub appearances, fringe the rest).
+     A match without a minute is an absence, not a benching (Parker's review, 8 Dec 2026: Rice, 11 starts, then 0, then
+     29 off the bench, then 90, was Rotation, "Started 4 of Arsenal's last 6, 1 of the last 3"): it cannot count toward
+     Rotation. So Starter is also read on the matches he played (an appearance: a start or a sub appearance), the
+     window's absences left out: he started every one of his last 3 appearances in it, or at least two thirds of his
+     appearances in it and of his last 3 (ROLE.recent) of them. And a full 90 in his club's latest match (every match of
+     the latest gameweek started, 90 minutes a match) clears Rotation for a player who started two thirds of his
+     appearances: Rice at GW14 (4 starts in 5 appearances, then 90) is a Starter, "Started 4 of Arsenal's last 6, 1 sub
+     appearance". A 90 does not make a starter of a player who mostly comes off the bench (2 starts and 4 sub
+     appearances in 6 stays Rotation, so the line never contradicts the label). Fringe still counts a match without a
+     minute: no minutes lately is what Fringe says.
+     ROLE.recent = 0 turns the recent part off (starter 4 of 6, or two thirds of his appearances; rotation 2 of 6 or 3
+     sub appearances; fringe the rest).
      A sub appearance is a match with minutes and no start; in a double it counts only what the row proves (no start
      and more than 90 minutes is two; a start and more than 90 minutes is one more), as FPL credits at most 90 a match.
      null when nobody has the code, or when an available player's club has no finished match to read (the season not
@@ -177,11 +188,16 @@ function appsOf(r, k) {
   return { st, sub: Math.min(sub, k - st), mins };
 }
 const atLeast = (x, m, r) => x * r[1] >= m * r[0];
-/* the role from the counts: x = { m, s, subs, m3, s3, a3 } (the window, then its recent part) */
+/* the role from the counts: x = { m, s, subs, m3, s3, a3, p, p3, ps3, full } (the window, its recent part, then the
+   matches he played: p appearances in the window, ps3 starts in his last p3 of them, full a full 90 in the latest).
+   Fringe first, on every match; then Starter on the matches he played (a match without a minute is an absence, never
+   a benching: Parker's review, 8 Dec 2026). With no absence in the window this is the 4 Dec rule exactly: p is m, and
+   his last appearances are the club's last matches */
 function roleKey(x) {
   const R = ROLE.recent > 0;
-  if ((R && x.s3 === x.m3) || (atLeast(x.s, x.m, ROLE.starter) && (!R || atLeast(x.s3, x.m3, ROLE.starter)))) return 'starter';
   if ((R && x.a3 === 0) || (!atLeast(x.s, x.m, ROLE.rotation) && !atLeast(x.subs, x.m, ROLE.bench))) return 'fringe';
+  if ((R && x.s3 === x.m3) || (atLeast(x.s, x.m, ROLE.starter) && (!R || atLeast(x.s3, x.m3, ROLE.starter)))) return 'starter';
+  if ((R && x.p3 > 0 && x.ps3 === x.p3) || (x.p > 0 && atLeast(x.s, x.p, ROLE.starter) && (!R || x.full || atLeast(x.ps3, x.p3, ROLE.starter)))) return 'starter';
   return 'rotation';
 }
 /* the line under the role: the counts that decided it, nothing else */
@@ -217,16 +233,20 @@ export function posRank(code) {
 }
 
 /* his current club's last finished matches, never before he joined it, newest first; the first gameweeks read, up to
-   ROLE.recent matches, are the recent part */
+   ROLE.recent matches, are the recent part. The matches he played: p his appearances in the window (starts and sub
+   appearances; a match without a minute is an absence), ps3 his starts in his last p3 of them (whole gameweeks, up to
+   ROLE.recent), full: every match of the latest gameweek started and 90 minutes a match */
 function windowOf(t, ix) {
-  const gws = [], x = { m: 0, s: 0, subs: 0, mins: 0, m3: 0, s3: 0, a3: 0 };
+  const gws = [], x = { m: 0, s: 0, subs: 0, mins: 0, m3: 0, s3: 0, a3: 0, p: 0, p3: 0, ps3: 0, full: false };
   let joined = false;
   for (let g = D.gw; g >= 1 && x.m < ROLE.matches; g--) {
     if (t.since && g < t.since) { joined = true; break; }
     const k = doneFor(ix, t.club, g); if (!k) continue;
-    const a = appsOf(t.rows[g], k);
-    if (x.m3 < ROLE.recent) { x.m3 += k; x.s3 += a.st; x.a3 += a.st + a.sub; }
-    gws.unshift(g); x.m += k; x.s += a.st; x.subs += a.sub; x.mins += a.mins;
+    const a = appsOf(t.rows[g], k), app = a.st + a.sub;
+    if (!x.m) x.full = a.st === k && a.mins >= 90 * k;
+    if (x.m3 < ROLE.recent) { x.m3 += k; x.s3 += a.st; x.a3 += app; }
+    if (app && x.p3 < ROLE.recent) { x.p3 += app; x.ps3 += a.st; }
+    gws.unshift(g); x.m += k; x.s += a.st; x.subs += a.sub; x.mins += a.mins; x.p += app;
   }
   return { x, gws, joined: joined && x.m < ROLE.matches };
 }
