@@ -270,8 +270,9 @@ export function xtOf(m) {
 }
 /* ---------- the More panel (wave 11, the audit's item 2: "More shows only the head-to-head wins"; Parker: "seeing
    in-form players before the deadline is the most interesting") ----------
-   The rows a matchup card's More opens, by the week's state; kit.js matchupCard draws them in MORE_ORDER, each two-sided
-   in both crest lanes, a row that says nothing on either side left out. Every figure is one the app already shows:
+   The rows a matchup card's More opens, by the week's state; kit.js matchupCard draws them in MORE_ORDER, each two-sided,
+   a row that says nothing on either side left out; each player hands over his club (p.club) for the badge beside his
+   name (8 Dec 2026). Every figure is one the app already shows:
      before the deadline (and locked)
        In form              the top two of each XI by points over their last five gameweeks (inForm, as the Matchup
                             page's In form, which shows three)
@@ -295,7 +296,7 @@ export function doubts(xs) {
   return (xs || []).filter(x => x && !x.started).map(x => ({ x, role: playerRole(x.code) })).filter(o => o.role && o.role.key !== 'starter')
     .sort((a, b) => RANK[a.role.key] - RANK[b.role.key] || b.x.final - a.x.final);
 }
-const plOf = x => ({ name: x.p.Player, code: x.code });
+const plOf = x => ({ name: x.p.Player, code: x.code, club: x.club || x.p.Club || '' });   /* his club, for the badge beside his name (8 Dec 2026) */
 /* the XI's best points among players whose match has started, one a side: a tie on points goes to the higher BPS (FPL's
    own order for the bonus), then the name; nobody below a point */
 const bpsOf = x => num(x.row && x.row.BPS);
@@ -308,7 +309,7 @@ export function moreRows(m) {
   const rows = {}, x = xtOf(m), two = (a, b) => (a.length || b.length ? { l: a, r: b } : null);
   const pre = m.ph === 'pre' || m.ph === 'locked';
   if (pre) {
-    const form = T => inForm(T.xi.map(p => p.Code), { n: FORM_N, limit: 2 }).map(o => ({ name: o.name, fig: String(o.pts), code: String(o.code) }));
+    const form = T => inForm(T.xi.map(p => p.Code), { n: FORM_N, limit: 2 }).map(o => ({ name: o.name, fig: String(o.pts), code: String(o.code), club: o.club }));
     const big = T => { const xs = T.players.filter(y => y.proj !== null && !y.blank).sort((a, b) => b.proj - a.proj || String(a.p.Player).localeCompare(String(b.p.Player))); return xs.length ? [Object.assign(plOf(xs[0]), { fig: f1(xs[0].proj) })] : []; };
     const dbt = T => doubts(T.xiL.map(pl)).map(o => Object.assign(plOf(o.x), { role: o.role }));
     const a = two(form(m.tl), form(m.tr)); if (a) rows.inform = Object.assign(a, { label: 'In form · last ' + FORM_N });   /* the figure is his points over them */
