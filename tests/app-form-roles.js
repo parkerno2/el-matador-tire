@@ -59,11 +59,11 @@ const S = stubCtx(), F = S.F;
 const fx = (GW, Home, Away, done) => ({ GW: String(GW), Home, Away, 'Kickoff (UTC)': '', Started: done ? 'TRUE' : 'FALSE', Finished: done ? 'TRUE' : 'FALSE' });
 /* a season of single fixtures for the clubs given, gameweeks 1..upto, all finished */
 const season = (clubs, upto, opp = 'OPP') => { const out = []; for (let g = 1; g <= upto; g++) clubs.forEach((c, i) => out.push(fx(g, c, opp + i, true))); return out; };
-/* GW Stats rows from a pattern string, oldest gameweek first: S started (90 min), b off the bench (20 min), . a 0-minute row, _ no row */
-const MINS = { S: 90, b: 20, '.': 0 };
+/* GW Stats rows from a pattern string, oldest gameweek first: S started (90 min), s started (45 min), b off the bench (20 min), . a 0-minute row, _ no row */
+const MINS = { S: 90, s: 45, b: 20, '.': 0 };
 function rowsOf(code, club, pattern, pts) {
   const out = {};
-  [...pattern].forEach((ch, i) => { if (ch === '_') return; const g = i + 1; out[g] = { Code: code, GW: g, Club: club, Mins: MINS[ch], Starts: ch === 'S' ? 1 : 0, Pts: pts ? pts[i] : (ch === 'S' ? 2 : ch === 'b' ? 1 : 0), Owner: '' }; });
+  [...pattern].forEach((ch, i) => { if (ch === '_') return; const g = i + 1; out[g] = { Code: code, GW: g, Club: club, Mins: MINS[ch], Starts: ch === 'S' || ch === 's' ? 1 : 0, Pts: pts ? pts[i] : (ch === 'S' || ch === 's' ? 2 : ch === 'b' ? 1 : 0), Owner: '' }; });
   return out;
 }
 function load(o) {
@@ -168,14 +168,26 @@ const P = (Code, Player, Club, Status = 'a', News = '', extra = {}) => Object.as
   const cases = [
     ['20', 'S.SS.S', 'starter', 'Started 4 of Arsenal' + AP + 's last 6'],
     ['21', '...SSS', 'starter', 'Started Arsenal' + AP + 's last 3'],
-    ['22', 'SSSS.b', 'rotation', 'Started 4 of Arsenal' + AP + 's last 6, 1 of the last 3'],
-    ['23', 'S.S.b.', 'rotation', 'Started 2 of Arsenal' + AP + 's last 6, 1 sub appearance'],
+    /* a match without a minute is an absence, never a benching (Parker's review, 8 Dec 2026): one missed match and a sub
+       appearance on the way back (Rice at GW13) is a starter; so are two starts and a sub appearance in three
+       appearances, the other three matches missed */
+    ['22', 'SSSS.b', 'starter', 'Started 4 of Arsenal' + AP + 's last 6, 1 sub appearance'],
+    ['23', 'S.S.b.', 'starter', 'Started 2 of Arsenal' + AP + 's last 6, 1 sub appearance'],
     ['24', 'bb.b.b', 'rotation', 'No starts in Arsenal' + AP + 's last 6, 4 sub appearances'],
     ['25', 'S.b..b', 'fringe', 'Started 1 of Arsenal' + AP + 's last 6, 2 sub appearances'],
     ['26', 'SSS...', 'fringe', 'No minutes in Arsenal' + AP + 's last 3'],
     ['27', '______', 'fringe', 'No minutes in Arsenal' + AP + 's last 6'],
     ['28', 'SSSSSS', 'starter', 'Started 6 of Arsenal' + AP + 's last 6'],
     ['29', 'bbb...', 'fringe', 'No minutes in Arsenal' + AP + 's last 3'],
+    /* real rotation, no absence: a starter who came off the bench in 2 of the last 3, and a 45-minute start does not
+       clear it; a full 90 in the latest match clears it for a player who started two thirds of his appearances, not
+       for one who mostly comes off the bench; the absences left out, the last 3 appearances all starts is a starter */
+    ['36', 'SSSSbb', 'rotation', 'Started 4 of Arsenal' + AP + 's last 6, 1 of the last 3'],
+    ['37', 'SSSbbs', 'rotation', 'Started 4 of Arsenal' + AP + 's last 6, 1 of the last 3'],
+    ['38', 'SSSbbS', 'starter', 'Started 4 of Arsenal' + AP + 's last 6, 2 sub appearances'],
+    ['39', 'bbSbbS', 'rotation', 'Started 2 of Arsenal' + AP + 's last 6, 4 sub appearances'],
+    ['40', 'bbS.SS', 'starter', 'Started 3 of Arsenal' + AP + 's last 6, 2 sub appearances'],
+    ['41', 'bSb.bS', 'rotation', 'Started 2 of Arsenal' + AP + 's last 6, 3 sub appearances'],
   ];
   load({ gw: 7, cf: season(['ARS'], 6), plr: cases.map(c => P(c[0], 'P' + c[0], 'ARS')), rows: cases.map(c => rowsOf(c[0], 'ARS', c[1])) });
   cases.forEach(([code, pat, key, why]) => { const r = F.playerRole(code); check('U6 ' + pat + ' is ' + key + ': "' + why + '"', r && r.key === key && r.why === why && r.label === key[0].toUpperCase() + key.slice(1), JSON.stringify(r)); });
@@ -184,13 +196,38 @@ const P = (Code, Player, Club, Status = 'a', News = '', extra = {}) => Object.as
   const keep = F.ROLE.recent; F.ROLE.recent = 0;
   const flat = cases.map(c => F.playerRole(c[0]).key).join();
   F.ROLE.recent = keep;
-  check('U6 ROLE.recent = 0 is the plain rule (4 of 6 starter, 2 of 6 or 3 sub appearances rotation, the rest fringe)', flat === 'starter,rotation,starter,rotation,rotation,fringe,rotation,fringe,starter,rotation', flat);
+  check('U6 ROLE.recent = 0 is the plain rule (4 of 6 or two thirds of his appearances starter, 2 of 6 or 3 sub appearances rotation, the rest fringe)', flat === 'starter,starter,starter,starter,rotation,fringe,starter,fringe,starter,rotation,starter,starter,starter,rotation,rotation,rotation', flat);
   check('U6 Spurs\' and Nott’m Forest’s possessives', (() => { load({ gw: 7, cf: season(['TOT', 'NFO'], 6), plr: [P('30', 'A', 'TOT'), P('31', 'B', 'NFO')], rows: [rowsOf('30', 'TOT', 'SSSSSS'), rowsOf('31', 'NFO', 'SSSSSS')] }); return F.playerRole('30').why === 'Started 6 of Spurs' + AP + ' last 6' && F.playerRole('31').why === 'Started 6 of Nott’m Forest' + AP + 's last 6'; })());
   /* one finished match so far */
   load({ gw: 2, cf: [fx(1, 'LEE', 'X', true), fx(2, 'LEE', 'Y', false)], plr: [P('32', 'A', 'LEE'), P('33', 'B', 'LEE'), P('34', 'C', 'LEE'), P('35', 'D', 'LEE', 'i', 'Knock - Expected back 1 Sep')], rows: [rowsOf('32', 'LEE', 'S'), rowsOf('33', 'LEE', 'b'), rowsOf('34', 'LEE', '.')] });
   check('U6 one match to read: "Started Leeds’ last match", "Came off the bench in ...", "No minutes in ..."', F.playerRole('32').why === 'Started Leeds' + AP + ' last match' && F.playerRole('32').key === 'starter' && F.playerRole('33').why === 'Came off the bench in Leeds' + AP + ' last match' && F.playerRole('34').why === 'No minutes in Leeds' + AP + ' last match' && F.playerRole('34').key === 'fringe');
   load({ gw: 1, cf: [fx(1, 'LEE', 'X', false)], plr: [P('32', 'A', 'LEE'), P('35', 'D', 'LEE', 'i', 'Knock - Expected back 1 Sep')] });
   check('U6 before any finished match: no minutes role (null), an injury still shows', F.playerRole('32') === null && F.playerRole('35').key === 'injured' && F.playerForm('32').gws.length === 0);
+}
+
+/* U9 Rice (Parker's review, 8 Dec 2026: tagged Rotation, the only Lineup To do, "Started 4 of Arsenal's last 6, 1 of the
+   last 3"): his real GW Stats minutes, 11 starts (GW1 to GW11), 0 in GW12, 29 off the bench in GW13, 90 in GW14. A match
+   without a minute is an absence, never a benching, so it cannot count toward Rotation */
+{
+  const MIN = [67, 84, 90, 80, 90, 90, 90, 79, 90, 62, 90, 0, 29, 90], ST = MIN.map((m, i) => (i < 11 || i === 13 ? 1 : 0));
+  const rice = upto => { const o = {}; MIN.slice(0, upto).forEach((m, i) => { o[i + 1] = { Code: '204480', GW: i + 1, Club: 'ARS', Mins: m, Starts: ST[i], Pts: 2, Owner: 'T' }; }); return o; };
+  load({ gw: 14, cf: season(['ARS'], 14), plr: [P('204480', 'Rice', 'ARS')], rows: [rice(14)] });
+  const r14 = F.playerRole('204480');
+  check('U9 Rice at GW14 (GW9 to 14: 90, 62, 90 started, 0, 29 off the bench, 90 started): Starter, "Started 4 of Arsenal' + AP + 's last 6, 1 sub appearance", the counts his rows', r14.key === 'starter' && r14.label === 'Starter' && r14.why === 'Started 4 of Arsenal' + AP + 's last 6, 1 sub appearance' && r14.counts.starts === 4 && r14.counts.subs === 1 && r14.counts.matches === 6 && r14.counts.mins === 361 && r14.counts.gws.join() === '9,10,11,12,13,14', JSON.stringify(r14));
+  load({ gw: 13, cf: season(['ARS'], 13), plr: [P('204480', 'Rice', 'ARS')], rows: [rice(13)] });
+  const r13 = F.playerRole('204480');
+  check('U9 Rice at GW13, one missed match and a sub appearance on the way back: Starter, not Rotation (4 starts in 5 appearances, 2 of his last 3)', r13.key === 'starter' && r13.why === 'Started 4 of Arsenal' + AP + 's last 6, 1 sub appearance', JSON.stringify(r13));
+  load({ gw: 12, cf: season(['ARS'], 12), plr: [P('204480', 'Rice', 'ARS')], rows: [rice(12)] });
+  check('U9 Rice at GW12, the week he missed: Starter (5 starts in 6, his last 3 appearances all starts)', F.playerRole('204480').key === 'starter');
+  /* his GW13 and GW14 the other way round would be a benching in his latest match: 90 then 29 off the bench is still a
+     starter on his appearances (4 of 5, 2 of the last 3); two sub appearances after the miss are Rotation */
+  MIN[12] = 90; ST[12] = 1; MIN[13] = 29; ST[13] = 0;
+  load({ gw: 14, cf: season(['ARS'], 14), plr: [P('204480', 'Rice', 'ARS')], rows: [rice(14)] });
+  const sw = F.playerRole('204480');
+  MIN[12] = 29; ST[12] = 0; MIN[13] = 20; ST[13] = 0;
+  load({ gw: 14, cf: season(['ARS'], 14), plr: [P('204480', 'Rice', 'ARS')], rows: [rice(14)] });
+  const two = F.playerRole('204480');
+  check('U9 the same weeks with the sub appearance last is still a Starter; two sub appearances after the miss are Rotation ("Started 3 of Arsenal' + AP + 's last 6, 2 sub appearances")', sw.key === 'starter' && two.key === 'rotation' && two.why === 'Started 3 of Arsenal' + AP + 's last 6, 2 sub appearances', JSON.stringify([sw.why, two.why]));
 }
 
 /* U7 the in-form list */
@@ -261,17 +298,26 @@ const P = (Code, Player, Club, Status = 'a', News = '', extra = {}) => Object.as
     const p = players[code], rows = gs[code] || {}, club = p.Club;
     const other = Object.keys(rows).map(Number).filter(g => rows[g].Club && rows[g].Club !== club);
     const since = other.length ? Math.max(...other) + 1 : 0;
-    const x = { m: 0, s: 0, subs: 0, m3: 0, s3: 0, a3: 0, joined: false };
+    const x = { m: 0, s: 0, subs: 0, m3: 0, s3: 0, a3: 0, joined: false, p: 0, p3: 0, ps3: 0, full: false };
     for (let g = D.gw; g >= 1 && x.m < 6; g--) {
       if (since && g < since) { x.joined = true; break; }
       const k = done(club, g); if (!k) continue;
       const r = rows[g], mins = r ? +r.Mins : 0, st = Math.min(r ? +r.Starts : 0, k);
       const sub = Math.min(mins > 0 && st < k ? (st === 0 ? (mins > 90 ? 2 : 1) : (mins > 90 * st ? 1 : 0)) : 0, k - st);
+      if (!x.m) x.full = st === k && mins >= 90 * k;   /* a full 90 in his club's latest match */
       if (x.m3 < 3) { x.m3 += k; x.s3 += st; x.a3 += st + sub; }
-      x.m += k; x.s += st; x.subs += sub;
+      if (st + sub && x.p3 < 3) { x.p3 += st + sub; x.ps3 += st; }   /* his last 3 appearances, absences left out */
+      x.m += k; x.s += st; x.subs += sub; x.p += st + sub;
     }
     x.joined = x.joined && x.m < 6;
-    x.key = !x.m ? null : (x.s3 === x.m3 || (3 * x.s >= 2 * x.m && 3 * x.s3 >= 2 * x.m3)) ? 'starter' : (x.a3 === 0 || (3 * x.s < x.m && 2 * x.subs < x.m)) ? 'fringe' : 'rotation';
+    /* Fringe first on every match; then Starter, also on the matches he played (a match without a minute is an absence,
+       never a benching: Parker's review, 8 Dec 2026), a full 90 in the latest clearing Rotation for a player who started
+       two thirds of his appearances */
+    x.key = !x.m ? null : (x.a3 === 0 || (3 * x.s < x.m && 2 * x.subs < x.m)) ? 'fringe'
+      : (x.s3 === x.m3 || (3 * x.s >= 2 * x.m && 3 * x.s3 >= 2 * x.m3)) ? 'starter'
+      : ((x.p3 && x.ps3 === x.p3) || (x.p && 3 * x.s >= 2 * x.p && (x.full || 3 * x.ps3 >= 2 * x.p3))) ? 'starter' : 'rotation';
+    /* the 4 Dec rule alone, every match a benching, for the movers in the report */
+    x.old = !x.m ? null : (x.s3 === x.m3 || (3 * x.s >= 2 * x.m && 3 * x.s3 >= 2 * x.m3)) ? 'starter' : (x.a3 === 0 || (3 * x.s < x.m && 2 * x.subs < x.m)) ? 'fringe' : 'rotation';
     x.club = E.clubName(club);
     /* Returning (7 Dec 2026), from the same raw rows, oldest first this time: the club's finished weeks since he joined,
        the latest run of 2 or more matches without a minute he came back from; under 6 of the club's matches since the
@@ -352,6 +398,10 @@ const P = (Code, Player, Club, Status = 'a', News = '', extra = {}) => Object.as
     const c = r.counts; if (c.matches !== x.m || c.starts !== x.s || c.subs !== x.subs || c.recent.matches !== x.m3 || c.recent.starts !== x.s3 || c.recent.apps !== x.a3) return fail('counts object');
   });
   check('E1 every owned player gets a role, each line built from his own rows or FPL\'s news, every number in it matching the tabs (' + D.ro.length + ' players)', !bad.length, bad.slice(0, 5).join(' || '));
+  /* who the absence rule moves (8 Dec 2026), from the raw rows: every owned player with a minutes role whose label the 4 Dec
+     rule alone (every match without a minute a benching) would give otherwise */
+  const absent = D.ro.map(ro => ({ ro, x: (players[String(ro.Code)].Status || 'a') === 'a' ? expected(String(ro.Code)) : null })).filter(o => o.x && o.x.key && o.x.key !== 'returning' && o.x.old !== o.x.key);
+  console.log('INFO a match without a minute is an absence: it moves ' + absent.length + ' of the ' + D.ro.length + ' owned players' + (absent.length ? ': ' + absent.map(o => o.ro.Player + ' ' + o.x.old + ' -> ' + o.x.key + ' (' + FM.playerRole(o.ro.Code).why + ')').join('; ') : ''));
   /* the same squads under the plain rule (ROLE.recent = 0), for the comparison in the report */
   const keep = FM.ROLE.recent; FM.ROLE.recent = 0;
   const moved = [];

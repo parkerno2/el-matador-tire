@@ -1,7 +1,8 @@
 /* matchday/gameweek.js: one gameweek on one screen (the redesign of 4 Dec 2026; it replaces All matchups, PL and Week).
    A pager (earlier results, this week, next week's fixtures), the matchups on the one matchup card (wave 11: kit.js
    matchupCard, compact, as Home's other matchups, with each name's record on the line under it; this week's open to the
-   same More as Home's, an earlier or a later week's have nothing to open), yours first, one line for the kick-off
+   same More as Home's, an earlier or a later week's have nothing to open; an earlier week's card opens its past
+   matchup page, wave 14), yours first, one line for the kick-off
    window or the live state, the table as it would stand while the week is live, then the Premier League fixtures with
    each one's league players, yours first. */
 import * as UI from '../../ui.js';
@@ -31,7 +32,9 @@ function rowOf(f, g) {
   const me = UI.you(), flip = me === f.Away, L = flip ? f.Away : f.Home, R = flip ? f.Home : f.Away, mine = me === L;
   /* a finished week carries no record: today's would read as that week's (as its form, the review of 5 Dec 2026) */
   const side = t => (UI.isAvgT(t) ? M.avgSide(t) : { team: t, name: FIRSTOF(t), full: t, mgr: FIRSTOF(t), you: me === t, rec: g < D.gw ? '' : undefined });
-  const d = { i: fxOf(g).indexOf(f), href: '', mine, kicker: derbyName(f.Home, f.Away) || '', L: side(L), R: side(R), num: { kind: 'vs' }, win: null, live: null };
+  /* a finished week's card opens that matchup's page (wave 14, the hands-on review's finding 9: "the four result cards
+     are plain boxes"); next week's opens nothing */
+  const d = { i: fxOf(g).indexOf(f), href: g < D.gw ? K.matchupHref(f) : '', go: g < D.gw, mine, kicker: derbyName(f.Home, f.Away) || '', L: side(L), R: side(R), num: { kind: 'vs' }, win: null, live: null };
   if (g < D.gw || fin(f.Finished)) {
     d.num = { l: String(num(flip ? f['Away pts'] : f['Home pts'])), r: String(num(flip ? f['Home pts'] : f['Away pts'])), kind: 'final' };
   } else {

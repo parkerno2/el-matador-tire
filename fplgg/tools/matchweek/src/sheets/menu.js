@@ -1,6 +1,10 @@
-/* Menu: data-open="menu": your club, switch team, how it works (data-open="menu:how"), data freshness, the classic app.
+/* Menu: data-open="menu": your club, switch team, how it works (data-open="menu:how"), data freshness.
    The first-impression pass (7 Dec 2026): Switch team shows each manager's first name with his team's short name (the
    short name alone, "Gang", "Rice", named nobody a friend knew); How it works explains the matchup's link mark once.
+   The hands-on review (8 Dec 2026): each tile is the team's name over the manager's first name (the short name was one
+   word of the team's: "Jacob / Jacob", "Nate / McGinn"); "Open the classic app" is gone (classic.html showed other
+   figures for the same matchup, from the first screen a newcomer sees; the file stays for rollback); and the viewport
+   readout under Data (wave 11) is the commissioner's alone, never in the product.
    Wave 11 (7 Dec 2026): every section a bounded box (sheets/kit.js box) and every text one of the five type roles
    (02-components.css): your club in your crest's lane with the manager's name, the managers by first name over their
    team's short name, the commissioner's App opens per manager (src/usage.js).
@@ -9,10 +13,11 @@
    say what this phone keeps, and the legal pages are the site's own (/privacy.html, /terms.html). */
 import * as UI from '../ui.js';
 import * as K from './kit.js';
-import { DEMO, HOUSE } from '../data/tabs.js';   /* the demo league (Q2): no classic app, the legal pages one folder up; HOUSE: the base rating from projected points */
+import { DEMO, HOUSE } from '../data/tabs.js';   /* the demo league (Q2): the legal pages one folder up; HOUSE: the base rating from projected points */
 import { PAY, POT, HAS_POT, HAS_MOTM, NTEAMS, words, ord, money } from '../pages/league/data.js';   /* the pot from league.json (ROADMAP C1); any league (wave 12): only what the league has */
 import { usageHTML, usageWanted } from '../usage.js';   /* the commissioner's app opens per gameweek (4 Dec 2026) */
 import { vpReadout } from './lock.js';   /* the viewport's figures, one line under Data (wave 11, the audit's item 1) */
+import { isCommishTeam } from '../feed/articles.js';   /* the signed-in team is the commissioner's (the readout is his alone) */
 import { tab } from '../kit.js';   /* the crest lane (wave 11) */
 import * as Pal from '../palette.js';   /* the theme: Auto, Light, Dark (Daylight, 8 Dec 2026) */
 
@@ -46,12 +51,13 @@ function productClub(me) {
   return K.box('', '<div class="k-lane mn-clw"' + tab(me) + '><div class="mn-cl"><span class="mn-cc">' + UI.crest(me, 48) + '</span>'
     + '<div><b class="t-name">' + esc(me) + '</b><span class="t-meta">' + esc(K.nameOf(me)) + (s.has ? '<u>·</u><span class="n">' + K.ord(s.pos) + '</span><u>·</u><span class="n">' + K.rec(s) + '</span>' : '') + '</span></div></div></div>', { cls: 'mn-club', hero: true, label: 'Your club' });
 }
-/* the eight managers: each one's crest, his first name (a label) over his team's short name (meta) */
+/* the eight managers: each one's crest, his team's name (a label, on two lines where it needs them) over his first name
+   (meta) */
 function switcher() {
   if (UI.PRODUCT) return K.box('', rowLink('data-pickteam', 'team', 'Switch team'));   /* the product (wave 13): the full-screen question again */
   const me = UI.you(), signed = UI.signedIn();
-  const grid = '<div class="mn-teams' + (signed ? ' dim' : '') + '">' + Object.keys(TEAMS).map(t => '<button type="button" data-team="' + esc(t) + '"' + (t === me ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + (signed ? ' disabled' : '') + ' aria-label="' + esc(UI.first(t) + ', ' + t) + '">'
-    + UI.crest(t, 34) + '<b class="t-lab mn-tm">' + esc(UI.first(t)) + '</b><span class="t-meta mn-tt">' + esc(UI.short(t)) + '</span></button>').join('') + '</div>';
+  const grid = '<div class="mn-teams' + (signed ? ' dim' : '') + '">' + Object.keys(TEAMS).map(t => '<button type="button" data-team="' + esc(t) + '"' + (t === me ? ' class="on" aria-pressed="true"' : ' aria-pressed="false"') + (signed ? ' disabled' : '') + ' aria-label="' + esc(t + ', ' + UI.first(t)) + '">'
+    + UI.crest(t, 34) + '<b class="t-lab mn-tm">' + esc(t) + '</b><span class="t-meta mn-tt">' + esc(UI.first(t)) + '</span></button>').join('') + '</div>';
   return K.box(me ? 'Switch team' : 'Your team', '<div class="mn-sw">' + grid
     + (signed ? '<p class="t-meta mn-swn">You’re signed in as ' + esc(me) + '. Sign out to follow another team.</p>' : '') + '</div>');
 }
@@ -71,8 +77,11 @@ const LEAGUE_NAME = () => (typeof LEAGUE !== 'undefined' && LEAGUE && LEAGUE.nam
 /* the legal pages: beside the app, one folder up from the demo, the site's own for the product (wave 13: /l/<id>/ has none) */
 const LEGAL = UI.PRODUCT ? '/' : '';
 const FOOT = () => DEMO ? 'The Matchweek demo league. No ads, no analytics.' : UI.PRODUCT ? 'Matchweek for ' + esc(LEAGUE_NAME()) + '. No ads, no accounts.' : 'Matchweek for ' + esc(LEAGUE_NAME()) + '. No ads. App opens are counted per gameweek and team; only the commissioner sees them.';
-/* the classic app (league.json classic, El Matador's rollback): a link only where the league has one */
-const CLASSIC = () => (typeof LEAGUE !== 'undefined' && LEAGUE && typeof LEAGUE.classic === 'string' && /^[\w./-]+\.html$/.test(LEAGUE.classic) ? LEAGUE.classic : '');
+/* the viewport readout under Data (wave 11: the window, the visual viewport, the screen, where the bottom bar ends, so a
+   nav bar sitting up after a sheet closes can be read off the phone; src/sheets/lock.js vpReadout): a tool for the
+   commissioner, signed in on his phone (the review, 8 Dec 2026: it was in everyone's Menu and on the first screen a
+   newcomer sees). Never in the product or the demo, which have no commissioner */
+const vpShown = () => !UI.PRODUCT && !DEMO && isCommishTeam();
 function mainView() {
   const nT = Object.keys(TEAMS).length, nGw = 38;   /* FPL's season */
   return '<div class="mn-wrap"><div class="mn-top">' + UI.leagueCrest(28) + '<div><b class="t-lab">' + esc(LEAGUE_NAME()) + '</b><span class="t-meta">' + UI.say('FPL Draft', 'Draft league') + '<u>·</u>' + nT + ' managers<u>·</u>' + nGw + ' gameweeks</span></div></div>'
@@ -81,11 +90,8 @@ function mainView() {
     + K.box('The app', rowLink('data-open="menu:how"', 'info', 'How it works') + appearance())
     + K.box('Data', '<div class="mn-data"><div class="mn-fr"><div><b class="t-lab" data-ago>Updated ' + ago() + '</b></div>'
     + '<button type="button" class="btn ghost mn-rf" data-refresh>' + UI.icon('refresh', 16, 'var(--tx)') + 'Refresh now</button></div>'
-    /* the screen's own figures (wave 11): the window, the visual viewport, the screen, where the bottom bar ends, so a
-       nav bar sitting up after a sheet closes can be read off the phone (src/sheets/lock.js vpReadout) */
-    + '<p class="t-meta mn-vp" data-vp></p></div>')
+    + (vpShown() ? '<p class="t-meta mn-vp" data-vp></p>' : '') + '</div>')
     + '<div data-usage>' + usageHTML() + '</div>'
-    + (DEMO || !CLASSIC() ? '' : '<div class="k-box mn-classic"><a class="mn-row" href="' + esc(CLASSIC()) + '" target="_blank" rel="noopener"><span class="mn-ic">' + UI.icon('share', 18, 'var(--tx)') + '</span><span class="mn-rt"><b class="t-lab">Open the classic app</b></span>' + UI.icon('chev', 16, 'var(--tx2)') + '</a></div>')
     + '<p class="t-meta mn-foot">' + FOOT() + '</p>'
     + '<nav class="mn-legal" aria-label="Legal"><a class="t-meta" href="' + LEGAL + (DEMO ? '../' : '') + 'privacy.html" target="_blank" rel="noopener">Privacy</a><i aria-hidden="true"></i><a class="t-meta" href="' + LEGAL + (DEMO ? '../' : '') + 'terms.html" target="_blank" rel="noopener">Terms</a></nav></div>';
 }

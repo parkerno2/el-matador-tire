@@ -223,7 +223,8 @@ async function boot(state, me) {
     if (!def || !/\.$/.test(def) || def.split('. ').length > 1 || def.length > 140) bad.def.push(id + ': ' + def);
     const yg = text((h.match(/<span class="t-meta sx-yg">[\s\S]*?<\/span><\/div>/) || [''])[0]);
     const lead = leadOf(id), r = rankOf(id, ME), shown = t => (id === 'ap' ? Math.round(VAL.ap(t) * 100) : VAL[id](t));
-    const UNIT = { ap: '%', close: ' points', luck: '', noshow: '' }, unitOf = x => (id in UNIT ? UNIT[id] : x === '1' ? ' pt' : ' pts');
+    /* a share's gap is in percentage points, said "points" (Parker's review, 8 Dec 2026: "34 points behind CJ", never "34%") */
+    const UNIT = { ap: ' points', close: ' points', luck: '', noshow: '' }, unitOf = x => (id in UNIT ? (UNIT[id] === ' points' && x === '1' ? ' point' : UNIT[id]) : x === '1' ? ' pt' : ' pts');
     const gapW = d => { const x = id === 'luck' ? (Math.round(d * 10) / 10).toFixed(1) : String(Math.round(d)); return x + unitOf(x); };
     const others = TEAMS.filter(t => t !== ME).sort((a, b) => rankOf(id, a) - rankOf(id, b));
     const first2 = r === 1 ? (lead.length > 1 ? 'Level with ' + fnames(lead.filter(t => t !== ME)) : gapW(Math.abs(shown(ME) - shown(others[0]))) + (LOW[id] ? ' fewer than ' : ' ahead of ') + first(others[0]))

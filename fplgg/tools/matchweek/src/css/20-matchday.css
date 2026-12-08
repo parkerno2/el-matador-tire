@@ -142,7 +142,7 @@ body[data-page="matchday"] .demo-tag span{display:none}
 .md-hh{padding:8px 0 10px}
 .md-bench{padding:8px 0 4px}
 .md-bench > .k-hh-h:first-child{margin-top:0;border-top:0}
-.md-avg .md-bench .k-hh-s.none.r{visibility:hidden}   /* against League average (an odd league): your bench alone, no empty slots for nobody's */
+.md-avg .md-bench .k-hh-s.none.r,.md-past.md-avg .k-hh-s.none.r{visibility:hidden}   /* against League average (an odd league): your bench alone (and on a past matchup your XI and top scorer), no empty slots for nobody's */
 .md-if .k-pp:first-child{border-top:0}
 /* the points over the last five on the names' baseline: a small figure and its unit */
 .md-ift{display:inline-flex;align-items:baseline;gap:3px;white-space:nowrap}
@@ -246,3 +246,7 @@ body[data-page="matchday"] .demo-tag span{display:none}
   .md-tk{flex-basis:66px}
   .md-th,.md-tr{grid-template-columns:16px 24px 18px minmax(0,1fr) 46px 32px 24px;gap:6px;padding:0 12px}
 }
+
+/* ---------- a past matchup (wave 14, matchday/past.js): the live page's boxes; the top scorers one Head to head row ---------- */
+.md-tsc{padding:8px 0 10px}
+.md-nolog .empty{margin:0;padding:18px 16px;background:none;border:0}

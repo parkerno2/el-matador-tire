@@ -24,9 +24,11 @@ console.log('--- T the team tiles');
   vm.runInContext(grab(MENU, 'switcher'), ctx);
   const sw = ctx.switcher();
   const tiles = [...sw.matchAll(/<button type="button" data-team="([^"]+)"[^>]*><i class="cr"><\/i><b class="t-lab mn-tm">([^<]+)<\/b><span class="t-meta mn-tt">([^<]+)<\/span><\/button>/g)].map(m => [m[1], m[2], m[3]]);
-  check('T1 Switch team: every tile names the manager, then his team\'s short name ("Ravi" over "Violets")', tiles.length === 3 && tiles.every(([t, f, s]) => f === FIRST[t] && s === SHORT[t]), sw.slice(0, 300));
+  /* the hands-on review (8 Dec 2026): the second line was one word of the team's name ("Jacob / Jacob", "Nate / McGinn");
+     each tile is the team's name over the manager's first name */
+  check('T1 Switch team: every tile names the team, then its manager\'s first name ("Palmer Violets" over "Ravi"), never the short name', tiles.length === 3 && tiles.every(([t, n, f]) => n === t && f === FIRST[t]) && !/>(Violets|Gang|Rice)</.test(sw) && /aria-label="Palmer Violets, Ravi"/.test(sw), sw.slice(0, 300));
   const grid = /'<div class="sr-teams">' \+ Object\.keys\(TEAMS\)\.map\(t => [^\n]*/.exec(SEARCH)[0];
-  check('T2 Search\'s team tiles: the manager\'s first name (a label), then the short name (meta)', /'<b class="t-lab sr-tm">' \+ esc\(UI\.first\(t\)\) \+ '<\/b><span class="t-meta sr-tt">' \+ esc\(UI\.short\(t\)\) \+ '<\/span>/.test(grid) && !/'<span>' \+ esc\(UI\.short\(t\)\) \+ '<\/span>/.test(SEARCH + MENU));
+  check('T2 Search\'s team tiles: the team\'s name (a label), then the manager\'s first name (meta), as Switch team (wave 14)', /'<b class="t-lab sr-tm">' \+ esc\(t\) \+ '<\/b><span class="t-meta sr-tt">' \+ esc\(UI\.first\(t\)\) \+ '<\/span>/.test(grid) && !/'<span>' \+ esc\(UI\.short\(t\)\) \+ '<\/span>/.test(SEARCH + MENU));
 }
 
 console.log('--- H How it works');

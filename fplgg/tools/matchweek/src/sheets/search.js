@@ -1,5 +1,6 @@
 /* Search: data-open="search": every player (D.plr + D.ro) and the eight teams, instant, with recent searches. The team
-   tiles show the manager's first name with his team's short name (the first-impression pass, 7 Dec 2026).
+   tiles show the team's name over the manager's first name (wave 14, as Menu's Switch team: the short name could repeat
+   the first name, "Jacob / Jacob"; the first-impression pass of 7 Dec 2026 had the first name over the short name).
    Wave 11 (7 Dec 2026): each group a bounded box (sheets/kit.js box), every text one of the five type roles: a player's
    name a label, his position and club the meta line, his owner the manager's first name under the crest (meta), his
    season points a small figure; a team row its name over the manager, the place and the record, in its crest lane. */
@@ -62,7 +63,7 @@ function results(q) {
   if (!q) {
     const rec = recent().map(x => x.k === 't' ? (TEAMS[x.v] ? teamRow(x.v) : '') : (UI.player(x.v) ? playerRow(UI.player(x.v)) : '')).filter(Boolean);
     return (rec.length ? K.box('Recent', rec.join(''), { aside: '<button type="button" class="sr-clr" data-clear-recent>Clear</button>' }) : '')
-      + K.box('Teams', '<div class="sr-teams">' + Object.keys(TEAMS).map(t => '<button type="button" data-open="manager:' + esc(t) + '" data-rk="t" data-rv="' + esc(t) + '" aria-label="' + esc(UI.first(t) + ', ' + t) + '">' + UI.crest(t, 36) + '<b class="t-lab sr-tm">' + esc(UI.first(t)) + '</b><span class="t-meta sr-tt">' + esc(UI.short(t)) + '</span></button>').join('') + '</div>')
+      + K.box('Teams', '<div class="sr-teams">' + Object.keys(TEAMS).map(t => '<button type="button" data-open="manager:' + esc(t) + '" data-rk="t" data-rv="' + esc(t) + '" aria-label="' + esc(UI.first(t) + ', ' + t) + '">' + UI.crest(t, 36) + '<b class="t-lab sr-tm">' + esc(t) + '</b><span class="t-meta sr-tt">' + esc(UI.first(t)) + '</span></button>').join('') + '</div>')
       + (rec.length ? '' : '<p class="t-meta sr-hint">' + UI.say('Search any Premier League player by name', 'Search any player by name') + ', a club like “Brighton”, or a manager.</p>');
   }
   const ts = findTeams(q), ps = findPlayers(q, 30), club = !ps.length || ps.length < 3 ? findClub(q) : null;

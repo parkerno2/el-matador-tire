@@ -23,6 +23,14 @@
 .sk-res > b .lost{font-weight:400}   /* the losing figure of a result regular, the winner's bold (sheets/kit.js scoreHTML) */
 .sk-tabs{padding-top:16px}
 .sheet .sk-tabs{top:0}
+.sk-tabs-at{display:block;height:0}   /* where the tab bar rests in the flow (sheets/kit.js tabTop): a tab change comes back to it */
+/* the head strip is a handle (wave 14, the hands-on review: once a sheet had scrolled, a drag on the grab bar scrolled
+   it). Over the sheet's own top the strip stays clear and lets a tap through to the hero under it; once the sheet has
+   scrolled it is solid, so it takes the touch itself and pans nothing: a drag that starts on it moves the sheet
+   (main.js swipeToClose). The search sheet's head is its bar, which its strip overlays, so the bar pans nothing instead
+   (a tap still focuses the field) */
+.sheet.sc:not(.sk-search) .sheet-hd{pointer-events:auto;touch-action:none}
+.sheet.sk-search .sr-bar{touch-action:none}
 .sk-note{margin:10px 16px 0;font-size:12px;line-height:1.45;color:var(--tx3)}
 .sk-av{display:inline-flex;flex:none;border-radius:50%;overflow:hidden;background:var(--top);box-shadow:0 0 0 2px rgba(var(--ink),.18)}
 .sk-av img{width:100%;height:100%;object-fit:cover}
@@ -363,12 +371,22 @@
 .ms-nx .k-mh{margin:0 var(--gutter)}
 
 /* lineup on their pitch */
-.ms-pitch{position:relative;padding:14px 8px 12px;display:flex;flex-direction:column;gap:10px;
+.ms-pitch{position:relative;padding:14px 4px 12px;display:flex;flex-direction:column;gap:10px;
   background:linear-gradient(180deg,color-mix(in oklab,var(--pt) 72%,var(--base)) 0%,color-mix(in oklab,var(--pt) 52%,var(--base)) 100%);border-color:color-mix(in oklab,var(--pt) 60%,var(--line))}
 .ms-lines{position:absolute;inset:8px;border:1.5px solid rgba(var(--ink),.1);border-radius:10px;pointer-events:none;
   background:radial-gradient(circle at 50% 50%,transparent 38px,rgba(var(--ink),.1) 39px,rgba(var(--ink),.1) 40.5px,transparent 41.5px),linear-gradient(180deg,transparent calc(50% - .75px),rgba(var(--ink),.1) calc(50% - .75px),rgba(var(--ink),.1) calc(50% + .75px),transparent calc(50% + .75px))}
-.ms-pitch .row{position:relative;display:flex;justify-content:center;gap:5px;padding:0;border:0}
-.ms-pitch .plate{width:min(64px,calc((100% - 20px) / 5))!important}
+.ms-pitch .row{position:relative;display:flex;justify-content:center;gap:4px;padding:0;border:0}
+/* his pitch's cards as the Matchup's pitch sizes them (wave 14, the hands-on review: Calvert-Lewin, Dewsbury-Hall and
+   Muharemović cut short on a rival's sheet, whole on Matchday): a card takes up to 72 px (66 on a phone under 375) and a row of
+   five shares the width, 4 px apart, where every row used to be cut to a fifth of it, so the names (sized from their
+   length below, as Matchday's) get Matchday's room; manager.js fitPitch steps a name still wider than its card down
+   until it is whole */
+.ms-pitch .plate{flex:0 1 72px;width:auto!important;min-width:0}
+@media (max-width:374px){.ms-pitch .plate{flex-basis:66px}}
+/* the rating a hair lower on these small cards (7% to 8.5% of the card, about a pixel): on a dark tier its figure then
+   sits wholly inside the card's shaded corner (02-components.css .fc.elite::before), so it reads 7:1 at every width a
+   row of five gives it (55 to 64 px; at 7% its glyphs met the keyline above the shade at some of them) */
+.ms-pitch .fc .rt{top:8.5%}
 .ms-pitch .fc .nm{top:65.5%;left:4%;right:4%;font-size:min(11.5px,16.5cqw,calc(132cqw / var(--nl,10)));line-height:1.15}   /* names as on My team's pitch (the wave 11 review) */
 .ms-pitch .fc .meta{top:82%}
 .ms-bench{display:flex;flex-wrap:wrap;justify-content:space-around;align-items:flex-start;gap:8px 6px;margin:8px var(--gutter) 0;padding:10px 12px 12px;background:var(--card);border:1px solid var(--top);border-radius:var(--r-l)}
@@ -799,7 +817,6 @@
 .mn-fr > div{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
 .mn-fr b{font-size:14px}
 .mn-rf{flex:none;min-height:40px;padding:0 12px;font-size:13px}
-.mn-classic{margin-top:10px}
 .mn-foot{margin:16px 16px 0;text-align:center;font-size:11.5px;color:var(--tx4)}
 .mn-ht{padding:10px 60px 0 16px}
 .mn-ht h2{margin:2px 0 0;font-size:24px;font-weight:800}
@@ -845,6 +862,11 @@
 .mn-teams button b,.mn-teams button span{max-width:100%;overflow:visible;text-overflow:clip;white-space:normal;text-align:center;overflow-wrap:normal;word-break:keep-all}
 .mn-teams button .t-lab{line-height:1.2}
 .mn-teams button .t-meta{line-height:1.25}
+/* Menu > Switch team and Search's Teams (wave 14, the hands-on review of 8 Dec 2026): each tile is the team's name over the
+   manager's first name; a name on three lines makes its row taller, so the first names sit on the tiles' foot, one line
+   across the row */
+.mn-teams .mn-tt,.sr-teams .sr-tt{margin-top:auto}
+.sr-teams button .t-lab{line-height:1.2}
 .mn-teams button.on{border-color:var(--tx)}
 .mn-swn{margin:12px 4px 0}
 .mn-row{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 16px;text-align:left;color:var(--tx)}
@@ -859,7 +881,6 @@
 .mn-ap-s{flex:none;margin-left:auto}
 .mn-ap-s button{padding:0 12px}
 @media (max-width:389px){.mn-ap-s{flex:1 1 100%;margin-left:0}.mn-ap-s button{flex:1 1 0;justify-content:center}}
-.mn-wrap > .mn-classic{margin-top:12px}
 .mn-foot{margin:20px 16px 0;text-align:center}
 .mn-legal a.t-meta{font-size:13px}
 /* the commissioner's App opens: a manager a row in his crest lane, the latest gameweeks a column each, then All */

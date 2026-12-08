@@ -8,8 +8,8 @@
      Results              every finished gameweek, newest first: the opponent with his colour's tab, both scores white,
                           the winning one bold and the losing one regular (Parker's change 6), the result's chip, and
                           under it your top scorer that week with his points (Parker: "throw in your highest scorer
-                          for that week, just for your team"); a row opens the opponent's sheet (the app has no page
-                          for a past matchup; a finished matchup of this gameweek opens the Matchup page)
+                          for that week, just for your team"); a row opens the matchup (wave 14: an earlier week's
+                          its past matchup page, this gameweek's the Matchup page)
      Highs and lows       highest and lowest score, biggest win, heaviest defeat, close games
      Against each manager this season's record against each of the seven, in the table's order
      Your points v the league   by position and by FPL's breakdown: yours, the league average, your rank, a bar (you
@@ -54,13 +54,12 @@ function summary(team) {
 }
 
 /* ---------- results ---------- */
-/* the Matchup page shows this gameweek's matchups only: a finished one of this gameweek opens there, any other the
-   opponent's sheet */
+/* a row opens its matchup (wave 14, the hands-on review's finding 9: "My team Season do not open the match"): this
+   gameweek's on the Matchup page, an earlier one's on its past matchup page (kit.js matchupHref); a week without its
+   fixture row the opponent's sheet */
 function openOf(team, w) {
-  if (w.gw === D.gw) {
-    const i = (D.fx || []).filter(f => num(f.GW) === D.gw).findIndex(f => f.Home === team || f.Away === team);
-    if (i >= 0) return { tag: 'a', attrs: 'href="#/matchday/matchup/' + i + '"' };
-  }
+  const f = (D.fx || []).find(x => num(x.GW) === w.gw && (x.Home === team || x.Away === team)), href = f ? K.matchupHref(f) : '';
+  if (href) return { tag: 'a', attrs: 'href="' + esc(href) + '"' };
   if (!TEAMS[w.opp]) return { tag: 'div', attrs: 'role="group"' };   /* League average (an odd league) opens nothing */
   return { tag: 'button', attrs: 'type="button" data-open="manager:' + esc(w.opp) + '"' };
 }

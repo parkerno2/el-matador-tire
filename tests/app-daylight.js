@@ -171,7 +171,7 @@ check('S20 on Auto the app follows the phone while open: main.js watches once at
   const box = (t, b) => '<section>' + (t ? '<h2>' + t + '</h2>' : '') + b + '</section>';
   const REQ = { '../ui.js': { say: (today, clean) => today, esc: s => String(s), you: () => '', signedIn: () => false, leagueCrest: () => '<i></i>', icon: n => '<svg data-i="' + n + '"></svg>', crest: () => '', first: s => s, short: s => s },
     './kit.js': { box, standOf: () => ({}), nameOf: s => s, ord: n => n, rec: () => '' }, '../data/tabs.js': { DEMO: true, HOUSE: true }, '../pages/league/data.js': { PAY: {}, POT: 0, money: n => '$' + n },
-    '../usage.js': { usageHTML: () => '', usageWanted: () => { } }, './lock.js': { vpReadout: () => '' }, '../kit.js': { tab: () => '' }, '../palette.js': X };
+    '../usage.js': { usageHTML: () => '', usageWanted: () => { } }, './lock.js': { vpReadout: () => '' }, '../kit.js': { tab: () => '' }, '../palette.js': X, '../feed/articles.js': { isCommishTeam: () => false } };
   P.localStorage = store(kept);
   let html = '', err = '';
   try { const mod = vm.runInContext('(function(__req){' + src + '})', ctx)(p => REQ[p]); html = mod.render(); } catch (e) { err = String(e.message || e); }

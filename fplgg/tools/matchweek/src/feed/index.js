@@ -7,9 +7,13 @@ import * as UI from '../ui.js';
 import { selectionCall, flagged, freeAgents, simWanted, showsWanted, shows, showPending, mmss } from './facts.js';
 import { lsGet, lsSet, bump, esc, list, chanceOf, statusWord, newsWhen, words, ord } from './util.js';
 import * as GS from './showplay.js';
+import { prefetchNewest } from './articles.js';   /* the newest preview and recap, before the tap (the review, 8 Dec 2026) */
+import { DEMO, PREVIEW, PRODUCT } from '../data/tabs.js';
 
-/* start the deferred work (title odds simulation, Gameweek Show lookup); safe to call from any page's mount */
-export function warm() { try { simWanted(); showsWanted(); } catch (e) { } }
+/* start the deferred work (title odds simulation, Gameweek Show lookup, the newest preview and recap fetched ahead of
+   the tap, El Matador's alone: the demo, the preview and the product have no articles to fetch); safe to call from any
+   page's mount */
+export function warm() { try { simWanted(); showsWanted(); if (!DEMO && !PREVIEW && !PRODUCT) prefetchNewest(); } catch (e) { } }
 
 /* ---------- Jive: the selection call (My team's Lineup draws it with render.js) ---------- */
 const KEPT = 'emt-feed-kept';

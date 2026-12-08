@@ -206,6 +206,9 @@ function leaks(text, m, skipFirst, exempt) {
   const found = new Set(); let x;
   while ((x = re.exec(text))) {
     const w = x[0], lc = w.toLowerCase();
+    /* a name of two letters (a first name like PJ, a monogram) counts only in capitals, as the product build's own check
+       has it (wave 13): in lower case it is code (the projection's class .pj in app.css and app.js), never a name */
+    if (w.length <= 2 && w !== w.toUpperCase()) continue;
     if (isMap && firstLc.has(lc) && exLc.has(lc)) {
       const tail = /^\s+(\S+)/.exec(text.slice(re.lastIndex));
       if (tail && exLc.get(lc).has(tail[1].replace(/[^\p{L}\p{N}'’.-]+$/u, '').toLowerCase())) continue;   /* Jacob Ramsey: the footballer */

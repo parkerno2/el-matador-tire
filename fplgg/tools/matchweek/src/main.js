@@ -190,13 +190,23 @@ addEventListener('keydown', e => { if (e.key === 'Escape' && STACK.length) histo
 /* swipe down to close (Parker, 5 Dec 2026: "swiping down off a team is not super snappy"). From the top of a sheet the
    finger moves the whole sheet, one to one, and the scrim fades with it; the sheet never rubber-bands inside itself
    (overscroll-behavior-y none, 02-components.css). Let go past 90 px, or flick down faster than 0.45 px a millisecond,
-   and it slides out from where it is in 180 ms; otherwise it springs back. A drag that starts upward is a scroll. */
-const SWIPE = { far: 90, flick: 0.45, out: 180, back: 200 };
+   and it slides out from where it is in 180 ms; otherwise it springs back. A drag that starts upward is a scroll.
+   The head is a handle (wave 14, the hands-on review: "the grab bar is not a handle once a sheet is scrolled"): a drag
+   that starts on the sheet's 44 px head strip (CHROME; the search sheet's bar, its head) moves the sheet however far it
+   has scrolled. Once the sheet has scrolled, the strip takes the touch and pans nothing (60-sheets.css), so the content
+   stays put under the finger while the sheet moves. */
+const SWIPE = { far: 90, flick: 0.45, out: 180, back: 200, head: 44 };
+export function onSheetHead(sh, y, target) {
+  if (target && target.closest && target.closest('.sheet-hd, .sr-bar')) return true;
+  return y - sh.getBoundingClientRect().top <= SWIPE.head;
+}
 function swipeToClose(sh) {
-  let y0 = null, x0 = 0, dy = 0, on = false, pts = [];
+  let y0 = null, x0 = 0, dy = 0, on = false, pts = [], head = false;
   const scrim = () => { const e = STACK.find(x => x.sh === sh); return e && e.scrim; };
   sh.addEventListener('touchstart', e => {
-    if (sh.scrollTop > 0 || e.touches.length > 1) { y0 = null; return; }
+    if (e.touches.length > 1) { y0 = null; return; }
+    head = onSheetHead(sh, e.touches[0].clientY, e.target);
+    if (sh.scrollTop > 0 && !head) { y0 = null; return; }
     y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; on = false; pts = [[performance.now(), y0]];
   }, { passive: true });
   sh.addEventListener('touchmove', e => {
@@ -204,7 +214,7 @@ function swipeToClose(sh) {
     const y = e.touches[0].clientY, t = performance.now();
     dy = y - y0;
     /* a drag that starts sideways is a swipe to the next stat (the stat sheet, wave 8), never a close */
-    if (!on) { if (dy < -2 || sh.scrollTop > 0 || Math.abs(e.touches[0].clientX - x0) > Math.max(6, dy)) { y0 = null; return; } if (dy < 4) return; on = true; sh.style.transition = 'none'; }
+    if (!on) { if (dy < -2 || (sh.scrollTop > 0 && !head) || Math.abs(e.touches[0].clientX - x0) > Math.max(6, dy)) { y0 = null; return; } if (dy < 4) return; on = true; sh.style.transition = 'none'; }
     pts.push([t, y]); if (pts.length > 12) pts.shift();
     const d = Math.max(0, dy);
     sh.style.transform = 'translate3d(0,' + d + 'px,0)';
@@ -253,9 +263,23 @@ document.addEventListener('click', e => {
     history.go(-n); setTimeout(() => openPicker(), 260);
     return;
   }
+  /* the bottom bar's lit tab, tapped on a page scrolled down, takes the page back to its top (wave 14, the iPhone habit);
+     at the top it does nothing on the page it names (no second history entry for the same page), and from a page pushed
+     under it (a matchup, an article) it is the link it always was */
+  const nv = e.target.closest('#app > .nav a.on');
+  if (nv && !STACK.length) {
+    if (pageY() > 0) { e.preventDefault(); toTop(); return; }
+    const r = parse(nv.getAttribute('href'));
+    if (CUR && r.page === CUR.page && r.sub === CUR.sub && r.args.join('/') === CUR.args.join('/')) { e.preventDefault(); return; }
+  }
   const a = e.target.closest('a[href^="#/"]');
   if (a && STACK.length) { e.preventDefault(); closeAllThen(a.getAttribute('href')); }
 });
+export function toTop() {
+  let smooth = true;
+  try { smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { }
+  try { window.scrollTo({ top: 0, behavior: smooth ? 'smooth' : 'auto' }); } catch (e) { setPageY(0); }
+}
 addEventListener('hashchange', () => render());
 addEventListener('resize', () => { vpNote(); UI.fitBar(app); UI.fitMore(app); });
 /* the viewport heal (wave 11, src/sheets/lock.js): the tallest height seen, and a short one healed when the app comes back */

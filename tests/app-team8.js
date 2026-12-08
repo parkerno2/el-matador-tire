@@ -15,8 +15,8 @@
 //   S the screens drawn in a vm on the demo, in three states (as taken, before the deadline, a finished gameweek
 //     with its GW Log): Season's every number equals insights' (record and place, points for and rank, all-play and
 //     rank, Luck the same figure League > Table shows for him, results newest first, highs and lows, each manager,
-//     points by position and by source, who scored, transfers), a result row opens the opponent's sheet or this
-//     gameweek's Matchup page, Worth a claim draws claims() and its tags, nothing reads NaN, undefined or null.
+//     points by position and by source, who scored, transfers), a result row opens its matchup (this gameweek's Matchup
+//     page, an earlier one's past matchup page since wave 14), Worth a claim draws claims() and its tags, nothing reads NaN, undefined or null.
 //   node tests/app-team8.js
 const fs = require('fs'), vm = require('vm'), path = require('path');
 let fails = 0;
@@ -393,8 +393,9 @@ function claimsByHand(A, team) {
       if (rows.length !== want.length || rows.some((m, i) => +m[3] !== want[i].gw || +m[4] !== want[i].me || +m[5] !== want[i].op || m[6] !== want[i].res.toLowerCase())) err('results ' + rows.length + ' v ' + want.length);
       rows.forEach((m, i) => {
         const w = want[i]; if (!w) return;
-        const i0 = D.fx.filter(f => +f.GW === D.gw).findIndex(f => f.Home === t || f.Away === t);
-        const to = w.gw === D.gw ? 'href="#/matchday/matchup/' + i0 + '"' : 'type="button" data-open="manager:' + w.opp.replace(/&/g, '&amp;') + '"';
+        /* wave 14: an earlier week's result opens its past matchup page (#/matchday/matchup/<gw>/<i>), this week's the Matchup page */
+        const i0 = D.fx.filter(f => +f.GW === w.gw).findIndex(f => f.Home === t || f.Away === t);
+        const to = 'href="#/matchday/matchup/' + (w.gw === D.gw ? '' : w.gw + '/') + i0 + '"';
         if (m[2] !== to) err('row GW' + w.gw + ' opens ' + m[2]);
       });
       /* highs and lows */
@@ -486,7 +487,7 @@ function claimsByHand(A, team) {
     check('S1 ' + label + ': Season for every manager equals insights: record and place, points for and rank, all-play and rank, Luck as League > Table draws it, results newest first, highs and lows, each manager, the points v the league, who scored, the transfers', badS.length === 0, badS.slice(0, 4).join(' | '));
     check('S2 ' + label + ': the Transfer scout on Squad (first before the deadline, after the squad once it has passed) is claims(): at most five, the same players in order, the gap tag where claims() sets it, the summary (the replacement and why: out long term, out of the side, or both totals and the season), Read more closed with the case, the standing and the replacement in it; each squad row\'s last five and season traceable; Overview\'s one To do box', badW.length === 0, badW.slice(0, 3).join(' | '));
     check('S3 ' + label + ': nothing unworked or dashed: no NaN, undefined or null, no em or en dash on Season or Squad', holes.length === 0, holes.join());
-    if (label === 'a finished gameweek, logged') check('S4 this gameweek finished and logged: its result is on Season and opens the Matchup page (the app has no page for an older matchup, so those open the opponent\'s sheet)', RS.gws.includes(D.gw) && /class="tm-rw" href="#\/matchday\/matchup\/\d+"/.test(page.render('season', [])));
+    if (label === 'a finished gameweek, logged') check('S4 this gameweek finished and logged: its result is on Season and opens the Matchup page (an older one opens its past matchup page, wave 14)', RS.gws.includes(D.gw) && /class="tm-rw" href="#\/matchday\/matchup\/\d+"/.test(page.render('season', [])));
   }
   /* the empty states: no finished gameweek, nobody worth a claim */
   {

@@ -286,7 +286,10 @@
 .lg-grid .sc{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .lg-grid .sc::-webkit-scrollbar{display:none}
 /* a fade off the team names' edge: a column scrolling under them goes out of sight, never a stray letter */
-.lg-grid .tm::after{content:'';position:absolute;top:0;bottom:0;left:100%;width:14px;pointer-events:none;background:linear-gradient(90deg,var(--card) 30%,transparent)}
+.lg-grid .tm::after{content:'';position:absolute;top:0;bottom:0;left:100%;width:14px;pointer-events:none;background:linear-gradient(90deg,var(--card) 30%,transparent);transition:opacity .2s}
+/* no fade while a whole column sits against the names (results.js flush, the hands-on review 8 Dec 2026: it lay over
+   the first column, "GW11" cut); it comes back while a column passes under them */
+.lg-grid .sc.flush .tm::after{opacity:0}
 .lg-grid table{border-collapse:collapse;border-spacing:0;min-width:100%}
 .lg-grid th,.lg-grid td{font-weight:400;text-align:center;padding:0}
 .lg-grid thead th{font:700 11px/1.1 var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--tx2);padding:10px 0 4px;vertical-align:bottom}
@@ -339,7 +342,10 @@
 .lg-mv .side .in{flex:1 1 140px}
 .lg-mv .in > .chip,.lg-mv .out > .chip{margin-right:6px}
 .lg-mv .pn{color:var(--tx);overflow-wrap:normal;word-break:keep-all}
-.lg-mv .pn[data-open]{cursor:pointer}
+/* a player's name opens his sheet: a 44 px target (at least as wide as the name) centred on the 14 px name, the line
+   itself unmoved (the hands-on review, 8 Dec 2026: 41 by 14) */
+.lg-mv .pn[data-open]{position:relative;cursor:pointer}
+.lg-mv .pn[data-open]::after{content:'';position:absolute;left:50%;top:50%;width:max(100%,44px);height:44px;transform:translate(-50%,-50%)}
 .lg-mv .out .pn,.lg-mv.no .pn{color:var(--tx2)}
 /* the draft board: a box a round, a row a pick in the drafting manager's lane */
 .lg-dr .r{display:grid;grid-template-columns:26px 30px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:52px;padding:6px 16px}
@@ -384,8 +390,8 @@
 .lg-derby .meta .m{display:block;padding-left:104px;text-indent:-104px}
 .lg-derby .meta .m em{display:inline-block;width:96px;margin-right:8px;text-indent:0;font:700 11px/1.25 var(--f-ui);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2)}
 .lg-derby .meta .now em{color:var(--tx)}
-/* a shared biggest win: the label floats in its column on the same 19 px lines as the wins, each win a line of its own,
-   so "JOINT" sits on the first win's baseline and "BIGGEST WIN" on the second's */
+/* a shared biggest win: one Biggest win row, the label floating in its column on the first win's 19 px line and each
+   win a line of its own under it (the hands-on review, 8 Dec 2026: "JOINT" over "BIGGEST WIN" read as two rows) */
 main.lgx .lg-derby .meta .m.jt{display:block;padding-left:104px;text-indent:0}
 main.lgx .lg-derby .meta .m.jt em{float:left;width:96px;margin:0 0 0 -104px;line-height:19px}
 main.lgx .lg-derby .meta .m.jt .l{display:block;line-height:19px}

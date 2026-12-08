@@ -8,8 +8,8 @@
 //   R src/data/form.js's Returning on a stub engine, every case worked by hand below (it holds from the return until
 //     3 starts in his club's last 5, for good once reached, and for under 6 of his club's matches since the return; a
 //     ban; a 75% doubt that stays Doubt and carries the line);
-//   F the same on a frozen cut of the demo's tabs at GW14 (tests/fixtures/roles-gw14.json): Saliba Returning, Porro and
-//     Tzolis done with it, Gyokeres and Kroupi.Jr past the 6, Saka and Joao Pedro Injured, Palmer a Starter, four
+//   F the same on a frozen cut of the demo's tabs at GW14 (tests/fixtures/roles-gw14.json): Saliba Returning, Porro (a
+//     Starter since 8 Dec 2026: GW12 without a minute is an absence, not a benching) and Tzolis done with it, Gyokeres and Kroupi.Jr past the 6, Saka and Joao Pedro Injured, Palmer a Starter, four
 //     rotation players still Rotation, every label the rule changes, with the label the window alone gives
 //     (ROLE.absence above any run turns Returning off), and Porro with GW14 final;
 //   S src/data/claims.js's rule 7 (the one he would replace stands no higher) and its pairs, one to one (each free
@@ -41,7 +41,7 @@ check('C5 To do and the Doubts row rank Returning with Rotation, after an injury
 check('C6 the player sheet: the role under the chips for Rotation, Returning and Fringe (the RoleTag and its line), none for a starter; a 75% doubt back from an absence shows FPL\'s doubt chip, then RETURNING and its line; its style is layout only and untouched', /const ROLE_NOTE = \['rotation', 'returning', 'fringe'\];/.test(SHEET) && /factChips\(x\) \+ roleNote\(x\.code\) \+ '<\/div>'/.test(SHEET) && /\+ banner\(x\)\n/.test(SHEET)
   && /if \(r && r\.key === 'doubt' && r\.returning\) return '<div class="ps-role">' \+ roleTag\(r\) \+ roleTag\(\{ key: 'returning', label: 'Returning', why: r\.returning\.why \}\) \+ '<span class="t-meta">' \+ esc\(r\.returning\.why\) \+ '<\/span><\/div>';/.test(SHEET)
   && /<div class="ps-role">' \+ roleTag\(r\) \+ '<span class="t-meta">' \+ esc\(r\.why\) \+ '<\/span><\/div>'/.test(SHEET) && /\.ps-role\{display:flex;justify-content:center;align-items:center;flex-wrap:wrap;gap:4px 8px;margin:10px 0 8px\}/.test(SCSS) && !/\.ps-ban \+ \.ps-role/.test(SCSS) && !/\.ps-role[^{]*\{[^}]*(#|rgb|white-space:nowrap|overflow:hidden|ellipsis)/.test(SCSS));
-check('C7 the scout says why: out long term in FPL\'s words, out of the side in his role\'s line, else both totals and the season; a row is keyed by its pair', /if \(o\.why === 'out'\) return o\.long\.words;/.test(WORTH) && /if \(o\.why === 'fringe'\) return low\(o\.roleWhy\);/.test(WORTH) && /fact\('Standing', stand\)/.test(WORTH) && /'Draft rank ' \+ rankW\(c\.rank\) \+ ' to ' \+ rankW\(o\.rank\)/.test(WORTH)
+check('C7 the scout says why: out long term in FPL\'s words, out of the side in his role\'s line, else both totals and the season; a row is keyed by its pair', /if \(o\.why === 'out'\) return o\.long\.words;/.test(WORTH) && /if \(o\.why === 'fringe'\) return low\(o\.roleWhy\);/.test(WORTH) && /fact\('Standing', stand\)/.test(WORTH) && /'Draft rank: ' \+ esc\(c\.name\) \+ ' ' \+ rankW\(c\.rank\) \+ ', ' \+ esc\(o\.name\) \+ ' ' \+ rankW\(o\.rank\)/.test(WORTH)
   && /export const pairKey = c => c\.code \+ '-' \+ c\.out\.code;/.test(WORTH) && /const key = pairKey\(c\), open = OPEN\.has\(key\), id = 'tm-cx-' \+ esc\(key\);/.test(WORTH) && /data-sc-more="' \+ esc\(key\)/.test(WORTH) && !/Also: /.test(WORTH));
 check('C8 no em or en dash and no emoji in the changed modules, the sheet\'s new style or this test', ![FORM, CLAIMS, KIT, HOME, SHEET, WORTH, SCSS.slice(SCSS.indexOf('.ps-role') - 200, SCSS.indexOf('.ps-role') + 300), fs.readFileSync(__filename, 'utf8')].some(s => DASH.test(s) || EMOJI.test(s)));
 
@@ -77,10 +77,10 @@ console.log('--- R Returning on a stub engine, by hand');
   const cases = [
     /* code, pattern GW1..13, rank, status, news, the role, its line (what decides it) */
     ['1', '............S', 19, 'a', '', 'returning', 'Back from 12 games out: 1 start since'],                         /* the whole season so far, then a start: who he is (19th) holds it */
-    ['2', '.SS.s..bbSS.s', 300, 'a', '', 'rotation', 'Started 3 of Arsenal' + AP + 's last 6, 2 sub appearances'],       /* Porro's weeks: back GW8 after GW6 and 7 out; starts GW10, 11 and 13 are 3 of GW9 to 13: over */
+    ['2', '.SS.s..bbSS.s', 300, 'a', '', 'starter', 'Started 3 of Arsenal' + AP + 's last 6, 2 sub appearances'],        /* Porro's weeks: back GW8 after GW6 and 7 out; starts GW10, 11 and 13 are 3 of GW9 to 13: over; GW12 without a minute is an absence (8 Dec 2026), so his last 3 appearances are starts */
     ['3', '............S', 300, 'a', '', 'fringe', 'Started 1 of Arsenal' + AP + 's last 6'],                          /* the same weeks, nothing before and outside the top 20: his window says Fringe */
-    ['4', 'SSSSSSSSSS.bS', 19, 'a', '', 'rotation', 'Started 4 of Arsenal' + AP + 's last 6, 1 of the last 3'],          /* one week out is a rest, not an absence */
-    ['5', 'SSSSSSSSSSS..', 19, 'a', '', 'rotation', 'Started 4 of Arsenal' + AP + 's last 6, 1 of the last 3'],          /* out now (GW12 and 13): not back yet */
+    ['4', 'SSSSSSSSSS.bS', 19, 'a', '', 'starter', 'Started 4 of Arsenal' + AP + 's last 6, 1 sub appearance'],           /* one week out is a rest, not an absence for Returning, and never a benching (8 Dec 2026): 4 starts in 5 appearances, 2 of his last 3 */
+    ['5', 'SSSSSSSSSSS..', 19, 'a', '', 'starter', 'Started 4 of Arsenal' + AP + 's last 6'],                           /* out now (GW12 and 13): not back yet; the two weeks without a minute are absences, not benchings (8 Dec 2026) */
     ['6', 'S..SSbSbSbbSb', 19, 'a', '', 'rotation', 'Started 2 of Arsenal' + AP + 's last 6, 4 sub appearances'],        /* back GW4: GW4, 5 and 7 are 3 of GW3 to 7, over at GW7 (and past the 6 since GW9) */
     ['7', 'SSSS....bSSSS', 19, 'a', '', 'starter', 'Started 4 of Arsenal' + AP + 's last 6, 1 sub appearance'],          /* back GW9: GW10, 11 and 12 started: over */
     ['8', 'SSSS....sssss', 300, 'a', '', 'starter', 'Started 5 of Arsenal' + AP + 's last 6'],                          /* three starts of 45 (GW9 to 11): over, no minutes asked of a start */
@@ -110,7 +110,7 @@ console.log('--- R Returning on a stub engine, by hand');
   check('R6 ROLE.recent = 0 turns the dropped guard off with the recent part: GW9 to 13 SSbbb reads Returning, 2 starts and 3 sub appearances since', r9.key === 'returning' && r9.why === 'Back from 4 games out: 2 starts, 3 sub appearances since', JSON.stringify(r9));
   F.ROLE.absence = 99;
   const off = cases.map(c => F.playerRole(c[0]).key).join(); F.ROLE.absence = 2;
-  check('R7 ROLE.absence above any run turns Returning off: every case gets its window\'s role (1 fringe, 10, 14 to 17 rotation)', off === 'fringe,rotation,fringe,rotation,rotation,rotation,starter,starter,rotation,rotation,doubt,doubt,injured,rotation,rotation,rotation,rotation', off);
+  check('R7 ROLE.absence above any run turns Returning off: every case gets its window\'s role (1 and 3 fringe; 6, 9, 14 and 17 rotation; 10, 15 and 16 starters, their weeks without a minute absences, not benchings: 8 Dec 2026)', off === 'fringe,starter,fringe,starter,starter,rotation,starter,starter,rotation,starter,doubt,doubt,injured,rotation,starter,starter,rotation', off);
   /* Porro's weeks a week earlier: at GW12 his starts since the return in GW8 to 12 are GW10 and 11, two: Returning */
   load(12, season(['ARS'], 12), plr, rows);
   const p12 = F.playerRole('2');
@@ -146,7 +146,9 @@ console.log('--- F the demo\'s tabs at GW14, frozen');
   const role = name => F.playerRole(by(name));
   const want = {
     Saliba: ['Returning', 'Back from 12 games out: 1 start since'],
-    'Pedro Porro': ['Rotation', 'Started 3 of Spurs' + AP + ' last 6, 2 sub appearances'],
+    /* Porro: done with Returning at GW13, and GW12 without a minute is an absence (8 Dec 2026): his last 3 appearances
+       (GW10, 11 and 13) are starts, so his window says Starter */
+    'Pedro Porro': ['Starter', 'Started 3 of Spurs' + AP + ' last 6, 2 sub appearances'],
     Tzolis: ['Rotation', 'Started 3 of Arsenal' + AP + 's last 6, 2 sub appearances'],
     Saka: ['Injured', 'Thigh injury - Expected back 20 Dec'],
     'João Pedro': ['Injured', 'Thigh injury - Unknown return date'],
@@ -166,17 +168,19 @@ console.log('--- F the demo\'s tabs at GW14, frozen');
     starts('Pedro Porro', 9, 13) === '10,11,13' && gy.counts.back.gw === 3 && gy.counts.back.matches === 11 && kr.counts.back.matches === 7 && F.posRank(by('Hincapie')) === 22 && !role('Wissa').counts.back && role('Foden').counts.back === undefined, JSON.stringify([starts('Pedro Porro', 9, 13), gy.counts.back && gy.counts.back.matches, kr.counts.back && kr.counts.back.matches]));
   /* every owned player whose label the rule changes (the 120 of the demo's eight squads at GW14; E3 checks the list is
      all of them), with the label his window alone gives */
+  /* their window's label read the absence's weeks as matches without a minute, so it is Starter for the five who started
+     every match they played since (8 Dec 2026: an absence is never a benching) */
   const moved = [['Saliba', 'Fringe', 'Back from 12 games out: 1 start since'], ['Semenyo', 'Fringe', 'Back from 5 games out: 1 start, 1 sub appearance since'],
-    ['Mateta', 'Rotation', 'Back from a ban: 2 starts since'], ['White', 'Rotation', 'Back from 4 games out: 1 start since'],
-    ['Grealish', 'Rotation', 'Back from 3 games out: 2 starts, 1 sub appearance since'], ['Cherki', 'Rotation', 'Back from 2 games out: 1 sub appearance since'],
-    ['Thiago', 'Rotation', 'Back from a ban: 1 start since'], ['Rúben', 'Rotation', 'Back from 2 games out: 1 start since']];
+    ['Mateta', 'Starter', 'Back from a ban: 2 starts since'], ['White', 'Starter', 'Back from 4 games out: 1 start since'],
+    ['Grealish', 'Starter', 'Back from 3 games out: 2 starts, 1 sub appearance since'], ['Cherki', 'Rotation', 'Back from 2 games out: 1 sub appearance since'],
+    ['Thiago', 'Starter', 'Back from a ban: 1 start since'], ['Rúben', 'Starter', 'Back from 2 games out: 1 start since']];
   const bad = [];
   moved.forEach(([n, was, why]) => {
     const now = role(n); F.ROLE.absence = 99; const old = F.playerRole(by(n)); F.ROLE.absence = 2;
     if (now.label !== 'Returning' || now.why !== why || old.label !== was) bad.push(n + ': ' + old.label + ' -> ' + now.label + ' (' + now.why + ')');
     console.log('INFO ' + n + ': ' + old.label + ' (' + old.why + ') -> Returning (' + now.why + ')');
   });
-  check('F3 the eight owned players the rule moves, each from its window\'s label to Returning with its line (2 from Fringe, 6 from Rotation; Mateta sent off in GW9 and Thiago in GW10, the week before: a ban)', !bad.length, bad.join(' | '));
+  check('F3 the eight owned players the rule moves, each from its window\'s label to Returning with its line (2 from Fringe, 1 from Rotation, 5 from Starter; Mateta sent off in GW9 and Thiago in GW10, the week before: a ban)', !bad.length, bad.join(' | '));
   /* GW14 final as tests/fixtures/matchday-states.js has it: every club's match played, each player's latest finished
      line replayed (Porro's GW13: a start, 45 minutes, 1 point). Over since GW13, his window says Starter */
   X.cf.forEach(f => { if (f[0] === 14) f[3] = 1; });
