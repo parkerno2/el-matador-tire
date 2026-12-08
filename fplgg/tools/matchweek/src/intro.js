@@ -17,6 +17,7 @@ let shown = false;
 export function forced() { try { return /[?&]intro=1(?:&|$)/.test(location.search); } catch (e) { return false; } }
 /* fresh: no emt- key existed before the app's first write (main.js) */
 export function wanted(fresh) {
+  if (UI.PRODUCT) return false;   /* Matchweek, the product (wave 13): "Which team is yours?" is the first screen (src/pick.js) */
   if (forced()) return true;
   if (!fresh) return false;
   try { if (navigator.webdriver) return false; } catch (e) { }
