@@ -1,14 +1,16 @@
-/* League › Moves (the FPL-parity push, 4 Dec 2026): every waiver, free-agent signing and trade in the league by
+/* League › Transfers (the FPL-parity push, 4 Dec 2026, as Moves; Transfers since 8 Dec 2026, Parker: "I think moves is
+   great but I would probably have it be transfers instead"): every waiver, free-agent signing and trade in the league by
    gameweek, newest first, from the Transactions tab (D.tx); and the Draft board, every round and pick, from the
-   Draft Board tab (#/league/moves/draft). A trade (Type Trade: Team proposed it, In the players he received, Out the
+   Draft Board tab (#/league/transfers/draft; the old #/league/moves and #/league/moves/draft land on them, league.js
+   alias). A trade (Type Trade: Team proposed it, In the players he received, Out the
    ones he gave, several joined with ", ") shows both sides: the other club is the one whose squad held the players he
    received in the gameweek before (GW Log), else the one that holds them now. The Draft Board tab is optional and read
    once, when the board is first opened, the way the engine reads its optional tabs (a missing tab is an empty board);
    gviz answers an unknown tab with the first sheet, so rows without the board's own columns are refused. The demo's
    snapshot has no board, so the demo shows the empty board and asks for nothing.
    The first-impression pass (7 Dec 2026): the Draft switch shows only once there is a board to show (a new member met
-   "No draft board yet" while every player card named his round and pick), so the board is read when Moves opens; an
-   old link to #/league/moves/draft still lands, with the switch to go back. And the log starts with one row of the
+   "No draft board yet" while every player card named his round and pick), so the board is read when Transfers opens;
+   an old link to the draft still lands, with the switch to go back. And the log starts with one row of the
    league's Transfers net, the Stats sheet's numbers ("Transfers net: Luca +137 pts · You 5th, +68 pts"), opening it. */
 import * as UI from '../../ui.js';
 import * as K from '../../kit.js';   /* the bounded box and the crest lane (wave 11) */
@@ -20,7 +22,7 @@ const esc = UI.esc;
 const PAGE = 40;
 const MV = { all: false };
 
-/* ---------- the moves ---------- */
+/* ---------- the transfers ---------- */
 export const names = s => String(s || '').split(/\s*,\s*/).map(x => x.trim()).filter(Boolean);
 export const isTrade = t => /^trade/i.test(String(t && t.Type || '').trim());
 /* the result in plain words: ok (accepted or processed), pending (offered), else refused; no raw code or dash reaches the screen */
@@ -73,7 +75,7 @@ const head = (team, me) => TEAMS[team]
 function state(t, bare) {
   const R = result(t.Result), d = when(t);
   const parts = [];
-  if (!bare) parts.push(esc(isTrade(t) ? 'Trade' : t.Type || 'Move'));
+  if (!bare) parts.push(esc(isTrade(t) ? 'Trade' : t.Type || 'Transfer'));
   if (!R.ok) parts.push('<span class="' + (R.pend ? 'doubt-c' : 'loss-c') + '">' + esc(R.main) + '</span>' + (R.why ? ' (' + esc(R.why) + ')' : ''));
   if (d) parts.push(esc(d));
   return '<span class="sub">' + parts.join(' · ') + '</span>';
@@ -107,14 +109,14 @@ export function netRow() {
 }
 function movesLog() {
   const tx = moveRows(), me = UI.you();
-  if (!tx.length) return K.box({ title: 'Moves', body: UI.empty('No moves yet', 'Every waiver, free-agent signing and trade lands here.') });
+  if (!tx.length) return K.box({ title: 'Transfers', body: UI.empty('No transfers yet', 'Every waiver, free-agent signing and trade lands here.') });
   const trades = tx.filter(isTrade).length;
   const show = MV.all ? tx : tx.slice(0, PAGE);
-  /* a bounded box a gameweek (wave 11), its moves counted in its header, newest first */
+  /* a bounded box a gameweek (wave 11), its transfers counted in its header, newest first */
   const groups = [];
   show.forEach(t => { const last = groups[groups.length - 1]; if (last && last.g === t.GW) last.rows.push(t); else groups.push({ g: t.GW, rows: [t] }); });
-  const html = groups.map(x => K.box({ title: 'Gameweek ' + x.g, aside: '<span class="n">' + x.rows.length + '</span> move' + (x.rows.length === 1 ? '' : 's'), cls: 'lg-mvl', body: x.rows.map(t => moveRow(t, me)).join('') })).join('');
-  return netRow() + K.section('Moves', { aside: '<span class="n">' + tx.length + '</span> move' + (tx.length === 1 ? '' : 's') + (trades ? ', <span class="n">' + trades + '</span> trade' + (trades === 1 ? '' : 's') : '') }) + html
+  const html = groups.map(x => K.box({ title: 'Gameweek ' + x.g, aside: '<span class="n">' + x.rows.length + '</span> transfer' + (x.rows.length === 1 ? '' : 's'), cls: 'lg-mvl', body: x.rows.map(t => moveRow(t, me)).join('') })).join('');
+  return netRow() + K.section('Transfers', { aside: '<span class="n">' + tx.length + '</span> transfer' + (tx.length === 1 ? '' : 's') + (trades ? ', <span class="n">' + trades + '</span> trade' + (trades === 1 ? '' : 's') : '') }) + html
     + (show.length < tx.length ? '<button type="button" class="btn ghost lg-plmore" data-mvall>Show all ' + tx.length + '</button>' : '');
 }
 
@@ -138,7 +140,7 @@ export function draftWanted() {
   Promise.resolve(read).catch(() => []).then(rows => {
     DB.q = false; DB.at = Date.now(); DB.rows = boardOf(rows);
     const b = document.body.dataset;
-    if (b.page === 'league' && b.sub === 'moves' && window.MW) window.MW.render({ keepScroll: true });
+    if (b.page === 'league' && b.sub === 'transfers' && window.MW) window.MW.render({ keepScroll: true });
   });
   return true;
 }
@@ -168,16 +170,16 @@ export function draftBoard() {
 /* ---------- the page ---------- */
 export function movesPage(args) {
   const draft = (args || [])[0] === 'draft';
-  /* the board is read when Moves opens, so the switch can show once there is one (draftWanted redraws when it lands) */
+  /* the board is read when Transfers opens, so the switch can show once there is one (draftWanted redraws when it lands) */
   if (!draft) draftWanted();
-  const sw = draft || (DB.rows && DB.rows.length) ? '<div class="lg-mvsw"><nav class="seg" aria-label="Moves or the draft"><a href="#/league/moves"' + (draft ? '' : ' class="on" aria-current="page"') + '>Moves</a><a href="#/league/moves/draft"' + (draft ? ' class="on" aria-current="page"' : '') + '>Draft</a></nav></div>' : '';
+  const sw = draft || (DB.rows && DB.rows.length) ? '<div class="lg-mvsw"><nav class="seg" aria-label="Transfers or the draft"><a href="#/league/transfers"' + (draft ? '' : ' class="on" aria-current="page"') + '>Transfers</a><a href="#/league/transfers/draft"' + (draft ? ' class="on" aria-current="page"' : '') + '>Draft</a></nav></div>' : '';
   return sw + (draft ? draftBoard() : movesLog());
 }
 export function mountMoves(root) {
   if (root.__lgMv) return;
   root.__lgMv = 1;
   root.addEventListener('click', e => {
-    const b = document.body.dataset; if (b.page !== 'league' || b.sub !== 'moves') return;
+    const b = document.body.dataset; if (b.page !== 'league' || b.sub !== 'transfers') return;
     if (e.target.closest('[data-mvall]')) { MV.all = true; window.MW.render({ keepScroll: true }); }
   });
 }

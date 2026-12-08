@@ -196,8 +196,9 @@ export function poolBlock() {
 }
 function periodStarted(p) { return D.gw > p[1] || (D.gw === p[1] && D.dlPassed) || D.gwsDone >= p[1]; }
 
-/* the Table tab: the table, the all-play and luck table second, each gameweek's results with its recap and Show and the
-   season records, then the prizes (Parker, 6 Dec 2026); the Manager of the Month has its own tab with the scores grid */
+/* the Table tab: the table, the all-play and luck table second, each gameweek's results with its recap and Show, then
+   the prizes (Parker, 6 Dec 2026; the season records went to the top of Derbies on 8 Dec 2026); the Manager of the
+   Month has its own tab with the scores grid */
 export function overview(resultsHtml) {
   return tableBlock() + allPlayBlock() + (resultsHtml || '') + poolBlock() + market() + pot();
 }

@@ -1,10 +1,13 @@
-/* League › Derbies: every named rivalry, its all-time series and biggest win, this season's meetings and what's next;
-   the rivalries' records of all time at the top. Wave 11 (the audit: 4,900 px, "7-3" three times on a card): the page
-   is three bounded boxes, the records, the named rivalries and the unnamed pairings (folded); a rivalry is one row of
-   its box, both managers in their crest lanes at the row's edges, the series said once, as the row's figure. */
+/* League › Derbies: this season's records at the top, then every named rivalry, its all-time series and biggest win,
+   this season's meetings and what's next. Wave 11 (the audit: 4,900 px, "7-3" three times on a card): the page is three
+   bounded boxes, the records, the named rivalries and the unnamed pairings (folded); a rivalry is one row of its box,
+   both managers in their crest lanes at the row's edges, the series said once, as the row's figure. 8 Dec 2026 (Parker:
+   "The season records thing is being repeated there, but it's so far down it's probably not going to show up. I think
+   it should probably be at the top of derbies"): the Season records box left the Table tab for the top of this page,
+   in place of the Derby records box, whose two lines All-time's Records already holds. */
 import * as UI from '../../ui.js';
 import * as K from '../../kit.js';   /* the bounded box and the crest lane (wave 11) */
-import { derbies, derbyRecords, scoreOf, winOf } from './data.js';
+import { derbies, records, scoreOf, winOf } from './data.js';
 import { tap } from './overview.js';
 
 const esc = UI.esc;
@@ -55,27 +58,33 @@ function card(r, me) {
     + '</article>';
 }
 
-/* the named rivalries' records of all time, once at the top (Parker, 6 Dec 2026: "Also Baha has the joint highest
-   ever"): a row per record, its label and figure on one baseline, a line per holder under it, the newest first; a
-   shared record says so. Wave 11: a bounded box; one holder's record in his crest lane */
-export function recordsBlock() {
-  const R = derbyRecords();
-  if (!R.big && !R.hi) return '';
-  const line = (t, s, os, o, x) => '<span class="t-meta w">' + UI.crest(t, 16) + '<span>' + esc(UI.first(t)) + ' <span class="n">' + s + '-' + os + '</span> ' + esc(UI.first(o)) + ', ' + when(x) + '</span></span>';
-  const row = (lab, rec, fig, ln, who) => { const one = new Set(rec.who.map(who)).size === 1 ? who(rec.who[0]) : null;
-    return '<div class="lg-drec k-lane"' + (one ? K.tab(one) : '') + '><span class="r1"><b class="t-lab">' + (rec.who.length > 1 ? 'Joint ' + lab.toLowerCase() : lab) + '</b><b class="t-fig">' + fig + '</b></span>'
-    + rec.who.slice(0, 3).map(ln).join('') + (rec.who.length > 3 ? '<span class="t-meta w">and ' + (rec.who.length - 3) + ' more</span>' : '') + '</div>'; };
-  return K.box({ title: 'Derby records', cls: 'lg-drecs', id: 'lg-drecs', label: 'Derby records', body:
-    (R.big ? row('Biggest win', R.big, '+' + R.big.v, x => line(x.w, x.ws, x.ls, x.l, x), x => x.w) : '')
-    + (R.hi ? row('Highest score', R.hi, R.hi.v, x => line(x.t, x.s, x.os, x.o, x), x => x.t) : '') });
+/* this season's records (wave 11: a bounded box, a row a record on the kit's zones; on the Table tab until 8 Dec 2026):
+   the highest score, the lowest, the biggest win and the closest, finished gameweeks only. The record's name, its figure
+   on the name's baseline, a line per holder under it (three at most, then how many more); the crest lane in the
+   holder's colour when one manager holds it */
+export function seasonRecords() {
+  const R = records();
+  if (!R.hi) return '';
+  const who = (list, fmt) => {
+    const by = {}; list.forEach(x => { (by[x.t] = by[x.t] || []).push(x); });
+    const ks = Object.keys(by);
+    return { one: ks.length === 1 ? ks[0] : null, html: ks.slice(0, 3).map(t => '<span class="lg-hw">' + UI.crest(t, 16) + '<span>' + esc(UI.first(t)) + ' · ' + by[t].map(fmt).join(', ') + '</span></span>').join('') + (ks.length > 3 ? '<span class="lg-hw more">and ' + (ks.length - 3) + ' more</span>' : '') };
+  };
+  const row = (lab, fig, w) => K.boxRow({ team: w.one, cls: 'lg-rec', name: lab, sub: w.html, fig });
+  const vs = x => '<span class="n">' + x.s + '-' + x.os + '</span> v ' + esc(UI.first(x.o)) + ', GW' + x.g;
+  return K.box({ title: 'Season records', cls: 'lg-recs', id: 'lg-recs', foot: 'Finished gameweeks only.', body:
+    row('Highest score', String(R.hi.v), who(R.hi.who, x => 'GW' + x.g))
+    + row('Lowest score', String(R.lo.v), who(R.lo.who, x => 'GW' + x.g))
+    + (R.big ? row('Biggest win', '+' + R.big.v, who(R.big.who, vs)) : '')
+    + (R.close ? row('Closest win', '+' + R.close.v, who(R.close.who, vs)) : '') });
 }
 
 export function derbiesPage() {
   const rows = derbies(), me = UI.you();
   const named = rows.filter(r => r.nm), un = rows.filter(r => !r.nm), wkN = named.filter(r => r.thisGw).length;
   const CHEV = UI.icon('chev', 14, 'var(--tx3)', 2.4);
-  return recordsBlock()
+  return seasonRecords()
     + (named.length ? K.box({ title: 'Named rivalries', aside: '<span class="n">' + named.length + '</span> named' + (wkN ? ' · <span class="n">' + wkN + '</span> this week' : ''), cls: 'lg-derbies', id: 'lg-derbies', body: named.map(r => card(r, me)).join('') }) : '')
     + (un.length ? '<details class="k-box lg-un"><summary class="k-box-h"><h2 class="t-sec">Still unnamed</h2><span class="k-box-s t-meta"><span class="n">' + un.length + '</span> pairings ' + CHEV + '</span></summary><div class="k-box-b">' + un.map(r => card(r, me)).join('') + '</div></details>' : '')
-    + '<p class="lg-cap t-meta">All-time records include the league’s earlier seasons.</p>';
+    + '<p class="lg-cap t-meta">All-time series and biggest wins include the league’s earlier seasons.</p>';
 }

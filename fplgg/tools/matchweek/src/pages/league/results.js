@@ -1,9 +1,10 @@
 /* League › Results: scores by gameweek, every gameweek's four results with that week's recap and past Gameweek Show on
-   its card where they exist (wave 6, 5 Dec 2026: the Feed went; the articles and the shows stay, on their gameweek),
-   season records. Managers by first name (one name per person). */
+   its card where they exist (wave 6, 5 Dec 2026: the Feed went; the articles and the shows stay, on their gameweek).
+   The season records moved to the top of Derbies (8 Dec 2026, derbies.js seasonRecords); each gameweek keeps its own
+   "Top score" line. Managers by first name (one name per person). */
 import * as UI from '../../ui.js';
 import * as K from '../../kit.js';   /* the bounded box and the crest lane (wave 11) */
-import { table, grid, resultGws, scoreOf, records } from './data.js';
+import { table, grid, resultGws, scoreOf } from './data.js';
 import { tap } from './overview.js';
 import { allArticles } from '../../feed/articles.js';   /* the recaps (the sheet's and the built-in pages) */
 import { shows, showsWanted } from '../../feed/facts.js';   /* the voiced Gameweek Shows */
@@ -85,29 +86,9 @@ function extras(g, live) {
   return rows.length ? '<div class="lg-exs">' + rows.join('') + '</div>' : '';
 }
 
-/* the season's records (wave 11: a bounded box, a row a record on the kit's zones): the record's name, its figure on
-   the name's baseline, a line per holder under it (three at most, then how many more); the crest lane in the holder's
-   colour when one manager holds it */
-function recordTiles() {
-  const R = records();
-  if (!R.hi) return '';
-  const who = (list, fmt) => {
-    const by = {}; list.forEach(x => { (by[x.t] = by[x.t] || []).push(x); });
-    const ks = Object.keys(by);
-    return { one: ks.length === 1 ? ks[0] : null, html: ks.slice(0, 3).map(t => '<span class="lg-hw">' + UI.crest(t, 16) + '<span>' + esc(UI.first(t)) + ' · ' + by[t].map(fmt).join(', ') + '</span></span>').join('') + (ks.length > 3 ? '<span class="lg-hw more">and ' + (ks.length - 3) + ' more</span>' : '') };
-  };
-  const row = (lab, fig, w) => K.boxRow({ team: w.one, cls: 'lg-rec', name: lab, sub: w.html, fig });
-  const vs = x => '<span class="n">' + x.s + '-' + x.os + '</span> v ' + esc(UI.first(x.o)) + ', GW' + x.g;
-  return K.box({ title: 'Season records', cls: 'lg-recs', id: 'lg-recs', foot: 'Finished gameweeks only.', body:
-    row('Highest score', String(R.hi.v), who(R.hi.who, x => 'GW' + x.g))
-    + row('Lowest score', String(R.lo.v), who(R.lo.who, x => 'GW' + x.g))
-    + (R.big ? row('Biggest win', '+' + R.big.v, who(R.big.who, vs)) : '')
-    + (R.close ? row('Closest win', '+' + R.close.v, who(R.close.who, vs)) : '') });
-}
-
 export function results() {
   if (!resultGws().length) return K.box({ title: 'Results', body: UI.empty('No results yet', 'Scores land here once gameweek 1 kicks off.') });
-  return gwCards() + recordTiles();
+  return gwCards();
 }
 /* every manager's score each gameweek: on the MOTM tab since 6 Dec 2026 */
 export function scoresGrid() { return resultGws().length ? gridCard() : ''; }
