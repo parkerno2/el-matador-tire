@@ -135,6 +135,82 @@ I.POS.forEach(([k]) => Object.assign(STATS[k], { fmt: t => pts(val(k)(t)), unit:
 ['goals', 'assists', 'cs', 'bonus', 'defcon', 'cards'].forEach(k => Object.assign(STATS[k], { fmt: t => pts(val(k)(t)), unit: ' pts', detail: { title: STATS[k].top, lines: srcTop(k), sort: true } }));
 export const label = id => STATS[id].card || STATS[id].name;
 
+/* ---------- the open row: what a manager's figure is made of (wave 11b, 8 Dec 2026) ----------
+   Parker: "it would be interesting to be able to see a dropdown, like who has scored the most goals for CJ, the points
+   breakdown ... for everything on the stats page." lines(id, team) -> [L], the lines a manager's row opens to on the
+   stat sheet (views.js chart), from insights' breakdown(): L = { lab (a player's name) or gw ("GW14", a week's label),
+   meta (HTML), fig (the line's share of the row's figure, as the row shows it), lost (a losing score, regular), tone,
+   open (a player code), wide (text that takes the label's room too, "and 6 more") }. The figures add up to the row's
+   (tests/app-stats8.js B): the first eight and then "and 6 more" with the rest summed, never an ellipsis; Luck's
+   tenths are rounded so they add up to the tenth the row shows. */
+const CAP = 8;
+const plural = (k, one, many) => n(k) + ' ' + (k === 1 ? one : many);
+const weeksW = k => plural(k, 'week', 'weeks');
+/* the first eight, then one line for the rest (nine are shown whole: "and 1 more" is never worth a line) */
+function cap(items, line, more) { return items.length <= CAP + 1 ? items.map(line) : items.slice(0, CAP).map(line).concat([more(items.slice(CAP))]); }
+const sum = (xs, f) => xs.reduce((a, x) => a + f(x), 0);
+const COUNT = {
+  goals: c => plural(c.n, 'goal', 'goals'), assists: c => plural(c.n, 'assist', 'assists'), cs: c => plural(c.n, 'clean sheet', 'clean sheets'),
+  bonus: c => 'in ' + plural(c.n, 'game', 'games'), defcon: c => 'in ' + plural(c.n, 'game', 'games'),
+  cards: c => [c.y ? plural(c.y, 'yellow', 'yellows') : '', c.r ? plural(c.r, 'red', 'reds') : ''].filter(Boolean).join(', '),
+};
+const NONE = { goals: 'No points from goals', assists: 'No points from assists', cs: 'No clean sheets', bonus: 'No bonus points', defcon: 'No points from defensive contributions', cards: 'No cards', GKP: 'No goalkeeper fielded', DEF: 'No defender fielded', MID: 'No midfielder fielded', FWD: 'No forward fielded' };
+const player = (p, meta) => ({ lab: p.name, meta, fig: pts(p.v), open: p.code });
+const moreP = rest => ({ wide: 'and ' + n(rest.length) + ' more', fig: pts(sum(rest, p => p.v)) });
+const score = (w, me, op) => '<span class="n' + (w === 'L' ? ' lost' : '') + '">' + me + '-' + op + '</span>';
+/* a name and his figure never part at a line's end (a no-break space): "Osula 24", never "Osula" over "24" */
+const NB = '&#160;';
+const who = list => list.map(p => esc(p.name) + NB + n(nm(p.pts))).join(', ');
+/* tenths that add up: each part rounded, then nudged a tenth at a time (the part furthest the other way first) until
+   they add up to the total as shown; no part moves more than a tenth from its own rounding */
+export function tenths(parts, total) {
+  const x = parts.map(v => v * 10), r = x.map(Math.round), want = Math.round(total * 10);
+  let d = want - r.reduce((a, b) => a + b, 0);
+  const order = x.map((v, i) => i).sort((a, b) => (d > 0 ? (x[b] - r[b]) - (x[a] - r[a]) : (x[a] - r[a]) - (x[b] - r[b])));
+  for (let k = 0; d && k < order.length; k++) { const s = d > 0 ? 1 : -1; r[order[k]] += s; d -= s; }
+  return r.map(v => v / 10);
+}
+export function lines(id, t) {
+  const B = I.breakdown(id, t); if (!B) return [];
+  if (id === 'pf') {
+    const gap = B.gaps.map(g => ({ gw: 'GW' + g.gw, meta: 'the score ' + n(g.score) + ', the GW Log XI ' + n(g.log), fig: spts(g.v) }));
+    return cap(B.items, p => player(p, weeksW(p.n)), moreP).concat(gap);
+  }
+  if (I.POS.some(([k]) => k === id)) return B.items.length ? cap(B.items, p => player(p, weeksW(p.n)), moreP) : [{ wide: NONE[id] }];
+  if (COUNT[id]) return B.items.length ? cap(B.items, p => player(p, COUNT[id](p)), moreP) : [{ wide: NONE[id] }];
+  if (id === 'ap') {
+    const r3 = ws => ({ w: sum(ws, w => w.w), d: sum(ws, w => w.d), l: sum(ws, w => w.l) });
+    return cap(B.items, w => ({ gw: 'GW' + w.gw, meta: n(nm(w.me)) + (Math.abs(w.me) === 1 ? ' pt' : ' pts'), fig: rec(w) }), rest => ({ wide: 'and ' + plural(rest.length, 'earlier week', 'earlier weeks'), fig: rec(r3(rest)) }));
+  }
+  if (id === 'luck') {
+    const shown = B.items.slice(0, B.items.length <= CAP + 1 ? B.items.length : CAP), folded = B.items.slice(shown.length);
+    const rest = { n: B.rest.n + folded.length, v: B.rest.v + sum(folded, w => w.v) };
+    const T = tenths(shown.map(w => w.v).concat(rest.n ? [rest.v] : []), B.v);
+    const out = shown.map((w, i) => ({ gw: 'GW' + w.gw, meta: RESW[w.res] + ' ' + score(w.res, w.me, w.op) + ', all-play ' + n(rec(w)), fig: sgn(T[i], 1) }));
+    if (!shown.length) out.push({ wide: 'No week stands out' });
+    if (rest.n) out.push({ wide: (shown.length ? 'The other ' : 'All ') + weeksW(rest.n), fig: sgn(T[T.length - 1], 1) });
+    return out;
+  }
+  if (id === 'close') {
+    return B.items.length ? cap(B.items, w => ({ gw: 'GW' + w.gw, meta: RESW[w.res] + ' v ' + esc(first(w.opp)), fig: w.me + '-' + w.op, lost: w.res === 'L' }),
+      rest => ({ wide: 'and ' + plural(rest.length, 'earlier game', 'earlier games'), fig: rec({ w: rest.filter(w => w.res === 'W').length, d: rest.filter(w => w.res === 'D').length, l: rest.filter(w => w.res === 'L').length }) })) : [{ wide: 'No close games' }];
+  }
+  if (id === 'bench') {
+    return B.items.length ? cap(B.items, w => ({ gw: 'GW' + w.gw, meta: who(w.benched) + ' for ' + who(w.started), fig: pts(w.v) }),
+      rest => ({ wide: 'and ' + plural(rest.length, 'earlier week', 'earlier weeks'), fig: pts(sum(rest, w => w.v)) })) : [{ wide: 'Nothing left on the bench' }];
+  }
+  if (id === 'noshow') {
+    return B.items.length ? cap(B.items, r => ({ gw: 'GW' + r.gw, meta: esc(r.name), open: r.code }), rest => ({ wide: 'and ' + n(rest.length) + ' earlier' })) : [{ wide: 'None' }];
+  }
+  if (id === 'moves') {
+    const nmz = list => esc(list.map(p => p.name).join(', '));
+    const done = B.items.length ? cap(B.items, m => ({ gw: span(m.window), meta: nmz(m.ins) + NB + n(nm(m.inPts)) + ' for ' + nmz(m.outs) + NB + n(nm(m.outPts)), fig: spts(m.v), tone: tone(m.v) }),
+      rest => ({ wide: 'and ' + n(rest.length) + ' more', fig: spts(sum(rest, m => m.v)) })) : [{ wide: B.pending.length ? 'No move finished yet' : 'No moves yet' }];
+    return done.concat(B.pending.map(m => ({ gw: 'GW' + m.gw, meta: nmz(m.ins) + ' for ' + nmz(m.outs) + ', not played yet' })));
+  }
+  return [];
+}
+
 /* Luck's line under your figure: lucky or unlucky in plain words and by how many league points, then the two ends of
    the league (Parker's first-impression list, 7 Dec 2026: "5.8 behind Ravi" made luck a race) */
 function luckLine(S, me) {

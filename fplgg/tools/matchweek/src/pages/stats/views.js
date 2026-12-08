@@ -6,9 +6,10 @@
    each group a few leader cards. A card is one idea: the stat, its leader (crest, first name, the number) and one line
    for you ("You 6th, 81", "You lead"); the whole card opens the stat's sheet. No manager picker: you are UI.you().
 
-   sheet(id): the stat sheet's body (src/sheets/stat.js wraps it): the group and "2 of 6" with the arrows, the stat's
-   name and its one line, your figure with your place and the gaps to the leader and the average, the eight ranked with
-   a bar each, and the one detail that explains the stat for everyone. One line, one baseline; the five text roles only.
+   sheet(id, open): the stat sheet's body (src/sheets/stat.js wraps it): the group and "2 of 6" with the arrows, the
+   stat's name and its one line, your figure with your place and the gaps to the leader and the average, the eight
+   ranked with a bar each, each row opening in place to what his figure is made of (wave 11b; open: the rows drawn
+   open), and the one detail that explains the stat for everyone. One line, one baseline; the five text roles only.
    Design D (7 Dec 2026): each manager's row wears his colour as a 3 px tab (kit.js lane(); Parker: "they serve purposes
    well"); you white, the rest #6F82B5, a negative the same neutral (the side of the axis says it). Every bar grows from
    zero: a signed stat keeps a hairline axis at zero with a 2 px gap on each side, so no line is drawn over a bar's end
@@ -18,12 +19,13 @@ import * as UI from '../../ui.js';
 import * as K from '../../kit.js';
 import * as I from '../../data/insights.js';
 import { recordLine } from '../../context.js';
-import { GROUPS, STATS, groupOf, label, first, names, span, avgText, gaps, f1, endsOf } from './board.js';
+import { GROUPS, STATS, groupOf, label, first, names, span, avgText, gaps, f1, endsOf, lines } from './board.js';
 
 const esc = UI.esc;
 const ORDN = v => (typeof ORD === 'function' ? ORD(v) : v + 'th');
 const CHEV_L = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>';
 const CHEV_R = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg>';
+const CHEV_D = '<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 9l7 7 7-7"/></svg>';
 const me = () => { const t = UI.you(); return t && TEAMS[t] ? t : ''; };
 export const empty = () => UI.empty('No finished gameweek yet', 'The stats start at full time of gameweek 1.');
 
@@ -84,23 +86,41 @@ function scale(S) {
 const pc = x => x.toFixed(2) + '%';
 /* a manager's colour tab (design D): the style that hands it to his row */
 const tab = t => { const c = K.lane(t); return c ? ' style="--mc:' + c + '"' : ''; };
-export function chart(id) {
+/* the open row (wave 11b, 8 Dec 2026; Parker: "a dropdown, like who has scored the most goals for CJ, the points
+   breakdown"): under a manager's row, inside the same box and in his crest lane, what his figure is made of
+   (board.js lines()): [label: a player or a week][meta][his share of the figure], the figures in the row's own figure
+   column. Every row's lines are drawn with the sheet, hidden; a tap (or Enter or Space: the row is a button with
+   aria-expanded) shows or hides them in place, so nothing is redrawn and the sheet never moves (sheets/stat.js); more
+   than one can be open. open: the teams whose rows start open (a Set, or an array) */
+export function tray(id, t) {
+  return '<div class="sx-bs">' + lines(id, t).map(x => {
+    const fig = x.fig != null ? '<b class="t-sfig sx-bf' + (x.lost ? ' lost' : '') + (x.tone ? ' ' + x.tone : '') + '">' + x.fig + '</b>' : '';
+    if (x.wide != null) return '<div class="sx-bi"><span class="t-meta sx-bw">' + x.wide + '</span>' + fig + '</div>';
+    const say = (x.gw || x.lab) + ', ' + String(x.meta || '').replace(/<[^>]+>/g, '').replace(/&#160;/g, ' ') + (x.fig != null ? ', ' + x.fig : '');
+    return '<div class="sx-bi"' + (x.open ? ' data-open="player:' + esc(x.open) + '" role="button" tabindex="0" aria-label="' + esc(say) + '"' : '') + '>' + (x.gw ? '<b class="t-sfig sx-bk">' + esc(x.gw) + '</b>' : '<b class="t-lab sx-bn">' + esc(x.lab) + '</b>')
+      + '<span class="t-meta sx-bm">' + (x.meta || '') + '</span>' + fig + '</div>';
+  }).join('') + '</div>';
+}
+export function chart(id, open) {
   const S = I.leaders().stats[id], M = STATS[id], you = me(), P = scale(S), z = P(0), a = P(S.avg);
+  const isOpen = t => !!open && (typeof open.has === 'function' ? open.has(t) : open.indexOf(t) > -1);
   const al = a < 20 ? ' l' : a > 80 ? ' r' : '';
   /* a signed stat (a value below zero): the axis at zero, the bars kept 2 px off it on each side */
   const signed = Object.keys(S.v).some(t => S.v[t] < 0), gap = signed ? 2 : 0;
   const axis = signed ? '<s class="sx-ax" style="left:' + pc(z) + '"></s>' : '';
-  const head = '<div class="sx-r sx-rh" aria-hidden="true"><span></span><span></span><span></span><span class="sx-b"><span class="t-meta sx-al' + al + '" style="left:' + pc(a) + '">Average <span class="n">' + avgText(id) + '</span></span></span><span></span></div>';
-  const rows = S.order.map(t => {
-    const v = S.v[t], p = P(v), x = Math.min(p, z), w = Math.abs(p - z), mine = t === you;
+  const head = '<div class="sx-r sx-rh" aria-hidden="true"><span></span><span></span><span></span><span class="sx-b"><span class="t-meta sx-al' + al + '" style="left:' + pc(a) + '">Average <span class="n">' + avgText(id) + '</span></span></span><span></span><span></span></div>';
+  const rows = S.order.map((t, i) => {
+    const v = S.v[t], p = P(v), x = Math.min(p, z), w = Math.abs(p - z), mine = t === you, on = isOpen(t), oid = 'sx-o-' + id + '-' + i;
     /* a bar below zero is anchored at the axis (right), so its least length (8 px, 65-stats.css: a +0.2 read as a
        sliver) grows away from the axis, never across it */
     const bar = !gap ? 'left:' + pc(x) + ';width:' + pc(w) : v < 0 ? 'right:calc(' + pc(100 - z) + ' + ' + gap + 'px);width:calc(' + pc(w) + ' - ' + gap + 'px)' : 'left:calc(' + pc(x) + ' + ' + gap + 'px);width:calc(' + pc(w) + ' - ' + gap + 'px)';
     const cls = [v < 0 ? 'neg' : '', mine ? 'me' : ''].filter(Boolean).join(' ');
-    return '<div class="sx-r' + (mine ? ' you' : '') + '" role="listitem"' + tab(t) + ' aria-label="' + esc(ORDN(S.rank[t]) + ', ' + first(t) + (mine ? ', you' : '') + ', ' + M.fmt(t)) + '">'
+    return '<div class="sx-li' + (on ? ' open' : '') + '" role="listitem"' + tab(t) + '>'
+      + '<button type="button" class="sx-r' + (mine ? ' you' : '') + '" data-sx-row="' + esc(t) + '" aria-expanded="' + on + '" aria-controls="' + oid + '" aria-label="' + esc(ORDN(S.rank[t]) + ', ' + first(t) + (mine ? ', you' : '') + ', ' + M.fmt(t)) + '">'
       + '<span class="t-sfig sx-i">' + S.rank[t] + '</span>' + UI.crest(t, 22) + '<b class="t-lab sx-n">' + esc(first(t)) + '</b>'
       + '<span class="sx-b" aria-hidden="true">' + axis + (v ? '<i class="' + cls + '" style="' + bar + '"></i>' : '') + '</span>'
-      + '<b class="t-sfig sx-v">' + M.fmt(t) + '</b></div>';
+      + '<b class="t-sfig sx-v">' + M.fmt(t) + '</b><span class="sx-x" aria-hidden="true">' + CHEV_D + '</span></button>'
+      + '<div class="sx-bd" id="' + oid + '"' + (on ? '' : ' hidden') + '>' + tray(id, t) + '</div></div>';
   }).join('');
   return '<div class="sx-ch' + (signed ? ' signed' : '') + '" role="list" aria-label="' + esc(STATS[id].name + ', the league ranked') + '">' + head + rows + '</div>';
 }
@@ -128,7 +148,7 @@ export function detail(id) {
   }).join('');
   return K.section(M.detail.title) + '<div class="sx-dt">' + rows + '</div>';
 }
-export function sheet(id) {
+export function sheet(id, open) {
   const M = STATS[id];
   if (!M) return '<div class="sk-miss">' + UI.empty('Stat not found', 'That stat is not on the board.') + '</div>';
   if (!I.finishedGws().length) return '<div class="sx-sheet">' + empty() + '</div>';
@@ -139,5 +159,5 @@ export function sheet(id) {
   const you = t ? '<div class="sx-you" aria-label="' + esc('You: ' + M.fmt(t) + ', ' + ORDN(S.rank[t])) + '">' + UI.crest(t, 32) + '<span class="sx-yv"><b class="t-fig">' + M.fmt(t) + '</b><span class="t-sfig">' + ORDN(S.rank[t]) + '</span></span>'
     + '<span class="t-meta sx-yg">' + gaps(id, t) + '</span></div>' : '';
   return '<div class="sx-sheet" data-stat="' + esc(id) + '">' + head + you
-    + K.section('League', { aside: (S.low ? 'Fewest first · ' : '') + span(I.leaders().gws) }) + chart(id) + detail(id) + '</div>';
+    + K.section('League', { aside: (S.low ? 'Fewest first · ' : '') + span(I.leaders().gws) }) + chart(id, open) + detail(id) + '</div>';
 }
