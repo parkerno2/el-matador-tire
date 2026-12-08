@@ -11,7 +11,7 @@
    so gradients, photos, hairlines, scrims, overlapping layers and opacity are all accounted for. A number (the numeric
    font, class n, or numeric text) needs 7:1 against both the darkest and the lightest pixel behind it, other text
    4.5:1, display type of 24 px and up 3:1; a number never sits on purple and is never purple (the Plate tiers excepted).
-       NODE_PATH=/opt/node22/lib/node_modules node fplgg/tools/contrast/audit.js [--dir DIR] [--shots DIR] [--report FILE] [--width 390] [--list N] [--at ISO] [--no-photos] [--pal NAME]
+       NODE_PATH=/opt/node22/lib/node_modules node fplgg/tools/contrast/audit.js [--dir DIR] [--shots DIR] [--report FILE] [--width 390] [--list N] [--at ISO] [--no-photos] [--pal NAME] [--theme light|dark|auto]
    A sheet is read on its own layer once its slide-in has finished (10 Oct 2026: read with the page, the scrim under it
    counted as a cover and every sheet read 0 text boxes; a sheet that reads 0 boxes is a failed check now). --no-photos
    refuses every image from another host, so the initials fallback in the face circles is read as a phone without the
@@ -176,6 +176,10 @@ const gradientColors = s => (String(s).match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)
      choice is written before the page's first script runs, so the page's own inline switch sets html[data-pal] before first paint */
   const pal = arg('--pal', '');
   if (pal) await page.addInitScript(p => { try { localStorage.setItem('emt-pal', p); } catch (e) { } }, pal);
+  /* --theme light|dark|auto: the walk in one theme (Daylight, 8 Dec 2026; Menu > Appearance, src/palette.js). The pick is
+     written before the page's first script runs, so the inline script applies html[data-theme] before the first paint */
+  const theme = arg('--theme', '');
+  if (theme) await page.addInitScript(t => { try { localStorage.setItem('emt-theme', t); } catch (e) { } }, theme);
   if (noPhotos) await page.route(u => !u.href.startsWith('http://127.0.0.1'), r => r.request().resourceType() === 'image' ? r.abort() : r.continue());
   const errors = [], offsite = [];
   page.on('console', m => { if (m.type() !== 'error') return; const loc = (m.location() || {}).url || ''; if (/\/show\/gw\d+\.json$/.test(loc)) return; if (/^https?:/.test(loc) && !loc.startsWith(base) && /Failed to load resource/.test(m.text())) { offsite.push(loc.slice(0, 80)); return; } errors.push((loc ? loc.slice(-50) + ': ' : '') + m.text().slice(0, 160)); });
@@ -258,7 +262,8 @@ const gradientColors = s => (String(s).match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)
   await page.goto(base + '#/matchday/home', { waitUntil: 'domcontentloaded' }); await settled();
   const now = await page.evaluate(() => new Date().toISOString());
   const state = await page.evaluate(() => ({ gw: D.gw, phase: (window.MW && window.MW.UI && window.MW.UI.statePill && window.MW.UI.statePill().replace(/<[^>]+>/g, '')) || '' }));
-  console.log('demo ' + base + ' at ' + now + ' (snapshot ' + (index.taken || 'unknown') + '), GW' + state.gw + ' ' + state.phase + ', following ' + team + ', ' + width + ' px' + (pal ? ', palette ' + (await page.evaluate(() => document.documentElement.getAttribute('data-pal')) || 'NOT SET (' + pal + ')') : '') + (noPhotos ? ', no photos (the initials fallback)' : ''));
+  console.log('demo ' + base + ' at ' + now + ' (snapshot ' + (index.taken || 'unknown') + '), GW' + state.gw + ' ' + state.phase + ', following ' + team + ', ' + width + ' px' + (pal ? ', palette ' + (await page.evaluate(() => document.documentElement.getAttribute('data-pal')) || 'NOT SET (' + pal + ')') : '') + (theme ? ', theme ' + (await page.evaluate(() => document.documentElement.getAttribute('data-theme')) || 'NOT SET (' + theme + ')') : '') + (noPhotos ? ', no photos (the initials fallback)' : ''));
+  if (theme && theme !== 'auto') { const got = await page.evaluate(() => document.documentElement.getAttribute('data-theme')); check('the walk is in the ' + theme + ' theme (html[data-theme])', got === theme, got || 'not set'); }
 
   /* Matchday */
   if (only !== 'sheets') {
@@ -266,16 +271,21 @@ const gradientColors = s => (String(s).match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)
   /* design D (7 Dec 2026, Parker's change 1): every matchup card expands in place; read them all open, then close them */
   if (await page.$('[data-md-more]')) { await page.evaluate(() => document.querySelectorAll('[data-md-more]').forEach(b => b.click())); await page.waitForTimeout(300); await scan('matchday home, every matchup open'); await page.evaluate(() => document.querySelectorAll('[data-md-more][aria-expanded="true"]').forEach(b => b.click())); await page.waitForTimeout(200); }
   const fx = await page.evaluate(() => (D.fx || []).filter(f => +f.GW === D.gw).map(f => f.Home + ' v ' + f.Away));
+  /* an odd league's matchup against the average team (wave 12) has one XI and no switches: the switches and the numbers
+     are read on the first matchup between two managers */
+  const avgAt = await page.evaluate(() => (D.fx || []).filter(f => +f.GW === D.gw).map(f => typeof isAvg === 'function' && (isAvg(f.Home) || isAvg(f.Away))));
+  const pairAt = Math.max(0, avgAt.indexOf(false));
   for (let i = 0; i < fx.length; i++) {
     await go('#/matchday/matchup/' + i); await page.evaluate(() => { const b = document.querySelector('[data-md-view="pitch"]'); b && b.click(); }); await page.waitForTimeout(300);
     /* the team name (a label) with the manager line under it ("Dec · 4-0-9", the second review, 5 Dec 2026) */
-    const bar = await page.evaluate(() => [...document.querySelectorAll('#md-mh .k-mh-t')].map(b => ({ team: (b.querySelector('.k-mh-n') || {}).textContent, sub: (b.querySelector('.k-mh-m .t-meta') || {}).textContent })));
-    check('matchup ' + (i + 1) + ' (' + fx[i] + '): the header carries a manager line with each team name, never the team name twice', bar.length === 2 && bar.every(b => b.team && b.sub && !b.sub.startsWith(b.team)), JSON.stringify(bar));
+    /* League average (an odd league) is nobody: its name and its mark, no manager line */
+    const bar = await page.evaluate(() => [...document.querySelectorAll('#md-mh .k-mh-t')].map(b => ({ team: (b.querySelector('.k-mh-n') || {}).textContent, sub: (b.querySelector('.k-mh-m .t-meta') || {}).textContent, avg: !!b.querySelector('.cr-avg') })));
+    check('matchup ' + (i + 1) + ' (' + fx[i] + '): the header carries a manager line with each team name, never the team name twice' + (avgAt[i] ? ' (League average: none)' : ''), bar.length === 2 && bar.every(b => b.avg ? b.team && !b.sub : b.team && b.sub && !b.sub.startsWith(b.team)), JSON.stringify(bar));
     await scan('matchup ' + (i + 1) + ' pitch (' + fx[i] + ')');
-    if (i === 0) {
-      await tap('[data-md-side="R"]'); await scan('matchup 1 pitch, the other side'); await tap('[data-md-side="L"]');
-      await tap('[data-md-view="h2h"]'); await scan('matchup 1 head to head');
-      await tap('[data-md-fold="why"]'); await scan('matchup 1 head to head, the numbers open'); await tap('[data-md-fold="why"]'); await tap('[data-md-view="pitch"]');
+    if (i === pairAt) {
+      await tap('[data-md-side="R"]'); await scan('matchup ' + (i + 1) + ' pitch, the other side'); await tap('[data-md-side="L"]');
+      await tap('[data-md-view="h2h"]'); await scan('matchup ' + (i + 1) + ' head to head');
+      await tap('[data-md-fold="why"]'); await scan('matchup ' + (i + 1) + ' head to head, the numbers open'); await tap('[data-md-fold="why"]'); await tap('[data-md-view="pitch"]');
     }
   }
   await go('#/matchday/gameweek'); await scan('matchday gameweek');

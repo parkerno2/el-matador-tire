@@ -27,6 +27,10 @@ Facts bot's `fplgg/tools/factsbot/package.json` installs it). About a minute for
 - `--pal NAME` walks the app in one of the trial palettes (`royal`, `graphite`, `matchnight`; `src/palette.js`,
   `src/css/03-palettes.css`): the choice is written to `emt-pal` before the page's first script runs, so the page's own
   switch sets `html[data-pal]` before first paint. The first line of the output names the palette that was on.
+- `--theme light|dark|auto` walks the app in one theme (Daylight, 8 Dec 2026; Menu > Appearance): the pick is written to
+  `emt-theme` before the page's first script runs, so the inline script sets `html[data-theme]` before first paint. The
+  first line names the theme that was on, and a walk that is not in the theme it was asked for fails. Run it in both
+  themes, at 390 and 360, after any change to a colour.
 - `--no-photos` refuses every image from another host (the FPL photos, the crests, the flags), so the screens show what
   a phone shows when a photo fails to load (the initials in the face circles, the club's letters in a crest circle) and
   those fallbacks are read too. Not in CI (one run there); run it by hand after a change to a face or crest fallback.
