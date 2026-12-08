@@ -8,7 +8,7 @@ import * as K from './kit.js';
 import { tab } from '../kit.js';
 
 const esc = UI.esc;
-const LS = 'emt-recent';
+const LS = UI.lsKey('emt-recent');   /* the product: one list a league (wave 13) */
 let Q = '';
 
 function recent() { try { const a = JSON.parse(localStorage.getItem(LS) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
