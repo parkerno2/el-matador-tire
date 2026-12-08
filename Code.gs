@@ -1,6 +1,6 @@
 /*******************************************************
  * EL MATADOR TIRE — FPL Draft League 45380 · 2026/27
- * Google Sheet + Apps Script · v3.37 (the preview looks back at the week before) · v3.36 (the Feed's writers retired) · v3.35 (the live refresh plans its day; the show's claims checked) · v3.34 (live scores every minute) · v3.33 (FPL parity data: ICT and the points breakdown, trades, past seasons, app opens) · v3.32 (the feed posts checked: complete, counted, true to the facts, no number jokes) · v3.31 (the Player of the Month month written as text) · v3.30 (the Player of the Month card fills itself) · v3.29 (the feed writer's daily floor) · v3.28 (the Gameweek Show in dry British commentary) · v3.27 (the voicing cap counts per script version) · v3.26 (the Gameweek Show on ElevenLabs v4 Turbo, with audio tags for emotion) · v3.25 (ElevenLabs credits guarded: balance, per-gameweek cap, no retries while out) · v3.24 (the Gameweek Show: only current takes, captions in sync) · v3.23 (the research gets its room and says when it ran out) · v3.22 (the Clubs tab mirrors FPL's difficulty ratings) · v3.21 (per-fixture BPS: provisional bonus in a double gameweek) · v3.20 (the writers and the Claude 5.5 models: no more cut-off replies) · v3.19 (waiver times and order in the sheet) · v3.18 (errors reported by phones) · v3.17 (?health=1 data: the last refresh, the live window) · v3.16 (self-update from the tested release branch) · v3.15 (facts without phones: the Facts bot) · v3.14 (articles publish themselves; live rewrites) · v3.13 (articles write themselves; model chains) · v3.12 (the show writes itself; Code.gs updates itself) · v3.11 (the Gameweek Show: voice clips from ElevenLabs) · v3.10 (the rumour mill; fewer, better AI posts) · v3.9 (the AI writer) · v3.8 (social: quotes, reactions, votes)
+ * Google Sheet + Apps Script · v3.38 (app opens per team, for the commissioner) · v3.37 (the preview looks back at the week before) · v3.36 (the Feed's writers retired) · v3.35 (the live refresh plans its day; the show's claims checked) · v3.34 (live scores every minute) · v3.33 (FPL parity data: ICT and the points breakdown, trades, past seasons, app opens) · v3.32 (the feed posts checked: complete, counted, true to the facts, no number jokes) · v3.31 (the Player of the Month month written as text) · v3.30 (the Player of the Month card fills itself) · v3.29 (the feed writer's daily floor) · v3.28 (the Gameweek Show in dry British commentary) · v3.27 (the voicing cap counts per script version) · v3.26 (the Gameweek Show on ElevenLabs v4 Turbo, with audio tags for emotion) · v3.25 (ElevenLabs credits guarded: balance, per-gameweek cap, no retries while out) · v3.24 (the Gameweek Show: only current takes, captions in sync) · v3.23 (the research gets its room and says when it ran out) · v3.22 (the Clubs tab mirrors FPL's difficulty ratings) · v3.21 (per-fixture BPS: provisional bonus in a double gameweek) · v3.20 (the writers and the Claude 5.5 models: no more cut-off replies) · v3.19 (waiver times and order in the sheet) · v3.18 (errors reported by phones) · v3.17 (?health=1 data: the last refresh, the live window) · v3.16 (self-update from the tested release branch) · v3.15 (facts without phones: the Facts bot) · v3.14 (articles publish themselves; live rewrites) · v3.13 (articles write themselves; model chains) · v3.12 (the show writes itself; Code.gs updates itself) · v3.11 (the Gameweek Show: voice clips from ElevenLabs) · v3.10 (the rumour mill; fewer, better AI posts) · v3.9 (the AI writer) · v3.8 (social: quotes, reactions, votes)
  *
  * SETUP (one time):
  *   1. Extensions → Apps Script → paste into Code.gs
@@ -9,6 +9,21 @@
  *   4. Deploy → New deployment → Web app · Execute as Me · Anyone → paste the URL into Specials as Setting `API URL`
  *
  * CHANGELOG
+ * v3.38 · 7 Dec 2026
+ *   App opens per team, for the commissioner (Parker, 7 Dec 2026: per-manager app opens, visible only to him; "if they
+ *   go and read the privacy policy that's fine by me"). Until now an open was one anonymous count per gameweek.
+ *   1. hit { gw, team }: the app sends the team it follows with each open (the team picked on that phone, signed in or
+ *      not). The open is counted in the Usage tab exactly as before (GW, Opens, First (UTC), Last (UTC)), and, when team
+ *      is one of the league's teams (emtTeams: Standings, else Rosters, cached 10 minutes), also in the hidden
+ *      Usage teams tab: one row a gameweek and team (GW, Team, Opens, Last (UTC)), under the same lock. A missing,
+ *      unknown or malformed team counts the open alone, never refused. Nothing else is read or kept: no token, device,
+ *      address or browser. The rate limit (EMT_HIT_RATE) and the gameweek check are unchanged.
+ *   2. usage { team, token }: still the commissioner's alone (EMT_COMMISH, signed in; anyone else 'commissioner only'),
+ *      now { ok, rows: [{ gw, opens }], teams: [{ gw, team, opens }] }: rows as before, teams newest gameweek first and
+ *      most opens first within it ([] while the tab does not exist; reading never makes it).
+ *   3. The league app's privacy page says so: the opens are counted per gameweek and team, and the commissioner can
+ *      see the counts per team.
+ *   No new setup, no new permission, no secret.
  * v3.37 · 7 Dec 2026
  *   The preview looks back at the week before (Parker, 7 Dec 2026: "The preview for the next week can talk through a
  *   few aspects of the week before"). Until now the preview's rule was "last week is one line of seasoning at most".
@@ -167,6 +182,7 @@
  *      hit   { gw }: one app open for that gameweek, counted in the hidden Usage tab (GW, Opens, First (UTC),
  *            Last (UTC)) under a lock. Nothing else is read or kept: no team, no device, no address. A gameweek that is
  *            not a whole number from 1 to 38 is refused; at most EMT_HIT_RATE (300) opens are counted every 10 minutes.
+ *            (v3.38: the team the app follows is counted too, in Usage teams; see v3.38.)
  *      usage { team, token }: the commissioner's (EMT_COMMISH, Cold Palmers) read of the Usage tab, { ok, rows: [{ gw,
  *            opens }] } newest gameweek first; anyone else gets { ok: false, error: 'commissioner only' }.
  *   5. The Supabase parity report sets aside the Sheet's trade rows while Supabase has none (its ingest does not read
@@ -2553,7 +2569,7 @@ function emtHandle(req) {
 
   if (action === 'clienterror') return emtClientError(req);   // v3.18: a phone reports a script error (no login: nothing personal in it)
   if (action === 'past') return emtPast(req);                 // v3.33: a player's earlier seasons (no login: public FPL data)
-  if (action === 'hit') return emtHit(req);                   // v3.33: one anonymous app open for a gameweek (no login: nothing personal)
+  if (action === 'hit') return emtHit(req);                   // v3.33: one app open for a gameweek (no login); v3.38: and for the team the app follows
   if (action === 'usage') return emtUsage(team, req);         // v3.33: the opens per gameweek, the commissioner only
 
   if (action === 'showfacts') {          // v3.12: the facts the Gameweek Show is written from (signed-in managers only)
@@ -4367,7 +4383,7 @@ function emtApiErr(body) {
  *   QUOTA: an idle run reads a few narrow columns. An article takes 2 to 6 batches over an hour or so (one or two
  *   URL fetches a run), about 10 web searches and some 40k tokens at batch prices; v3.13: plus the punch-up batch.
  * ===================================================================================================== */
-var EMT_VERSION = 'v3.37';                  // keep in step with the first CHANGELOG entry (?health reports it)
+var EMT_VERSION = 'v3.38';                  // keep in step with the first CHANGELOG entry (?health reports it)
 var EMT_ART_HEAD = ['Id', 'GW', 'Kind', 'Status', 'Written (UTC)', 'Model', 'Facts received (UTC)', 'Research', 'Article', 'Note', 'Approved (UTC)', 'Log'];
 var EMT_ART_COL = { id: 1, gw: 2, kind: 3, status: 4, written: 5, model: 6, factsAt: 7, research: 8, article: 9, note: 10, approved: 11, log: 12 };
 var EMT_WORK_HEAD = ['Id', 'Key', 'Part', 'Parts', 'Data', 'Saved (UTC)'];
@@ -5969,12 +5985,26 @@ function emtClientError(req) {
  * row a gameweek, under a lock. Only the gameweek is read from the request: no team, token, device or address is
  * stored or looked at. A gameweek that is not a whole number from 1 to 38 is refused.
  * usage { team, token }: the Usage tab as { rows: [{ gw, opens }] }, newest gameweek first, for the commissioner
- * (EMT_COMMISH, signed in) only. */
+ * (EMT_COMMISH, signed in) only.
+ * v3.38: hit { gw, team } also counts the open for that team in the hidden Usage teams tab (GW, Team, Opens, Last (UTC)),
+ * one row a gameweek and team, when team is one of the league's (emtTeams); usage adds teams: [{ gw, team, opens }]. */
 var EMT_PAST_CACHE_S = 21600;               /* 6 hours: CacheService keeps nothing longer */
 var EMT_PAST_RATE = 120, EMT_PAST_RATE_S = 600;
 var EMT_USAGE_TAB = 'Usage';
 var EMT_USAGE_HEAD = ['GW', 'Opens', 'First (UTC)', 'Last (UTC)'];
 var EMT_HIT_RATE = 300, EMT_HIT_RATE_S = 600;
+var EMT_USAGE_TEAM_TAB = 'Usage teams';
+var EMT_USAGE_TEAM_HEAD = ['GW', 'Team', 'Opens', 'Last (UTC)'];
+/* v3.38: the team an open came from, '' unless it is one of the league's teams (the list cached 10 minutes, so a burst of
+   opens reads Standings once) */
+function emtHitTeam(raw) {
+  if (typeof raw !== 'string') return '';
+  var t = raw.trim(); if (!t || t.length > 80) return '';
+  var teams = null, cache = CacheService.getScriptCache();
+  try { var c = cache.get('EMT_TEAMS_LIST'); if (c) teams = JSON.parse(c); } catch (e) { teams = null; }
+  if (!Array.isArray(teams)) { teams = emtTeams(); try { if (teams.length) cache.put('EMT_TEAMS_LIST', JSON.stringify(teams), 600); } catch (e) { } }
+  return teams.indexOf(t) > -1 ? t : '';
+}
 /* the code to classic id map, from refreshCore's classic bootstrap (id -> code), into the script cache */
 function emtClassicIdsPut(idToCode) {
   try {
@@ -6034,28 +6064,47 @@ function emtHit(req) {
   if (n >= EMT_HIT_RATE) return { ok: true, dropped: true };
   cache.put('EMT_HIT_N', String(n + 1), EMT_HIT_RATE_S);
   /* the document lock, not the script lock a refresh holds for its whole run, so an open is never kept waiting */
+  var team = emtHitTeam(req.team);   // v3.38: read before the lock (it may read Standings)
   var lock = (LockService.getDocumentLock && LockService.getDocumentLock()) || LockService.getScriptLock();
   if (!lock.tryLock(5000)) return { ok: false, error: 'busy' };
   try {
-    var sh = emtHiddenSheet(EMT_USAGE_TAB, EMT_USAGE_HEAD), last = sh.getLastRow(), at = "'" + new Date().toISOString();
+    var sh = emtHiddenSheet(EMT_USAGE_TAB, EMT_USAGE_HEAD), last = sh.getLastRow(), at = "'" + new Date().toISOString(), done = false;
     if (last > 1) {
       var v = sh.getRange(2, 1, last - 1, 2).getValues();
       for (var i = 0; i < v.length; i++) if (Number(v[i][0]) === gw) {
         sh.getRange(i + 2, 2, 1, 1).setValues([[(Number(v[i][1]) || 0) + 1]]);
         sh.getRange(i + 2, 4, 1, 1).setValues([[at]]);
-        return { ok: true };
+        done = true; break;
       }
     }
-    sh.appendRow([gw, 1, at, at]);
+    if (!done) sh.appendRow([gw, 1, at, at]);
+    if (team) emtHitTeamCount(gw, team, at);
     return { ok: true };
   } finally { lock.releaseLock(); }
+}
+/* v3.38: one more open for a gameweek and team in Usage teams (called under emtHit's lock) */
+function emtHitTeamCount(gw, team, at) {
+  var sh = emtHiddenSheet(EMT_USAGE_TEAM_TAB, EMT_USAGE_TEAM_HEAD), last = sh.getLastRow();
+  if (last > 1) {
+    var v = sh.getRange(2, 1, last - 1, 3).getValues();
+    for (var i = 0; i < v.length; i++) if (Number(v[i][0]) === gw && String(v[i][1]) === team) {
+      sh.getRange(i + 2, 3, 1, 2).setValues([[(Number(v[i][2]) || 0) + 1, at]]);
+      return;
+    }
+  }
+  sh.appendRow([gw, team, 1, at]);
 }
 function emtUsage(team, req) {
   if (!team || !emtVerify(team, req.token) || team !== emtCommish()) return { ok: false, error: 'commissioner only' };
   var sh = SpreadsheetApp.getActive().getSheetByName(EMT_USAGE_TAB), last = sh ? sh.getLastRow() : 0;
   var rows = last > 1 ? sh.getRange(2, 1, last - 1, 2).getValues() : [];
+  /* v3.38: the opens per team, from Usage teams (never made by reading) */
+  var tsh = SpreadsheetApp.getActive().getSheetByName(EMT_USAGE_TEAM_TAB), tl = tsh ? tsh.getLastRow() : 0;
+  var trows = tl > 1 ? tsh.getRange(2, 1, tl - 1, 3).getValues() : [];
   return { ok: true, rows: rows.filter(function (r) { return Number(r[0]) >= 1; }).map(function (r) { return { gw: Number(r[0]), opens: Number(r[1]) || 0 }; })
-    .sort(function (a, b) { return b.gw - a.gw; }) };
+    .sort(function (a, b) { return b.gw - a.gw; }),
+    teams: trows.filter(function (r) { return Number(r[0]) >= 1 && String(r[1] || '').trim(); }).map(function (r) { return { gw: Number(r[0]), team: String(r[1]).trim(), opens: Number(r[2]) || 0 }; })
+      .sort(function (a, b) { return b.gw - a.gw || b.opens - a.opens || (a.team < b.team ? -1 : a.team > b.team ? 1 : 0); }) };
 }
 /* ?health=1 errors: { h24, net24, rows, last: { when, build, route, kind, msg } | null }, from the last 400 rows, cached a minute */
 function emtErrorsHealth() {
