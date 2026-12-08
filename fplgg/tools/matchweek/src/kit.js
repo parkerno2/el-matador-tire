@@ -80,12 +80,17 @@
                          "9-0-4 Ravi"; the record goes under the name when the line has no room
      matchupHeader opt:  nav { i, n, prev, next } draws the arrows and "1 of 4"; aside (HTML, the kicker's right end);
                          card: true makes the whole header one link to d.href; id; cls (extra classes); draw false hides
-                         the draw chance, which shows only when it is 10% or more. The Matchup page's header: the
+                         the draw chance, which shows only when it is 10% or more; form false leaves the FormStrips
+                         out (a past matchup, wave 14: today's form would read as that week's). The Matchup page's header: the
                          crest, the full team name (two lines at most, never cut), the manager line under it with the
                          record ("Dec · 4-0-9"), the form. The card (Home, My team, the manager sheet): the crest, the
                          first name with the record ("Dec 4-0-9", mirrored "9-0-4 Ravi"), the form
    pinBar(d)                        The header's 56 px stand-in once it has scrolled away (aria-hidden; the page shows it,
-     solid, once the header has gone under it; the view switch sticks under it).
+     solid, once it has stuck at the top: its box ends where the header does, so it sticks just as the view switch under
+     it does, and the two never overlap; the hands-on review of 8 Dec 2026).
+   matchupHref(f)                   The address of a matchup's page (wave 14): this gameweek's Matchup page
+     (#/matchday/matchup/<i>), a finished one of an earlier gameweek its past matchup page (#/matchday/matchup/<gw>/<i>,
+     pages/matchday/past.js); '' for a gameweek still to come. f is a row of H2H Fixtures (D.fx).
 
    clubBadge(club, px)              A Premier League club's badge in a light circle (class sk-cb), its code when no badge.
    roleTag(code, opt)               STARTER (quiet), ROTATION (amber), RETURNING (amber, as ROTATION: not an alarm),
@@ -397,7 +402,7 @@ export function matchupCard(d, opt = {}) {
   const topTag = d.href ? 'a' : 'span';
   return '<div class="' + cls + '"' + (opt.id ? ' id="' + esc(opt.id) + '"' : '') + ' data-mx="' + esc(i) + '"' + lanes(d.L.team, d.R.team) + '>'
     + (hero && d.kicker ? '<span class="k-mc-k t-sec">' + esc(d.kicker) + '</span>' : '')
-    + '<' + topTag + ' class="k-mc-top"' + (d.href ? ' href="' + esc(d.href) + '"' : '') + ' aria-label="' + esc(aria) + '">' + top + '</' + topTag + '>'
+    + '<' + topTag + ' class="k-mc-top' + (d.href && d.go ? ' go' : '') + '"' + (d.href ? ' href="' + esc(d.href) + '"' : '') + ' aria-label="' + esc(aria) + '">' + top + (d.href && d.go ? '<i class="k-go" aria-hidden="true">' + CHEV_R + '</i>' : '') + '</' + topTag + '>'
     + (foot ? '<span class="k-mc-ft">' + foot + '</span>' : '') + table + (canMore ? XP_TOGGLE(i, open) : '') + '</div>';
 }
 
@@ -440,7 +445,7 @@ export function matchupHeader(d, opt = {}) {
     + (opt.card && s.you ? '<span class="t-meta">You</span>' : '') + '</span>'
     + (opt.card ? nameLine(s.name, recFor(s))
       : '<span class="k-mh-nb"><b class="k-mh-n t-lab">' + twoLines(s.full || s.name) + '</b></span>' + (s.mgr || recFor(s) ? '<span class="k-nm k-mh-m"><span class="t-meta">' + esc(s.mgr) + '</span>' + (recFor(s) ? '<u>·</u><span class="t-sfig">' + esc(recFor(s)) + '</span>' : '') + '</span>' : ''))
-    + formStrip(s.team, { side: r ? 'r' : '' }) + '</div>';
+    + (opt.form === false ? '' : formStrip(s.team, { side: r ? 'r' : '' })) + '</div>';
   /* the kicker may come in parts ([the derby, the series]): a line breaks between them, never inside the last */
   const kparts = (Array.isArray(d.kicker) ? d.kicker : [d.kicker]).filter(Boolean);
   const kt = kparts.map((t, i) => (i && i === kparts.length - 1 ? '<span class="k-nw">' + esc(t) + '</span>' : esc(t))).join(' · ');
@@ -456,6 +461,13 @@ export function matchupHeader(d, opt = {}) {
   const cls = 'k-mh' + (d.mine ? ' mine' : '') + (opt.cls ? ' ' + opt.cls : '');
   if (opt.card) return matchupCard(d, { hero: true, id: opt.id, open: opt.open });
   return '<header class="' + cls + '"' + (opt.id ? ' id="' + esc(opt.id) + '"' : '') + lanes(d.L.team, d.R.team) + '>' + inner + '</header>';
+}
+/* i is the fixture's place among its gameweek's rows of H2H Fixtures, as the Matchup page counts them */
+export function matchupHref(f) {
+  if (!f || typeof D === 'undefined' || !D) return '';
+  const g = num(f.GW), i = (D.fx || []).filter(x => num(x.GW) === g).indexOf(f);
+  if (i < 0 || !(g >= 1) || g > D.gw) return '';
+  return '#/matchday/matchup/' + (g === D.gw ? '' : g + '/') + i;
 }
 export function pinBar(d) {
   const side = (s, r, k) => '<span class="k-pin-t' + (r ? ' r' : '') + '">' + UI.crest(s.team, 20, { full: true }) + '<span><b class="t-lab">' + esc(s.name) + '</b>' + (d.live ? '<em class="t-meta"><b>' + esc(d.live.toPlay[k]) + '</b> to play</em>' : '') + '</span></span>';
