@@ -41,6 +41,9 @@
        and the finishing gave him (negative: took away); rank and schedRank 1 the luckiest.
      order: the teams in each table's order (points, then points for in real, xP for in xp, the all-play wins in ap);
        each rank is the team's place in that order.
+     Also teams[team].weeks: [{ gw, opp, me, op, res, w, d, l, ap }] (wave 11b), every finished week's H2H result and his
+       all-play record that week; ap that week's all-play points, unrounded (3 x (w + d / 2) / games), so real minus ap
+       summed over the weeks is luck.sched before its rounding.
 
    sources() -> { gws, cats: [[key, label], ...], teams: { team: { v: { key: pts }, total, rank: { key: n } } },
                   avg: { key: pts }, lead: { key: [team, ...] } }
@@ -108,6 +111,27 @@
      C = { code, name, pos, pts }: sources() split by player, the same rows and the same rule (a breakdown that does not
      add up to the points that counted goes to other), so a team's C.pts for a key add up to sources().teams[team].v[key].
      Players with 0 in a key are left out; the biggest share first (by size, so the cards' biggest loss leads).
+     Also (wave 11b) n, the count behind the points, from the same breakdown's own counts: goals, assists and clean
+     sheets as FPL counts them, bonus and defcon the games that earned them, cards y and r (yellows and reds).
+
+   breakdown(id, team) -> { id, team, v, items: [X], rest, gaps: [G], pending: [M] } | null   (wave 11b, 8 Dec 2026)
+     What one manager's figure on one stat of the board is made of (the stat sheet's open row; Parker: "who has scored
+     the most goals for CJ, the points breakdown"). v is leaders().stats[id].v[team]; the items, most first:
+       pf               players() with points: { code, name, pos, v (points in his XI), n (weeks in his XI) }; gaps: the
+                        weeks his GW Log XI does not add up to his score, { gw, score, log, v: score - log }, so the items
+                        and the gaps always add up to v
+       GKP DEF MID FWD  players() at that position, every one: { code, name, pos, v, n }
+       goals ... cards  contributors(): { code, name, pos, v (points), n, y, r }
+       ap               tables() weeks, newest first: { gw, me, w, d, l }; their records add up to the season's
+       luck             the weeks behind it, newest first: a win with a score that would have lost most of the time (an
+                        all-play share under half) or a loss with one that would have won most of the time (over half):
+                        { gw, opp, me, op, res, w, d, l, v (real minus all-play points that week, unrounded) }; rest
+                        { n, v } the other weeks summed, so items and rest add up to v before its rounding
+       close            results() weeks decided by closeMargin() or fewer, newest first: { gw, opp, me, op, res }
+       bench            lineups() weeks with points left, newest first: { gw, opp, v (left), benched, started }
+       noshow           noShows() rows, newest first: { gw, code, name, pos }; one each
+       moves            moves() with a window, by the size of the net (ties newest first): { gw, window, ins, outs,
+                        inPts, outPts, v (net) }; pending: the moves still waiting, which count nothing yet
 
    leaders() -> { gws, stats: { id: S } }   (wave 8: the Stats tab's leader cards and stat sheets, league-first)
      S = { id, v: { team: n }, rank: { team: n }, order: [team, ...], avg, lead: [team, ...], low }
@@ -221,7 +245,7 @@ export function lineups() {
 export function tables() {
   return memo('tb', () => {
     const gws = finishedGws(), fset = new Set(gws), T = teamsOf(), teams = {};
-    T.forEach(t => { teams[t] = { real: { w: 0, d: 0, l: 0, pts: 0, pf: 0, rank: 0 }, ap: { w: 0, d: 0, l: 0, pts: 0, rank: 0 }, xp: { w: 0, d: 0, l: 0, pts: 0, xf: 0, xa: 0, rank: 0 }, luck: { sched: 0, chances: 0 } }; });
+    T.forEach(t => { teams[t] = { real: { w: 0, d: 0, l: 0, pts: 0, pf: 0, rank: 0 }, ap: { w: 0, d: 0, l: 0, pts: 0, rank: 0 }, xp: { w: 0, d: 0, l: 0, pts: 0, xf: 0, xa: 0, rank: 0 }, luck: { sched: 0, chances: 0 }, weeks: [] }; });
     const add = (o, r) => { if (r === 'W') { o.w++; o.pts += 3; } else if (r === 'D') { o.d++; o.pts += 1; } else o.l++; };
     const L = typeof luckAgg === 'function' ? luckAgg() : {};
     const xOf = (t, g) => r1((((L[t] || {}).gws || {})[g] || { x: 0 }).x);
@@ -236,7 +260,8 @@ export function tables() {
         const xf = xOf(t, g), xa = xOf(o, g), X = teams[t].xp; add(X, resOf(xf, xa)); X.xf += xf; X.xa += xa;
         let beat = 0, tie = 0, n = 0;
         Object.keys(sc).forEach(u => { if (u === t) return; n++; if (sc[t] > sc[u]) beat++; else if (sc[t] === sc[u]) tie++; });
-        const A = teams[t].ap; A.w += beat; A.d += tie; A.l += n - beat - tie; A.pts += n ? (beat + tie * 0.5) / n * 3 : 0;
+        const A = teams[t].ap, wk = n ? (beat + tie * 0.5) / n * 3 : 0; A.w += beat; A.d += tie; A.l += n - beat - tie; A.pts += wk;
+        teams[t].weeks.push({ gw: g, opp: o, me: sc[t], op: sc[o], res: resOf(sc[t], sc[o]), w: beat, d: tie, l: n - beat - tie, ap: wk });
       }));
     });
     T.forEach(t => { const x = teams[t]; x.ap.pts = r1(x.ap.pts); x.xp.xf = r1(x.xp.xf); x.xp.xa = r1(x.xp.xa); x.luck.sched = r1(x.real.pts - x.ap.pts); x.luck.chances = x.real.pts - x.xp.pts; });
@@ -261,6 +286,22 @@ export function parseExplain(s) {
     out[key] = (out[key] || 0) + pts;
   });
   return out;
+}
+/* the counts behind a breakdown's points (wave 11b): goals, assists and clean sheets as FPL counts them (the middle
+   figure of a part), bonus and defcon the games that earned them (one a part with points), yellows and reds apart */
+const BY_VALUE = { goals_scored: 'goals', assists: 'assists', clean_sheets: 'cs' }, BY_PART = { bonus: 'bonus', defensive_contribution: 'defcon' };
+function explainCounts(s) {
+  const n = {}; let y = 0, r = 0;
+  String(s || '').split(',').forEach(part => {
+    const bits = part.trim().split(':'); if (bits.length < 3) return;
+    const k = bits[0], val = num(bits[1]), pts = num(bits[bits.length - 1]);
+    if (BY_VALUE[k]) n[BY_VALUE[k]] = (n[BY_VALUE[k]] || 0) + val;
+    else if (BY_PART[k] && pts) n[BY_PART[k]] = (n[BY_PART[k]] || 0) + 1;
+    else if (k === 'yellow_cards') y += val;
+    else if (k === 'red_cards') r += val;
+  });
+  n.cards = y + r;
+  return { n, y, r };
 }
 export function sources() {
   return memo('src', () => {
@@ -534,13 +575,14 @@ export function contributors() {
       const c = codeOf(r.Code), row = ((D.gwsByGw || {})[g] || {})[c], pts = num(r['GW pts']);
       const parts = row && row.Explain ? parseExplain(row.Explain) : null, sum = parts ? Object.keys(parts).reduce((s, k) => s + parts[k], 0) : 0;
       const use = parts && sum === pts ? parts : { other: pts };   /* the rule of sources() */
-      const o = by[t][c] || (by[t][c] = { code: c, name: r.Player, pos: r.Pos, v: {} });
+      const o = by[t][c] || (by[t][c] = { code: c, name: r.Player, pos: r.Pos, v: {}, n: {}, y: 0, r: 0 });
       Object.keys(use).forEach(k => { o.v[k] = (o.v[k] || 0) + use[k]; });
+      if (use === parts) { const N = explainCounts(row.Explain); Object.keys(N.n).forEach(k => { o.n[k] = (o.n[k] || 0) + N.n[k]; }); o.y += N.y; o.r += N.r; }
     });
     T.forEach(t => {
       const ps = Object.values(by[t]); teams[t] = {};
       CATS.forEach(([k]) => {
-        teams[t][k] = ps.filter(p => p.v[k]).map(p => ({ code: p.code, name: p.name, pos: p.pos, pts: p.v[k] }))
+        teams[t][k] = ps.filter(p => p.v[k]).map(p => Object.assign({ code: p.code, name: p.name, pos: p.pos, pts: p.v[k], n: p.n[k] || 0 }, k === 'cards' ? { y: p.y, r: p.r } : {}))
           .sort((a, b) => Math.abs(b.pts) - Math.abs(a.pts) || String(a.name).localeCompare(String(b.name)));
       });
     });
@@ -573,4 +615,50 @@ export function leaders() {
     });
     return { gws, stats };
   });
+}
+
+/* ---------- The breakdown: what one manager's figure on one stat is made of (wave 11b, 8 Dec 2026) ----------
+   The stat sheet's open row (src/pages/stats/views.js). Every item is a row of a table above, and the items add up to
+   the figure (see the contract at the top); tests/app-stats8.js B checks the sum for every stat and every manager. */
+const newest = (a, b) => b.gw - a.gw;
+export function breakdown(id, team) {
+  if (!TEAMS[team] || BOARD.indexOf(id) < 0) return null;
+  const S = leaders().stats[id], out = { id, team, v: S.v[team], items: [], rest: null, gaps: [], pending: [] };
+  const pl = p => ({ code: p.code, name: p.name, pos: p.pos, v: p.pts, n: p.starts });
+  if (id === 'pf') {
+    out.items = (players().teams[team] || []).filter(p => p.pts).map(pl);
+    /* a week whose GW Log XI does not add up to his score says so, with both figures (none on a sound sheet) */
+    const sc = scores();
+    finishedGws().forEach(g => {
+      const s = sc[g + '|' + team], score = s ? s.me : 0, log = squadAt(g, team).filter(p => p.xi).reduce((a, p) => a + p.pts, 0);
+      if (score !== log) out.gaps.push({ gw: g, score, log, v: score - log });
+    });
+    out.gaps.sort(newest);
+  } else if (POS.some(([k]) => k === id)) {
+    out.items = (players().teams[team] || []).filter(p => p.pos === id).map(pl);
+  } else if (['goals', 'assists', 'cs', 'bonus', 'defcon', 'cards'].indexOf(id) > -1) {
+    out.items = ((contributors().teams[team] || {})[id] || []).map(c => Object.assign({ code: c.code, name: c.name, pos: c.pos, v: c.pts, n: c.n }, id === 'cards' ? { y: c.y, r: c.r } : {}));
+  } else if (id === 'ap') {
+    out.items = tables().teams[team].weeks.map(w => ({ gw: w.gw, me: w.me, w: w.w, d: w.d, l: w.l })).sort(newest);
+  } else if (id === 'luck') {
+    const W = tables().teams[team].weeks.map(w => Object.assign({}, w, { v: { W: 3, D: 1, L: 0 }[w.res] - w.ap }));
+    const share = w => { const n = w.w + w.d + w.l; return n ? (w.w + w.d / 2) / n : 0; };
+    const odd = w => (w.res === 'W' && share(w) < 0.5) || (w.res === 'L' && share(w) > 0.5);
+    out.items = W.filter(odd).map(w => ({ gw: w.gw, opp: w.opp, me: w.me, op: w.op, res: w.res, w: w.w, d: w.d, l: w.l, v: w.v })).sort(newest);
+    const others = W.filter(w => !odd(w));
+    out.rest = { n: others.length, v: others.reduce((a, w) => a + w.v, 0) };
+  } else if (id === 'close') {
+    const RS = results();
+    out.items = RS.teams[team].weeks.filter(w => Math.abs(w.margin) <= RS.close).map(w => ({ gw: w.gw, opp: w.opp, me: w.me, op: w.op, res: w.res })).sort(newest);
+  } else if (id === 'bench') {
+    out.items = lineups().teams[team].weeks.filter(w => w.left > 0).map(w => ({ gw: w.gw, opp: w.opp, v: w.left, benched: w.benched, started: w.started })).sort(newest);
+  } else if (id === 'noshow') {
+    out.items = noShows().teams[team].rows.map(r => ({ gw: r.gw, code: r.code, name: r.name, pos: r.pos }));
+  } else if (id === 'moves') {
+    const mine = moves().list.filter(m => m.team === team);
+    out.items = mine.filter(m => !m.pending).map(m => ({ gw: m.gw, window: m.window, ins: m.ins, outs: m.outs, inPts: m.inPts, outPts: m.outPts, v: m.net }))
+      .sort((a, b) => Math.abs(b.v) - Math.abs(a.v) || b.gw - a.gw);
+    out.pending = mine.filter(m => m.pending).map(m => ({ gw: m.gw, ins: m.ins, outs: m.outs }));
+  }
+  return out;
 }
