@@ -255,7 +255,8 @@ export function plateMini(p, w = 70, opt = {}) {
   const t = tierOf(p), sm = opt.mark !== undefined ? (opt.mark || '') : (typeof SUBMARK !== 'undefined' && SUBMARK && SUBMARK[p.Code]) || '';
   const st = plateStatus(p, sm, opt);
   return '<span class="plate mini" style="width:' + w + 'px"' + (opt.noOpen ? '' : ' data-open="player:' + esc(p.Code) + '"') + '>'
-    + '<button class="fc mini ' + t + (st && st.dim ? ' dim' : '') + '" aria-label="' + esc(p.Player) + (st ? ', ' + esc(st.t) : '') + '">' + cardBg(t)
+    /* the name's length rides on the card (--nl) so a pitch's stylesheet can size each name to its card (wave 11) */
+    + '<button class="fc mini ' + t + (st && st.dim ? ' dim' : '') + '" style="--nl:' + Math.max(5, String(p.Player || '').length) + '" aria-label="' + esc(p.Player) + (st ? ', ' + esc(st.t) : '') + '">' + cardBg(t)
     + statusBadge(st)
     + (opt.noBubble ? '' : plateBubble(opt.bubble || plateNum(p)))
     + '<span class="face">' + faceImgHTML(p) + '</span>'
@@ -292,12 +293,25 @@ export const signedIn = () => { try { const a = authRead && authRead(); return !
 /* ---------- the week ---------- */
 /* a ball has been kicked this gameweek (D.liveNow turns true at the deadline, before any match starts) */
 export const kicked = () => (D.cf || []).some(x => num(x.GW) === D.gw && (fin(x.Started) || fin(x.Finished))) || (D.fx || []).some(f => num(f.GW) === D.gw && num(f['Home pts']) + num(f['Away pts']) > 0);
+/* the week's state, decided once (wave 11; the audit: the pill said FINAL while the Gameweek screen's footnote said
+   "Provisional until FPL confirms", because the pill checked the matchups first and Matchday's phase and week() checked
+   D.provOver first). Every screen reads this one function: the state pill, week().mode, Matchday's phase(), the League
+   tab. FPL's own word wins: every matchup of the gameweek marked finished is 'final', even while the Matchweeks row is
+   still open (D.provOver is still true then); every Premier League match over and FPL not done is 'prov'; before the
+   deadline 'pre'; after it 'live' once a ball is kicked or a point is in, else 'locked'; 'none' when the gameweek has no
+   matchups in the sheet */
+export function weekState() {
+  const fx = (D.fx || []).filter(f => num(f.GW) === D.gw);
+  if (!fx.length) return 'none';
+  if (fx.every(f => fin(f.Finished))) return 'final';
+  if (D.provOver) return 'prov';
+  if (!D.dlPassed) return 'pre';
+  return kicked() ? 'live' : 'locked';
+}
+/* the week for a page: mode is weekState() ('none' reads as 'pre': the deadline still leads the pill) */
 export function week() {
-  const dl = gwDeadline(D.gw);
-  let mode = 'pre';
-  if (D.provOver) mode = 'prov'; else if (D.dlPassed && !kicked()) mode = 'locked'; else if (D.liveNow) mode = 'live'; else if (D.dlPassed) mode = 'locked';
-  const last = D.gwsDone;
-  return { mode, gw: D.gw, dl, last, preDl: !D.dlPassed };
+  const st = weekState();
+  return { mode: st === 'none' ? 'pre' : st, gw: D.gw, dl: gwDeadline(D.gw), last: D.gwsDone, preDl: !D.dlPassed };
 }
 /* ---------- waivers (FPL Draft) ----------
    Claims for a gameweek are processed 24 hours before its deadline (FPL's rule; every 2026/27 gameweek matches it, and
@@ -346,23 +360,54 @@ export const recL = (w, d, l) => rec(w, d, l) + '\u00a0W' + J + 'D' + J + 'L';
 export const waitN = () => '<span class="wait-n" role="img" aria-label="Working it out"></span>';
 /* the state pill: the one home of the deadline and the week's state, in every page's top row (the kit's appBar and the
    appbar below call this one builder; the consistency pass, 5 Dec 2026: one wording on every page). Before the deadline
-   its day, time and countdown ("DEADLINE SAT 11AM · 19H"; a narrow phone or a pushed page shows the lock for the word),
-   then LOCKED, LIVE, PROVISIONAL, FINAL: the state words alone, never "GW14 LIVE" on one page and "LIVE" on another
-   (Home's title is the gameweek; "GW14 PROVISIONAL" left 8 px at 360 px). Carries data-k-pill, so a page can redraw it
-   on a timer (the countdown). */
+   its day, time and countdown, then LOCKED, LIVE, PROVISIONAL, FINAL: the state words alone (Home's title is the
+   gameweek). Wave 11 (the audit's item 4: the pill ran under "My team" and "League" at 390 and 402 px): the compact
+   pill everywhere but Home, the lock for the word ("SAT 1:30PM · 5D"); Home's opt.full keeps the word ("DEADLINE SAT
+   1:30PM · 5D"); within 24 hours the time without the day ("1:30PM · 19H"). A row with no room for it drops the word,
+   then the countdown (fitBar, below): the title is never covered and nothing is cut. Carries data-k-pill ("full" or
+   "1"), so a timer can redraw it as it was. */
 const LOCK = '<svg class="k-lock" width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>';
-export function statePill() {
-  const w = week();
-  const fx = (D.fx || []).filter(f => num(f.GW) === D.gw), final = fx.length > 0 && fx.every(f => fin(f.Finished));
-  const pill = (cls, body, label) => '<span class="state k-pill' + (cls ? ' ' + cls : '') + '" data-k-pill="1"' + (label ? ' role="img" aria-label="' + esc(label) + '"' : '') + '>' + body + '</span>';
-  if (final) return pill('ft', 'FINAL', 'Gameweek ' + w.gw + ', final');
+export function statePill(opt = {}) {
+  const w = week(), full = !!(opt && opt.full);
+  const pill = (cls, body, label) => '<span class="state k-pill' + (cls ? ' ' + cls : '') + (full ? ' full' : '') + '" data-k-pill="' + (full ? 'full' : '1') + '"' + (label ? ' role="img" aria-label="' + esc(label) + '"' : '') + '>' + body + '</span>';
+  if (w.mode === 'final') return pill('ft', 'FINAL', 'Gameweek ' + w.gw + ', final');
   if (w.mode === 'prov') return pill('ft', 'PROVISIONAL', 'Gameweek ' + w.gw + ', provisional');
   if (w.mode === 'live') return pill('live', '<i></i>LIVE', 'Gameweek ' + w.gw + ', live');
   if (w.mode === 'locked') return pill('', LOCK + 'LOCKED', 'Gameweek ' + w.gw + ', locked');
   if (!w.dl) return pill('', 'GW' + w.gw);
-  const far = w.dl.getTime() - Date.now() > 6 * 864e5;
-  const at = (far ? day(w.dl) : dayHm(w.dl)).toUpperCase(), left = untilText(w.dl);
-  return pill('dl', LOCK + '<em>DEADLINE</em><span>' + esc(at) + '</span><u>·</u><span>' + esc(left) + '</span>', 'Deadline ' + (far ? day(w.dl) : dayHm(w.dl)) + ', ' + (left === 'now' ? 'now' : 'in ' + left.toLowerCase()));
+  const ms = w.dl.getTime() - Date.now(), far = ms > 6 * 864e5, soon = ms <= 864e5;
+  const at = (far ? day(w.dl) : soon ? hm(w.dl) : dayHm(w.dl)).toUpperCase(), left = untilText(w.dl);
+  return pill('dl', LOCK + '<em>DEADLINE</em><span class="k-pa">' + esc(at) + '</span><u>·</u><span class="k-pl">' + esc(left) + '</span>', 'Deadline ' + (far ? day(w.dl) : dayHm(w.dl)) + ', ' + (left === 'now' ? 'now' : 'in ' + left.toLowerCase()));
+}
+/* the top row's fit (wave 11): the title never shrinks and is never covered. When the pill has no room beside it, the
+   full pill drops its word (cp), then the countdown goes (s1); the day, the time and the label stay. Run after every
+   draw, on a resize, once the fonts are in, and by the timers that redraw the pill. */
+export function fitBar(root) {
+  if (typeof document === 'undefined') return;
+  (root || document).querySelectorAll('.abar').forEach(bar => {
+    const t = bar.querySelector('.pt'), p = bar.querySelector('.k-pill'); if (!t || !p) return;
+    p.classList.remove('cp', 's1');
+    const next = p.parentNode && p.parentNode.nextElementSibling;
+    const tight = () => { const a = t.getBoundingClientRect(), b = p.getBoundingClientRect(), c = next ? next.getBoundingClientRect().left : Infinity; return b.left < a.right + 6 || b.right > c - 4; };
+    if (p.classList.contains('full') && tight()) p.classList.add('cp');
+    if (tight()) p.classList.add('s1');
+  });
+}
+
+/* the More panel's players rows (Doubts; wave 11 review): when a role chip has no room beside its name on one side, every
+   chip on that side goes under its name, so the side reads one way (at 360 two of three chips had wrapped and one had
+   not). Run after a draw, when a card's More opens, on a resize and once the fonts are in. */
+export function fitMore(root) {
+  if (typeof document === 'undefined') return;
+  (root || document).querySelectorAll('.k-xr.pl .k-xs').forEach(s => {
+    s.classList.remove('stk');
+    const wrapped = [...s.querySelectorAll('.k-xp')].some(x => {
+      const a = x.querySelector('.t-lab'), b = x.querySelector('.k-rt'); if (!a || !b) return false;
+      const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
+      return ra.height > 0 && Math.abs(rb.top - ra.top) > 4;
+    });
+    if (wrapped) s.classList.add('stk');
+  });
 }
 
 /* ---------- icons ---------- */
@@ -418,7 +463,7 @@ export function appbar(opt = {}) {
   const m = week().mode, tag = opt.hero ? 'div' : 'h1';
   return '<div class="abar' + (m === 'prov' || m === 'locked' ? ' wp' : '') + '">'
     + '<div class="pt">' + (opt.lead || '') + '<' + tag + ' class="pt-t">' + esc(opt.title || '') + '</' + tag + '></div>'
-    + '<span class="sp">' + statePill() + '</span>'
+    + '<span class="sp">' + statePill(opt.pill) + '</span>'
     + '<button class="ib" data-open="search" aria-label="Search players">' + icon('search', 16, 'var(--tx2)', 2.2) + '</button>'
     + '<button class="me" data-open="menu" aria-label="' + (me ? esc(me) + ', settings' : 'Settings') + '">' + (me ? crest(me, 32) : '<span class="ib">' + icon('gear', 16, 'var(--tx2)') + '</span>') + '</button>'
     + '</div>';
