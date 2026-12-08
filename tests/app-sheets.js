@@ -10,54 +10,72 @@ let fails = 0;
 const check = (label, cond, info) => { if (!cond) fails++; console.log((cond ? 'PASS ' : 'FAIL ') + label + (info ? '  ' + info : '')); };
 const APP = __dirname + '/../fplgg/tools/matchweek/';
 const src = fs.readFileSync(APP + 'src/sheets/lock.js', 'utf8').replace(/^export (function|const|let)/gm, '$1');
-/* a fake browser: a window that scrolls, a body and an html element with inline styles, body.scrollTop that holds a value */
-function browser(y) {
-  const el = () => { const st = {}; const e = { style: st, attrs: {}, scrollTop: 0,
-    getAttribute: k => (k === 'style' ? (e.attrs.style === undefined ? styleText(st) || null : e.attrs.style) : e.attrs[k] === undefined ? null : e.attrs[k]),
-    setAttribute: (k, v) => { e.attrs[k] = v; if (k === 'style') { Object.keys(st).forEach(x => delete st[x]); v.split(';').forEach(d => { const i = d.indexOf(':'); if (i > 0) st[d.slice(0, i).trim()] = d.slice(i + 1).trim(); }); } },
-    removeAttribute: k => { delete e.attrs[k]; if (k === 'style') Object.keys(st).forEach(x => delete st[x]); } }; return e; };
-  const styleText = st => Object.keys(st).filter(k => st[k] !== '').map(k => k + ': ' + st[k]).join('; ');
-  const w = { scrollY: y, calls: [] };
-  const ctx = { console, Math, Object, window: w, document: { body: el(), documentElement: el() }, scrollTo: (x, yy) => { w.calls.push(yy); w.scrollY = yy; } };
+/* a fake browser: a window that scrolls, a body and an html element with inline styles and a class list, an #app that
+   records its display changes (the heal) */
+function browser(y, o = {}) {
+  const el = () => { const st = {}, cls = new Set(); const e = { style: st, attrs: {}, scrollTop: 0, cls,
+    classList: { add: c => cls.add(c), remove: c => cls.delete(c), contains: c => cls.has(c) },
+    getAttribute: k => (k === 'style' ? (Object.keys(st).length ? 'x' : null) : e.attrs[k] === undefined ? null : e.attrs[k]),
+    setAttribute: (k, v) => { e.attrs[k] = v; }, removeAttribute: k => { delete e.attrs[k]; } }; return e; };
+  const w = { scrollY: y, calls: [], innerWidth: o.w || 402, innerHeight: o.h || 874, screen: { height: 874 }, visualViewport: { height: o.h || 874, offsetTop: 0 },
+    navigator: { standalone: !!o.standalone }, matchMedia: () => ({ matches: false }) };
+  const app = { log: [], style: {}, get offsetHeight() { app.log.push('read'); return 1000; } };
+  Object.defineProperty(app.style, 'display', { set(v) { app.log.push('display:' + v); }, get() { return ''; } });
+  const nav = { getBoundingClientRect: () => ({ bottom: w.innerHeight }) };
+  const ctx = { console, Math, Object, window: w, document: { body: el(), documentElement: el(), querySelector: q => (q === '.nav' ? nav : null) }, scrollTo: (x, yy) => { w.calls.push(yy); w.scrollY = yy; } };
   vm.createContext(ctx);
-  vm.runInContext(src + '\n;this.__x = { locked, pageY, setPageY, lockPage, unlockPage };', ctx);
-  return Object.assign({ w, ctx, body: ctx.document.body, html: ctx.document.documentElement }, ctx.__x);
+  vm.runInContext(src + '\n;this.__x = { locked, pageY, setPageY, lockPage, unlockPage, VP, vpNote, healViewport, vpReadout, standalone };', ctx);
+  return Object.assign({ w, ctx, app, body: ctx.document.body, html: ctx.document.documentElement }, ctx.__x);
 }
 
-console.log('--- the lock');
+/* wave 11 (Parker: "when you click on a stat page and then back, the nav bar moves up"; the audit's item 1): the lock of
+   10 Oct 2026 made the body a fixed box and scrolled the window back on the unlock, and an iPhone home-screen app kept
+   the short viewport of that fixed body. The lock is a class on the root and nothing else */
+console.log('--- the lock: a class, no body style, nothing scrolled');
 let B = browser(412);
 check('nothing is locked at first; pageY reads the window', !B.locked() && B.pageY() === 412);
 check('lockPage returns the position it saved and reports locked', B.lockPage() === 412 && B.locked());
-check('the body becomes a fixed, non-scrolling box the size of the viewport, parked at the saved offset', B.body.style.position === 'fixed' && B.body.style.top === '0' && B.body.style.bottom === '0' && B.body.style.left === '0' && B.body.style.right === '0' && B.body.style.width === '100%' && B.body.style.overflow === 'hidden' && B.body.scrollTop === 412, JSON.stringify(B.body.style));
-check('the root is overflow hidden too (desktop keeps its lock)', B.html.style.overflow === 'hidden');
-check('the lock scrolls nothing itself (the window is not moved to make room)', B.w.calls.length === 0);
-B.w.scrollY = 0;   /* a fixed body: the window reads 0 from here on, as a browser would */
-check('pageY reads the saved position while locked, not the window', B.pageY() === 412);
-check('a second lockPage (a second sheet on the stack) is a no-op that returns the same position', B.lockPage() === 412 && B.body.scrollTop === 412);
-B.w.scrollY = 77;   /* what iOS did on Parker's phone: the page moved under the sheet */
+check('the root takes the class sheet-open (html.sheet-open{overflow:hidden}); the body gets no style at all', B.html.cls.has('sheet-open') && Object.keys(B.body.style).length === 0 && !B.body.getAttribute('style') && Object.keys(B.html.style).length === 0);
+check('the lock scrolls nothing itself', B.w.calls.length === 0);
+check('pageY reads the saved position while locked', B.pageY() === 412);
+check('a second lockPage (a second sheet on the stack) is a no-op that returns the same position', B.lockPage() === 412 && B.html.cls.size === 1);
 B.unlockPage();
-check('unlock restores the body and root styles', !B.locked() && !B.body.getAttribute('style') && B.body.style.position === undefined && B.html.style.overflow === '', JSON.stringify(B.body.attrs) + ' ' + JSON.stringify(B.body.style));
-check('unlock scrolls the window to exactly the saved position, whatever it read meanwhile', B.w.calls.length === 1 && B.w.calls[0] === 412 && B.w.scrollY === 412);
-check('a second unlock does nothing', (B.unlockPage(), B.w.calls.length === 1));
+check('unlock takes the class off and scrolls nothing (no scrollTo: the viewport is never resized or moved)', !B.locked() && !B.html.cls.has('sheet-open') && B.w.calls.length === 0 && Object.keys(B.body.style).length === 0);
+check('a second unlock does nothing', (B.unlockPage(), B.w.calls.length === 0 && !B.locked()));
 check('unlocked, pageY reads the window again', (B.w.scrollY = 5, B.pageY() === 5));
 
 console.log('--- setPageY, what render() uses instead of scrollTo');
 B = browser(0);
 B.setPageY(300);
 check('unlocked: setPageY scrolls the window', B.w.calls.join() === '300' && B.w.scrollY === 300);
-B.lockPage(); B.w.scrollY = 0;
+B.lockPage();
 B.setPageY(250);
-check('locked: setPageY moves the parked page (body.scrollTop) and what the unlock will restore, not the window', B.body.scrollTop === 250 && B.pageY() === 250 && B.w.calls.join() === '300');
+check('locked: setPageY places the page behind the sheet (a script may scroll an overflow-hidden root) and what pageY reads', B.pageY() === 250 && B.w.scrollY === 250 && B.w.calls.join() === '300,250');
 B.unlockPage();
-check('the unlock then restores the moved position', B.w.scrollY === 250);
+check('the unlock leaves the page where it is', B.w.scrollY === 250 && B.w.calls.length === 2);
 B.setPageY(-20); check('a negative or missing position reads as 0', B.w.scrollY === 0 && (B.setPageY(undefined), B.w.scrollY === 0));
-B = browser(10); B.body.setAttribute('style', 'color: red'); B.html.style.overflow = 'auto';
-B.lockPage(); B.unlockPage();
-check('inline styles the body and root had before the lock come back as they were', B.body.getAttribute('style') === 'color: red' && B.html.style.overflow === 'auto', B.body.getAttribute('style') + ' | ' + B.html.style.overflow);
+
+console.log('--- the viewport heal (src/sheets/lock.js, called by main.js)');
+B = browser(300, { standalone: true, h: 874 });
+B.vpNote();
+check('vpNote keeps the tallest innerHeight seen at this width', B.VP.max === 874 && B.VP.w === 402);
+B.w.innerHeight = 817;   /* what Parker's phone read after a stat sheet: 57 pt short */
+check('a home-screen app 57 px short after a sheet: #app taken out of the layout, read, put back, the page left at its position', B.healViewport(B.app, 'sheet') === true && B.app.log.join() === 'display:none,read,display:' && B.VP.heals === 1 && B.VP.max === 874);
+B.app.log.length = 0; B.w.innerHeight = 871;
+check('4 px or less is not short: nothing is done', B.healViewport(B.app, 'sheet') === false && B.app.log.length === 0);
+B.w.innerHeight = 800; B.lockPage();
+check('never while a sheet is open', B.healViewport(B.app, 'sheet') === false && B.app.log.length === 0);
+B.unlockPage();
+B.w.innerWidth = 874; B.w.innerHeight = 402; B.vpNote();
+check('a new width (a rotation) starts a new tallest', B.VP.w === 874 && B.VP.max === 402);
+const T2 = browser(0, { standalone: false, h: 874 }); T2.vpNote(); T2.w.innerHeight = 800;
+check('a browser tab is not healed (Safari\'s toolbar changes the height there); opt.any heals it anyway', T2.healViewport(T2.app, 'x') === false && T2.app.log.length === 0 && T2.healViewport(T2.app, 'x', { any: true }) === true);
+const rd0 = browser(0, { h: 874 }).vpReadout();
+check('the readout for Menu > Data: the window, the visual viewport and its offset, the screen, where the bar ends, the tallest and the heals', /^Window 874 · visual 874 at 0 · screen 874 · bar ends 874 · tallest 874 · heals 0$/.test(rd0), rd0);
 
 console.log('--- main.js: the sheets use the lock');
 const main = fs.readFileSync(APP + 'src/main.js', 'utf8');
-check('main.js imports the lock', /import \{[^}]*lockPage[^}]*unlockPage[^}]*pageY[^}]*setPageY[^}]*locked[^}]*\} from '\.\/sheets\/lock\.js'/.test(main));
+check('main.js imports the lock and the heal', /import \{[^}]*lockPage[^}]*unlockPage[^}]*pageY[^}]*setPageY[^}]*locked[^}]*vpNote[^}]*healViewport[^}]*\} from '\.\/sheets\/lock\.js'/.test(main));
 check('nothing in main.js touches documentElement.style.overflow any more (the lock owns it)', !/documentElement\.style\.overflow/.test(main));
 const open = main.slice(main.indexOf('export function openSheet'), main.indexOf('function dropTop'));
 const at = s => open.indexOf(s);
@@ -65,6 +83,10 @@ check('openSheet: the sheet is appended, the history entry pushed while the page
 check('openSheet: the sheet is laid out (getBoundingClientRect) after the lock and before the frame that slides it in', at('sh.getBoundingClientRect()') > at('lockPage()') && at("requestAnimationFrame(() => { scrim.classList.add('in'); sh.classList.add('in'); })") > at('sh.getBoundingClientRect()'));
 const drop = main.slice(main.indexOf('function dropTop'), main.indexOf('export function closeSheet'));
 check('dropTop unlocks the page only when the last sheet closes', /if \(!STACK\.length\) \{ unlockPage\(\);/.test(drop) && !/unlockPage/.test(drop.replace(/if \(!STACK\.length\) \{ unlockPage\(\);/, '')));
+check('dropTop heals the viewport once the last sheet has slid out (wave 11)', /if \(!STACK\.length\) \{ unlockPage\(\); app\.inert = false; setTimeout\(\(\) => healViewport\(app, 'sheet'\), 260\); \}/.test(drop));
+check('the heal runs on pageshow and when the app comes back to the front; every resize notes the tallest height', /addEventListener\('pageshow', \(\) => healViewport\(app, 'pageshow'\)\)/.test(main) && /visibilityState === 'visible'\) setTimeout\(\(\) => healViewport\(app, 'visible'\)/.test(main) && /addEventListener\('resize', \(\) => \{ vpNote\(\);/.test(main));
+check('Menu > Data carries the readout line (data-vp), filled by vpReadout when the menu opens', /import \{ vpReadout \} from '\.\/lock\.js'/.test(fs.readFileSync(APP + 'src/sheets/menu.js', 'utf8')) && /<p class="t-meta mn-vp" data-vp><\/p>/.test(fs.readFileSync(APP + 'src/sheets/menu.js', 'utf8')) && /vp\.textContent = vpReadout\(\)/.test(fs.readFileSync(APP + 'src/sheets/menu.js', 'utf8')));
+check('the sheet head: the grab bar and the close in one strip; a scroll listener marks the sheet scrolled (.sc), which turns the strip solid', /const CHROME = \(\) => '<div class="sheet-hd"><div class="grab"><i><\/i><\/div><button class="sheet-x" data-close aria-label="Close">'/.test(main) && /sh\.classList\.toggle\('sc', on\)/.test(main));
 const render = main.slice(main.indexOf('export function render'), main.indexOf('/* ---------- sheets'));
 check('render reads the page position through pageY and writes it through setPageY, never scrollY or scrollTo', /same \? pageY\(\) : 0/.test(render) && /setPageY\(SCROLLS\[location\.hash\]\)/.test(render) && !/scrollTo\(/.test(render) && !/[^.]scrollY/.test(render.replace(/pageY/g, '')));
 check('the scroll listener records a position only while the page is not locked', /ST = setTimeout\(\(\) => \{ if \(!locked\(\)\) SCROLLS\[location\.hash\] = scrollY; \}, 120\)/.test(main));
@@ -84,6 +106,8 @@ const sheetRules = comp.slice(comp.indexOf('/* sheets (bottom sheet overlays) */
 check('no backdrop-filter in the sheet rules of 02-components.css (the close button is a plain translucent circle)', !/backdrop-filter/.test(sheetRules.replace(/\/\*[^]*?\*\//g, '')) && /\.sheet \.sheet-x\{[^}]*background:rgba\(14,10,19,\.72\)/.test(sheetRules));
 check('no backdrop-filter anywhere in 60-sheets.css (the owner pill and the search bar are plain)', !/backdrop-filter/.test(sheets.replace(/\/\*[^]*?\*\//g, '')) && /\.sr-bar\{[^}]*background:var\(--base\)\}/.test(sheets) && /\.ps-own\{[^}]*background:rgba\(14,10,19,\.68\)/.test(sheets));
 check('the fixed bars outside the sheets keep their blur (the top bar, the nav, the status strip)', (comp.match(/backdrop-filter:blur/g) || []).length >= 3);
+check('the lock is a class: html.sheet-open{overflow:hidden}; the scrim takes no gesture (touch-action none)', /html\.sheet-open\{overflow:hidden\}/.test(comp) && /\.scrim\{touch-action:none\}/.test(comp));
+check('the sheet head sticks to the sheet\'s top, 44 px, taking 17 px of the flow, and turns solid once scrolled', /\.sheet-hd\{position:sticky;top:0;z-index:25;height:44px;margin-bottom:-27px;/.test(comp) && /\.sheet\.sc \.sheet-hd\{background:inherit;/.test(comp));
 check('the scrim is fixed, full screen, under the sheet', /\.scrim\{position:fixed;inset:0;z-index:60/.test(comp) && /\.sheet\{position:fixed;left:0;right:0;bottom:0;z-index:61/.test(comp));
 
 console.log('--- the browser check is there and documented');

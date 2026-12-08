@@ -1,7 +1,8 @@
 // League parity with the FPL app (the FPL-parity push, 4 Dec 2026): League > Moves (the league's waivers, free-agent
 // signings and trades by gameweek, newest first, a trade shown as both sides) and the Draft board (the optional Draft
 // Board tab, an empty state without it), the anonymous app-open counter (once per session, never without the web
-// app's address, never on the demo or offline) and the commissioner's App opens in the menu (nobody else's).
+// app's address, never on the demo or offline; wave 11: with the team the phone follows) and the commissioner's App opens
+// in the menu (nobody else's; wave 11: per manager and gameweek).
 // League > Players (every player, sortable by any column; My team > Players from wave 6) went in wave 8 (6 Dec 2026,
 // Parker: "Players should not be in My team"): its sections here went with it, and the wiring checks that it is gone.
 // Plain Node: the modules run in a vm on a stub engine and a small fixture.
@@ -69,7 +70,10 @@ function engine(opt = {}) {
     fetch: (url, o) => { posts.push({ url, body: JSON.parse(o.body), o }); return opt.fetchFails ? Promise.reject(new Error('Failed to fetch')) : Promise.resolve({ ok: true }); },
     authRead: () => opt.auth || null,
     authBuildReq: (action, fields) => Object.assign({ action }, fields || {}),
-    authPost: req => { authPosts.push(req); return Promise.resolve(opt.usageReply || { ok: true, rows: [{ gw: 7, opens: 31 }, { gw: 9, opens: 12 }, { gw: 8, opens: 40 }] }); },
+    authPost: req => { authPosts.push(req); return Promise.resolve(opt.usageReply || { ok: true, rows: [{ gw: 7, opens: 31 }, { gw: 9, opens: 12 }, { gw: 8, opens: 40 }], teams: [{ gw: 9, team: 'Alpha FC', opens: 7 }, { gw: 9, team: 'Gamma Town', opens: 3 }, { gw: 8, team: 'Beta United', opens: 9 }] }); },
+    /* the kit's bounded box and crest lane (src/kit.js), as the menu's App opens box uses them (wave 11) */
+    box: o => '<section class="k-box ' + (o.cls || '') + '"><header class="k-box-h"><h2 class="t-sec">' + o.title + '</h2>' + (o.aside ? '<span class="k-box-s t-meta">' + o.aside + '</span>' : '') + '</header><div class="k-box-b">' + o.body + '</div></section>',
+    lane: t => (TEAMS[t] ? '#' + t.length.toString(16).padStart(6, '0') : ''),
     isCommishTeam: () => !!(opt.auth && opt.commish && opt.auth.team === opt.commish),
     readTab: name => { ctx.__reads.push(name); return opt.board instanceof Error ? Promise.reject(opt.board) : Promise.resolve(opt.board || []); },
     __reads: [],
@@ -85,6 +89,7 @@ function engine(opt = {}) {
     sh: (t, o = {}) => '<div class="sh"><h2>' + t + '</h2>' + (o.aside ? '<span class="aside">' + o.aside + '</span>' : '') + '</div>', empty: (t, s) => '<div class="empty"><b>' + t + '</b>' + (s || '') + '</div>',
   };
   vm.createContext(ctx);
+  ctx.K = vm.runInContext(require('./fixtures/kit-box.js')(), ctx);   /* the kit's box, section and lane (wave 11) */
   /* each module in its own scope (they share names such as esc), its exports put on the context */
   const load = (f, names) => vm.runInContext('(function () {\n' + strip(rd(f)) + '\n;Object.assign(globalThis, { ' + names + ' });\n})();', ctx);
   load('src/pages/league/moves.js', 'names, isTrade, result, moveRows, codeFor, tradeOther, moveRow, DB, BOARD_COLS, boardOf, draftWanted, draftBoard, movesPage, mountMoves');
@@ -113,7 +118,7 @@ let M = engine({ tx: TX, gl: GL, ro: [{ Team: 'Beta United', Player: 'Striker' }
 check('M1 newest first: the gameweek, then the time within it', M.moveRows().map(t => t.GW + ' ' + t.Team).join('; ') === '9 Alpha FC; 8 Alpha FC; 8 Gamma Town; 7 Beta United');
 check('M2 a trade\'s other club is whose squad held what the proposer received in the gameweek before (GW Log)', M.tradeOther(TX[3]) === 'Beta United');
 let T = M.moveRow(TX[3], 'Alpha FC');
-check('M3 a trade shows both sides: each club with what it received', /<b>Trade<\/b>/.test(T) && count(T, /class="side"/g) === 2 && /data-open="manager:Alpha FC"[\s\S]*?<span class="in"><i class="chip good">IN<\/i><span class="pn" data-open="player:3">Midfield<\/span>, <span class="pn" data-open="player:5">Bench<\/span><\/span>[\s\S]*?data-open="manager:Beta United"[\s\S]*?<span class="in"><i class="chip good">IN<\/i><span class="pn" data-open="player:4">Striker<\/span>/.test(T), T.slice(0, 400));
+check('M3 a trade shows both sides: each club with what it received, each side in its own crest lane (wave 11)', /<b class="t-lab">Trade<\/b>/.test(T) && count(T, /class="side k-lane"/g) === 2 && /data-open="manager:Alpha FC"[\s\S]*?<span class="in"><i class="chip good">IN<\/i><span class="pn" data-open="player:3">Midfield<\/span>, <span class="pn" data-open="player:5">Bench<\/span><\/span>[\s\S]*?data-open="manager:Beta United"[\s\S]*?<span class="in"><i class="chip good">IN<\/i><span class="pn" data-open="player:4">Striker<\/span>/.test(T), T.slice(0, 400));
 check('M4 "Trade" is said once, the day beside it; an accepted move does not say Accepted (the consistency pass, 5 Dec 2026)', count(T, /Trade/g) === 1 && /<span class="sub">2026-10-15<\/span>/.test(T) && !/Accepted/.test(T));
 const M2 = engine({ tx: TX, gl: [], ro: [{ Team: 'Beta United', Player: 'Striker' }] });
 check('M5 without the GW Log, the other club is who holds what the proposer gave (an accepted trade)', M2.tradeOther(TX[3]) === 'Beta United');
@@ -124,11 +129,11 @@ const M4 = engine({ tx: [TX[3]], gl: [], ro: [] });
 T = M4.moveRow(TX[3], 'Gamma Town');
 check('M7 when nobody can be named for the other side, the proposer\'s row says what came in and what went out', M4.tradeOther(TX[3]) === null && /<span class="in"><i class="chip good">IN<\/i>/.test(T) && /<span class="out"><i class="chip bad">OUT<\/i>/.test(T) && !/class="side"/.test(T));
 T = M.moveRow(TX[2], 'Alpha FC');
-check('M8 a waiver: the team, the type, the result in words (no dash from the data), the day, in and out', /Waiver · <span class="loss-c">Denied, invalid<\/span> · 2026-10-08/.test(T) && /class="lg-mv no"/.test(T) && /<i class="chip good">IN<\/i><span class="pn" data-open="player:4">Striker<\/span>/.test(T) && !DASH.test(T));
+check('M8 a waiver: the team, the type, the result in words (no dash from the data), the day, in and out', /Waiver · <span class="loss-c">Denied, invalid<\/span> · 2026-10-08/.test(T) && /class="lg-mv no k-lane"/.test(T) && /<i class="chip good">IN<\/i><span class="pn" data-open="player:4">Striker<\/span>/.test(T) && !DASH.test(T));
 check('M9 result(): raw codes and dashes never reach the screen; accepted and processed are good, offered is pending', M.result('xx').main === 'Denied' && M.result('Denied \u2013 drop gone').main === 'Denied, drop gone' && M.result('Processed').ok && M.result('Offered').pend && !M.result('Withdrawn').ok);
 check('M10 a name two players share goes to the one the team had (GW Log), else the one it owns', (() => { const Ed = engine({ plr: PLR.concat([{ Code: '77', Player: 'Midfield', Pos: 'MID', Club: 'LIV', Owner: 'Gamma Town' }]), gl: [{ GW: '3', Team: 'Beta United', Player: 'Midfield', Code: '3' }] }); return Ed.codeFor('Midfield', 'Beta United') === '3' && Ed.codeFor('Midfield', 'Gamma Town') === '77' && Ed.codeFor('Midfield', '') === ''; })());
 let Hm = M.movesPage([]);
-check('M11 the page: no Moves or Draft switch before there is a board (the first-impression pass, 7 Dec 2026), gameweek headings newest first, the count with the trades, the followed team marked', !/lg-mvsw/.test(Hm) && Hm.indexOf('Gameweek <span class="n">9</span>') < Hm.indexOf('Gameweek <span class="n">8</span>') && /4 moves, 1 trade/.test(Hm) && /class="lg-mv you"/.test(Hm) && !HOLE.test(Hm.replace(/data-[a-z0-9]+="[^"]*"/g, '')) && !DASH.test(Hm));
+check('M11 the page: no Moves or Draft switch before there is a board (the first-impression pass, 7 Dec 2026), a bounded box a gameweek newest first (wave 11), the count with the trades, the followed team marked', !/lg-mvsw/.test(Hm) && Hm.indexOf('<h2 class="t-sec">Gameweek 9</h2>') > 0 && Hm.indexOf('<h2 class="t-sec">Gameweek 9</h2>') < Hm.indexOf('<h2 class="t-sec">Gameweek 8</h2>') && /<span class="n">4<\/span> moves, <span class="n">1<\/span> trade/.test(Hm) && /class="lg-mv you k-lane"/.test(Hm) && !HOLE.test(Hm.replace(/data-[a-z0-9]+="[^"]*"/g, '')) && !DASH.test(Hm));
 check('M12 no moves, an empty state', /No moves yet/.test(engine({ tx: [] }).movesPage([])));
 const many = Array.from({ length: 55 }, (_, i) => ({ GW: String(1 + (i % 9)), Team: 'Alpha FC', In: 'Back', Out: 'Bench', Type: 'Free agent', Result: 'Accepted', 'When (UTC)': '2026-09-0' + (1 + (i % 9)) + 'T10:00:00Z' }));
 check('M13 forty moves at a time, then Show all', (() => { const e = engine({ tx: many }); const h = e.movesPage([]); return count(h, /<div class="lg-mv[ "]/g) === 40 && /data-mvall>Show all 55</.test(h); })());
@@ -159,7 +164,7 @@ check('B7 the first sheet answered for a missing tab: the empty state, none of i
 const Bo = engine({ board: BOARD });
 Bo.movesPage(['draft']); await tick(); await tick();
 Hd = Bo.movesPage(['draft']);
-check('B8 the board: every round, every pick in order, the picking club, the player opening his sheet, yours marked', /2 rounds, 3 picks/.test(Hd) && Hd.indexOf('Round <span class="n">1</span>') < Hd.indexOf('Round <span class="n">2</span>') && Hd.indexOf('>Midfield<') < Hd.indexOf('>Striker<') && /data-open="player:3"/.test(Hd) && /data-open="player:4"/.test(Hd) && count(Hd, /<div class="r you"/g) === 1 && !HOLE.test(Hd.replace(/data-[a-z0-9]+="[^"]*"/g, '')));
+check('B8 the board: every round, every pick in order, the picking club, the player opening his sheet, yours marked', /<span class="n">2<\/span> rounds, <span class="n">3<\/span> picks/.test(Hd) && Hd.indexOf('<h2 class="t-sec">Round 1</h2>') > 0 && Hd.indexOf('<h2 class="t-sec">Round 1</h2>') < Hd.indexOf('<h2 class="t-sec">Round 2</h2>') && Hd.indexOf('>Midfield<') < Hd.indexOf('>Striker<') && /data-open="player:3"/.test(Hd) && /data-open="player:4"/.test(Hd) && count(Hd, /<div class="r k-lane you"/g) === 1 && !HOLE.test(Hd.replace(/data-[a-z0-9]+="[^"]*"/g, '')));
 /* the switch shows only once there is a board to show: Moves reads it, and a board that lands brings the switch */
 const Bs = engine({ board: BOARD }); Bs.document.body.dataset.sub = 'moves';
 const s0 = Bs.movesPage([]); await tick(); await tick(); const s1 = Bs.movesPage([]);
@@ -172,7 +177,9 @@ check('B9 the demo (its snapshot has no board): the empty board, and no request 
 /* ---------- U the app-open counter ---------- */
 console.log('--- U the app-open counter');
 let Uc = engine();
-check('U1 the first call posts one hit: the action and the gameweek, nothing else', Uc.countOpen() === true && Uc.__posts.length === 1 && JSON.stringify(Uc.__posts[0].body) === '{"action":"hit","gw":9}' && Uc.__posts[0].url === 'https://script.example/exec' && Uc.__posts[0].o.method === 'POST');
+/* wave 11 (Parker, 7 Dec 2026: per-manager app opens, for the commissioner): the hit carries the team this phone follows */
+check('U1 the first call posts one hit: the action, the gameweek and the team this phone follows, nothing else', Uc.countOpen() === true && Uc.__posts.length === 1 && JSON.stringify(Uc.__posts[0].body) === '{"action":"hit","gw":9,"team":"Alpha FC"}' && Uc.__posts[0].url === 'https://script.example/exec' && Uc.__posts[0].o.method === 'POST');
+check('U9 no team picked on this phone, or a team not in the league: the hit carries the gameweek alone', (() => { const a = engine({ you: '' }), b = engine({ you: 'Nobody FC' }); a.countOpen(); b.countOpen(); return JSON.stringify(a.__posts[0].body) === '{"action":"hit","gw":9}' && JSON.stringify(b.__posts[0].body) === '{"action":"hit","gw":9}'; })());
 check('U2 once per app open: a redraw, a tab switch or a refresh never counts again', Uc.countOpen() === false && Uc.countOpen() === false && Uc.__posts.length === 1);
 const sess = {}; const Ua = engine({ session: sess }); Ua.countOpen();
 const Ub = engine({ session: sess });
@@ -195,7 +202,12 @@ let drew = 0;
 check('C3 the commissioner signed in: one usage request with his sign-in', C.usageWanted(() => { drew++; }) === true && C.__authPosts.length === 1 && JSON.stringify(C.__authPosts[0]) === '{"action":"usage","team":"Alpha FC","token":"t-alpha"}');
 await tick(); await tick();
 let Hu = C.usageHTML();
-check('C4 then the menu card: App opens per gameweek, newest first, the figures as served', drew === 1 && /<h2>App opens<\/h2>/.test(Hu) && Hu.indexOf('Gameweek <span class="n">9</span>') < Hu.indexOf('Gameweek <span class="n">8</span>') && Hu.indexOf('Gameweek <span class="n">8</span>') < Hu.indexOf('Gameweek <span class="n">7</span>') && /<b class="n">40<\/b>/.test(Hu) && /<b class="n">12<\/b>/.test(Hu) && /<b class="n">31<\/b>/.test(Hu));
+/* wave 11: the box is a table, a manager a row in his crest lane, the latest gameweeks a column each (newest first), his
+   opens in each as served; a gameweek with no count per team (before v3.38) shows "-", never a made-up 0; then All */
+const rowOf = (h, first) => { const m = new RegExp('<b class="t-lab">' + first + '</b></span>((?:<b class="t-cell[^"]*">[^<]*</b>)+)</div>').exec(h); return m ? [...m[1].matchAll(/>([^<]*)<\/b>/g)].map(x => x[1]).join(',') : ''; };
+check('C4 then the menu box: App opens per manager and gameweek, the newest gameweek first, the figures as served, then All', drew === 1 && /<h2 class="t-sec">App opens<\/h2><span class="k-box-s t-meta">commissioner only<\/span>/.test(Hu)
+  && /<span class="t-th">GW9<\/span><span class="t-th">GW8<\/span><span class="t-th">GW7<\/span>/.test(Hu) && rowOf(Hu, 'MAlpha') === '7,0,-' && rowOf(Hu, 'MBeta') === '0,9,-' && rowOf(Hu, 'MGamma') === '3,0,-'
+  && /<div class="mn-or tot"[^>]*><span class="t-meta">All opens<\/span><b class="t-cell">12<\/b><b class="t-cell">40<\/b><b class="t-cell">31<\/b><\/div>/.test(Hu) && /<div class="mn-or k-lane you" style="--n:3;--mc:#[0-9a-f]{6}">/.test(Hu), Hu.slice(0, 400));
 check('C5 asked at most once a minute', C.usageWanted() === false && C.__authPosts.length === 1);
 const Cno = engine({ auth: { team: COMMISH, token: 't-alpha' }, commish: COMMISH, usageReply: { ok: false, error: 'commissioner only' } });
 Cno.usageWanted(); await tick(); await tick();
@@ -217,10 +229,11 @@ check('W3 the menu holds the commissioner\'s card and asks for it when it opens'
 check('W4 the tab reader keeps each tab\'s columns and the GW Stats rows as read (SEEN)', /export const SEEN = \{\};/.test(TABS) && /SEEN\[name\] = \{ cols: \(cols \|\| \[\]\)\.map\(String\), rows: name === 'GW Stats' \? rows : null \};/.test(TABS));
 check('W5 the Draft Board tab is read by the engine\'s tab reader, not added to the guarded list (TABS) the Supabase function and the parity report mirror', /readTab\('Draft Board'\)/.test(rd('src/pages/league/moves.js')) && !/'Draft Board'/.test(TABS));
 check('W6 the Players table\'s styles went with it (wave 8): no .lg-pl, .lg-sel or .lg-plctl rule left; Moves keeps its Show all button', !/\.lg-pl[ .{,:]|\.lg-sel|\.lg-plctl|\.lg-plc\b/.test(LCSS + rd('src/css/30-team.css')) && /\.lg-plmore\{/.test(LCSS));
-check('W7 the contrast audit and the gallery walk My team\'s Season (in place of Players, wave 8), Moves and the Draft board', ["for (const s of ['moves', 'moves/draft']) { await go('#/league/' + s); await scan('league ' + s); }", "for (const s of ['squad', 'season', 'fixtures'])"].every(x => AUD.includes(x) && GAL.includes(x)));
+check('W7 the contrast audit and the gallery walk My team\'s Season (in place of Players, wave 8), Moves and the Draft board, and League\'s MOTM race (wave 11)', ["for (const s of ['moves', 'moves/draft']) { await go('#/league/' + s); await scan('league ' + s); }", "for (const s of ['squad', 'season', 'fixtures'])", "await go('#/league/motm'); await scan('league motm');"].every(x => AUD.includes(x) && GAL.includes(x)));
 const src = ['src/pages/league/moves.js', 'src/usage.js'].map(rd).join('\n');
 check('W9 no em or en dash and no emoji in the new modules', !DASH.test(src) && !/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(src));
-check('W10 the hit carries no team, token or device id', !/action: 'hit'[^}]*(team|token|device|id:)/.test(rd('src/usage.js')));
+check('W10 the hit carries no token or device id (wave 11: the team it follows, for the commissioner\'s opens per team)', !/action: 'hit'[^}]*(token|device|id:)/.test(rd('src/usage.js')) && /if \(team && typeof TEAMS !== 'undefined' && TEAMS\[team\]\) hit\.team = team;/.test(rd('src/usage.js')));
+check('W11 the menu\'s Privacy line and foot say the commissioner can see the opens per team', /for which team \(the team this phone follows\), and the commissioner can see the opens per team\./.test(MENU) && /App opens are counted per gameweek and team; only the commissioner sees them\./.test(MENU));
 
 console.log(fails ? '\n' + fails + ' FAILED' : '\nALL PASS');
 process.exit(fails ? 1 : 0);

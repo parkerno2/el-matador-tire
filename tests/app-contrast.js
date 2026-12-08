@@ -1,6 +1,7 @@
 // The app's contrast rules (docs/DESIGN.md; Parker, 10 Oct 2026: "Stats need to be clear to read. High contrast." and
 // "a contrast pass on the entire app"). Plain Node, no browser: the tokens read from the CSS and their WCAG contrast
-// (a number 7:1, a label 4.5:1, display type 3:1), the stats scope of 65-stats.css, the Plate's text block, the Gameweek
+// (a number 7:1, a label 4.5:1, display type 3:1), the Midnight palette and the player sheet's figures (65-stats.css; the
+// stats scope went in wave 11), the Plate's text block, the Gameweek
 // Show's stylesheet colours (its screens need a voiced show, which the demo does not carry), DESIGN.md's token names,
 // the audit library (fplgg/tools/contrast/lib.js) and the CI wiring of the headless audit (fplgg/tools/contrast/audit.js).
 //     node tests/app-contrast.js
@@ -17,55 +18,44 @@ const lum = hex => { const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 
 const ratio = (fg, bg) => { const a = lum(T[fg]), b = lum(T[bg]); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
 const r1 = x => Math.round(x * 10) / 10;
 
-console.log('--- T the tokens');
-['st-base', 'st-card', 'st-raised', 'st-top', 'st-hair', 'st-line', 'st-num', 'st-num2', 'st-lab', 'st-lab2', 'st-you', 'st-win', 'st-amber', 'st-red', 'st-redbg'].forEach(k =>
-  check('T1 --' + k + ' is a hex colour in 65-stats.css', /^#[0-9A-F]{6}$/.test(T[k] || ''), T[k]));
-/* near-black and neutral: the three channels within 6 of each other, and darker than the app's purple-tinted base (#0E0A13) is far from */
-const neutral = hex => { const c = [1, 3, 5].map(i => parseInt(hex.slice(i, i + 2), 16)); return Math.max(...c) - Math.min(...c) <= 6; };
-['st-base', 'st-card', 'st-raised', 'st-top', 'st-hair', 'st-line', 'st-num', 'st-num2', 'st-lab', 'st-lab2'].forEach(k =>
-  check('T2 --' + k + ' is neutral (no purple tint: the channels within 6 of each other)', neutral(T[k]), T[k]));
-check('T3 the cards are near black (--st-card under 10% luminance, darker than --st-raised, darker than --st-top)', lum(T['st-card']) < 0.1 && lum(T['st-base']) < lum(T['st-card']) && lum(T['st-card']) < lum(T['st-raised']) && lum(T['st-raised']) < lum(T['st-top']));
-check('T4 the numbers are white', T['st-num'] === '#FFFFFF');
+/* wave 11 (7 Dec 2026): the charcoal stats scope (--st-*) is gone; the player sheet, the Why fold and Stats sit on the
+   app's palette, Midnight (03-palettes.css, html[data-pal="matchnight"]). The same rules are checked on its tokens */
+const PAL = fs.readFileSync(MW + 'src/css/03-palettes.css', 'utf8');
+const MID = tokens((/html\[data-pal="matchnight"\]\{([^}]*)\}/.exec(strip(PAL)) || [])[1] || '');
+const pr = (fg, bg) => { const a = lum(MID[fg]), b = lum(MID[bg]); return (Math.max(a, b) + 0.05) / (Math.min(a, b) + 0.05); };
+console.log('--- T the tokens (Midnight, the stats surfaces since wave 11)');
+['base', 'card', 'raised', 'top', 'line', 'tx', 'tx2', 'num2', 'win', 'loss', 'doubt', 'live'].forEach(k => check('T1 Midnight carries --' + k + ' as a hex colour', /^#[0-9A-F]{6}$/.test(MID[k] || ''), MID[k]));
+check('T3 the surfaces step up in light as they rise (--base, --card, --raised, --top)', lum(MID.base) < lum(MID.card) && lum(MID.card) < lum(MID.raised) && lum(MID.raised) < lum(MID.top));
+check('T4 the numbers are white', MID.tx === '#FFFFFF');
 
 console.log('--- N numbers, 7:1');
 const NUM = [
-  ['st-num', 'st-card', 'a number on a card'], ['st-num', 'st-raised', 'a number on a tile'], ['st-num', 'st-top', 'a number on a chip'], ['st-num', 'st-base', 'a number on the sheet'],
-  ['st-num2', 'st-card', 'a secondary number (xP) on a card'], ['st-num2', 'st-raised', 'a secondary number on a tile'], ['st-num2', 'st-top', 'a secondary number on a chip'],
-  ['st-you', 'st-card', 'your number on a card'], ['st-you', 'st-raised', 'your number on a tile'],
-  ['st-base', 'win', 'the green points chip (6 or more) and the green rating badge (78 or more)'], ['st-base', 'doubt', 'the amber points chip (3 to 5) and the amber rating badge (70 to 77)'],
-  ['st-base', 'st-redbg', 'the red points chip (0 to 2) and the red rating badge (under 70)'],
-  ['st-win', 'st-card', 'a green figure on a card (the rating arrow, a clean sheet tag)'], ['st-red', 'st-card', 'a red figure on a card (the rating arrow, a red event tag)'],
-  ['doubt', 'st-card', 'the minutes-risk percentage'], ['st-win', 'st-card', 'a green figure on a card (the OVR up arrow)'], ['st-red', 'st-card', 'a red figure on a card (the OVR down arrow)'], ['live', 'st-card', 'a live figure on a card'],
-  /* the light surfaces: the leader's pill in the Matchup Stats tab and the haul chip carry dark figures */
-  ['st-base', 'st-num', 'the leader pill (white) with dark figures'], ['st-base', 'st-lab', 'the leader pill (grey) with dark figures'], ['st-base', 'st-you', 'your leader pill with dark figures'],
-  ['st-base', 'opp', 'the opponent leader pill with dark figures'],
+  ['tx', 'card', 'a number on a card'], ['tx', 'raised', 'a number on a tile'], ['tx', 'top', 'a number on a chip'], ['tx', 'base', 'a number on the sheet'],
+  ['num2', 'card', 'a secondary number (xP) on a card'], ['num2', 'raised', 'a secondary number on a tile'], ['num2', 'top', 'a secondary number on a chip'],
+  ['base', 'win', 'the green points chip (6 or more) and the green rating badge (78 or more)'], ['base', 'doubt', 'the amber points chip (3 to 5) and the amber rating badge (70 to 77)'],
+  ['base', 'loss', 'the red points chip (0 to 2) and the red rating badge (under 70)'],
+  ['win', 'card', 'a green figure on a card (the rating arrow, a clean sheet tag)'], ['loss', 'card', 'a red figure on a card (the rating arrow, a red event tag)'],
+  ['doubt', 'card', 'the minutes-risk percentage'], ['live', 'card', 'a live figure on a card'],
+  ['base', 'tx', 'a white pill with dark figures'], ['base', 'tx2', 'a grey pill with dark figures'],
 ];
-NUM.forEach(([fg, bg, what]) => { const r = ratio(fg, bg); check('N ' + what + ' (--' + fg + ' on --' + bg + ') is at least 7:1', r >= 7, r1(r) + ':1'); });
+NUM.forEach(([fg, bg, what]) => { const r = pr(fg, bg); check('N ' + what + ' (--' + fg + ' on --' + bg + ') is at least 7:1', r >= 7, r1(r) + ':1'); });
 
 console.log('--- L labels, 4.5:1');
-const LAB = [
-  ['st-lab', 'st-card', 'a label on a card'], ['st-lab', 'st-raised', 'a label on a tile'], ['st-lab', 'st-top', 'a label on a chip'], ['st-lab', 'st-base', 'a label on the sheet'],
-  ['st-lab2', 'st-card', 'a quiet label on a card'], ['st-lab2', 'st-raised', 'a quiet label on a tile'], ['st-lab2', 'st-base', 'a quiet label on the sheet'],
-];
-LAB.forEach(([fg, bg, what]) => { const r = ratio(fg, bg); check('L ' + what + ' (--' + fg + ' on --' + bg + ') is at least 4.5:1', r >= 4.5, r1(r) + ':1'); });
+const LAB = [['tx2', 'card', 'a label on a card'], ['tx2', 'raised', 'a label on a tile'], ['tx2', 'top', 'a label on a chip'], ['tx2', 'base', 'a label on the sheet'], ['tx3', 'card', 'a quiet label on a card'], ['tx3', 'base', 'a quiet label on the sheet']];
+LAB.forEach(([fg, bg, what]) => { const r = pr(fg, bg); check('L ' + what + ' (--' + fg + ' on --' + bg + ') is at least 4.5:1', r >= 4.5, r1(r) + ':1'); });
 
-console.log('--- S the scope');
+console.log('--- S the player sheet\'s figures (65-stats.css, no scope since wave 11)');
 const body = strip(ST);
-const scope = /\n([^{}]*?)\{\s*--base:var\(--st-base\)/.exec(body);
-check('S1 one rule sets the neutral tokens on the scope', !!scope);
-['.sheet.sk-player', 'main.lgx-stats', '.md-stats'].forEach(s => check('S2 the scope names ' + s, !!scope && scope[1].split(',').map(x => x.trim()).includes(s)));
-['--card:var(--st-card)', '--raised:var(--st-raised)', '--top:var(--st-top)', '--tx:var(--st-num)', '--tx2:var(--st-num2)', '--tx3:var(--st-lab)', '--tx4:var(--st-lab2)', '--you:var(--st-you)', '--bar:var(--st-base)'].forEach(d =>
-  check('S3 the scope maps ' + d.split(':')[0] + ' to its neutral token', body.includes(d)));
-check('S4 no purple token anywhere in the stats stylesheet (purple stays on tabs and active states, which the scope does not touch)', !/--p[0-9]{3}\b|#37003C|#5B2D8E|#7B52D3|#A88BEB|#CDBDF0/i.test(body), (body.match(/--p[0-9]{3}\b/g) || []).join(' '));
-check('S5 the Matchup Stats leader pills carry dark figures on both sides', /\.md-stats\{--md-lc:var\(--st-num\);--md-rc:var\(--st-lab\);--md-rt:var\(--st-base\)\}/.test(body) && /\.md-stats\.md-mine\{--md-lc:var\(--st-you\);--md-rc:var\(--opp\);--md-rt:var\(--st-base\)\}/.test(body));
-check('S6 the red points chip and the red rating badge carry dark figures on the lighter red', body.includes('.sheet.sk-player .sk-pc.p1,.sheet.sk-player .ps-rb.no{background:var(--st-redbg);color:var(--st-base)}'));
-check('S7 the rating arrows read the light green and red', body.includes('.sheet.sk-player .ps-rating span em.up{color:var(--st-win)} .sheet.sk-player .ps-rating span em.dn{color:var(--st-red)}'));
-check('S8 white on the app\'s red is why: under 7:1', ratio('tx', 'loss') < 7, r1(ratio('tx', 'loss')) + ':1');
-check('S9 purple numbers on the player sheet (xP in the breakdown and the match log) read the light grey', body.includes('.sheet.sk-player .ps-bd b.xv,.sheet.sk-player .ps-bd.hd b.xv,.sheet.sk-player .ps-ml .xp{color:var(--st-num2)}'));
+check('S1 no stats scope: no --st- token and no rule that redefines the surfaces in 65-stats.css', !/--st-[a-z]/.test(body) && !/--base:|--card:|--raised:|--top:/.test(body));
+check('S4 no purple token anywhere in the stats stylesheet', !/--p[0-9]{3}\b|#37003C|#5B2D8E|#7B52D3|#A88BEB|#CDBDF0/i.test(body), (body.match(/--p[0-9]{3}\b/g) || []).join(' '));
+check('S6 the red points chip and the red rating badge carry dark figures on the red', body.includes('.sheet.sk-player .sk-pc.p1,.sheet.sk-player .ps-rb.no{background:var(--loss);color:var(--base)}'));
+check('S7 the rating arrows read the app\'s green and red', body.includes('.sheet.sk-player .ps-rating span em.up{color:var(--win)} .sheet.sk-player .ps-rating span em.dn{color:var(--loss)}'));
+check('S8 white on the app\'s red is why: under 7:1', pr('tx', 'loss') < 7, r1(pr('tx', 'loss')) + ':1');
+check('S9 the quiet numbers on the player sheet (xP in the breakdown and the match log) read the quiet number', body.includes('.sheet.sk-player .ps-bd b.xv,.sheet.sk-player .ps-bd.hd b.xv,.sheet.sk-player .ps-ml .xp{color:var(--num2)}'));
 
 console.log('--- W the wiring');
 const files = fs.readdirSync(MW + 'src/css').filter(f => f.endsWith('.css')).sort();
-check('W1 65-stats.css is the last stylesheet ci-build.sh concatenates (src/css/*.css in name order), so its scope wins', files[files.length - 1] === '65-stats.css', files.join(' '));
+check('W1 65-stats.css is the last stylesheet ci-build.sh concatenates (src/css/*.css in name order), so its rules win', files[files.length - 1] === '65-stats.css', files.join(' '));
 check('W2 ci-build.sh concatenates src/css/*.css', /cat src\/css\/\*\.css/.test(fs.readFileSync(MW + 'ci-build.sh', 'utf8')));
 const player = fs.readFileSync(MW + 'src/sheets/player.js', 'utf8'), league = fs.readFileSync(MW + 'src/pages/league.js', 'utf8'), matchup = fs.readFileSync(MW + 'src/pages/matchday/matchup.js', 'utf8'), kit = fs.readFileSync(MW + 'src/sheets/kit.js', 'utf8');
 check('W3 the player sheet is .sheet.sk-player', /cls: 'sk-player'/.test(player));
@@ -95,7 +85,7 @@ check('X7 a number inside a quiet label reads --num2 (.sub .n, .k .n and the res
 const COMP = strip(fs.readFileSync(MW + 'src/css/02-components.css', 'utf8'));
 check('X8 the status badge glyph is dark (--base), and the badge arrows are dark in ui.js', /\.fc \.st b\{[^}]*color:var\(--base\)/.test(COMP) && (fs.readFileSync(MW + 'src/ui.js', 'utf8').match(/fill="#0E0A13"\/><\/svg>';/g) || []).length === 2);
 check('X9 a count on the active pill sits on white with dark figures', /\.pills \.on \.ct\{background:#fff;color:var\(--base\)\}/.test(COMP) && /\.pills \.ct\{[^}]*color:#fff\}/.test(COMP));
-check('X10 a status chip is the status colour on its own 14% tint (the one chip, 5 Dec 2026), never white on red; the form squares carry dark figures on the status colours', /\.chip\.out,\.chip\.bad\{--chip-bg:color-mix\(in srgb,var\(--loss\) 14%,transparent\);--chip-tx:var\(--loss\)\}/.test(COMP) && !/\.chip[^{]*\{[^}]*color:#fff/.test(COMP) && /\.tm-pc\.c1\{background:var\(--loss\);color:var\(--base\)\}/.test(strip(fs.readFileSync(MW + 'src/css/30-team.css', 'utf8'))));
+check('X10 a status chip is the status colour on its own 14% tint (the one chip, 5 Dec 2026), never white on red; My team has no form squares left (wave 11: plain figures)', /\.chip\.out,\.chip\.bad\{--chip-bg:color-mix\(in srgb,var\(--loss\) 14%,transparent\);--chip-tx:var\(--loss\)\}/.test(COMP) && !/\.chip[^{]*\{[^}]*color:#fff/.test(COMP) && !/\.tm-pc\b/.test(strip(fs.readFileSync(MW + 'src/css/30-team.css', 'utf8'))));   /* wave 11: My team's last five are plain figures (no squares left there) */
 const FEED = strip(fs.readFileSync(MW + 'src/css/50-voices.css', 'utf8') + fs.readFileSync(MW + 'src/css/57-articles.css', 'utf8')),   /* the Feed's stylesheet went with it (5 Dec 2026); what is left of it and the articles' */ MD = strip(fs.readFileSync(MW + 'src/css/20-matchday.css', 'utf8')), LG = strip(fs.readFileSync(MW + 'src/css/40-league.css', 'utf8'));
 const purpleFill = /#37003C|#5B2D8E|#7B52D3|var\(--p900\)|var\(--p700\)|var\(--p500\)/i;
 check('X11 no purple fill behind an article\'s line or Jive\'s selection call (the Feed\'s bubbles, kicker and Malcolm\'s cards went with it)', !purpleFill.test((FEED.match(/\.ar-line[\w-]*\{[^}]*\}|\.fjb\{[^}]*\}|\.jr[^{]*\{[^}]*\}/g) || []).join('')) && /\.ar-line\{/.test(FEED));
@@ -134,7 +124,10 @@ const DESIGN = fs.readFileSync(MW + 'docs/DESIGN.md', 'utf8');
 check('D1 DESIGN.md states the three thresholds and the purple and status rules', /7:1/.test(DESIGN) && /4\.5:1/.test(DESIGN) && /3:1/.test(DESIGN) && /never the background behind a number/i.test(DESIGN) && /green, amber and red/i.test(DESIGN));
 const named = [...new Set((DESIGN.match(/`--[a-z0-9-]+`/g) || []).map(x => x.slice(3, -1)))];
 const allTokens = Object.assign({}, tokens(TOK), tokens(ST));
-const unknown = named.filter(k => !(k in allTokens) && !/^p[0-9]{3}$|^st-/.test(k));
+/* wave 11: DESIGN.md names the non-colour tokens too (the elevation scale, the tab hue): any custom property a
+   stylesheet defines counts */
+const defined = new Set(); fs.readdirSync(MW + 'src/css').filter(f => f.endsWith('.css')).forEach(f => strip(fs.readFileSync(MW + 'src/css/' + f, 'utf8')).replace(/(?:^|[;{\s])--([a-z0-9-]+)\s*:/g, (m, k) => defined.add(k)));
+const unknown = named.filter(k => !(k in allTokens) && !defined.has(k) && !/^p[0-9]{3}$|^st-/.test(k));
 check('D2 every token DESIGN.md names exists in the CSS (' + named.length + ')', unknown.length === 0, unknown.join(', '));
 ['#C4BBD2', '#A398B2', '#40D085', '#F5B942', '#FF9598', '#19D27A', '#9AB0FF'].forEach(h => check('D3 DESIGN.md quotes the current value ' + h, DESIGN.includes(h) && Object.values(allTokens).includes(h)));
 check('D4 CLAUDE.md points at DESIGN.md', /docs\/DESIGN\.md/.test(fs.readFileSync(__dirname + '/../CLAUDE.md', 'utf8')));

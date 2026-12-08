@@ -105,14 +105,36 @@ const one = (h, re) => (h.match(re) || [])[0] || '';
     check(st + ' H3 no Playing now on Home (change 2: it lives on the Matchup page), no points by position in any table (change 1)', !/md-pnc|md-pn"|Playing now<\/h2>/.test(home) && !/Points by position|<em>(GK|DEF|MID|FWD)<\/em>/.test(home));
     for (const i of [yi].concat(others)) {
       const m = M.mx(i), d = M.rowData(m), c = cards.find(x => x.includes('data-mx="' + i + '"')) || '';
-      const rows = [...c.matchAll(/<span class="k-xr[^"]*"><b class="n(?: lo)?">([^<]*)<\/b><em>([^<]*)<\/em><b class="n(?: lo)?">([^<]*)<\/b><\/span>/g)].map(x => [x[2], x[1], x[3]]);
-      const want = [];
+      /* wave 11 (the audit's item 2; the Matchday pass): the base rows, then More's rows by the week's state (kit.js
+         MORE_ORDER), each read back from the card: before the deadline In form (the top two of each XI by points over
+         the last five, inForm), Biggest projection (the XI's highest pre-match projection), Doubts (the XI as picked,
+         its players yet to start whose role is not a plain starter, with the role's chip), the series; live Playing
+         now, Still to come (the projected points still to come, hpLiveSplit), Top scorer so far (the XI's best points,
+         a tie to the higher BPS), Bench points; after the week Top scorer, Score v projection, Bench points, the series.
+         Players a side: [label, [names and figures left], [right]] */
+      /* one side's players as "name figure" (or "name [ROLE]"), whichever side they are drawn on */
+      const side = h => [...h.matchAll(/<span class="k-xp"[^>]*>([^]*?)<\/span>(?=<span class="k-xp"|<\/span>)/g)].map(x => (/<b class="t-lab">([^<]*)<\/b>/.exec(x[1]) || [])[1] + ' ' + ((/<span class="k-rt [^"]*" title="[^"]*">([^<]*)/.exec(x[1]) || [])[1] ? '[' + /<span class="k-rt [^"]*" title="[^"]*">([^<]*)/.exec(x[1])[1] + ']' : (/<b class="t-sfig">([^<]*)<\/b>/.exec(x[1]) || [])[1])).concat(/class="k-xn t-meta">None</.test(h) ? ['None'] : []);
+      const rows = [...c.matchAll(/<span class="k-xr[^"]*"(?: data-more="[^"]*")?>(?:<b class="n(?: lo)?">([^<]*)<\/b><em>([^<]*)<\/em><b class="n(?: lo)?">([^<]*)<\/b>|<em>([^<]*)<\/em><b class="t-meta">([^<]*)<\/b>|(<span class="k-xs">[^]*?)<em>([^<]*)<\/em>(<span class="k-xs r">[^]*?))<\/span>(?=<span class="k-xr|<span class="k-xb"|<div class="k-xm"|<a class="k-xf"|<\/div>)/g)].map(x => x[2] !== undefined ? [x[2], x[1], x[3]] : x[4] !== undefined ? [x[4], x[5]] : [x[7], side(x[6]), side(x[8])]);
+      const want = [], sg = v => (v > 0 ? '+' : v < 0 ? '\u2212' : '') + (Math.round(Math.abs(v) * 10) / 10).toFixed(1), F = mods.form, K = mods.kit;
+      const RK = { injured: 0, suspended: 0, unavailable: 0, doubt: 1, fringe: 2, rotation: 3, returning: 3 };
+      const bps = x => +(((ctx.D || g('D')).gwsCur || {})[x.code] || {}).BPS || 0;
+      const top = T => { const xs = T.players.filter(x => x.started && x.pts > 0).sort((a, b) => b.pts - a.pts || bps(b) - bps(a) || String(a.p.Player).localeCompare(String(b.p.Player))); return xs.length ? [xs[0].p.Player + ' ' + xs[0].pts] : ['None']; };
+      const pre = m.ph === 'pre' || m.ph === 'locked', orNone = l => (l.length ? l : ['None']);
       if (m.ph === 'live') want.push(['To play', String(m.tl.toPlay.length), String(m.tr.toPlay.length)], ['Projected', d.live.proj[0], d.live.proj[1]]);
       if (m.win) want.push(['Win chance', m.win.l + '%', m.win.r + '%']);
-      if (m.ph === 'live') want.push(['Playing now', String(m.tl.playing.length), String(m.tr.playing.length)]);
+      if (pre) {
+        const form = T => F.inForm(T.xi.map(p => p.Code), { n: 5, limit: 2 }).map(o => o.name + ' ' + o.pts);
+        const big = T => { const xs = T.players.filter(x => x.proj !== null && !x.blank).sort((a, b) => b.proj - a.proj || String(a.p.Player).localeCompare(String(b.p.Player))); return xs.length ? [xs[0].p.Player + ' ' + M.f1(xs[0].proj)] : ['None']; };
+        const dbt = T => orNone(T.xiL.map(M.pl).filter(x => !x.started).map(x => ({ x, r: F.playerRole(x.code) })).filter(o => o.r && o.r.key !== 'starter').sort((a, b) => RK[a.r.key] - RK[b.r.key] || b.x.final - a.x.final).map(o => o.x.p.Player + ' [' + K.roleWord(o.r) + ']'));
+        want.push(['In form · last 5', orNone(form(m.tl)), orNone(form(m.tr))], ['Biggest projection', big(m.tl), big(m.tr)]);
+        const db = [dbt(m.tl), dbt(m.tr)]; if (db[0][0] !== 'None' || db[1][0] !== 'None') want.push(['Doubts', db[0], db[1]]);
+      }
+      if (m.ph === 'live') want.push(['Playing now', String(m.tl.playing.length), String(m.tr.playing.length)], ['Still to come', '+' + M.f1(Math.max(0, m.tl.split.rem)), '+' + M.f1(Math.max(0, m.tr.split.rem))]);
+      if (!pre && (top(m.tl)[0] !== 'None' || top(m.tr)[0] !== 'None')) want.push([m.ph === 'live' ? 'Top scorer so far' : 'Top scorer', top(m.tl), top(m.tr)]);
+      if (m.final && d.frozen) want.push(['Score v projection', sg(m.sl - +d.frozen.l), sg(m.sr - +d.frozen.r)]);
       if (m.ph === 'live' || m.final) want.push(['Bench points', String(Math.round(M.benchPts(m.tl))), String(Math.round(M.benchPts(m.tr)))]);
-      const rec = M.record(m.L, m.R); if (rec) want.push(['Head-to-head wins', String(rec.a), String(rec.b)]);
-      check(st + ' H4 matchup ' + (i + 1) + (i === yi ? ' (yours)' : '') + ': its table is the Matchup page\'s own figures, in order (to play, projected, win chance, playing now, bench points, head-to-head wins), then Full matchup', JSON.stringify(rows) === JSON.stringify(want) && c.includes('<a class="k-xf" href="#/matchday/matchup/' + i + '"><span>Full matchup</span>') && c.includes('<a class="k-mc-top" href="#/matchday/matchup/' + i + '"'), JSON.stringify(rows) + ' v ' + JSON.stringify(want));
+      if (m.ph !== 'live' && M.seriesLine(m)) want.push(['Series', M.seriesLine(m)]);
+      check(st + ' H4 matchup ' + (i + 1) + (i === yi ? ' (yours)' : '') + ': its table is the Matchup page\'s own figures, in order (to play, projected, win chance), then More\'s rows by the week\'s state, then Full matchup', JSON.stringify(rows) === JSON.stringify(want) && c.includes('<a class="k-xf" href="#/matchday/matchup/' + i + '"><span>Full matchup</span>') && c.includes('<a class="k-mc-top" href="#/matchday/matchup/' + i + '"'), JSON.stringify(rows) + ' v ' + JSON.stringify(want));
       /* change 4: the frozen projection at provisional and full time, never before */
       const fz = one(c, /<span class="k-fz"[^>]*><b>[^<]*<\/b><em>proj<\/em><b>[^<]*<\/b><\/span>/);
       if (m.final) {
@@ -129,16 +151,16 @@ const one = (h, re) => (h.match(re) || [])[0] || '';
     const again = mods.home.render(), oc = (again.match(new RegExp('<div class="k-mc cp[^"]*open"[^>]*data-mx="' + others[0] + '"')) || [])[0];
     check(st + ' H7 a card opened this visit redraws open (class open, aria-expanded true); the rest stay closed', !!oc && new RegExp('data-md-more="' + others[0] + '" aria-expanded="true"').test(again) && (again.match(/aria-expanded="true"/g) || []).length === 1);
     mods.home.OPEN.clear();
-    /* the Gameweek screen's rows: the same frozen projection, under each side where the live line was ("proj 39.4") */
-    const gwh = mods.gameweek.render([]), gwRows = gwh.match(/<(?:a|div) class="k-mr[^]*?<\/(?:a|div)>(?=<(?:a|div) class="k-mr|<\/div>)/g) || [];
+    /* the Gameweek screen (wave 11: the one matchup card): the same frozen projection under the score as Home's cards */
+    const gwh = mods.gameweek.render([]), gwRows = gwh.match(/<div class="k-mc cp[^]*?(?=<div class="k-mc cp|<\/div><div class="md-gwl)/g) || [];
     const fzOk = fx.every((f, i) => { const m = M.mx(i), d = M.rowData(m), r = gwRows.find(x => x.includes('href="#/matchday/matchup/' + i + '"')) || ''; if (!r) return false;
-      return m.final ? r.includes('<span class="k-mr-l"><span class="k-lv t-meta">proj <b>' + d.frozen.l + '</b></span><span class="k-lv t-meta r">proj <b>' + d.frozen.r + '</b></span></span>') && !r.includes('k-fz') : !/<span class="k-lv t-meta">proj <b>[^<]*<\/b><\/span>/.test(r); });
-    check(st + ' H11 the Gameweek screen: ' + (STATE === LIVE || STATE === PRE ? 'no frozen projection yet' : 'each side\'s frozen projection under it, where the live line was'), gwRows.length === fx.length && fzOk, gwRows.length + ' rows');
+      return m.final ? r.includes('<span class="k-fz" aria-label="projected ' + d.frozen.l + ' to ' + d.frozen.r + '"><b>' + d.frozen.l + '</b><em>proj</em><b>' + d.frozen.r + '</b></span>') : !r.includes('k-fz'); });
+    check(st + ' H11 the Gameweek screen: ' + (STATE === LIVE || STATE === PRE ? 'no frozen projection yet' : 'each side\'s frozen projection under the score, as on Home'), gwRows.length === fx.length && fzOk, gwRows.length + ' rows');
     if (STATE === PROV || STATE === FINAL) { const best = Math.max(...fx.map((f, i) => Math.max(+M.mx(i).sl, +M.mx(i).sr)));
       check(st + ' H12 the Gameweek screen\'s top score is the cards\' best (' + best + '), the live and provisional points, not the H2H rows FPL has yet to write', gwh.includes('Top score <b>' + best + '</b>'), (gwh.match(/Top score <b>\d+<\/b>/) || [''])[0]); }
     void ctx;
   }
-  check('H8 the click: data-md-more toggles Home.OPEN, the card\'s class and aria-expanded, with no redraw', /const x = e\.target\.closest\('\[data-md-more\]'\);\s*if \(x\) \{ const k = \+x\.getAttribute\('data-md-more'\), card = x\.closest\('\.k-mc'\), open = !Home\.OPEN\.has\(k\); open \? Home\.OPEN\.add\(k\) : Home\.OPEN\.delete\(k\); if \(card\) card\.classList\.toggle\('open', open\); x\.setAttribute\('aria-expanded', String\(open\)\); return; \}/.test(PAGE));
+  check('H8 the click: data-md-more toggles Home.OPEN, the card\'s class and aria-expanded, with no redraw (an opened card\'s Doubts fitted: UI.fitMore, the wave 11 review)', /const x = e\.target\.closest\('\[data-md-more\]'\);\s*if \(x\) \{ const k = \+x\.getAttribute\('data-md-more'\), card = x\.closest\('\.k-mc'\), open = !Home\.OPEN\.has\(k\); open \? Home\.OPEN\.add\(k\) : Home\.OPEN\.delete\(k\); if \(card\) \{ card\.classList\.toggle\('open', open\); if \(open\) UI\.fitMore\(card\); \} x\.setAttribute\('aria-expanded', String\(open\)\); return; \}/.test(PAGE));
   check('H9 the CSS: a closed compact card hides its table and shows its foot; open, the reverse; the hero\'s table always, its More rows only open', /\.k-mc\.cp \.k-xt\{display:none;/.test(KCSS) && /\.k-mc\.cp\.open \.k-xt\{display:block\}/.test(KCSS) && /\.k-mc\.cp\.open \.k-mc-ft\{display:none\}/.test(KCSS) && /\.k-xm\{display:none\}/.test(KCSS) && /\.k-mc\.open \.k-xm\{display:block\}/.test(KCSS));
   check('H10 Home draws the newest preview, never a recap (change 3)', /import \{ newestPreview, linesHTML \} from '\.\.\/\.\.\/feed\/gwarticles\.js';/.test(HOME) && /a = newestPreview\(\)/.test(HOME) && !/\bnewest\(\)/.test(HOME));
 
@@ -157,7 +179,7 @@ const one = (h, re) => (h.match(re) || [])[0] || '';
   {
     const { mods, D } = await boot(LIVE, 'matchnight');
     const h = mods.season.seasonPage(TEAM), RS = mods.insights.results(), W = RS.teams[TEAM].weeks;
-    const rows = [...h.matchAll(/<(?:a|button) class="tm-rw" [^>]*?(?: style="--mc:([^"]*)")? aria-label="[^"]*"><span class="t-sfig tm-rwg">GW(\d+)<\/span>[\s\S]*?<span class="tm-rwf"><b class="t-fig( lost)?">(\d+)<\/b><b class="t-fig tm-rwd">-<\/b><b class="t-fig( lost)?">(\d+)<\/b><\/span><i class="k-rd ([wdl])"[^>]*>[WDL]<\/i>(?:<span class="t-meta tm-rwt">Top scorer ([^<]*) <b>(\d+)<\/b><\/span>)?<\/(?:a|button)>/g)];
+    const rows = [...h.matchAll(/<(?:a|button) class="tm-rw" [^>]*?(?: style="--mc:([^"]*)")? aria-label="[^"]*"><span class="tm-rwl"><span class="t-sfig tm-rwg">GW(\d+)<\/span>[\s\S]*?<span class="tm-rwf"><b class="t-fig( lost)?">(\d+)<\/b><b class="t-fig tm-rwd">-<\/b><b class="t-fig( lost)?">(\d+)<\/b><\/span><i class="k-rd ([wdl])"[^>]*>[WDL]<\/i>(?:<span class="t-meta tm-rwt">Top scorer ([^<]*) <b>(\d+)<\/b><\/span>)?<\/(?:a|button)>/g)];
     const top = g => { const xi = (D.gl || []).filter(r => +r.GW === g && r.Team === TEAM && r.Started === 'XI'); if (!xi.length) return null; const b = Math.max(...xi.map(r => +r['GW pts'] || 0)); return { pts: b, names: xi.filter(r => (+r['GW pts'] || 0) === b).map(r => r.Player) }; };
     const bad = [];
     W.forEach(w => {
@@ -169,7 +191,9 @@ const one = (h, re) => (h.match(re) || [])[0] || '';
     });
     check('S1 every result: the opponent\'s colour tab, the losing score regular and the winner bold (a draw both bold), and under it your top scorer that week with his points (GW Log, your XI)', bad.length === 0 && rows.length === W.length, bad.slice(0, 4).join(' | '));
     check('S2 the summary has no Luck definition row (Parker: "Don\'t waste an entire bottom card on luck")', !/tm-sdef">Luck is/.test(h) && /<span class="t-sec">Luck<\/span>/.test(h));
-    check('S3 Against each manager: column heads over the figures and each opponent\'s colour tab', /<div class="card tm-vss"><div class="tm-vsh t-th" aria-hidden="true"><span>Manager<\/span><span>Points<\/span><span>W-D-L<\/span><\/div>/.test(h) && [...h.matchAll(/<button type="button" class="tm-vs" data-open="manager:([^"]+)" style="--mc:([^"]+)"/g)].every(x => x[2] === mods.kit.lane(x[1].replace(/&amp;/g, '&').replace(/&#39;/g, "'"))));
+    /* wave 11: each part of Season is a bounded box (kit.js box), its head inside it; a result row's gameweek and its v or at
+       share one span (tm-rwl), so they share a baseline in the 52 px row */
+    check('S3 Against each manager: a box, column heads over the figures and each opponent\'s colour tab', /<section class="k-box tm-vss"><header class="k-box-h"><h2 class="t-sec">Against each manager<\/h2><\/header><div class="k-box-b"><div class="tm-vsh t-th" aria-hidden="true"><span>Manager<\/span><span>Points<\/span><span>W-D-L<\/span><\/div>/.test(h) && [...h.matchAll(/<button type="button" class="tm-vs" data-open="manager:([^"]+)" style="--mc:([^"]+)"/g)].every(x => x[2] === mods.kit.lane(x[1].replace(/&amp;/g, '&').replace(/&#39;/g, "'"))));
     check('S4 the CSS: a result row and a manager row wear --mc as a 3 px tab', /\.tm-rw\{[^}]*box-shadow:inset 3px 0 0 var\(--mc\)\}/.test(TCSS) && /\.tm-vs\{display:grid;[^}]*box-shadow:inset 3px 0 0 var\(--mc\)\}/.test(TCSS));
   }
 

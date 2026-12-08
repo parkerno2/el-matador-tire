@@ -79,12 +79,13 @@ function engine(opt = {}) {
   /* src/alltime.js in its own scope (it has its own memo store), then data.js and derbies.js together (as the bundle has them) */
   vm.runInContext('var pastMeetings = (function () {\n' + strip(ALLT) + '\nreturn pastMeetings; })();', ctx);
   const tap = "const tap = (team, label) => ' data-open=\"manager:' + UI.esc(team) + '\" role=\"button\" tabindex=\"0\" aria-label=\"' + UI.esc(label) + '\"';\n";
+  ctx.K = vm.runInContext(require('./fixtures/kit-box.js')(), ctx);   /* the kit's box and lane (wave 11) */
   vm.runInContext('this.__L = (function () {\n' + strip(DATA) + '\n' + tap + strip(DERB) + '\nreturn { derbies, derbyRecords, derbiesPage, recordsBlock }; })();', ctx);
   return Object.assign(ctx.__L, { T, ctx });
 }
 const pair = (rows, x, y) => rows.find(r => [TEAMS_INI(r.a), TEAMS_INI(r.b)].sort().join('|') === [x, y].sort().join('|'));
 let TEAMS_INI = t => (CFG.teams[t] || {}).ini;
-const cardOf = (page, nm) => { const i = page.indexOf('<h3 class="wide">' + nm + '</h3>'); if (i < 0) return ''; const s = page.lastIndexOf('<article', i); return page.slice(s, page.indexOf('</article>', i)); };
+const cardOf = (page, nm) => { const i = page.indexOf('<h3 class="t-sec">' + nm + '</h3>'); if (i < 0) return ''; const s = page.lastIndexOf('<article', i); return page.slice(s, page.indexOf('</article>', i)); };
 const cardFor = (page, a, b) => page.split('<article').slice(1).find(c => c.includes('data-t="' + TN[a] + '"') && c.includes('data-t="' + TN[b] + '"')) || '';
 
 /* ---------- A the helper ---------- */
@@ -135,23 +136,26 @@ check('P3 a shared one says "Joint biggest win" and gives each win a line of its
   && jt.indexOf('Ann by 25, <span class="n">45-20</span> in GW2</span>') < jt.indexOf('Cat by 25, <span class="n">61-36</span> in 2025/26 GW2</span>') && jt.indexOf('Cat by 25') < jt.indexOf('Ann by 25, <span class="n">60-35</span> in 2024/25 GW4</span>') && jt.indexOf('Ann by 25, <span class="n">45-20') > 0, txt(jt));
 check('P4 only drawn: "none yet, all square"; an unnamed pair\'s card shows its own all-time biggest win', ad.includes('<em>Biggest win</em>none yet, all square') && bc.includes('<em>Biggest win</em>Cat by 64, <span class="n">84-20</span> in 2025/26 GW10'));
 const E4 = engine({ history: [], fx: FX.slice(0, 2).concat(FX.slice(2).map(f => Object.assign({}, f, { Finished: 'FALSE' }))), gw: 2 }), p4 = E4.derbiesPage();
-check('P5 a pair that has never met has no biggest-win line and is a first meeting (no history, only GW1 played: AA|CC)', !cardFor(p4, 'AA', 'CC').includes('Biggest win') && cardFor(p4, 'AA', 'CC').includes('First ever meeting') && cardFor(p4, 'AA', 'BB').includes('<em>Biggest win</em>Ann by 10, <span class="n">50-40</span> in GW1'));
-check('P6 the records come once, at the top, before the rivalries: "Derby records", two rows', page.indexOf('<div class="sh"><h2>Derby records</h2></div>') === 0 && page.indexOf('<h2>Named rivalries</h2>') > page.indexOf('lg-drecs') && (page.match(/<div class="lg-drec">/g) || []).length === 2 && (page.match(/Derby records<\/h2>/g) || []).length === 1);
-const recs = (page.match(/<section class="card lg-drecs"[^]*?<\/section>/) || [''])[0];
+check('P5 a pair that has never met has no biggest-win line and is a first meeting, no series figure (no history, only GW1 played: AA|CC)', !cardFor(p4, 'AA', 'CC').includes('Biggest win') && cardFor(p4, 'AA', 'CC').includes('First ever meeting') && !/class="t-fig rec"/.test(cardFor(p4, 'AA', 'CC')) && cardFor(p4, 'AA', 'BB').includes('<em>Biggest win</em>Ann by 10, <span class="n">50-40</span> in GW1'));
+check('P6 the records come once, at the top, before the rivalries, in a bounded box (wave 11): "Derby records", two rows; the rivalries a box of their own', page.indexOf('<section class="k-box lg-drecs" id="lg-drecs" aria-label="Derby records"><header class="k-box-h"><h2 class="t-sec">Derby records</h2>') === 0 && page.indexOf('<h2 class="t-sec">Named rivalries</h2>') > page.indexOf('lg-drecs') && (page.match(/<div class="lg-drec k-lane"/g) || []).length === 2 && (page.match(/Derby records<\/h2>/g) || []).length === 1);
+const recs = (page.match(/<section class="k-box lg-drecs"[^]*?<\/section>/) || [''])[0];
 check('P7 the biggest: "Joint biggest win", the margin the figure, a line per holder with his crest, the newest first', recs.includes('<span class="r1"><b class="t-lab">Joint biggest win</b><b class="t-fig">+40</b></span>')
   && recs.indexOf('<i class="cr" data-t="Delta United" data-px="16"></i><span>Dan <span class="n">72-32</span> Cat, GW4</span>') > 0 && recs.indexOf('Dan <span class="n">72-32</span> Cat, GW4') < recs.indexOf('Ann <span class="n">70-30</span> Ben, 2024/25 GW3'), txt(recs));
 check('P8 the highest: "Joint highest score", 72, this season\'s then 2025/26\'s', recs.includes('<span class="r1"><b class="t-lab">Joint highest score</b><b class="t-fig">72</b></span>') && recs.lastIndexOf('Dan <span class="n">72-32</span> Cat, GW4') < recs.indexOf('Ben <span class="n">72-46</span> Ann, 2025/26 GW8'));
 const p2 = E2.derbiesPage();
 check('P9 a record held once reads without "Joint" (this season only)', p2.includes('<b class="t-lab">Biggest win</b><b class="t-fig">+40</b>') && p2.includes('<b class="t-lab">Highest score</b><b class="t-fig">72</b>') && !/Joint/.test((p2.match(/lg-drecs[^]*?<\/section>/) || [''])[0]));
-check('P10 no prose in Barlow: the figures alone take t-fig, every line under them and every card line is Archivo (no t-fig or t-sfig in a meta line)', !/<span class="(?:t-meta w|m|m jt|l)">[^]*?t-s?fig/.test(page.replace(/<b class="t-fig">[^<]*<\/b>/g, '')) && (recs.match(/class="t-fig"/g) || []).length === 2);
-check('P11 no en or em dash, no NaN, undefined or null, the all-time note kept at the foot', !DASH.test(page) && !HOLE.test(page) && /<p class="lg-cap">All-time records include the league’s earlier seasons\.<\/p>$/.test(page), (page.match(/.{20}(NaN|undefined|null|[–—]).{20}/) || [''])[0]);
+/* wave 11 (the audit: "7-3" three times on a card): the series is said once, as the row's figure, in the row's order */
+const serOf = c => (/<b class="t-fig rec">([^]*?)<\/b>/.exec(c) || [])[1] || '';
+check('P9b the series once per rivalry: the figure in the row\'s order (the left manager\'s wins first), no "leads" line and no series bar', [ab, ac, cd, ad, bc].every(c => (c.match(/class="t-fig rec"/g) || []).length === 1 && !/ leads|Series level|class="srb"|class="srl/.test(c.replace(/aria-label="[^"]*"/g, ''))) && (() => { const r = pair(E.derbies(), 'AA', 'BB'), want = r.aw + '-' + r.bw; return serOf(ab).replace(/<[^>]+>/g, '') === want; })(), serOf(ab));
+check('P10 no prose in Barlow: the figures alone take t-fig, every line under them and every card line is Archivo (no t-fig or t-sfig in a meta line)', !/<span class="(?:t-meta w|m|m jt|l)">[^]*?t-s?fig/.test(page.replace(/<b class="t-fig">[^<]*<\/b>/g, '').replace(/<b class="t-fig rec">[^]*?<\/b>/g, '')) && (recs.match(/class="t-fig"/g) || []).length === 2);
+check('P11 no en or em dash, no NaN, undefined or null, the all-time note kept at the foot', !DASH.test(page) && !HOLE.test(page) && /<p class="lg-cap t-meta">All-time records include the league’s earlier seasons\.<\/p>$/.test(page), (page.match(/.{20}(NaN|undefined|null|[–—]).{20}/) || [''])[0]);
 const E5 = engine({ history: null }), p5 = E5.derbiesPage();
 check('P12 without a HISTORY global the page is this season\'s alone and still whole (AA|BB: Ann by 10 in GW1)', cardFor(p5, 'AA', 'BB').includes('<em>Biggest win</em>Ann by 10, <span class="n">50-40</span> in GW1') && !HOLE.test(p5) && p5.includes('lg-drecs'));
 
 /* ---------- C the stylesheet ---------- */
 console.log('--- C the stylesheet');
 const CSS = rd('src/css/40-league.css');
-check('C1 a shared biggest win stacks its lines under the label; the records rows put label and figure on one baseline, the crest centred', /main\.lgx \.lg-derby \.meta \.m\.jt\{display:flex;flex-direction:column;gap:2px\}/.test(CSS) && /main\.lgx \.lg-drec \.r1\{display:flex;align-items:baseline;justify-content:space-between/.test(CSS) && /main\.lgx \.lg-drec \.w\{display:flex;align-items:baseline/.test(CSS) && /main\.lgx \.lg-drec \.w \.cr\{flex:none;align-self:center\}/.test(CSS));
+check('C1 a shared biggest win stacks its lines beside the label, one each (wave 11: the label floats in its column on the wins\' own 19 px lines, so each of its lines is on a win\'s baseline); the records rows put label and figure on one baseline, the crest centred', /main\.lgx \.lg-derby \.meta \.m\.jt em\{float:left;width:96px;margin:0 0 0 -104px;line-height:19px\}/.test(CSS) && /main\.lgx \.lg-derby \.meta \.m\.jt \.l\{display:block;line-height:19px\}/.test(CSS) && /main\.lgx \.lg-drec \.r1\{display:flex;align-items:baseline;justify-content:space-between/.test(CSS) && /main\.lgx \.lg-drec \.w\{display:flex;align-items:baseline/.test(CSS) && /main\.lgx \.lg-drec \.w \.cr\{flex:none;align-self:center\}/.test(CSS));
 check('C2 the derbies data imports the helper, and the page no longer reads this season alone for the biggest win', /import \{ pastMeetings \} from '\.\.\/\.\.\/alltime\.js';/.test(DATA) && /const ever = pastMeetings\(x, y\)/.test(DATA) && !/played\.forEach\(f => \{\n\s+const h = num\(f\['Home pts'\]\), a = num\(f\['Away pts'\]\); if \(h === a\) return;/.test(DATA));
 
 /* ---------- X the league's own files: history/2025-26.json with league.json ---------- */

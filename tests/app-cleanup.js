@@ -24,18 +24,19 @@ const fn = (src, name) => { const i = src.indexOf('export function ' + name + '(
 
 console.log('--- 1. one top row');
 const bar = fn(UI, 'appbar'), ph = fn(UI, 'pageHead');
-check('the bar carries the title, then the state pill, search and the crest; no Matchweek plate, no league name', /class="pt"/.test(bar) && bar.indexOf('pt-t') < bar.indexOf('statePill()') && bar.indexOf('statePill()') < bar.indexOf('data-open="search"') && !/mwMark/.test(bar) && !/El Matador Tire/.test(bar));
+check('the bar carries the title, then the state pill, search and the crest; no Matchweek plate, no league name', /class="pt"/.test(bar) && bar.indexOf('pt-t') < bar.indexOf('statePill(opt.pill)') && bar.indexOf('statePill(opt.pill)') < bar.indexOf('data-open="search"') && !/mwMark/.test(bar) && !/El Matador Tire/.test(bar));
 check('pageHead puts the row first and a hero or back link under it; the row\'s title is the h1 unless the hero has one', /appbar\(\{ title, lead: opt\.lead, hero: \/<h1\[\\s>\]\/\.test\(opt\.body \|\| ''\) \}\) \+ \(opt\.body \|\| ''\)/.test(ph) && /tag = opt\.hero \? 'div' : 'h1'/.test(bar) && !/aside/.test(ph));
 check('the row is one line: the title never wraps, and it is the page title role (Archivo 24/800 since design D, 7 Dec 2026) at every width (wave 6 follow-up)', /\.abar \.pt-t\{[^}]*font-size:24px;font-weight:800;[^}]*white-space:nowrap/.test(COMP) && !/\.abar \.pt-t\{font-size:2[0-9]px\}/.test(COMP) && !/\.abar \.lg/.test(COMP));
 check('My team: the title in the row on every tab (wave 6: the hero became the one context strip under the pills, src/context.js, its crest the way to the club identity; no crest before the title, the state pill needs the room), no "My team" kicker',
   /UI\.pageHead\('My team', \{ bg: F\.headS \}\)/.test(HEAD) && /return contextStrip\(team, \{ lead \}\);/.test(HEAD) && /data-open="identity"/.test(HEAD) && !/tm-kick/.test(HEAD));
-check('League: the crest before the title on the sub-pages, no aside; the hero without its "League" kicker', /pageHead\('League', \{ bg: [^}]*lead: UI\.leagueCrest\(28\) \}\)/.test(LG) && !/<span class="k">League<\/span>/.test(LG) && !/class="aside"/.test(LG));
-check('Matchday: the kit\'s app bar alone (Home is the gameweek, a pushed page its own name), no aside under it', /K\.appBar\(\{ title: 'GW' \+ D\.gw, pill: \{ gw: false \} \}\)/.test(MD) && /K\.appBar\(\{ title: 'Matchup', back: ROOT, search: false \}\)/.test(MD) && !/function aside\(/.test(MD));
+/* wave 11 (the audit's item 4): no shield before the title, which it pushed under the state pill */
+check('League: no crest before the title on the sub-pages (wave 11), no aside and no background of its own (the tab\'s hue washes the top); the hero without its "League" kicker', /return UI\.pageHead\('League'\);/.test(LG) && !/pageHead\('League', \{ bg:/.test(LG) && !/leagueCrest/.test(LG) && !/<span class="k">League<\/span>/.test(LG) && !/class="aside"/.test(LG));
+check('Matchday: the kit\'s app bar alone (Home is the gameweek, a pushed page its own name), no aside under it', /K\.appBar\(\{ title: 'GW' \+ D\.gw, pill: \{ full: true \} \}\)/.test(MD) && /K\.appBar\(\{ title: 'Matchup', back: ROOT, search: false \}\)/.test(MD) && !/function aside\(/.test(MD));
 
 console.log('--- 2. one live signal');
 check('the League line says "GW6 of 38" without LIVE or FT (wave 6: the hero moved out, one line under the title row)', !/live-c">LIVE<\/em>' : prov \? ' <em>FT<\/em>'/.test(LG) && /<span class="n">GW' \+ \(cur \? D\.gw : done\) \+ '<\/span> of <span class="n">38<\/span>/.test(LG));
 check('the table carries no live tag (the provisional tag stays)', !/lg-tag live/.test(LOV) && /lg-tag prov">Provisional/.test(LOV));
-check('the Results heading counts the gameweeks played, no live aside', /UI\.sh\('Scores by gameweek', \{ aside: G\.gws\.filter\(x => !x\.live\)\.length \+ ' played' \}\)/.test(RES));
+check('the Results heading counts the gameweeks played, no live aside (wave 11: the box\'s header)', /K\.box\(\{ title: 'Scores by gameweek', aside: '<span class="n">' \+ G\.gws\.filter\(x => !x\.live\)\.length \+ '<\/span> played'/.test(RES));
 
 console.log('--- 3. tabs that fit');
 check('the switcher is one track: no gaps, segments share the width, the active one a purple pill inside it', /\.pills\{[^}]*gap:0/.test(COMP) && /\.pills a,\.pills button\{[^}]*flex:1 0 auto;[^}]*font-size:12px/.test(COMP) && /\.pills \.on::before\{[^}]*inset:3px;[^}]*background:var\(--p500\)/.test(COMP) && /\.pills>:first-child\{border-radius:999px 0 0 999px/.test(COMP));
@@ -45,14 +46,17 @@ check('the router follows a page\'s aliases before it checks the sub-page', /let
 check('Matchday keeps the old PL address (the Gameweek screen since the redesign of 4 Dec 2026), League says Table', /alias: \{ overview: 'home', all: 'gameweek', pl: 'gameweek', week: 'gameweek' \}/.test(MD) && /\{ id: 'overview', label: 'Table' \}/.test(LG));
 
 console.log('--- 4. the Squad list labels its numbers');
-check('the rating sits small and quiet with its label always under it (Rating since the first-impression pass of 7 Dec 2026, OVR before; and the form arrow), no box since 5 Dec 2026; the points carry pts',
-  /'<div class="tm-ovr"><b class="n">' \+ o \+ '<\/b><span class="k">Rating'/.test(SQUAD) && /sp = seasonPts\(p\)/.test(SQUAD) && /'<div class="tm-spt"><b class="n">' \+ sp \+ '<small>pts<\/small><\/b>'/.test(SQUAD)
-  && !/\.tm-ovr\{[^}]*background/.test(TEAMCSS) && /\.tm-ovr b\{font-size:17px;line-height:1\.2;font-weight:600;color:var\(--tx2\)\}/.test(TEAMCSS));   /* wave 6: the small figure in the one grey, on the name's baseline */
+/* wave 11 (the audit: three-line rows with seven figures): one line of figures under column heads, the season's points
+   (head Season) or, sorted by rating, the rating (head Rating); no rating beside the points, no box */
+check('Squad\'s figure column follows the sort: the season\'s points under Season, the rating under Rating when sorted by it; no rating box, no pts suffix',
+  /const figOf = \(p, S\) => S === 'ovr' \? String\(dynOvr\(p\)\) : String\(seasonPts\(p\)\);/.test(SQUAD) && /\(S === 'ovr' \? 'Rating' : 'Season'\)/.test(SQUAD)
+  && !/tm-ovr|tm-spt|<small>pts/.test(SQUAD) && !/\.tm-ovr|\.tm-spt/.test(TEAMCSS));
 
 console.log('--- 5. explainer copy gone, data states kept');
 check('The Gameweek screen: no "Predicted until the deadline" line; the provisional line stays', !/Predicted until the deadline/.test(GWK) && /Provisional until FPL confirms/.test(GWK));
-check('Transfers: the state and its times, no how-to; the how-to is on How it works', !/instant pickups/.test(TX) && !/helps you choose/.test(TX) && /'Until the deadline, '/.test(TX) && /free agents are instant pickups until the deadline/.test(MENU));
-check('Squad health has no aside; the Results grid has no footnote', /K\.section\('Squad health'\)\n/.test(SQUAD) && !/count once the gameweek is over/.test(RES) && !/is provisional until FPL confirms it\.<\/div>/.test(RES));
+/* wave 11: the deadline's time is the state pill's alone, so free agency says "Until the deadline" without it */
+check('Transfers: the state and its times, no how-to; the how-to is on How it works', !/instant pickups/i.test(TX) && !/helps you choose/.test(TX) && /'Until the deadline'/.test(TX) && /free agents are instant pickups until the deadline/.test(MENU));
+check('Squad health has no aside; the Results grid has no footnote', /K\.box\(\{\n    title: 'Squad health', cls: 'tm-health',\n/.test(SQUAD) && !/title: 'Squad health'[^}]*aside/.test(SQUAD) && !/count once the gameweek is over/.test(RES) && !/is provisional until FPL confirms it\.<\/div>/.test(RES));
 
 console.log('--- 6. the Results grid');
 check('it opens on the latest weeks with a whole column against the names and PF, PA whole at the far end, snaps to columns and fades under the edge',
