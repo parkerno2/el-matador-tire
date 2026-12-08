@@ -1,4 +1,5 @@
-/* League: the competition over the season (wave 6, 5 Dec 2026, the second review's lanes): five tabs. Since 6 Dec 2026
+/* League: the competition over the season (wave 6, 5 Dec 2026, the second review's lanes): five tabs, each a stack of
+   bounded boxes with the crest lane on every manager row since wave 11 (7 Dec 2026; kit.js box, boxRow, tab). Since 6 Dec 2026
    (Parker: "put manager of the month as one of the tabs in league and move results below the table"): Table (the table,
    the all-play and luck table second, each gameweek's results with its recap and past Show, the season records, the
    prizes), MOTM (the Manager of the Month race, the months so far, the scores by gameweek), Moves, Derbies, All-time; #/league/results lands on the Table. League > Stats went to the Stats tab and
@@ -20,16 +21,18 @@ function season() {
   const y = d.getUTCFullYear();
   return y + '/' + String((y + 1) % 100).padStart(2, '0');
 }
-/* sub-pages use the compact title row, like My team's: the league identity is the Overview's alone */
+/* sub-pages use the compact title row, like My team's: the league identity is the Overview's alone. No shield before
+   the title (wave 11: it pushed the title under the pill) and no background of its own: the tab's hue washes the top
+   of the page (03-palettes.css, --hue) */
 function compactHead() {
-  return UI.pageHead('League', { bg: 'linear-gradient(180deg,var(--p900) 0%,#1A0B24 70%,var(--base) 100%)', lead: UI.leagueCrest(28) });
+  return UI.pageHead('League');
 }
 /* the Table's head: the compact title row and one line for the league (the hero moved out of the League tab, the
    second review's item 13: it pushed the table's first row to y=411); the Menu header is its place */
 function head() {
-  const md = UI.week().mode, done = D.gwsDone, cur = md === 'live' || md === 'prov';
+  const md = UI.week().mode, done = D.gwsDone, cur = md === 'live' || md === 'prov' || md === 'final';
   const line = '<p class="lg-line t-meta">' + season() + ' · <span class="n">' + Object.keys(TEAMS).length + '</span> managers · <span class="n">' + money(POT) + '</span> pool · <span class="n">GW' + (cur ? D.gw : done) + '</span> of <span class="n">38</span></p>';
-  return UI.pageHead('League', { bg: 'linear-gradient(180deg,var(--p900) 0%,#1A0B24 70%,var(--base) 100%)', lead: UI.leagueCrest(28), body: line });
+  return UI.pageHead('League', { body: line });
 }
 
 let PENDING = 0;

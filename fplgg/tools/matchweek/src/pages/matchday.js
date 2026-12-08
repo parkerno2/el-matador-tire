@@ -61,7 +61,8 @@ function fitNames(md) {
 function tick() {
   const els = document.querySelectorAll('.md [data-k-pill]');
   if (!els.length) { clearInterval(TIMER); TIMER = 0; return; }
-  els.forEach(el => { el.outerHTML = K.statePill({ gw: el.getAttribute('data-k-pill') !== '0' }); });
+  els.forEach(el => { el.outerHTML = K.statePill({ full: el.getAttribute('data-k-pill') === 'full' }); });
+  UI.fitBar();
 }
 /* another matchup without a new history entry (the arrows and a sideways swipe of the header) */
 function hop(href) { if (href) location.replace(href); }
@@ -75,7 +76,7 @@ export default {
     try {
       if (sub === 'matchup') { bar = K.appBar({ title: 'Matchup', back: ROOT, search: false }); body = Matchup.render(args); }
       else if (sub === 'gameweek') { bar = K.appBar({ title: 'Gameweek', back: ROOT, search: false }); body = Gameweek.render(args); }
-      else { bar = K.appBar({ title: 'GW' + D.gw, pill: { gw: false } }); body = Home.render(); }
+      else { bar = K.appBar({ title: 'GW' + D.gw, pill: { full: true } }); body = Home.render(); }
     } catch (e) {
       console.error(e);
       bar = bar || K.appBar({ title: 'Matchday' });
@@ -102,7 +103,7 @@ export default {
       if (f) { const k = f.getAttribute('data-md-fold'); Matchup.ST.open.has(k) ? Matchup.ST.open.delete(k) : Matchup.ST.open.add(k); window.MW.render({ keepScroll: true }); return; }
       /* a matchup card's More and Less (design D, Parker's change 1): opens in place, remembered for the visit */
       const x = e.target.closest('[data-md-more]');
-      if (x) { const k = +x.getAttribute('data-md-more'), card = x.closest('.k-mc'), open = !Home.OPEN.has(k); open ? Home.OPEN.add(k) : Home.OPEN.delete(k); if (card) card.classList.toggle('open', open); x.setAttribute('aria-expanded', String(open)); return; }
+      if (x) { const k = +x.getAttribute('data-md-more'), card = x.closest('.k-mc'), open = !Home.OPEN.has(k); open ? Home.OPEN.add(k) : Home.OPEN.delete(k); if (card) { card.classList.toggle('open', open); if (open) UI.fitMore(card); } x.setAttribute('aria-expanded', String(open)); return; }
       const a = e.target.closest('[data-md-plall]');
       if (a) { Gameweek.PLS.all = a.getAttribute('data-md-plall') === 'all'; Gameweek.PLS.open.clear(); window.MW.render({ keepScroll: true }); return; }
       const p = e.target.closest('[data-md-pl]');
@@ -118,8 +119,8 @@ export default {
     /* the matchup header: a sideways swipe goes to the next or the previous matchup, and its 56 px stand-in appears
        once it has scrolled away */
     unpin();
-    fitNames(md);
-    if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(() => { if (md.isConnected) fitNames(md); });
+    fitNames(md); UI.fitMore(md);
+    if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(() => { if (md.isConnected) { fitNames(md); UI.fitMore(md); } });
     const head = md.querySelector('#md-mh'), pin = md.querySelector('.k-pin');
     if (head && sub === 'matchup') {
       let x0 = null, y0 = 0;
