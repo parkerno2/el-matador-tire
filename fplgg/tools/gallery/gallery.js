@@ -248,7 +248,7 @@ function collectSrc(rootSel) {
           /* Transfer scout with every Read more open (7 Dec): the case under each free agent */
           await go('#/team/squad'); await page.evaluate(() => document.querySelectorAll('[data-sc-more]').forEach(b => b.click())); await scan('team squad, scout open');
           for (const s of ['overview', 'results', 'derbies', 'alltime']) { await go('#/league/' + s); await scan('league ' + s); }   /* wave 6: five tabs, Money under the Table, Stats in the Stats tab */
-          for (const s of ['moves', 'moves/draft']) { await go('#/league/' + s); await scan('league ' + s); }   /* the FPL-parity pages (4 Dec 2026) */
+          for (const s of ['transfers', 'transfers/draft']) { await go('#/league/' + s); await scan('league ' + s); }   /* the FPL-parity pages (4 Dec 2026; Moves is Transfers since 8 Dec 2026) */
           await go('#/league/motm'); await scan('league motm');   /* the MOTM race (its own tab since 6 Dec 2026; walked since wave 11) */
           await go('#/stats'); await scan('stats results');   /* wave 8 (6 Dec 2026): one page, four groups of leader cards */
           for (const g of ['positions', 'scoring', 'decisions']) { if (await tap('[data-sx-tab="' + g + '"]')) await scan('stats ' + g); else find('screen', 'stats ' + g, bname, st, 'no ' + g + ' tab'); }
@@ -270,8 +270,9 @@ function collectSrc(rootSel) {
         if (codes.ret) await sheet('player sheet, returning', () => page.evaluate(c => window.MW.openSheet('player', c), codes.ret));   /* the RoleTag and its line under the chips (7 Dec) */
         /* wave 11: the Squad table sorted by another column (a column's head sorts it) */
         await sheet('manager sheet', () => page.evaluate(t => window.MW.openSheet('manager', t), team), [{ key: 'results', label: 'results' }, { key: 'squad', label: 'squad' }, { sel: '.sheet.in [data-ms-sort="form"]', label: 'squad, sorted by form' }, { key: 'alltime', label: 'all-time' }]);
-        /* the stat sheets (wave 8): each group's first stat, then its next arrow through the rest of the group */
-        for (const [g, ids] of STAT_GROUPS) await sheet('stats sheet, ' + ids[0], () => page.evaluate(i => window.MW.openSheet('stat', i), ids[0]), ids.slice(1).map(i => ({ sel: '.sheet.in [data-sx-go="next"]', label: 'next, ' + i })));
+        /* the stat sheets (wave 8): each group's first stat, then its next arrow through the rest of the group; on each
+           (wave 11b) the first row opened in place to what his figure is made of, and read again */
+        for (const [g, ids] of STAT_GROUPS) await sheet('stats sheet, ' + ids[0], () => page.evaluate(i => window.MW.openSheet('stat', i), ids[0]), [].concat(...ids.map((i, k) => (k ? [{ sel: '.sheet.in [data-sx-go="next"]', label: 'next, ' + i }] : []).concat([{ sel: '.sheet.in [data-sx-row]', label: i + ', a row open' }]))));
         await sheet('menu', () => page.evaluate(() => window.MW.openSheet('menu')));
         await sheet('menu, how it works', () => page.evaluate(() => window.MW.openSheet('menu', 'how')));
         await sheet('search', async () => { await page.evaluate(() => window.MW.openSheet('search')); await page.waitForSelector('.sheet.in', { timeout: 8000 }); await page.evaluate(() => { const i = document.querySelector('.sk-search input'); if (i) { i.value = 'sa'; i.dispatchEvent(new Event('input', { bubbles: true })); } }); await page.waitForTimeout(500); });
