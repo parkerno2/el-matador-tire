@@ -70,8 +70,10 @@ function detail(c) {
   const news = o.status !== 'a' && o.news ? line(numbers(o.news)) : '';
   const outv = lastFive(o.code)
     + line(pts(o.pts4) + ' in the last ' + n(o.m4) + ' gameweeks, started ' + (o.starts === o.matches ? 'the last ' + n(o.matches) : n(o.starts) + ' of the last ' + n(o.matches)) + ', ' + pts(o.season) + ' this season') + news;
-  /* standing, both players: FPL Draft's rank and the season's points a game (the free agent first, as in the summary) */
-  const stand = line('Draft rank ' + rankW(c.rank) + ' to ' + rankW(o.rank) + ', ' + n(f1(c.seasonPpg)) + ' a game this season to ' + n(f1(o.ppg)));
+  /* standing, both players, each figure by its player's name (wave 14, the hands-on review: "Draft rank 166 to 147" did
+     not say whose was whose): FPL Draft's rank, then the season's points a game, the free agent first as in the summary */
+  const stand = line('Draft rank: ' + esc(c.name) + ' ' + rankW(c.rank) + ', ' + esc(o.name) + ' ' + rankW(o.rank))
+    + line('This season: ' + esc(c.name) + ' ' + n(f1(c.seasonPpg)) + ' a game, ' + esc(o.name) + ' ' + n(f1(o.ppg)));
   return fact('Form', form)
     + fact('Starts', line(numbers(cap(startsWords(c)))))
     + fact('xG + xA', line(n(f2(c.xgi)) + ' per 90 over the last ' + n(c.m4) + ' gameweeks, ' + n(f2(c.seasonXgi)) + ' this season'))

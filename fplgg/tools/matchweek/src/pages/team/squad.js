@@ -17,7 +17,10 @@ import { esc, memo, f1, sgn, seasonPts, lastFive, lastSum, POSN, chanceOf } from
 export const SORT = { squad: 'lineup' };
 try { const v = localStorage.getItem(UI.lsKey('emt-tm-ssort')); if (['lineup', 'pts', 'form', 'ovr'].includes(v)) SORT.squad = v; } catch (e) { }
 
-/* squad health: last three counted gameweeks against each player's own mean (production's squadHealth logic, 13 Sep fix) */
+/* squad health: last three counted gameweeks against each player's own mean (production's squadHealth logic, 13 Sep fix).
+   l3 and avg are the two figures as shown, to one decimal, and d the gap between them (Parker's review, 8 Dec 2026:
+   "8.7 lately, 3.9 usually" showed +4.7, the gap taken before rounding; it is +4.8) */
+const r1 = v => Math.round(v * 10) / 10;
 export function health(team) {
   return memo('health|' + team, () => {
     const all = Object.keys(D.gwsByGw || {}).map(Number).filter(g => g < D.gw || (g === D.gw && D.dlPassed)).sort((a, b) => a - b);
@@ -27,9 +30,9 @@ export function health(team) {
       const mine = all.filter(g => g < D.gw || fxStarted(p.Club)); if (mine.length < 2) return null;
       const at = g => ((D.gwsByGw[g] || {})[String(p.Code)] || {}).Pts || 0;
       const win = mine.slice(-3);
-      const l3 = win.reduce((s, g) => s + at(g), 0) / win.length;
-      const avg = mine.reduce((s, g) => s + at(g), 0) / mine.length;
-      return { p, l3, d: l3 - avg };
+      const l3 = r1(win.reduce((s, g) => s + at(g), 0) / win.length);
+      const avg = r1(mine.reduce((s, g) => s + at(g), 0) / mine.length);
+      return { p, l3, avg, d: r1(l3 - avg) };
     }).filter(r => r && Math.abs(r.d) >= 0.5 && (r.l3 > 0 || r.d < 0));
     return {
       n: last.length,
@@ -58,9 +61,9 @@ const ring = p => p.Status === 'd' ? { ring: 'var(--doubt)' } : flaggedOut(p) ? 
 function trendRow(r, up) {
   return K.boxRow({
     cls: 'tm-hr', open: 'player:' + r.p.Code, lead: UI.face(r.p, 32),
-    name: r.p.Player, sub: '<span class="n">' + f1(r.l3) + '</span> lately, <span class="n">' + f1(r.l3 - r.d) + '</span> usually',
+    name: r.p.Player, sub: '<span class="n">' + f1(r.l3) + '</span> lately, <span class="n">' + f1(r.avg) + '</span> usually',
     figHTML: '<b class="t-sfig tm-hd ' + (up ? 'win-c' : 'loss-c') + '">' + sgn(r.d) + '</b>',
-    label: r.p.Player + ': ' + f1(r.l3) + ' points a gameweek lately, ' + f1(r.l3 - r.d) + ' usually',
+    label: r.p.Player + ': ' + f1(r.l3) + ' points a gameweek lately, ' + f1(r.avg) + ' usually, ' + sgn(r.d) + ' points',
   });
 }
 function healthBlock(team) {
