@@ -1,14 +1,24 @@
-const LEAGUE={"name":"Demo league","ratings":"house","teams":{"Wirtz Case Scenario":{"mgr":"Dec Rowley","first":"Dec","ini":"DR","short":"Wirtz","col":"#2E5BFF","xi":1185,"lo":904,"hi":1466},"Isak Newton":{"mgr":"Sam Okafor","first":"Sam","ini":"SO","short":"Newton","col":"#8E44AD","xi":1215,"lo":865,"hi":1565},"Bruno Mars FC":{"mgr":"Owen Whitlock","first":"Owen","ini":"OW","short":"Mars","col":"#00A88F","xi":1170,"lo":889,"hi":1451},"Saka Potatoes":{"mgr":"Tom Hazeldine","first":"Tom","ini":"TH","short":"Potatoes","col":"#D6001C","xi":1117,"lo":846,"hi":1388},"Palmer Violets":{"mgr":"Ravi Mistry","first":"Ravi","ini":"RM","short":"Violets","col":"#F0B323","xi":1243,"lo":946,"hi":1540},"Haaland Oates":{"mgr":"Callum Ferris","first":"Callum","ini":"CF","short":"Oates","col":"#E8710A","xi":940,"lo":703,"hi":1177},"The Gakpo Gang":{"mgr":"Luca Brandt","first":"Luca","ini":"LB","short":"Gang","col":"#795548","xi":1137,"lo":871,"hi":1403},"Rice Rice Baby":{"mgr":"Jonah Pike","first":"Jonah","ini":"JP","short":"Rice","col":"#B5179E","xi":1051,"lo":787,"hi":1315}},"aliases":{},"derbies":{"SO|DR":"The Lighthouse Derby","TH|DR":"The Pier Derby","DR|CF":"The Station Derby","LB|DR":"The Quarry Derby","JP|DR":"The Canal Derby","SO|OW":"The Hilltop Derby","SO|CF":"The Riverside Derby","TH|OW":"The Meadow Derby","OW|CF":"The Viaduct Derby","TH|CF":"The Bridge Derby","TH|JP":"The Clocktower Derby","SO|JP":"The Market Square Derby","CF|RM":"The Harbour Derby","LB|RM":"The Orchard Derby","CF|LB":"The Old Mill Derby"},"seeded":{"CF|SO":[5,2,0],"CF|OW":[2,6,0],"CF|RM":[3,3,1],"CF|TH":[3,5,0],"CF|DR":[1,7,0],"OW|SO":[5,3,0],"RM|SO":[4,4,0],"SO|TH":[5,2,0],"DR|SO":[6,2,0],"OW|RM":[3,4,0],"OW|TH":[4,4,0],"DR|OW":[3,4,0],"RM|TH":[3,5,0],"DR|RM":[4,4,0],"DR|TH":[3,4,0]},"periods":[["Aug & Sep",1,5],["October",6,9],["November",10,12],["December",13,18],["January",19,23],["February",24,27],["March",28,30],["April",31,33],["May",34,38]],"pot":{"buyin":150,"first":600,"second":180,"third":60,"half":90,"motm":30}};
+const LEAGUE={"name":"Demo league","ratings":"house","teams":{"Wirtz Case Scenario":{"mgr":"Dec Rowley","first":"Dec","ini":"DR","short":"Wirtz","col":"#2E5BFF","xi":1185,"lo":904,"hi":1466,"preset":"steel","shape":"pennant","crest":{"c1":"#3D6BFF","c2":"#1E3FBF","emblem":"\n    <g stroke=\"#fff\" stroke-width=\"4.6\" stroke-linecap=\"round\" fill=\"none\">\n      <path d=\"M50 74 L50 46\"/>\n      <path d=\"M50 46 C 42 38, 32 36, 24 40\"/>\n      <path d=\"M50 46 C 44 34, 36 28, 26 28\"/>\n      <path d=\"M50 46 C 50 32, 46 24, 40 20\"/>\n      <path d=\"M50 46 C 56 32, 64 26, 74 26\"/>\n      <path d=\"M50 46 C 58 38, 68 36, 76 41\"/>\n    </g>\n    <g stroke=\"#BFE0FF\" stroke-width=\"3\" stroke-linecap=\"round\">\n      <path d=\"M63 60 v12 M57 66 h12 M58.8 61.8 l8.4 8.4 M67.2 61.8 l-8.4 8.4\"/>\n    </g>"}},"Isak Newton":{"mgr":"Sam Okafor","first":"Sam","ini":"SO","short":"Newton","col":"#8E44AD","xi":1215,"lo":865,"hi":1565,"preset":"orchid","crest":{"c1":"#9B59C9","c2":"#5B1A66","emblem":"\n    <circle cx=\"50\" cy=\"47\" r=\"26\" fill=\"none\" stroke=\"#fff\" stroke-width=\"3\" opacity=\".55\"/>\n    <g stroke=\"#fff\" stroke-width=\"3\" stroke-linecap=\"round\" opacity=\".55\">\n      <path d=\"M50 15 v9 M50 70 v9 M18 47 h9 M73 47 h9\"/>\n    </g>\n    <g fill=\"#fff\">\n      <path d=\"M40 34 h20 v8 a10 10 0 0 1 -20 0 z\"/>\n      <path d=\"M38 36 a6 6 0 0 1 -6 6 M62 36 a6 6 0 0 0 6 6\" stroke=\"#fff\" stroke-width=\"3.4\" fill=\"none\" stroke-linecap=\"round\"/>\n      <rect x=\"47\" y=\"50\" width=\"6\" height=\"7\" rx=\"1\"/>\n      <rect x=\"42\" y=\"57\" width=\"16\" height=\"4.5\" rx=\"2\"/>\n    </g>"}},"Bruno Mars FC":{"mgr":"Owen Whitlock","first":"Owen","ini":"OW","short":"Mars","col":"#00A88F","xi":1170,"lo":889,"hi":1451,"preset":"teal","crest":{"c1":"#12BFA0","c2":"#03705F","emblem":"\n    <g stroke=\"#fff\" stroke-width=\"5\" stroke-linecap=\"round\" fill=\"none\">\n      <path d=\"M26 40 C 34 30, 44 30, 50 38 C 56 30, 66 30, 74 40\"/>\n    </g>\n    <g stroke=\"#CFF6EE\" stroke-width=\"3.6\" stroke-linecap=\"round\" fill=\"none\">\n      <path d=\"M28 60 q6 -6 12 0 t12 0 t12 0 t12 0\" opacity=\".9\"/>\n      <path d=\"M33 69 q6 -6 12 0 t12 0 t12 0\" opacity=\".55\"/>\n    </g>"}},"Saka Potatoes":{"mgr":"Tom Hazeldine","first":"Tom","ini":"TH","short":"Potatoes","col":"#D6001C","xi":1117,"lo":846,"hi":1388,"preset":"red","crest":{"c1":"#EF3B4A","c2":"#9E0716","emblem":"\n    <g stroke=\"#fff\" stroke-width=\"4.4\" stroke-linecap=\"round\" fill=\"none\">\n      <path d=\"M50 76 V38\"/>\n      <path d=\"M38 34 v8 a12 12 0 0 0 24 0 v-8\"/>\n      <path d=\"M38 34 l-3 -7 M62 34 l3 -7\"/>\n      <path d=\"M50 38 l-6 -9 M50 38 l6 -9\"/>\n    </g>\n    <path d=\"M44 29 l6 -11 6 11\" stroke=\"#fff\" stroke-width=\"4.4\" stroke-linejoin=\"round\" fill=\"none\"/>"}},"Palmer Violets":{"mgr":"Ravi Mistry","first":"Ravi","ini":"RM","short":"Violets","col":"#F0B323","xi":1243,"lo":946,"hi":1540,"preset":"gold","crest":{"c1":"#FFCB47","c2":"#C98A0A","emblem":"\n    <circle cx=\"50\" cy=\"47\" r=\"24\" fill=\"none\" stroke=\"#3B2A05\" stroke-width=\"4\" opacity=\".85\"/>\n    <path d=\"M55 20 L38 50 h10 L45 74 L64 42 h-11 z\" fill=\"#3B2A05\"/>"}},"Haaland Oates":{"mgr":"Callum Ferris","first":"Callum","ini":"CF","short":"Oates","col":"#E8710A","xi":940,"lo":703,"hi":1177,"preset":"orange","crest":{"c1":"#FF8A2A","c2":"#C24E00","emblem":"\n    <path d=\"M50 22 C 60 32, 64 40, 64 50 a14 14 0 0 1 -28 0 c0 -7 3 -11 7 -16 c0 6 2 9 6 11 c-1 -8 0 -16 11 -23z\" fill=\"#fff\" opacity=\".95\"/>\n    <path d=\"M50 56 l2.7 5.6 6.2.8 -4.5 4.3 1.1 6.1 -5.5 -2.9 -5.5 2.9 1.1 -6.1 -4.5 -4.3 6.2 -.8z\" fill=\"#FFE2B8\"/>"}},"The Gakpo Gang":{"mgr":"Luca Brandt","first":"Luca","ini":"LB","short":"Gang","col":"#795548","xi":1137,"lo":871,"hi":1403,"preset":"brown","crest":{"c1":"#A97B63","c2":"#5E4033","emblem":"\n    <g stroke=\"#fff\" stroke-width=\"4.4\" stroke-linecap=\"round\">\n      <path d=\"M38 78 L46 26 M62 78 L54 26\"/>\n      <path d=\"M40.5 66 h19 M43 52 h16.5 M45.5 38 h13\"/>\n    </g>\n    <path d=\"M50 14 l2.4 5 5.6.7 -4 3.9 1 5.5 -5 -2.6 -5 2.6 1 -5.5 -4 -3.9 5.6 -.7z\" fill=\"#FFD98F\"/>"}},"Rice Rice Baby":{"mgr":"Jonah Pike","first":"Jonah","ini":"JP","short":"Rice","col":"#B5179E","xi":1051,"lo":787,"hi":1315,"preset":"magenta","crest":{"c1":"#D643C0","c2":"#8A1279","emblem":"\n    <g fill=\"#fff\">\n      <path d=\"M50 30 c9 0 14 6 14 13 c0 8 -6 13 -14 13 c-8 0 -14 -5 -14 -13 c0 -7 5 -13 14 -13z\" opacity=\".95\"/>\n      <path d=\"M50 24 l3 7 h-6z\"/>\n    </g>\n    <g stroke=\"#F7CFF2\" stroke-width=\"2.6\" stroke-linecap=\"round\">\n      <path d=\"M42 38 v14 M50 36 v18 M58 38 v14\"/>\n    </g>\n    <g stroke=\"#fff\" stroke-width=\"4\" stroke-linecap=\"round\" fill=\"none\">\n      <path d=\"M50 56 V76 M50 66 C 44 64, 40 60, 39 56 M50 70 C 56 68, 60 64, 61 60\"/>\n    </g>"}}},"aliases":{},"derbies":{"SO|DR":"The Lighthouse Derby","TH|DR":"The Pier Derby","DR|CF":"The Station Derby","LB|DR":"The Quarry Derby","JP|DR":"The Canal Derby","SO|OW":"The Hilltop Derby","SO|CF":"The Riverside Derby","TH|OW":"The Meadow Derby","OW|CF":"The Viaduct Derby","TH|CF":"The Bridge Derby","TH|JP":"The Clocktower Derby","SO|JP":"The Market Square Derby","CF|RM":"The Harbour Derby","LB|RM":"The Orchard Derby","CF|LB":"The Old Mill Derby"},"seeded":{"CF|SO":[5,2,0],"CF|OW":[2,6,0],"CF|RM":[3,3,1],"CF|TH":[3,5,0],"CF|DR":[1,7,0],"OW|SO":[5,3,0],"RM|SO":[4,4,0],"SO|TH":[5,2,0],"DR|SO":[6,2,0],"OW|RM":[3,4,0],"OW|TH":[4,4,0],"DR|OW":[3,4,0],"RM|TH":[3,5,0],"DR|RM":[4,4,0],"DR|TH":[3,4,0]},"periods":[["Aug & Sep",1,5],["October",6,9],["November",10,12],["December",13,18],["January",19,23],["February",24,27],["March",28,30],["April",31,33],["May",34,38]],"pot":{"buyin":150,"first":600,"second":180,"third":60,"half":90,"motm":30},"market":"Haaland Oates","rules":"Waivers are open all season, with no transfer or injury restrictions.","recaps":[{"gw":1,"href":"../recap-gw1.html","title":"The Station Derby flips on Monday night, a 66 lands, and a penalty hits the post","sub":"Four matches, the numbers behind them, and the first waiver watch"},{"gw":2,"href":"../recap-gw2.html","title":"Bruno drops 23 in The Clocktower Derby, Watkins starts from Saudi Arabia, and Callum matches the 66","sub":"Four matches, the numbers behind them, and the waiver watch"},{"gw":3,"href":"../recap-gw3.html","title":"The league’s first draw lands at 51 apiece, Richarlison starts from exile, and Thiaw scores at the wrong end","sub":"Four matches, the numbers behind them, and the waiver watch"}],"previews":[],"brand":{"clean":true,"images":"official"}};
 const HISTORY=[{"season":"2025/26","source":"the demo league's earlier season","scoring":"3 win, 1 draw, H2H, GW1-38","teams":{"DR":"Wirtz Case Scenario","OW":"Bruno Mars FC","TH":"Saka Potatoes","RM":"Palmer Violets","SO":"Isak Newton","CF":"Haaland Oates"},"standings":[{"rank":1,"team":"Wirtz Case Scenario","mgr":"DR","P":38,"W":23,"D":0,"L":15,"PF":1664,"PA":1607,"Pts":69},{"rank":2,"team":"Bruno Mars FC","mgr":"OW","P":38,"W":22,"D":0,"L":16,"PF":1694,"PA":1527,"Pts":66},{"rank":3,"team":"Saka Potatoes","mgr":"TH","P":38,"W":20,"D":0,"L":18,"PF":1655,"PA":1604,"Pts":60},{"rank":4,"team":"Palmer Violets","mgr":"RM","P":38,"W":18,"D":1,"L":19,"PF":1588,"PA":1583,"Pts":55},{"rank":5,"team":"Isak Newton","mgr":"SO","P":38,"W":16,"D":0,"L":22,"PF":1569,"PA":1649,"Pts":48},{"rank":6,"team":"Haaland Oates","mgr":"CF","P":38,"W":14,"D":1,"L":23,"PF":1434,"PA":1634,"Pts":43}],"weekly":{"DR":[48,38,55,53,32,35,42,45,45,34,43,56,37,47,55,60,49,40,49,42,32,37,64,43,55,45,49,40,18,25,36,51,70,34,42,56,42,20],"OW":[41,40,42,45,35,26,60,46,43,37,45,64,35,56,59,41,39,34,59,33,44,29,44,42,30,48,51,46,59,36,61,39,61,44,57,40,65,18],"TH":[31,40,29,38,40,24,48,65,48,52,61,65,46,49,47,49,39,40,28,54,50,43,34,53,36,35,50,45,43,37,45,34,57,35,32,28,55,50],"RM":[54,25,58,43,37,38,40,55,36,48,29,43,32,46,31,47,49,45,30,28,56,48,30,51,58,33,39,34,36,40,33,48,66,32,31,72,46,21],"SO":[55,77,39,79,34,31,84,33,41,44,17,23,45,56,52,38,41,31,51,27,33,31,39,44,36,43,37,46,47,38,15,39,30,40,48,56,18,31],"CF":[58,38,32,43,44,41,53,28,43,58,38,25,19,30,20,27,37,30,35,49,37,39,39,47,48,32,48,31,55,44,23,46,43,20,41,41,25,27]},"fixtures":[[1,"RM",54,48,"DR"],[1,"CF",58,31,"TH"],[1,"SO",55,41,"OW"],[2,"DR",38,77,"SO"],[2,"OW",40,38,"CF"],[2,"TH",40,25,"RM"],[3,"CF",32,55,"DR"],[3,"SO",39,58,"RM"],[3,"OW",42,29,"TH"],[4,"DR",53,45,"OW"],[4,"TH",38,79,"SO"],[4,"RM",43,43,"CF"],[5,"TH",40,32,"DR"],[5,"RM",37,35,"OW"],[5,"CF",44,34,"SO"],[6,"RM",38,35,"DR"],[6,"CF",41,24,"TH"],[6,"SO",31,26,"OW"],[7,"DR",42,84,"SO"],[7,"OW",60,53,"CF"],[7,"TH",48,40,"RM"],[8,"CF",28,45,"DR"],[8,"SO",33,55,"RM"],[8,"OW",46,65,"TH"],[9,"DR",45,43,"OW"],[9,"TH",48,41,"SO"],[9,"RM",36,43,"CF"],[10,"TH",52,34,"DR"],[10,"RM",48,37,"OW"],[10,"CF",58,44,"SO"],[11,"RM",29,43,"DR"],[11,"CF",38,61,"TH"],[11,"SO",17,45,"OW"],[12,"DR",56,23,"SO"],[12,"OW",64,25,"CF"],[12,"TH",65,43,"RM"],[13,"CF",19,37,"DR"],[13,"SO",45,32,"RM"],[13,"OW",35,46,"TH"],[14,"DR",47,56,"OW"],[14,"TH",49,56,"SO"],[14,"RM",46,30,"CF"],[15,"TH",47,55,"DR"],[15,"RM",31,59,"OW"],[15,"CF",20,52,"SO"],[16,"RM",47,60,"DR"],[16,"CF",27,49,"TH"],[16,"SO",38,41,"OW"],[17,"DR",49,41,"SO"],[17,"OW",39,37,"CF"],[17,"TH",39,49,"RM"],[18,"CF",30,40,"DR"],[18,"SO",31,45,"RM"],[18,"OW",34,40,"TH"],[19,"DR",49,59,"OW"],[19,"TH",28,51,"SO"],[19,"RM",30,35,"CF"],[20,"TH",54,42,"DR"],[20,"RM",28,33,"OW"],[20,"CF",49,27,"SO"],[21,"RM",56,32,"DR"],[21,"CF",37,50,"TH"],[21,"SO",33,44,"OW"],[22,"DR",37,31,"SO"],[22,"OW",29,39,"CF"],[22,"TH",43,48,"RM"],[23,"CF",39,64,"DR"],[23,"SO",39,30,"RM"],[23,"OW",44,34,"TH"],[24,"DR",43,42,"OW"],[24,"TH",53,44,"SO"],[24,"RM",51,47,"CF"],[25,"TH",36,55,"DR"],[25,"RM",58,30,"OW"],[25,"CF",48,36,"SO"],[26,"RM",33,45,"DR"],[26,"CF",32,35,"TH"],[26,"SO",43,48,"OW"],[27,"DR",49,37,"SO"],[27,"OW",51,48,"CF"],[27,"TH",50,39,"RM"],[28,"CF",31,40,"DR"],[28,"SO",46,34,"RM"],[28,"OW",46,45,"TH"],[29,"DR",18,59,"OW"],[29,"TH",43,47,"SO"],[29,"RM",36,55,"CF"],[30,"TH",37,25,"DR"],[30,"RM",40,36,"OW"],[30,"CF",44,38,"SO"],[31,"RM",33,36,"DR"],[31,"CF",23,45,"TH"],[31,"SO",15,61,"OW"],[32,"DR",51,39,"SO"],[32,"OW",39,46,"CF"],[32,"TH",34,48,"RM"],[33,"CF",43,70,"DR"],[33,"SO",30,66,"RM"],[33,"OW",61,57,"TH"],[34,"DR",34,44,"OW"],[34,"TH",35,40,"SO"],[34,"RM",32,20,"CF"],[35,"TH",32,42,"DR"],[35,"RM",31,57,"OW"],[35,"CF",41,48,"SO"],[36,"RM",72,56,"DR"],[36,"CF",41,28,"TH"],[36,"SO",56,40,"OW"],[37,"DR",42,18,"SO"],[37,"OW",65,25,"CF"],[37,"TH",55,46,"RM"],[38,"CF",27,20,"DR"],[38,"SO",31,21,"RM"],[38,"OW",18,50,"TH"]],"allplay":{"DR":{"apW":99,"apL":87,"apT":4},"OW":{"apW":106,"apL":78,"apT":6},"TH":{"apW":103,"apL":83,"apT":4},"RM":{"apW":91,"apL":97,"apT":2},"SO":{"apW":84,"apL":100,"apT":6},"CF":{"apW":74,"apL":112,"apT":4}},"allstar":{"DR":{"player":"Guéhi","pos_club":"DEF / MCI","pts":179},"OW":{"player":"Anderson","pos_club":"MID / NFO","pts":180},"TH":{"player":"B.Fernandes","pos_club":"MID / MUN","pts":235},"RM":{"player":"Haaland","pos_club":"FWD / MCI","pts":239},"SO":{"player":"Semenyo","pos_club":"MID / MCI","pts":202},"CF":{"player":"Gabriel","pos_club":"DEF / ARS","pts":209}},"draft":{"DR":["Palmer","Marmoush","Ekitiké","Havertz","Rogers","Enzo","Kluivert","Gvardiol","Cucurella","Schär","Lewis-Skelly","Raúl","Henderson","Collins","Sánchez"],"CF":["M.Salah","João Pedro","Ødegaard","Amad","Šeško","Aït-Nouri","Mac Allister","Reijnders","Gabriel","Milenković","Hall","Matheus N.","Welbeck","Pope","Leno"],"RM":["Haaland","Wirtz","Mbeumo","Mateta","Wood","Gordon","Sarr","Johnson","Saliba","Kerkez","Murillo","A.Becker","Livramento","Lacroix","Martinez"],"OW":["Saka","Isak","Cunha","Wissa","Evanilson","Mitoma","Virgil","Kudus","Bruno G.","Muñoz","Tarkowski","Branthwaite","Ederson M.","Rúben","Sels"],"SO":["Gyökeres","Bowen","Foden","Gakpo","Semenyo","Cherki","Ndiaye","Frimpong","Pedro Porro","Raya","J.Timber","Romero","Strand Larsen","Burn","Vicario"],"TH":["B.Fernandes","Watkins","Solanke","Eze","Gibbs-White","Elanga","Neto","Højlund","James","Pickford","Konaté","Akanji","De Ligt","Stones","Onana"]}}];
 /* core.js — GENERATED by next-build/tools/extract.js from production index.html. Do not edit by hand. */
 
 /* ===== from base ===== */
-const SHEET='1rIj4A3-lkSfg1rTuAh3yJL-K7LP4EOYkwWZiItZaoHk';
+const SHEET=(typeof LEAGUE!=='undefined'&&LEAGUE.sheet)||'';   /* the league's Google Sheet (league.json sheet, wave 12): gviz reads its tabs */
 /* the league's config (league.json, ROADMAP C1, 9 Oct 2026): ci-build.sh and the demo build put `const LEAGUE={...}` in front of this file */
 if(typeof LEAGUE==='undefined')throw new Error('core.js needs LEAGUE (league.json): build with ci-build.sh');
 const TEAM_ALIAS=Object.assign({},LEAGUE.aliases||{});
 const canonTeam=v=>(typeof v==='string'&&TEAM_ALIAS[v])?TEAM_ALIAS[v]:v;
 const TEAMS={};Object.keys(LEAGUE.teams).forEach(t=>{const x=LEAGUE.teams[t];TEAMS[t]={mgr:x.mgr,ini:x.ini,col:x.col,xi:x.xi,lo:x.lo,hi:x.hi}});
+/* the league's size (wave 12, any league of 4 to 16): a gameweek has LG_FX matchups and 2*LG_FX scores; an odd league gives one team a bye */
+const LG_N=Object.keys(LEAGUE.teams).length,LG_FX=Math.floor(LG_N/2);
+/* an odd league (FPL Draft's help, "What is the difference between Classic and Head-to-Head scoring in Draft?": "If a
+   Head-to-Head league has an odd number of teams, an average team is added so every manager has a fixture. It scores the
+   average Gameweek score for that league"; wave 12): each gameweek one manager plays it. In H2H Fixtures its side is a
+   name that is no team of the league (its entry is not among FPL's league_entries, so Code.gs writes the entry's id, 0 or
+   a blank: the API's exact shape is not in the repo, so any of them is taken); avgFixtures names that side AVG, which is
+   never a team: no table row, crest, all-play rival, series or record of its own */
+const AVG=Object.prototype.hasOwnProperty.call(LEAGUE.teams,'Average')?'League average':'Average';
+const isAvg=t=>t===AVG;
 const MATCH=Object.assign({},LEAGUE.derbies||{});
 const SEED=Object.assign({},LEAGUE.seeded||{});
 const FIRST={};Object.keys(LEAGUE.teams).forEach(t=>{FIRST[LEAGUE.teams[t].ini]=LEAGUE.teams[t].first});
@@ -25,7 +35,7 @@ BHA:'brightonandhovealbion.com',BUR:'burnleyfootballclub.com',CHE:'chelseafc.com
 CRY:'cpfc.co.uk',EVE:'evertonfc.com',FUL:'fulhamfc.com',LEE:'leedsunited.com',LIV:'liverpoolfc.com',
 MCI:'mancity.com',MUN:'manutd.com',NEW:'newcastleunited.com',NFO:'nottinghamforest.co.uk',
 SUN:'safc.com',TOT:'tottenhamhotspur.com',WHU:'whufc.com',WOL:'wolves.co.uk'};
-const PERIODS=LEAGUE.periods.map(p=>p.slice());
+const PERIODS=(LEAGUE.periods||[]).map(p=>p.slice());   /* none: no Manager of the Month (wave 12) */
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const fin=v=>v===true||v==='TRUE';
 const normN=n=>String(n||'').normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()
@@ -77,11 +87,49 @@ function readTab(name){
 }
 let D={ro:[],st:[],fx:[],mw:[],cf:[],clubs:{},potm:'',gw:1,started:false,gwsDone:0};
 const badgeImg=(club,px)=>{
+  if(!club)return'';
+  const mark=()=>typeof clubMark==='function'?clubMark(club,px):'';
+  if(typeof OWN_IMG!=='undefined'&&OWN_IMG)return mark();   /* brand.images 'own': our own mark, no image from anywhere */
   const code=D.clubs[club];
   const src=code?('https://resources.premierleague.com/premierleague/badges/50/t'+code+'.png')
     :(CLUBDOM[club]?('https://www.google.com/s2/favicons?domain='+CLUBDOM[club]+'&sz=64'):'');
-  return src?'<img class="crest"'+(px?' style="height:'+px+'px"':'')+' decoding="async" src="'+src+'" alt="'+esc(club)+'" onerror="this.style.display=\'none\'">':'';
+  /* the official badge; our club mark where there is none, where it failed this session (BADGEBAD), and when it fails
+     to load (CMFAIL), so a missing badge always looks designed */
+  return src&&!(typeof BADGEBAD!=='undefined'&&BADGEBAD.has(src))?'<img class="crest"'+(px?' style="height:'+px+'px"':'')+' decoding="async" src="'+src+'" alt="'+esc(club)+'" onerror="CMFAIL(this)">':mark();
 };
+/* Club marks (wave 12, 8 Dec 2026): our own mark for a club, its three-letter code on its colours, from this table of
+   ours (CLUBMARK: [fill, letters, ring]; the letters read 4.5:1 or better on the fill, tests/app-clean.js). The fallback
+   for a badge that is missing or fails to load (badgeImg, CMFAIL), and every club's badge under brand.images 'own'. A
+   code the table does not know wears the neutral mark (class cm-x, on the tokens). An inline SVG, so it costs no request
+   and sits wherever the crest image sat; the type and the outer hairline are the stylesheet's (16-marks.css). */
+const CLUBMARK={ARS:['#DB0007','#FFFFFF','#FFFFFF'],AVL:['#670E36','#A9D1F2','#A9D1F2'],BOU:['#B50E12','#FFFFFF','#141414'],BRE:['#C8102E','#FFFFFF','#FFFFFF'],
+BHA:['#0057B8','#FFFFFF','#FFFFFF'],BUR:['#6C1D45','#A9DCEE','#A9DCEE'],CHE:['#034694','#FFFFFF','#DBA111'],COV:['#62C5E8','#0B1F3A','#FFFFFF'],
+CRY:['#1B458F','#FFFFFF','#C4122E'],EVE:['#003399','#FFFFFF','#FFFFFF'],FUL:['#F2F2F2','#111111','#CC0000'],HUL:['#F5A12D','#111111','#111111'],
+IPS:['#3A64A3','#FFFFFF','#DE2C37'],LEE:['#F2F2F2','#1D428A','#FFCD00'],LEI:['#003090','#FFFFFF','#FDBE11'],LIV:['#C8102E','#FFFFFF','#00B2A9'],
+LUT:['#F78F1E','#002D62','#FFFFFF'],MCI:['#6CABDD','#0B1F3F','#FFFFFF'],MUN:['#DA291C','#FFFFFF','#FBE122'],NEW:['#241F20','#FFFFFF','#FFFFFF'],
+NFO:['#DD0000','#FFFFFF','#FFFFFF'],NOR:['#FFF200','#00512A','#00A650'],SHU:['#D21F2F','#FFFFFF','#141414'],SOU:['#D71920','#FFFFFF','#141414'],
+SUN:['#D0182B','#FFFFFF','#FFFFFF'],TOT:['#F2F2F2','#132257','#132257'],WAT:['#FBEE23','#111111','#ED2127'],WHU:['#7A263A','#9FDCF3','#9FDCF3'],
+WOL:['#FDB913','#231F20','#231F20']};
+const clubMark=(club,px)=>{
+  const c=String(club==null?'':club).trim().toUpperCase().slice(0,3),m=CLUBMARK[c];
+  return '<svg class="crest cm'+(m?'':' cm-x')+'" viewBox="0 0 40 40"'+(px?' width="'+px+'" height="'+px+'"':'')+' role="img" aria-label="'+esc(clubName(c))+'">'
+   +'<circle class="cm-f" cx="20" cy="20" r="19.25"'+(m?' fill="'+m[0]+'"':'')+'/>'
+   +'<circle class="cm-r" cx="20" cy="20" r="16.2" fill="none" stroke-width="1.4"'+(m?' stroke="'+m[2]+'"':'')+'/>'
+   +'<text class="cm-t" x="20" y="24.7" text-anchor="middle"'+(m?' fill="'+m[1]+'"':'')+(c.length>2?' textLength="24" lengthAdjust="spacingAndGlyphs"':'')+'>'+esc(c)+'</text></svg>';
+};
+/* a badge that failed to load this session: drawn as our mark at once on the next redraw, so a live refresh never
+   blinks; emptied with FACEBAD (main.js retryFaces: every ten minutes and back online), so a failure is never pinned */
+const BADGEBAD=new Set();
+/* a badge's onerror: our club mark in its place, at its height; in a club circle (sk-cb) the mark fills the circle */
+function CMFAIL(img){
+  try{
+    const c=img.getAttribute('alt')||'',px=parseInt(img.style.height,10)||0,src=img.getAttribute('src'),box=img.parentNode;
+    if(src)BADGEBAD.add(src);
+    if(!box)return;
+    if(box.classList&&box.classList.contains('sk-cb')){box.classList.remove('im');box.classList.add('cmk');box.innerHTML=clubMark(c,0);return}
+    img.outerHTML=clubMark(c,px);
+  }catch(e){img.style.display='none'}
+}
 /* Player photos (Dec, 8 Oct 2026): the FC cutouts already in faces/ (FC_FACES, frozen: no new ones are fetched),
    otherwise FPL's own photo, otherwise initials. FPL's site reads premierleague25/.../110x140/{code}.png; the old
    premierleague/.../p{code}.png path stopped updating (last season's kits, nothing for new signings), so it is never used. */
@@ -89,15 +137,15 @@ const FPL_PHOTO='https://resources.premierleague.com/premierleague25/photos/play
 const face=c=>FPL_PHOTO+c+'.png';
 const FC_FACES=new Set();/* the demo carries no EA faces */
 /* the image chain for one player code: [FC cutout,] FPL photo. Empty for no code */
-const faceUrls=c=>{c=String(c==null?'':c).replace(/\.0$/,'');return c?(FC_FACES.has(c)?['faces/'+c+'.png']:[]).concat([face(c)]):[]};
+const faceUrls=c=>{if(typeof OWN_IMG!=='undefined'&&OWN_IMG)return[];c=String(c==null?'':c).replace(/\.0$/,'');return c?(FC_FACES.has(c)?['faces/'+c+'.png']:[]).concat([face(c)]):[]};
 /* an FPL photo (220x280, half body, the head in the top part) is framed by the head (class fpl); an FC cutout is head and shoulders already */
 const isFplPhoto=u=>String(u==null?'':u).indexOf(FPL_PHOTO)===0;
 /* Flags (Dec, 4 Dec 2026: "the flags and nations still take too long to load"): the app's own SVGs in icons/flags/
    (country-flag-icons, MIT; served with the app and kept by the service worker), flagcdn.com only when a file is missing */
 const FLAG_DIR='icons/flags/',FLAG_CDN='https://flagcdn.com/w80/';
 const flagCode=n=>{n=String(n==null?'':n).trim().toLowerCase();return /^[a-z]{2}(-[a-z]{2,3})?$/.test(n)?n:''};
-const flagUrls=n=>{const c=flagCode(n);return c?[FLAG_DIR+c+'.svg',FLAG_CDN+c+'.png']:[]};
-const flagImg=(n,px)=>{const u=flagUrls(n);return u.length?'<img decoding="async" class="flag" style="'+(px?'height:'+px+'px;':'')+'border-radius:2px" src="'+u[0]+'" data-alt="'+u[1]+'" alt="'+esc(NAT[n]||n)+'" onerror="var a=this.dataset.alt;if(a){this.dataset.alt=\'\';this.src=a}else{this.style.display=\'none\'}">':''};
+const flagUrls=n=>{const c=flagCode(n);return c?(typeof OWN_IMG!=='undefined'&&OWN_IMG?[FLAG_DIR+c+'.svg']:[FLAG_DIR+c+'.svg',FLAG_CDN+c+'.png']):[]};   /* brand.images 'own': the app's own flags alone, nothing from flagcdn.com */
+const flagImg=(n,px)=>{const u=flagUrls(n);return u.length?'<img decoding="async" class="flag" style="'+(px?'height:'+px+'px;':'')+'border-radius:2px" src="'+u[0]+'" data-alt="'+(u[1]||'')+'" alt="'+esc(NAT[n]||n)+'" onerror="var a=this.dataset.alt;if(a){this.dataset.alt=\'\';this.src=a}else{this.style.display=\'none\'}">':''};
 let mg=(name,sm)=>{const t=TEAMS[name];return t?'<span class="mg'+(sm?' sm':'')+'" style="background:'+t.col+'">'+t.ini+'</span>':''};
 const initials=n=>String(n).split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
 const dt=s=>{const d=s?new Date(String(s).replace(/^'/,'')):null;return(d&&!isNaN(d))?d:null};
@@ -247,7 +295,17 @@ function teamEP(team,epMap){return xiOf(team).reduce((s,p)=>{const e=epMap[Strin
    the top tenth 85 and over (elite), the top half 78 and over (gold), the last of the pool 65, anyone past it 62
    (HOUSE_CURVE, straight lines between the anchors). LEAGUE.ratings 'house' makes it the rating everywhere (the demo);
    'ea', the default, keeps the FC27 overall where there is one and rates the rest this way. */
-const HOUSE=(LEAGUE.ratings||'ea')==='house';
+/* the rights-clean mode (wave 12, 8 Dec 2026; the commercial review's blockers): league.json's brand.clean. On, the
+   card rating is the clean rating below (and no EA tab is read) and the UI's words name nobody else's product as ours
+   (src/ui.js say). Off: today's ratings and words. The pictures are a setting of their own, brand.images (OWN_IMG). */
+const CLEAN=!!(LEAGUE.brand&&LEAGUE.brand.clean===true);
+/* the pictures (wave 12, Dec: "I'd prefer to use the API photos and badges and favicons and nationalities wherever
+   possible for the actual product"): league.json's brand.images, 'official' (the default, the demo too) or 'own'.
+   Official: FPL's photos, the Premier League's badges (a club's favicon where the Clubs tab has no code), the app's own
+   flags with flagcdn.com behind them; our designs only where one fails or is missing (clubMark, CMFAIL, faceIni). Own:
+   no picture from another site at all, our club marks and initials everywhere (faceUrls, badgeImg, flagUrls). */
+const OWN_IMG=!!(LEAGUE.brand&&LEAGUE.brand.images==='own');
+const HOUSE=(LEAGUE.ratings||'ea')==='house'||CLEAN;
 const HOUSE_POOL={GKP:20,DEF:80,MID:80,FWD:40};
 const HOUSE_CURVE=[[0,94],[0.1,85],[0.5,78],[1,65],[1.125,62]];
 let HOUSE_RANKS=null,HOUSE_SRC=null;
@@ -265,7 +323,7 @@ function houseOvr(p){
   for(let i=1;i<C.length;i++)if(r<=C[i][0]){const x0=C[i-1][0],y0=C[i-1][1],x1=C[i][0],y1=C[i][1];return Math.round(y0+(y1-y0)*(r-x0)/(x1-x0))}
   return 62;
 }
-function baseOvr(p){ // the rating before ICT: the FC27-based OVR (Rosters, Code.gs) where the league keeps it ('ea'), else the house rating
+function baseOvr(p){if(CLEAN)return cleanOvr(p); // the rating before ICT: the FC27-based OVR (Rosters, Code.gs) where the league keeps it ('ea'), else the house rating
   if(!HOUSE&&p.OVR!==''&&p.OVR!==undefined&&p.OVR!==null&&p.OVR!=0)return Math.round(num(p.OVR));
   return houseOvr(p);
 }
@@ -301,12 +359,72 @@ function ictTable(){ // {code: {r: the ICT rating, s: the ICT share's scale, 0 t
   ICT_TAB=t;ICT_KEY=[D.plr,D.ro,D.fc27];return t;
 }
 function ovrParts(p){ // what the card rating is made of: {base, ict: his ICT rating or null when it does not count, w: the base's share}
+  if(CLEAN)return{base:baseOvr(p),ict:null,w:1,clean:true};   /* the clean rating has his ICT in it already */
   const b=baseOvr(p),e=p&&p.Code!==undefined&&p.Code!==null&&p.Code!==''?ictTable()[String(p.Code)]:null;
   return e?{base:b,ict:e.r,w:1-(1-ICT_W)*e.s}:{base:b,ict:null,w:1};
 }
 function ovrOf(p){
   const o=ovrParts(p);
   return o.ict===null?o.base:Math.round(o.w*o.base+(1-o.w)*o.ict);
+}
+/* the clean rating (wave 12, 8 Dec 2026, LEAGUE.brand.clean): the card from FPL's own public numbers alone, position by
+   position, with nobody's rating underneath. For each player of a position in the Players tab (D.plr):
+     - three numbers, each placed among the position's regulars (ICT_MIN minutes or more; early in a season, when fewer
+       than ten have that many, everyone who has played) as a share from 0, the lowest, to 1, the highest, ties at their
+       middle: his season ICT index, his points per 90 (shrunk towards the regulars' average by CLEAN_M0 minutes, so a
+       few good games cannot top the list) and his minutes;
+     - his form is CLEAN_W of the three (ICT, points per 90, minutes): 45, 35 and 20 in a hundred; a keeper's ICT does not
+       count (it is mostly saves), so a keeper is 60 points per 90 and 40 minutes;
+     - the form counts in full from ICT_FULL minutes; below that the rest is his place in FPL Draft's own ranking (the
+       Draft rank column) among the same regulars, so a new signing or a star back from injury starts where the game
+       itself ranks him; a player FPL marks unavailable ('u', gone from the league) gets no such start;
+     - the position is ranked by that score (ties share a place) and the place is read off the house ladder
+       (HOUSE_POOL, CLEAN_CURVE: the house curve carried on past the pool to 40): the best 94, the top tenth of a club
+       XI's worth 85 and over (elite), the top half 78 and over (gold), the end of the pool 65, twice the pool 55, four
+       times 40; so the Plates' tiers mean what they did, on the same 40 to 99 scale (formDelta adds -3 to +5).
+   One table per Players tab (CLEAN_KEY); a player the tab does not have takes the house rating. */
+const CLEAN_W={GKP:[0,.6,.4],OUT:[.45,.35,.2]};
+const CLEAN_M0=270;
+const CLEAN_CURVE=[[0,94],[0.1,85],[0.5,78],[1,65],[1.125,62],[2,55],[4,40]];
+let CLEAN_TAB=null,CLEAN_KEY=null;
+function curveAt(C,r){for(let i=1;i<C.length;i++)if(r<=C[i][0]){const x0=C[i-1][0],y0=C[i-1][1],x1=C[i][0],y1=C[i][1];return Math.round(y0+(y1-y0)*(r-x0)/(x1-x0))}return C[C.length-1][1]}
+function shareIn(vals){ // v -> its share among vals, 0 the lowest, 1 the highest, ties at their middle, clamped
+  const s=vals.slice().sort((a,b)=>a-b),n=s.length;
+  return v=>{if(n<2)return .5;let lo=0;while(lo<n&&s[lo]<v)lo++;let hi=lo;while(hi<n&&s[hi]===v)hi++;return Math.max(0,Math.min(1,(lo+hi-1)/2/(n-1)))};
+}
+function cleanTable(){ // {code: {r: the rating, s: the score 0 to 1, rank, pool}}
+  if(CLEAN_TAB&&CLEAN_KEY===D.plr)return CLEAN_TAB;
+  const t={},by={};
+  (D.plr||[]).forEach(q=>{if(q&&q.Code!==undefined&&q.Code!==null&&q.Code!=='')(by[q.Pos]=by[q.Pos]||[]).push(q)});
+  Object.keys(by).forEach(pos=>{
+    const a=by[pos],w=CLEAN_W[pos==='GKP'?'GKP':'OUT'],pool=HOUSE_POOL[pos]||80;
+    const reg0=a.filter(q=>num(q.Mins)>=ICT_MIN),played=a.filter(q=>num(q.Mins)>0),reg=reg0.length>=10?reg0:played.length>=10?played:a;
+    const on=reg.filter(q=>num(q.Mins)>0),mu=on.length?on.reduce((s,q)=>s+90*num(q['Season pts'])/num(q.Mins),0)/on.length:0;
+    const p90=q=>90*(num(q['Season pts'])+CLEAN_M0*mu/90)/(num(q.Mins)+CLEAN_M0),dr=q=>-(num(q['Draft rank'])||999);
+    const sI=shareIn(reg.map(q=>num(q.ICT))),sP=shareIn(reg.map(p90)),sM=shareIn(reg.map(q=>num(q.Mins))),sR=shareIn(reg.map(dr));
+    const sc=a.map(q=>{const m=num(q.Mins),f=Math.min(1,m/ICT_FULL),form=w[0]*sI(num(q.ICT))+w[1]*sP(p90(q))+w[2]*sM(m);
+      return{q,s:f*form+(1-f)*(q.Status==='u'?0:sR(dr(q)))}}).sort((x,y)=>y.s-x.s);
+    let rank=0;
+    sc.forEach((x,i)=>{if(!i||x.s<sc[i-1].s)rank=i+1;t[String(x.q.Code)]={r:curveAt(CLEAN_CURVE,(rank-1)/pool),s:x.s,rank,pool}});
+  });
+  CLEAN_TAB=t;CLEAN_KEY=D.plr;return t;
+}
+function cleanOvr(p){
+  const e=p&&p.Code!==undefined&&p.Code!==null&&p.Code!==''?cleanTable()[String(p.Code).replace(/\.0$/,'')]:null;
+  return e?e.r:houseOvr(p);
+}
+/* the initials a face wears in the clean mode (no photo of anyone): a name he plays under that is already short for
+   two (J.Timber, Bruno G.) gives its own two; otherwise the first and last word of his full name (the Players tab:
+   Alexander Isak, AI); a "Jr" or "Junior" on the end does not count; one word is one letter. One lookup per Players tab. */
+let FULLN=null,FULLN_KEY=null;
+function faceIni(p){
+  if(FULLN_KEY!==D.plr){FULLN={};(D.plr||[]).forEach(q=>{if(q&&q.Code!==undefined)FULLN[String(q.Code)]=String(q['Full name']||'')});FULLN_KEY=D.plr}
+  const part=s=>{const w=String(s||'').split(/[\s.]+/).filter(Boolean);while(w.length>1&&/^(jr|junior|sr)$/i.test(w[w.length-1]))w.pop();return w};
+  const web=String((p&&p.Player)||''),ab=web.indexOf('.')>-1?part(web):[],full=part(p&&FULLN[String(p.Code)]);
+  const w=ab.length>1?ab:full.length>1?full:part(web).length?part(web):full;
+  if(!w.length)return'';
+  const f=x=>Array.from(x)[0].toUpperCase();
+  return w.length>1?f(w[0])+f(w[w.length-1]):f(w[0]);
 }
 function tierOf(p){
   if(D.potm&&normN(p.Player)===D.potm)return'potm';
@@ -358,17 +476,19 @@ function cardBg(t){
   +'<path d="'+PLATE+'" fill="none" stroke="rgba(255,255,255,.35)" stroke-width=".7" transform="translate(75 105) scale(.965) translate(-75 -105)"/>'
   +'<path d="'+PLATE+'" fill="none" stroke="'+EDGE[t]+'" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>';
 }
-const FACE_SWAP={'444102':{src:'hasbulla.png',until:'2026-08-30T16:30:00Z'}};
+const FACE_SWAP=Object.assign({},LEAGUE.faceSwap||{});   /* time-boxed gag faces (league.json faceSwap, wave 12) */
 const FACEBAD=new Set();
 function faceImgHTML(p){
  /* Cards need TRANSPARENT images: the keyed FC cutouts in faces/ and FPL's photos both are. */
  const urls=[];
  /* FACE_SWAP: time-boxed gag faces — {code:{src,until}}; expired entries are ignored, the real cascade follows. Dec, 29 Aug: Hasbulla on Evanilson for 24h. */
- const fs=FACE_SWAP[String(p.Code)];if(fs&&Date.now()<Date.parse(fs.until))urls.push('faces/'+fs.src);
+ const own=typeof OWN_IMG!=='undefined'&&OWN_IMG,fs=own?null:FACE_SWAP[String(p.Code)];if(fs&&Date.now()<Date.parse(fs.until))urls.push('faces/'+fs.src);
  urls.push(...faceUrls(p.Code));
  const ok=urls.filter(u=>!FACEBAD.has(u));
- if(!ok.length)return'<span class="noface">'+initials(p.Player)+'</span>';
- return '<img decoding="async"'+(isFplPhoto(ok[0])?' class="fpl"':'')+' src="'+ok[0]+'" data-alt="'+ok.slice(1).join('|')+'" alt="" onerror="FACEBAD.add(this.getAttribute(\'src\'));var a=(this.dataset.alt||\'\').split(\'|\').filter(Boolean);if(a.length){this.src=a.shift();this.dataset.alt=a.join(\'|\');this.classList.toggle(\'fpl\',this.src.indexOf(\'premierleague25/photos\')>-1)}else{this.outerHTML=\'<span class=noface>'+initials(p.Player)+'</span>\'}">';
+ /* no photo, or every one failed: his two initials on the designed medallion (faceIni, 16-marks.css) */
+ const ini=typeof faceIni==='function'?faceIni(p):initials(p.Player);   /* letters only, as initials() always was */
+ if(!ok.length)return'<span class="noface">'+ini+'</span>';
+ return '<img decoding="async"'+(isFplPhoto(ok[0])?' class="fpl"':'')+' src="'+ok[0]+'" data-alt="'+ok.slice(1).join('|')+'" alt="" onerror="FACEBAD.add(this.getAttribute(\'src\'));var a=(this.dataset.alt||\'\').split(\'|\').filter(Boolean);if(a.length){this.src=a.shift();this.dataset.alt=a.join(\'|\');this.classList.toggle(\'fpl\',this.src.indexOf(\'premierleague25/photos\')>-1)}else{this.outerHTML=\'<span class=noface>'+ini+'</span>\'}">';
 }
 function projBubble(p){ // pre-match bubble text: the prediction if one exists, otherwise a dash (never a fake 0.0)
   const e=D.hasEP?epOf(p.Code):null;return e===null?'-':fmt1(e);
@@ -508,15 +628,8 @@ function nextFixture(club){
   return f.Home===club?(f.Away+' (H)'):(f.Home+' (A)');
 }
 let BENCHOPEN=false,XPMODE=false,SUBMARK={};
-const RECAPS=[
-  {gw:1,href:'../recap-gw1.html',title:'The Station Derby flips on Monday night, a 66 lands, and a penalty hits the post',
-   sub:'Four matches, the numbers behind them, and the first waiver watch'},
-  {gw:2,href:'../recap-gw2.html',title:'Bruno drops 23 in The Clocktower Derby, Watkins starts from Saudi Arabia, and Callum matches the 66',
-   sub:'Four matches, the numbers behind them, and the waiver watch'},
-  {gw:3,href:'../recap-gw3.html',title:'The league’s first draw lands at 51 apiece, Richarlison starts from exile, and Thiaw scores at the wrong end',
-   sub:'Four matches, the numbers behind them, and the waiver watch'}
-];
-const PREVIEWS=[];
+const RECAPS=(LEAGUE.recaps||[]).map(x=>Object.assign({},x));   /* the league's own hand-built pages (league.json recaps, wave 12) */
+const PREVIEWS=(LEAGUE.previews||[]).map(x=>Object.assign({},x));   /* the league's own hand-built pages (league.json previews, wave 12) */
 function gwDeadline(g){const w=D.mw.find(x=>num(x.GW)===g);return w?dt(w['Deadline (UTC)']):null}
 function mscore(f){
   const hp=num(f['Home pts']),ap=num(f['Away pts']);
@@ -555,19 +668,19 @@ function schedLuck(){
   const out={},byGw={};
   D.fx.forEach(f=>{const g=num(f.GW);(byGw[g]=byGw[g]||[]).push(f)});
   Object.keys(byGw).forEach(g=>{
-    const fs=byGw[g];if(fs.length<4)return;
+    const fs=byGw[g];if(fs.length<LG_FX)return;
     const sc={};let ready=true;
     fs.forEach(f=>{const s2=mscore(f);if(!(s2.done||s2.liveNow)){ready=false;return}
       sc[f.Home]=s2.hs;sc[f.Away]=s2.as2;});
-    if(!ready||Object.keys(sc).length<8)return;
-    fs.forEach(f=>{[f.Home,f.Away].forEach(t=>{
+    if(!ready||Object.keys(sc).length<2*LG_FX)return;
+    fs.forEach(f=>{[f.Home,f.Away].filter(t=>!isAvg(t)).forEach(t=>{
       const opp=f.Home===t?f.Away:f.Home;
       const mine=sc[t],theirs=sc[opp];
       const act=mine>theirs?3:mine===theirs?1:0;
       let beat=0,tie=0;
-      Object.keys(sc).forEach(o=>{if(o===t)return;if(mine>sc[o])beat++;else if(mine===sc[o])tie++;});
+      Object.keys(sc).forEach(o=>{if(o===t||isAvg(o))return;if(mine>sc[o])beat++;else if(mine===sc[o])tie++;});
       const o2=out[t]=out[t]||{pts:0,ap:0,beat:0,opp:0,cw:0,cl:0,cd:0,gws:0};
-      o2.pts+=act;o2.ap+=(beat+tie*0.5)/7*3;o2.beat+=beat+tie*0.5;o2.opp+=7;o2.gws++;
+      const rv=Object.keys(sc).filter(x=>!isAvg(x)).length-1;o2.pts+=act;o2.ap+=(beat+tie*0.5)/rv*3;o2.beat+=beat+tie*0.5;o2.opp+=rv;o2.gws++;
       if(Math.abs(mine-theirs)<=CLOSE_MARGIN){if(act===3)o2.cw++;else if(act===0)o2.cl++;else o2.cd++;}
     });});
   });
@@ -684,7 +797,7 @@ function simulate(){
       if(hs>as_)p[h]+=3;else if(as_>hs)p[a]+=3;else{p[h]++;p[a]++;}
     }
     const order=names.slice().sort((x,y)=>(p[y]-p[x])||(q[y]-q[x]));
-    title[order[0]]++;last[order[7]]++;
+    title[order[0]]++;last[order[order.length-1]]++;
   }
   names.forEach(n=>{title[n]/=N/100;last[n]/=N/100});
   return{title,last};
@@ -708,78 +821,9 @@ function fxPlayers(club){ // every rostered player at this club, XI first, then 
 }
 
 /* ===== from v10 ===== */
-const CREST = {
-  DR:{c1:'#3D6BFF',c2:'#1E3FBF',name:'Wirtz Case Scenario',emblem:`
-    <!-- frozen palm: trunk + 5 fronds + snowflake -->
-    <g stroke="#fff" stroke-width="4.6" stroke-linecap="round" fill="none">
-      <path d="M50 74 L50 46"/>
-      <path d="M50 46 C 42 38, 32 36, 24 40"/>
-      <path d="M50 46 C 44 34, 36 28, 26 28"/>
-      <path d="M50 46 C 50 32, 46 24, 40 20"/>
-      <path d="M50 46 C 56 32, 64 26, 74 26"/>
-      <path d="M50 46 C 58 38, 68 36, 76 41"/>
-    </g>
-    <g stroke="#BFE0FF" stroke-width="3" stroke-linecap="round">
-      <path d="M63 60 v12 M57 66 h12 M58.8 61.8 l8.4 8.4 M67.2 61.8 l-8.4 8.4"/>
-    </g>`},
-  SO:{c1:'#9B59C9',c2:'#5B1A66',name:'Isak Newton',emblem:`
-    <!-- Newton in a crosshair -->
-    <circle cx="50" cy="47" r="26" fill="none" stroke="#fff" stroke-width="3" opacity=".55"/>
-    <g stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55">
-      <path d="M50 15 v9 M50 70 v9 M18 47 h9 M73 47 h9"/>
-    </g>
-    <g fill="#fff">
-      <path d="M40 34 h20 v8 a10 10 0 0 1 -20 0 z"/>
-      <path d="M38 36 a6 6 0 0 1 -6 6 M62 36 a6 6 0 0 0 6 6" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round"/>
-      <rect x="47" y="50" width="6" height="7" rx="1"/>
-      <rect x="42" y="57" width="16" height="4.5" rx="2"/>
-    </g>`},
-  OW:{c1:'#12BFA0',c2:'#03705F',name:'Bruno Mars FC',emblem:`
-    <!-- gull over waves -->
-    <g stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none">
-      <path d="M26 40 C 34 30, 44 30, 50 38 C 56 30, 66 30, 74 40"/>
-    </g>
-    <g stroke="#CFF6EE" stroke-width="3.6" stroke-linecap="round" fill="none">
-      <path d="M28 60 q6 -6 12 0 t12 0 t12 0 t12 0" opacity=".9"/>
-      <path d="M33 69 q6 -6 12 0 t12 0 t12 0" opacity=".55"/>
-    </g>`},
-  TH:{c1:'#EF3B4A',c2:'#9E0716',name:'Saka Potatoes',emblem:`
-    <!-- trident + horns -->
-    <g stroke="#fff" stroke-width="4.4" stroke-linecap="round" fill="none">
-      <path d="M50 76 V38"/>
-      <path d="M38 34 v8 a12 12 0 0 0 24 0 v-8"/>
-      <path d="M38 34 l-3 -7 M62 34 l3 -7"/>
-      <path d="M50 38 l-6 -9 M50 38 l6 -9"/>
-    </g>
-    <path d="M44 29 l6 -11 6 11" stroke="#fff" stroke-width="4.4" stroke-linejoin="round" fill="none"/>`},
-  RM:{c1:'#FFCB47',c2:'#C98A0A',name:'Palmer Violets',emblem:`
-    <!-- bolt through a ring — the engine-room badge -->
-    <circle cx="50" cy="47" r="24" fill="none" stroke="#3B2A05" stroke-width="4" opacity=".85"/>
-    <path d="M55 20 L38 50 h10 L45 74 L64 42 h-11 z" fill="#3B2A05"/>`},
-  CF:{c1:'#FF8A2A',c2:'#C24E00',name:'Haaland Oates',emblem:`
-    <!-- devotion flame + star -->
-    <path d="M50 22 C 60 32, 64 40, 64 50 a14 14 0 0 1 -28 0 c0 -7 3 -11 7 -16 c0 6 2 9 6 11 c-1 -8 0 -16 11 -23z" fill="#fff" opacity=".95"/>
-    <path d="M50 56 l2.7 5.6 6.2.8 -4.5 4.3 1.1 6.1 -5.5 -2.9 -5.5 2.9 1.1 -6.1 -4.5 -4.3 6.2 -.8z" fill="#FFE2B8"/>`},
-  LB:{c1:'#A97B63',c2:'#5E4033',name:'The Gakpo Gang',emblem:`
-    <!-- Luca's ladder to a star -->
-    <g stroke="#fff" stroke-width="4.4" stroke-linecap="round">
-      <path d="M38 78 L46 26 M62 78 L54 26"/>
-      <path d="M40.5 66 h19 M43 52 h16.5 M45.5 38 h13"/>
-    </g>
-    <path d="M50 14 l2.4 5 5.6.7 -4 3.9 1 5.5 -5 -2.6 -5 2.6 1 -5.5 -4 -3.9 5.6 -.7z" fill="#FFD98F"/>`},
-  JP:{c1:'#D643C0',c2:'#8A1279',name:'Rice Rice Baby',emblem:`
-    <!-- thistle (the Rice) -->
-    <g fill="#fff">
-      <path d="M50 30 c9 0 14 6 14 13 c0 8 -6 13 -14 13 c-8 0 -14 -5 -14 -13 c0 -7 5 -13 14 -13z" opacity=".95"/>
-      <path d="M50 24 l3 7 h-6z"/>
-    </g>
-    <g stroke="#F7CFF2" stroke-width="2.6" stroke-linecap="round">
-      <path d="M42 38 v14 M50 36 v18 M58 38 v14"/>
-    </g>
-    <g stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none">
-      <path d="M50 56 V76 M50 66 C 44 64, 40 60, 39 56 M50 70 C 56 68, 60 64, 61 60"/>
-    </g>`},
-};
+/* each team's crest (league.json teams[t].crest { c1, c2, emblem }, wave 12): a team with no emblem of its own wears its
+   initials (useIni), in its own colour when it names none */
+const CREST={};Object.keys(LEAGUE.teams).forEach(t=>{const x=LEAGUE.teams[t],c=x.crest||{};CREST[x.ini]={c1:c.c1||x.col,c2:c.c2||c.c1||x.col,name:t,emblem:c.emblem||'',useIni:!c.emblem}});
 const PALETTE=[
   {id:'royal',name:'Royal',c1:'#3D6BFF',c2:'#1E3FBF',col:'#2E5BFF'},
   {id:'sky',name:'Sky',c1:'#2EC4FF',c2:'#0B7FC9',col:'#1AA7E8'},
@@ -831,7 +875,10 @@ const SHORTOF={};Object.keys(LEAGUE.teams).forEach(t=>{SHORTOF[t]=LEAGUE.teams[t
 const LIGHTCOL=t=>{const c=(TEAMS[t]||{}).col||'#5B1A66';const n=parseInt(c.slice(1),16);const r=n>>16,g=(n>>8)&255,b=n&255;return (r*299+g*587+b*114)/1000>170};
 const shadeHex=(hex,f)=>{const n=parseInt(hex.slice(1),16);const d=x=>Math.round(x*(1-f));return '#'+[d(n>>16),d((n>>8)&255),d(n&255)].map(x=>x.toString(16).padStart(2,'0')).join('')};
 const rgba=(hex,a)=>{const n=parseInt(hex.slice(1),16);return 'rgba('+(n>>16)+','+((n>>8)&255)+','+(n&255)+','+a+')'};
-const LAST_TAIL={'Wirtz Case Scenario':'LWL','Bruno Mars FC':'LWL','Saka Potatoes':'LWW','Palmer Violets':'WLL','Isak Newton':'WLW','Haaland Oates':'WLW'};
+/* last season's last three results per team, from the latest HISTORY season by manager code (wave 12; was a table of
+   the league's own); a manager new this season has none */
+const LAST_TAIL=(()=>{const o={},H=(typeof HISTORY!=='undefined'&&Array.isArray(HISTORY)?HISTORY:[]).slice().sort((a,b)=>String(a.season).localeCompare(String(b.season))),h=H[H.length-1];if(!h)return o;
+  Object.keys(TEAMS).forEach(t=>{const c=TEAMS[t].ini,r=(h.fixtures||[]).filter(f=>f[1]===c||f[4]===c).sort((a,b)=>a[0]-b[0]).map(f=>{const me=f[1]===c?f[2]:f[3],op=f[1]===c?f[3]:f[2];return me>op?'W':me<op?'L':'D'});if(r.length)o[t]=r.slice(-3).join('');});return o;})();
 function formOf(team){
   /* the provisional result counts too (Dec, 3 Dec 2026): at full time, before FPL confirms the gameweek, the table
      already carries it (D.st, provOver), so the form dots carry it the same way, scored as the table scores it */
@@ -1027,9 +1074,9 @@ function posAfter(g){
   const t={};Object.keys(TEAMS).forEach(n=>t[n]={lp:0,pf:0});
   D.fx.forEach(f=>{const gw=num(f.GW);if(gw>g)return;
     if(!fin(f.Finished)&&!(gw===D.gw&&(D.dlPassed||effPtsOf(f,f.Home)+effPtsOf(f,f.Away)>0)))return;
-    const h=effPtsOf(f,f.Home),a=effPtsOf(f,f.Away);if(!t[f.Home]||!t[f.Away])return;
-    t[f.Home].pf+=h;t[f.Away].pf+=a;
-    if(h>a)t[f.Home].lp+=3;else if(a>h)t[f.Away].lp+=3;else{t[f.Home].lp++;t[f.Away].lp++;}});
+    const h=effPtsOf(f,f.Home),a=effPtsOf(f,f.Away);if(!t[f.Home]&&!t[f.Away])return;const H=t[f.Home]||{lp:0,pf:0},A=t[f.Away]||{lp:0,pf:0};
+    H.pf+=h;A.pf+=a;
+    if(h>a)H.lp+=3;else if(a>h)A.lp+=3;else{H.lp++;A.lp++;}});
   const order=Object.keys(t).sort((p,q)=>t[q].lp-t[p].lp||t[q].pf-t[p].pf);
   const pos={};order.forEach((n,i)=>pos[n]=i+1);return pos;
 }
@@ -1495,13 +1542,13 @@ function tsxCalc(){return tsxMemo('calc',()=>{
   const byGw={};(D.fx||[]).forEach(f=>{const g=num(f.GW);(byGw[g]=byGw[g]||[]).push(f)});
   const ap={};T.forEach(t=>ap[t]={w:0,d:0,l:0,pf:0});let apLast=0,apLive=0;
   Object.keys(byGw).map(Number).sort((a,b)=>a-b).forEach(g=>{
-    const fs=byGw[g];if(fs.length<4||g>D.gw)return;
+    const fs=byGw[g];if(fs.length<LG_FX||g>D.gw)return;
     const sc={};let ready=true,live=false;
     fs.forEach(f=>{const s=mscore(f);if(!(s.done||s.liveNow)){ready=false;return}if(!s.done)live=true;sc[f.Home]=s.hs;sc[f.Away]=s.as2;});
-    if(!ready||Object.keys(sc).length<8)return;
+    if(!ready||Object.keys(sc).length<2*LG_FX)return;
     apLast=g;if(live)apLive=g;
     Object.keys(sc).forEach(t=>{if(!ap[t])return;ap[t].pf+=sc[t];
-      Object.keys(sc).forEach(o=>{if(o===t)return;if(sc[t]>sc[o])ap[t].w++;else if(sc[t]===sc[o])ap[t].d++;else ap[t].l++;});});
+      Object.keys(sc).forEach(o=>{if(o===t||isAvg(o))return;if(sc[t]>sc[o])ap[t].w++;else if(sc[t]===sc[o])ap[t].d++;else ap[t].l++;});});
   });
   const apOrder=T.slice().sort((a,b)=>(ap[b].w+ap[b].d/2)-(ap[a].w+ap[a].d/2)||ap[b].pf-ap[a].pf);
   const posNow=apLast&&typeof posAfter==='function'?posAfter(apLast):null; /* the results table's Pos column, same lens */
@@ -1608,17 +1655,17 @@ schedLuck=function(){
   const out={},byGw={};
   D.fx.forEach(f=>{const g=num(f.GW);(byGw[g]=byGw[g]||[]).push(f)});
   Object.keys(byGw).forEach(g=>{
-    const fs=byGw[g];if(fs.length<4||num(g)>D.gw)return;
+    const fs=byGw[g];if(fs.length<LG_FX||num(g)>D.gw)return;
     const sc={};let ready=true;
     fs.forEach(f=>{const s2=mscore(f);if(!(s2.done||s2.liveNow)){ready=false;return}sc[f.Home]=s2.hs;sc[f.Away]=s2.as2;});
-    if(!ready||Object.keys(sc).length<8)return;
-    fs.forEach(f=>{[f.Home,f.Away].forEach(t=>{
+    if(!ready||Object.keys(sc).length<2*LG_FX)return;
+    fs.forEach(f=>{[f.Home,f.Away].filter(t=>!isAvg(t)).forEach(t=>{
       const opp=f.Home===t?f.Away:f.Home,mine=sc[t],theirs=sc[opp];
       const act=mine>theirs?3:mine===theirs?1:0;
       let beat=0,tie=0;
-      Object.keys(sc).forEach(o=>{if(o===t)return;if(mine>sc[o])beat++;else if(mine===sc[o])tie++;});
+      Object.keys(sc).forEach(o=>{if(o===t||isAvg(o))return;if(mine>sc[o])beat++;else if(mine===sc[o])tie++;});
       const o2=out[t]=out[t]||{pts:0,ap:0,beat:0,opp:0,cw:0,cl:0,cd:0,gws:0};
-      o2.pts+=act;o2.ap+=(beat+tie*0.5)/7*3;o2.beat+=beat+tie*0.5;o2.opp+=7;o2.gws++;
+      const rv=Object.keys(sc).filter(x=>!isAvg(x)).length-1;o2.pts+=act;o2.ap+=(beat+tie*0.5)/rv*3;o2.beat+=beat+tie*0.5;o2.opp+=rv;o2.gws++;
       if(Math.abs(mine-theirs)<=CLOSE_MARGIN){if(act===3)o2.cw++;else if(act===0)o2.cl++;else o2.cd++;}
     });});
   });
@@ -1700,6 +1747,7 @@ function __loadBase(quiet){
         xG:num(r.xG),xA:num(r.xA),xGC:num(r.xGC),Starts:num(r.Starts),Final:fin(r.Final),
         I:nn(r.I),C:nn(r.C),T:nn(r.T),ICT:nn(r.ICT),Explain:String(r.Explain==null?'':r.Explain).trim()};});
     D.plr=plr||[];
+    fx=avgFixtures(fx);
     D.ro=ro;D.st=st;D.fx=fx;D.mw=mw;D.cf=cf;D.clubs={};
     clubs.forEach(c=>{if(c.Short&&c['Badge code'])D.clubs[c.Short]=c['Badge code']});
     /* Clubs: FPL's 1 to 5 difficulty per club from Str H and Str A (Code.gs v3.22); strengthOf falls back to the built-in table */
@@ -1742,7 +1790,7 @@ function __loadBase(quiet){
       const eff={};st.forEach(s=>{eff[s.Team]={...s}});
       fx.filter(f=>num(f.GW)===D.gw&&!fin(f.Finished)).forEach(f=>{
         const hs=Math.max(num(f['Home pts']),liveScoreOf(f.Home)),as2=Math.max(num(f['Away pts']),liveScoreOf(f.Away));
-        const H=eff[f.Home],A=eff[f.Away];if(!H||!A)return;
+        if(!eff[f.Home]&&!eff[f.Away])return;const H=eff[f.Home]||{},A=eff[f.Away]||{};   /* the average's side counts for nobody */
         H['Pts For']=num(H['Pts For'])+hs;H['Pts Against']=num(H['Pts Against'])+as2;
         A['Pts For']=num(A['Pts For'])+as2;A['Pts Against']=num(A['Pts Against'])+hs;
         if(hs>as2){H.W=num(H.W)+1;H['League Pts']=num(H['League Pts'])+3;A.L=num(A.L)+1;}
@@ -1781,5 +1829,42 @@ autoSubs=function(team,likely){const k=[D.ro,D.gwsByGw,D.cf,D.fx,D.gw,D.dlPassed
   const ck=team+'|'+(likely?1:0);let c=__AS.m.get(ck);if(!c){c=__autoSubsRaw(team,likely);__AS.m.set(ck,c);}
   return {xi:c.xi.slice(),subs:c.subs.slice()};};
 autoSubs.__mdMemo=1;
+/* ===== the average opponent (wave 12): its score is the gameweek's average of the league's managers' scores ===== */
+function avgFixtures(fx){ /* an odd league: the side that is no team is AVG, always the away side (home and away mean
+  nothing in Draft, so the manager reads "v Average" everywhere); a finished match without FPL's own figure for it gets
+  the gameweek's average of every manager's score, rounded as FPL's scores are whole */
+  if(!(LG_N%2))return fx;
+  const out=fx.map(f=>{const h=!!TEAMS[f.Home],a=!!TEAMS[f.Away];if(h===a)return f;
+    return Object.assign({},f,h?{Away:AVG}:{Home:f.Away,'Home pts':f['Away pts'],Away:AVG,'Away pts':f['Home pts']});});
+  const by={};out.forEach(f=>{(by[num(f.GW)]=by[num(f.GW)]||[]).push(f)});
+  out.forEach(f=>{if(!fin(f.Finished))return;const k=isAvg(f.Home)?'Home pts':isAvg(f.Away)?'Away pts':null;if(!k)return;
+    if(String(f[k]==null?'':f[k]).trim()!==''&&num(f[k])>0)return;
+    const sc=[];by[num(f.GW)].forEach(x=>{if(TEAMS[x.Home])sc.push(num(x['Home pts']));if(TEAMS[x.Away])sc.push(num(x['Away pts']));});
+    if(sc.length)f[k]=String(Math.round(sc.reduce((a,b)=>a+b,0)/sc.length));});
+  return out;}
+/* the mean of a figure over the league's managers */
+function avgOver(fn){const T=Object.keys(TEAMS);return T.length?T.reduce((s,t)=>s+fn(t),0)/T.length:0}
+const __liveScoreRaw=liveScoreOf;liveScoreOf=function(team){return isAvg(team)?Math.round(avgOver(__liveScoreRaw)*10)/10:__liveScoreRaw(team)};
+const __teamProjRaw=teamProj;teamProj=function(team){return isAvg(team)?avgOver(__teamProjRaw):__teamProjRaw(team)};
+const __hpTeamRaw=hpTeam;hpTeam=function(team,gw){return isAvg(team)?avgOver(t=>__hpTeamRaw(t,gw)):__hpTeamRaw(team,gw)};
+const __hpTeamSdRaw=hpTeamSd;hpTeamSd=function(team,gw){if(!isAvg(team))return __hpTeamSdRaw(team,gw);const T=Object.keys(TEAMS);
+  return T.length?Math.sqrt(T.reduce((s,t)=>{const v=__hpTeamSdRaw(t,gw);return s+v*v},0))/T.length:0};
+const __hpLiveSplitRaw=hpLiveSplit;hpLiveSplit=function(team){if(!isAvg(team))return __hpLiveSplitRaw(team);
+  const T=Object.keys(TEAMS),o={banked:0,rem:0,pre:0,started:0};T.forEach(t=>{const s=__hpLiveSplitRaw(t);o.banked+=s.banked/T.length;o.rem+=s.rem/T.length;o.pre+=s.pre/T.length;o.started+=s.started;});return o};
+/* a matchup against the average: no players to link, so the two projections and spreads as normals (the average's spread
+   is the mean of the managers', so much the narrower) */
+const __hpWinRaw=hpWin;hpWin=function(f,opt){opt=opt||{};if(!isAvg(f.Home)&&!isAvg(f.Away))return __hpWinRaw(f,opt);
+  const s=mscore(f);if(s.done&&!opt.pre)return {h:s.hs>s.as2?1:0,d:s.hs===s.as2?1:0,a:s.as2>s.hs?1:0,muH:s.hs,muA:s.as2,sd:0,done:1};
+  const gw=num(f.GW),live=gw===D.gw&&!opt.pre&&D.dlPassed;
+  const mu=t=>{if(live){const S=hpLiveSplit(t);return S.banked+S.rem}return hpTeam(t,gw)};
+  const sH=hpTeamSd(f.Home,gw),sA=hpTeamSd(f.Away,gw),muH=mu(f.Home),muA=mu(f.Away),sd=Math.max(1,Math.sqrt(sH*sH+sA*sA)),d=muH-muA;
+  const pH=1-hpNorm((.5-d)/sd),pA=hpNorm((-.5-d)/sd);
+  return {h:pH,d:Math.max(0,1-pH-pA),a:pA,muH,muA,sd,sdH:sH,sdA:sA,n:0}};
+/* the season model: the average's week is the mean of the managers' that week */
+const __hpSimModelRaw=hpSimModel;hpSimModel=function(){const m=__hpSimModelRaw();if(!(LG_N%2))return m;
+  m.remain.forEach(f=>{const g=num(f.GW);[f.Home,f.Away].forEach(t=>{if(!isAvg(t)||m.M[t+'|'+g])return;
+    const xs=Object.keys(TEAMS).map(x=>m.M[x+'|'+g]).filter(Boolean);if(!xs.length)return;
+    m.M[t+'|'+g]={mean:xs.reduce((s,x)=>s+x.mean,0)/xs.length,sd:Math.sqrt(xs.reduce((s,x)=>s+x.sd*x.sd,0))/xs.length};});});
+  return m};
 function loadData(quiet){hpReset();return __loadBase(quiet).then(()=>loadProfilesData()).then(()=>{fixNations();hpReset();buildH2H();LOADED_AT=Date.now();return D;});}
 let LOADED_AT=0;
