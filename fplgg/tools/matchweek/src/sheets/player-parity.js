@@ -104,7 +104,7 @@ export function explainHTML(r) {
     h += l.map(it => '<div class="ps-bd"><span>' + esc(it.label) + '</span><b class="n v">' + v(it.v) + '</b><b class="n">' + sgnPts(it.pts) + '</b></div>').join('');
   });
   if (!ok) h += '<div class="ps-bd off"><span>Breakdown</span><b></b><b class="n">' + v(E.sum) + '</b></div>';
-  return h + '<div class="ps-bd tot"><span>' + (ok ? 'Total' : 'FPL total') + '</span><b></b><b class="n">' + Math.round(+r.Pts || 0) + '</b></div>';
+  return h + '<div class="ps-bd tot"><span>' + (ok ? 'Total' : UI.say('FPL total', 'Official total')) + '</span><b></b><b class="n">' + Math.round(+r.Pts || 0) + '</b></div>';
 }
 /* the match rows open by the reader, per player, kept across a live refresh (the panel is drawn again every 90 s) */
 const OPEN = new Map();
@@ -184,7 +184,7 @@ export const ictFinal = r => !!r && r.Final !== false && has(r.ICT);
    gameweeks (rows: [{ g, r }], the gameweeks player.js apps() gives). '' when there is no ICT or he has not played */
 export function ictCard(x, rows) {
   const S = ictOf(x, rows); if (!S || !(S.mins > 0)) return '';
-  const cells = [[fx1(S.ict), 'ICT index']].concat(S.rank ? [[K.ord(S.rank), 'FPL rank']] : [], S.pl.ict ? [[S.pl.ict, esc(x.pos) + ' rank']] : []);
+  const cells = [[fx1(S.ict), 'ICT index']].concat(S.rank ? [[K.ord(S.rank), UI.say('FPL rank', 'Overall')]] : [], S.pl.ict ? [[S.pl.ict, esc(x.pos) + ' rank']] : []);
   const top = '<div class="ps-cells ps-ict3" style="grid-template-columns:repeat(' + cells.length + ',minmax(0,1fr))">' + cells.map(([v, l]) => '<div class="ps-cell"><b class="n">' + v + '</b><span>' + l + '</span></div>').join('') + '</div>';
   const bars = ICTK.filter(([k]) => S[k] !== null).map(([k, l]) => {
     const w = S.max && S.max[k] > 0 ? Math.max(2, Math.round(100 * S[k] / S.max[k])) : 0;
@@ -201,7 +201,7 @@ export function ictSeasonHTML(x, rows) {
   const S = ictOf(x, rows); if (!S) return '';
   const v = k => (S[k] === null ? '-' : fx1(S[k])), p90 = k => (S[k] === null || !(S.mins >= 90) ? '-' : fx1(S[k] * 90 / S.mins));
   const line = (l, k, cls) => '<div class="ps-it' + (cls ? ' ' + cls : '') + '"><span>' + l + '</span><b class="n">' + v(k) + '</b><b class="n">' + p90(k) + '</b><b class="n">' + (S.pl[k] || '-') + '</b></div>';
-  const foot = [S.n ? 'Ranked among the ' + S.n + ' ' + (K.POSPL[x.pos] || 'players').toLowerCase() + ' who have played' : '', S.rank ? 'FPL rank <b class="n">' + K.ord(S.rank) + '</b>' : ''].filter(Boolean).map(t => '<span>' + t + '</span>').join('');
+  const foot = [S.n ? 'Ranked among the ' + S.n + ' ' + (K.POSPL[x.pos] || 'players').toLowerCase() + ' who have played' : '', S.rank ? UI.say('FPL rank', 'Overall rank') + ' <b class="n">' + K.ord(S.rank) + '</b>' : ''].filter(Boolean).map(t => '<span>' + t + '</span>').join('');
   return K.box('Season', '<div class="ps-its"><div class="ps-it hd"><span></span><b>Total</b><b>Per 90</b><b>' + esc(x.pos) + ' rank</b></div>'
     + line('ICT index', 'ict', 'top') + ICTK.map(([k, l]) => line(l, k)).join('') + (foot ? '<div class="foot">' + foot + '</div>' : '') + '</div>', { aside: K.plural(Math.round(S.mins), 'minute'), hero: true });
 }
@@ -263,7 +263,7 @@ export function historyHTML(e) {
   if (!e || e.st === 'off') return pad + UI.empty('Previous seasons unavailable', 'This copy of the app has no league server to ask.');
   if (e.st === 'wait') return pad + '<div class="ps-wait" role="status">Loading previous seasons</div>';
   if (e.st === 'err') return pad + '<div class="empty"><b>Couldn’t load previous seasons</b><button type="button" class="btn ghost ps-retry" data-ps-past>Try again</button></div>';
-  if (!e.seasons.length) return pad + UI.empty('No previous Premier League seasons', '');
+  if (!e.seasons.length) return pad + UI.empty(UI.say('No previous Premier League seasons', 'No previous seasons'), '');
   return K.box('Previous seasons', '<div class="ps-pst"><div class="ps-pr hd"><span>Season</span><b>PTS</b><b>MINS</b><b>G</b><b>A</b><b>CS</b></div>' + e.seasons.map(seasonRow).join('') + '</div>', { aside: K.plural(e.seasons.length, 'season') });
 }
 /* the panel for a player: starts the request when there is none, and calls back once it settles */
