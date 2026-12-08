@@ -8,7 +8,7 @@ import * as K from './kit.js';
 import { DEMO } from '../data/tabs.js';   /* the demo league (Q2) has nothing to sign in to */
 
 const esc = UI.esc;
-const LS_KEY = 'emt-identity';
+const LS_KEY = UI.lsKey('emt-identity');
 const FIELDS = ['color', 'shape', 'emblem', 'pattern', 'manager', 'photo'];
 const PRESET_ORDER = ['steel', 'teal', 'olive', 'gold', 'orange', 'red', 'magenta', 'orchid', 'sky', 'lime', 'cream', 'rose', 'mono'];
 const SHAPE_ORDER = [['shield', 'Shield'], ['heater', 'Heater'], ['roundel', 'Roundel'], ['pennant', 'Pennant'], ['hex', 'Hexagon']];
@@ -405,7 +405,8 @@ function mountEditor(el, team) {
 
 export default {
   cls: 'sk-identity',
-  render() { return view(); },
+  /* the product (wave 13): no sign-in and no writes for the beta, so no club identity; the team is picked in src/pick.js */
+  render() { return UI.PRODUCT ? null : view(); },
   mount(el) { mountAny(el); },
   unmount() { DR = null; MSG = null; CL.err = ''; CL.busy = false; CL.sel = null; },
 };

@@ -309,12 +309,32 @@ export const statusChip = p => {
 export const subChip = mark => mark === 'in' ? '<span class="chip on">SUB ON</span>' : mark === 'inl' ? '<span class="chip doubt">LIKELY SUB</span>' : mark === 'out' ? '<span class="chip out">SUBBED OFF</span>' : mark === 'outl' ? '<span class="chip doubt">LIKELY OFF</span>' : '';
 export const chance = p => { if (!p) return 100; const m = String(p.News || '').match(/(\d+)% chance/); if (p.Status === 'd') return m ? +m[1] : 50; return p.Status && 'isun'.includes(p.Status) ? 0 : 100; };
 
+/* ---------- Matchweek, the product (wave 13, 8 Dec 2026) ----------
+   One app for any league at matchweek.gg/l/<FPL Draft league id>/: the product build (product-build.sh) sets
+   __MW_PRODUCT__ and the Worker puts the league's config in front of the engine. What a phone keeps for one league is
+   kept under that league's id, so two leagues on one phone (and the demo, on the same site) never share a team, a sort
+   or a kept list: lsKey('emt-myteam') is 'emt-<id>-myteam' in the product. The theme and the palette are the phone's,
+   shared by every league. El Matador and the demo keep today's keys, unchanged. (This file imports nothing, so the
+   check is written out here rather than taken from data/tabs.js.) */
+export const PRODUCT = typeof __MW_PRODUCT__ !== 'undefined' && !!__MW_PRODUCT__;
+export const LS_SHARED = ['emt-theme', 'emt-pal'];
+const leagueId = () => { try { return typeof LEAGUE !== 'undefined' && LEAGUE && Number.isInteger(LEAGUE.fpl) && LEAGUE.fpl > 0 ? LEAGUE.fpl : 0; } catch (e) { return 0; } };
+export function lsKey(k, product = PRODUCT, id = leagueId()) {
+  k = String(k);
+  return product && id && k.indexOf('emt-') === 0 && LS_SHARED.indexOf(k) < 0 ? 'emt-' + id + '-' + k.slice(4) : k;
+}
+
 /* ---------- who am I ---------- */
 export function you() {
   try { const a = authRead && authRead(); if (a && TEAMS[a.team]) return a.team; } catch (e) { }
   return myTeam ? myTeam() : null;
 }
-export function setYou(team) { try { localStorage.setItem('emt-myteam', team); } catch (e) { } }
+export function setYou(team) { try { localStorage.setItem(lsKey('emt-myteam'), team); } catch (e) { } }
+/* the product's three answers to "Which team is yours?": null (never asked on this phone), '' (just looking) or a team.
+   El Matador forgets the team (no team kept is "Pick your team"); the product keeps "just looking", so the question is
+   asked once a league */
+export function keptTeam() { try { const v = localStorage.getItem(lsKey('emt-myteam')); return v == null ? null : String(v); } catch (e) { return null; } }
+export function clearYou() { try { if (PRODUCT) localStorage.setItem(lsKey('emt-myteam'), ''); else localStorage.removeItem('emt-myteam'); } catch (e) { } }
 export const signedIn = () => { try { const a = authRead && authRead(); return !!(a && a.token); } catch (e) { return false; } };
 
 /* ---------- the week ---------- */

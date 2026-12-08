@@ -1,7 +1,11 @@
-// matchweek.gg: the Cloudflare Worker "matchweek": the static site in public/, plus worker.mjs, whose cron triggers
-// start the GitHub workflows on time (the Monitor every 15 minutes, the Facts bot every 3 hours) because GitHub's own
-// scheduler runs this repo's cron workflows hours late. The ticks need the Worker secret GITHUB_TOKEN (a fine-grained
-// GitHub token with Actions: write on the repo); without it they do nothing and the site is unaffected.
+// matchweek.gg: the Cloudflare Worker "matchweek": the static site in public/, plus worker.mjs. A path that matches a
+// file in public/ is served straight from the assets; the rest reach worker.mjs: /l/<FPL Draft league id>/, a league's
+// app, composed from public/app/ (the product build) and the league's config from Supabase (wave 13, the Matchweek
+// beta; no public/l/ folder may exist, it would shadow the Worker), and /__worker. Its cron triggers start the GitHub
+// workflows on time (the Monitor every 15 minutes, the Facts bot every 3 hours) because GitHub's own scheduler runs
+// this repo's cron workflows hours late. The ticks need the Worker secret GITHUB_TOKEN (a fine-grained GitHub token
+// with Actions: write on the repo); without it they do nothing and the site is unaffected. The league pages need no
+// secret: the config endpoint is public.
 // Cloudflare Workers Builds deploys this folder on every push to main that touches site/, so nobody's computer is
 // needed. Edit the pages in site/public/ and push.
 {

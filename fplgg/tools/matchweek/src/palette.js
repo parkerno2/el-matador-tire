@@ -94,11 +94,13 @@ export function favour(a, b, ca, cb) { return ca === BAR.hi && cb === BAR.hi ? (
    phone), Light or Dark; the pick is kept per phone in localStorage emt-theme (inside try/catch: the app works without
    it). The inline script in index.template.html applies the pick before the first paint (its own copy of themeOf, kept
    to these rules by tests/app-daylight.js), with the browser's bar colour; this module re-applies it when the pick
-   changes or, on Auto, when the phone's appearance does. With nothing kept the theme is THEME_DEFAULT. Daylight's
-   tokens are in 03-palettes.css; every rule reads tokens, so a change of theme needs no re-render. */
+   changes or, on Auto, when the phone's appearance does. With nothing kept the theme is THEME_DEFAULT: Dark in El
+   Matador and the demo, Auto in Matchweek's product build (wave 13: a stranger's phone decides; product-build.sh sets the
+   inline script's default to match). Daylight's tokens are in 03-palettes.css; every rule reads tokens, so a change of
+   theme needs no re-render. */
 export const THEMES = ['auto', 'light', 'dark'];
 export const THEME_KEY = 'emt-theme';
-export const THEME_DEFAULT = 'dark';
+export const THEME_DEFAULT = typeof __MW_PRODUCT__ !== 'undefined' && __MW_PRODUCT__ ? 'auto' : 'dark';
 /* the browser's bar: each theme's --base */
 export const THEME_BAR = { dark: '#060912', light: '#F3F4F7' };
 /* the kept pick: 'auto', 'light' or 'dark'; THEME_DEFAULT when nothing (or nothing readable) is kept */

@@ -15,7 +15,7 @@ import * as K from '../../kit.js';
 import { esc, memo, f1, sgn, seasonPts, lastFive, lastSum, POSN, chanceOf } from './bits.js';
 
 export const SORT = { squad: 'lineup' };
-try { const v = localStorage.getItem('emt-tm-ssort'); if (['lineup', 'pts', 'form', 'ovr'].includes(v)) SORT.squad = v; } catch (e) { }
+try { const v = localStorage.getItem(UI.lsKey('emt-tm-ssort')); if (['lineup', 'pts', 'form', 'ovr'].includes(v)) SORT.squad = v; } catch (e) { }
 
 /* squad health: last three counted gameweeks against each player's own mean (production's squadHealth logic, 13 Sep fix) */
 export function health(team) {

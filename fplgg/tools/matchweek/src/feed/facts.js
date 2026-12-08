@@ -405,7 +405,7 @@ export const shows = () => Object.values(SHOWS).filter(s => s && s.ready).sort((
 /* a gameweek's show that exists but is not fully voiced yet: { gw, voiced, expected }, else null */
 export const showPending = gw => { const s = SHOWS[gw]; return s && !s.ready ? { gw: s.gw, voiced: s.voiced, expected: s.expected } : null; };
 export function showsWanted() {
-  if (SHOWQ) return; SHOWQ = true;
+  if (SHOWQ || UI.PRODUCT) return; SHOWQ = true;   /* the product (wave 13): the Show is El Matador's, written and voiced for it alone; a beta league has none and asks for none */
   /* a show is published with its written preview, and the show began in GW4 (its preview introduced Malcolm in the booth) */
   const gws = [...new Set((typeof PREVIEWS !== 'undefined' ? PREVIEWS : []).map(p => p.gw).concat(D.gw ? [D.gw] : []))].filter(g => g >= 4);
   let left = gws.length; if (!left) return;

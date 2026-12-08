@@ -7,18 +7,16 @@ export default (function () {
 
   var POS = { 1: 'GKP', 2: 'DEF', 3: 'MID', 4: 'FWD' };
 
-  /* ---------- league defaults (El Matador). Product: these come from league config. ---------- */
+  /* ---------- league defaults: neutral (wave 13, the Matchweek beta). A league's prizes, Manager of the Month periods
+     and names come from its own row (supabase/functions/_shared/leaguecfg.js ingestOptions, passed as opts.config);
+     a league whose row sets none has no pot (no prize notes, no Pot line in Meta) and no months (no MOTM rows).
+     El Matador's row sets all of them, so its tabs are what they were. managerName: 'full' (FPL's first and last
+     name, as the Sheet has them) or 'short' (the first name and the last initial: a product league, S1). ---------- */
   var DEFAULTS = {
-    leagueId: 45380,
-    midseasonGw: 19,
-    prizes: { first: 600, second: 180, third: 60, mid: 90, motm: 30, buyIn: 150, pot: 1200 },
-    motmPeriods: [
-      { name: 'Aug & Sep', from: 1, to: 5 }, { name: 'October', from: 6, to: 9 },
-      { name: 'November', from: 10, to: 12 }, { name: 'December', from: 13, to: 18 },
-      { name: 'January', from: 19, to: 23 }, { name: 'February', from: 24, to: 27 },
-      { name: 'March', from: 28, to: 30 }, { name: 'April', from: 31, to: 33 },
-      { name: 'May', from: 34, to: 38 }
-    ],
+    midseasonGw: null,
+    prizes: null,
+    motmPeriods: [],
+    managerName: 'full',
     ratings: { version: 'v3.1', cap: 95, boostTiers: [[3, 4], [8, 3], [14, 2], [20, 1]], overrides: { 'bfernandes': 93 } },
     clubMult: { ARS: 1.07, LIV: 1.05, MCI: 1.05, CHE: 1.04, AVL: 1.01, NEW: 1.01,
       TOT: 0.99, MUN: 0.99, BHA: 0.99, CRY: 0.98, BOU: 0.98, BRE: 0.97, FUL: 0.96,
@@ -28,6 +26,30 @@ export default (function () {
   /* The fallback table Code.gs carries (opta code → ISO nation), kept in step with it (tests/supabase.js checks every
      Code.gs entry is here), plus the players pulselive's list lacks that the Sheet knows (624777 Allan, MCI, BR). */
   var NATFALLBACK = {154561:'ES',85633:'BE',472769:'GB-ENG',437499:'FR',491279:'NL',227444:'RS',462424:'FR',204480:'GB-ENG',244851:'GB-ENG',215379:'GB-ENG',513418:'DE',195546:'AR',224117:'SE',482973:'BR',463067:'FR',215059:'ES',485055:'CZ',17761:'GB-ENG',169528:'US',221820:'AR',445087:'UY',610799:'HR',439509:'GR',437730:'GH',208706:'BR',244850:'GB-ENG',231747:'FR',470313:'DE',441264:'NL',200720:'IE',172649:'GB-ENG',226597:'BR',209036:'GB-ENG',221466:'AR',106611:'GB-ENG',231416:'TR',435997:'CH',215413:'GB-ENG',484420:'FR',466525:'DE',60307:'DE',475168:'BR',50175:'GB-ENG',177815:'GB-ENG',204936:'IT',109745:'ES',97032:'NL',216051:'PT',448104:'EC',477424:'HR',198869:'GB-ENG',209244:'GB-ENG',222531:'GB-ENG',232413:'GB-ENG',247632:'PT',114283:'GB-ENG',517052:'SN',178301:'GB-ENG',60689:'NZ',111234:'GB-ENG',432720:'GB-ENG',494521:'FR',427623:'US',215136:'GB-WLS',200834:'FR',78916:'GB-ENG',499604:'BR',424876:'HU',533463:'BF',153682:'GB-WLS',430871:'BR',223094:'NO',485711:'SI',690838:'GB-ENG',465247:'BE',80201:'DE',466075:'IT',225796:'GB-ENG',487838:'GB-ENG',445122:'NL',480455:'GB-ENG',172780:'GB-ENG',448047:'AR',184029:'NO',494595:'DE',503139:'GB-ENG',219168:'SE',486385:'GW',216646:'CD',98980:'AR',116535:'BR',441164:'ES',465351:'PT',544877:'HU',216094:'NL',500040:'ES',141746:'PT',176297:'GB-ENG',466052:'FR',248857:'GB-ENG',460842:'GH',438234:'EG',502500:'BR',444102:'BR',498016:'NL',98747:'GB-ENG',247348:'CO',469142:'NL',432830:'IE',171314:'PT',223827:'GB-NIR',223340:'GB-ENG',446008:'CM',243298:'NL',248875:'BE',232185:'SN',219847:'DE',212319:'BR',538207:'DK',560262:'FR',154566:'GB-ENG',201658:'GB-ENG',205533:'GB-ENG',433969:'JP',440993:'SN',449434:'SE',463726:'BA',465642:'DE',465730:'BE',482616:'FR',513545:'ML',551210:'NL',551466:'ES',586309:'FR',607464:'IT',611695:'CI',638987:'SN',624777:'BR'};
+
+  /* an odd league's average team (FPL Draft adds one "so every manager has a fixture"): an entry with no FPL entry id,
+     or one named Average with no manager. It is no team of the league (leaguecfg.js isAverageEntry, the same rule). */
+  function isAverageEntry(le) {
+    var id = Number(le && le.entry_id);
+    if (!le || !(id > 0) || Math.floor(id) !== id) return true;
+    var blank = function (v) { return String(v == null ? '' : v).trim() === ''; };
+    return /^\s*average\s*$/i.test(String(le.entry_name == null ? '' : le.entry_name)) && blank(le.player_first_name) && blank(le.player_last_name);
+  }
+  /* "Tobias F." (managerName 'short') */
+  function shortManager(first, last) {
+    var f = String(first == null ? '' : first).replace(/\s+/g, ' ').trim(), l = String(last == null ? '' : last).replace(/\s+/g, ' ').trim();
+    var ch = l ? Array.from(l)[0].toUpperCase() : '';
+    return ch ? (f ? f + ' ' : '') + ch + '.' : f;
+  }
+  /* the Meta tab's Pot line: the pot, each prize place, the halfway prize and the monthly one, where the league has them */
+  function potLine(prizes, periods) {
+    var ord = ['1st', '2nd', '3rd', '4th', '5th', '6th', '7th', '8th', '9th', '10th', '11th', '12th', '13th', '14th', '15th', '16th'];
+    var places = Array.isArray(prizes.places) ? prizes.places : [prizes.first, prizes.second, prizes.third].filter(function (v) { return v != null; });
+    var parts = ['$' + prizes.pot].concat(places.map(function (v, i) { return ord[i] + ' $' + v; }));
+    if (prizes.mid) parts.push('Mid-season $' + prizes.mid);
+    if (prizes.motm) parts.push('MOTM ' + (periods || []).length + '×$' + prizes.motm);
+    return parts.join(' · ');
+  }
 
   function normName(n) {
     return String(n || '').normalize('NFD').replace(/[̀-ͯ]/g, '').toLowerCase().replace(/[^a-z]/g, '');
@@ -356,6 +378,9 @@ export default (function () {
   function build(raw, statics, opts) {
     opts = opts || {}; statics = statics || {};
     var cfg = Object.assign({}, DEFAULTS, opts.config || {});
+    cfg.ratings = Object.assign({}, DEFAULTS.ratings, (opts.config || {}).ratings || {});   /* a league's own ratings settings over the defaults */
+    cfg.motmPeriods = Array.isArray(cfg.motmPeriods) ? cfg.motmPeriods : [];
+    var prizes = cfg.prizes && typeof cfg.prizes === 'object' ? cfg.prizes : null;
     var now = opts.now || new Date();
     var nowIso = now.toISOString();
     var boot = raw.boot, details = raw.details, choices = raw.choices;
@@ -389,7 +414,8 @@ export default (function () {
 
     var teams = {}, leToEntry = {};
     details.league_entries.forEach(function (le) {
-      teams[le.entry_id] = { entry: le.entry_id, name: le.entry_name, manager: le.player_first_name + ' ' + le.player_last_name, waiver: le.waiver_pick, leagueEntry: le.id };
+      if (isAverageEntry(le)) return;   /* an odd league's average team is no team (wave 13): its side stays as FPL gives it */
+      teams[le.entry_id] = { entry: le.entry_id, name: le.entry_name, manager: cfg.managerName === 'short' ? shortManager(le.player_first_name, le.player_last_name) : le.player_first_name + ' ' + le.player_last_name, waiver: le.waiver_pick, leagueEntry: le.id };
       leToEntry[le.id] = le.entry_id;
     });
     var lineups = raw.lineups || {};
@@ -494,7 +520,10 @@ export default (function () {
     }) };
 
     /* Code.gs v3.19: Waiver pick is FPL's own waiver order (league_entries waiver_pick: 1 = first claim, the lowest team) */
-    T['Standings'] = { header: ['Team', 'Manager', 'W', 'D', 'L', 'Pts For', 'Pts Against', 'League Pts', 'Waiver pick'], rows: details.standings.map(function (s) {
+    /* a row for no team of the league (an odd league's average, if FPL lists it) is left out (wave 13) */
+    T['Standings'] = { header: ['Team', 'Manager', 'W', 'D', 'L', 'Pts For', 'Pts Against', 'League Pts', 'Waiver pick'], rows: details.standings.filter(function (s) {
+      return !!teams[leToEntry[s.league_entry]];
+    }).map(function (s) {
       var t = teams[leToEntry[s.league_entry]] || {};
       return [t.name || '', t.manager || '', s.matches_won, s.matches_drawn, s.matches_lost, s.points_for, s.points_against, s.total, t.waiver || ''];
     }) };
@@ -505,7 +534,7 @@ export default (function () {
     };
     /* Code.gs v3.19: Waivers (UTC) is FPL's own waivers_time (claims processed then, 24 hours before the deadline) */
     T['Matchweeks'] = { header: ['GW', 'Deadline (UTC)', 'MOTM period', 'Finished', 'Notes', 'Waivers (UTC)'], rows: evs.map(function (e) {
-      var note = e.id === cfg.midseasonGw ? '💰 $' + cfg.prizes.mid + ' mid-season leader after this GW' : (e.id === 38 ? '🏆 Final GW' : '');
+      var note = !prizes ? '' : (prizes.mid && e.id === cfg.midseasonGw) ? '💰 $' + prizes.mid + ' mid-season leader after this GW' : (e.id === 38 ? '🏆 Final GW' : '');
       return [e.id, "'" + e.deadline_time, periodOf(e.id), e.finished, note, e.waivers_time ? "'" + e.waivers_time : ''];
     }) };
 
@@ -526,12 +555,11 @@ export default (function () {
         ranked.length ? ranked[0].name + ' (' + ranked[0].pts + ')' : '— starts GW' + per.from,
         ranked.map(function (r) { return r.name + ' ' + r.pts; }).join(' · ')]);
     });
-    T['MOTM'] = { header: ['Period', 'Gameweeks', 'Leader ($' + cfg.prizes.motm + ')', 'All totals'], rows: motmRows };
+    T['MOTM'] = { header: ['Period', 'Gameweeks', prizes && prizes.motm ? 'Leader ($' + prizes.motm + ')' : 'Leader', 'All totals'], rows: motmRows };
 
-    T['Meta'] = { header: null, rows: [
-      ['League', details.league.name], ['Updated', "'" + nowIso],
-      ['Pot', '$' + cfg.prizes.pot + ' · 1st $' + cfg.prizes.first + ' · 2nd $' + cfg.prizes.second + ' · 3rd $' + cfg.prizes.third + ' · Mid-season $' + cfg.prizes.mid + ' · MOTM 9×$' + cfg.prizes.motm],
-      ['Current GW', curEv || ''] ] };
+    T['Meta'] = { header: null, rows: [['League', details.league.name], ['Updated', "'" + nowIso]]
+      .concat(prizes ? [['Pot', potLine(prizes, cfg.motmPeriods)]] : [])
+      .concat([['Current GW', curEv || '']]) };
 
     /* ----- Predictions: block for the next un-passed deadline ----- */
     var next = null;
@@ -602,8 +630,10 @@ export default (function () {
   }
 
   /* ---------- fetch plan: which endpoints `build` needs, given bootstrap + details ----------
-   * Pure: returns a list of {key, path} so any runtime (Deno, browser, node) can do the I/O. */
-  function fetchPlan(leagueId, boot, details, statics) {
+   * Pure: returns a list of {key, path} so any runtime (Deno, browser, node) can do the I/O.
+   * opts.classicFixtures (wave 13): the run already holds the classic fixtures feed, which build() reads before the
+   * draft per-gameweek fixtures, so those 38 requests are left out (asked for only when the classic feed failed). */
+  function fetchPlan(leagueId, boot, details, statics, opts) {
     var evs = boot.events.data || boot.events, curEv = null, lastDone = null;
     for (var i = 0; i < evs.length; i++) { if (!evs[i].finished) { curEv = evs[i].id; break; } }
     evs.forEach(function (e) { if (e.finished) lastDone = e.id; });
@@ -614,15 +644,17 @@ export default (function () {
     ];
     if (curEv) plan.push({ key: 'gwLive', path: 'event/' + curEv + '/live', optional: true });
     details.league_entries.forEach(function (le) {
+      if (isAverageEntry(le)) return;   /* the average team has no lineup to read */
       if (curEv) plan.push({ key: 'lineup', entry: le.entry_id, gw: curEv, path: 'entry/' + le.entry_id + '/event/' + curEv, optional: true });
     });
-    evs.forEach(function (e) { plan.push({ key: 'fixtures', gw: e.id, path: 'event/' + e.id + '/fixtures' }); });
+    if (!(opts && opts.classicFixtures)) evs.forEach(function (e) { plan.push({ key: 'fixtures', gw: e.id, path: 'event/' + e.id + '/fixtures' }); });
     var gwStatsFinal = (statics && statics.gwStatsFinal) || {}, logged = (statics && statics.gwLogLogged) || {};
     evs.forEach(function (e) {
       if (e.finished && (!gwStatsFinal[String(e.id)] || (e.id === lastDone && !logged[String(e.id)])))
         plan.push({ key: 'finishedLive', gw: e.id, path: 'event/' + e.id + '/live', optional: true });
     });
     if (lastDone && !logged[String(lastDone)]) details.league_entries.forEach(function (le) {
+      if (isAverageEntry(le)) return;
       plan.push({ key: 'finishedLineup', entry: le.entry_id, gw: lastDone, path: 'entry/' + le.entry_id + '/event/' + lastDone, optional: true });
     });
     // classic supplement (absolute URLs; a browser on the draft origin can't fetch these — a server can)
@@ -657,5 +689,6 @@ export default (function () {
   return { build: build, fetchPlan: fetchPlan, assemble: assemble, mergeClassicLive: mergeClassicLive, projPoints: projPoints, gradePicks: gradePicks,
     gradeTeams: gradeTeams, bestXI: bestXI, computeRatings: computeRatings, normName: normName, DEFAULTS: DEFAULTS, POS: POS, NATFALLBACK: NATFALLBACK,
     TX_RESULT: TX_RESULT, txResultLabel: txResultLabel, clubStrengthRow: clubStrengthRow, fixtureBps: fixtureBps, FIXBPS_HEAD: FIXBPS_HEAD,
-    pulsePlayersUrl: pulsePlayersUrl, pulseNations: pulseNations, specialsRows: specialsRows, potmFile: potmFile };
+    pulsePlayersUrl: pulsePlayersUrl, pulseNations: pulseNations, specialsRows: specialsRows, potmFile: potmFile,
+    isAverageEntry: isAverageEntry, shortManager: shortManager, potLine: potLine };
 })();

@@ -1,0 +1,170 @@
+/* site.css: matchweek.gg's own pages (the landing, Add your league, Privacy, Terms; wave 13, 8 Dec 2026) on the app's
+   system, so the first page a stranger meets looks like the app he is about to open. The values are the app's
+   (fplgg/tools/matchweek/src/css/01-tokens.css and 03-palettes.css): Midnight by default, Daylight when the page's
+   inline script reads a light pick from the app's own setting on this phone (emt-theme, Menu > Appearance) or, with
+   no pick or Auto, the phone's light setting; without the script, the phone's setting alone (the media block). The
+   type roles are the app's (02-components.css): the page title Archivo 24/800, the section 11/700 in capitals, the
+   label 15/600, the meta 13/400, the figure Barlow Condensed 28/700 and the small figure 17/600. Barlow only for a
+   figure that stands alone. Contrast as DESIGN.md: a number 7:1, text 4.5:1 (tests/site-join.js checks the pairs). */
+
+/* ---------- Midnight ---------- */
+:root{
+  --base:#060912; --card:#10172A; --raised:#172036; --top:#202A44; --line:#2A3550; --bar:#0A0F1E;
+  --tx:#FFFFFF; --tx2:#B9C1D0; --tx4:#8C97B0;
+  --acc:#F2F5FA; --acc-tx:#060912;
+  --win:#42DB80; --loss:#FF9C9B; --doubt:#FFC24D; --gold:#FFD23F;
+  --win-bg:#0E2623; --loss-bg:#291E25; --doubt-bg:#29231A; --gold-bg:#292518;
+  --hue-md:#55A6FF; --hue-tm:#948CFF; --hue-lg:#7292FF; --hue-sx:#35D0EA; --hue:var(--hue-md); --wash:15%; --wash2:7%;
+  --el-card:inset 0 1px 0 rgba(255,255,255,.06),0 1px 1px rgba(1,3,10,.55),0 6px 14px -4px rgba(1,3,10,.6);
+  --el-raised:inset 0 1px 0 rgba(255,255,255,.08),0 1px 2px rgba(1,3,10,.6),0 8px 18px -6px rgba(1,3,10,.65);
+  --el-hero:inset 0 1px 0 rgba(255,255,255,.11),0 1px 2px rgba(1,3,10,.6),0 10px 20px -6px rgba(1,3,10,.6),0 26px 48px -14px rgba(1,3,10,.9);
+  --el-sheet:inset 0 1px 0 rgba(255,255,255,.09),0 -12px 44px rgba(1,3,10,.7);
+  --el-in:inset 0 1px 2px rgba(1,3,10,.6),inset 0 0 0 1px rgba(1,3,10,.3);
+  --well:#0A0F1E; --lit:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,0) 46%); --hairline:1px solid rgba(255,255,255,.07);
+  --ink:255,255,255; --pal-scrim:6,9,18; --scrim:rgba(2,5,16,.62);
+  --pitch-a:#1A4029; --pitch-b:#1D472D;
+  --f-ui:'Archivo',system-ui,-apple-system,'Segoe UI',sans-serif; --f-num:'Barlow Condensed','Archivo',sans-serif;
+  --r-s:8px; --r-m:12px; --r-l:16px; --r-xl:20px; --gutter:16px;
+  color-scheme:dark;
+}
+/* ---------- Daylight (the app's light twin): the pick, then the phone with no pick ---------- */
+:root[data-theme="light"]{
+  --base:#F3F4F7; --card:#FFFFFF; --raised:#EEF1F6; --top:#E3E7EE; --line:#D3D8E1; --bar:#FFFFFF;
+  --tx:#0A1022; --tx2:#3F4859; --tx4:#5F687C;
+  --acc:#0A1022; --acc-tx:#FFFFFF;
+  --win:#054E28; --loss:#841612; --doubt:#5C3800; --gold:#5E4800;
+  --win-bg:#E1F0E7; --loss-bg:#F8E5E3; --doubt-bg:#F7EDDB; --gold-bg:#F5EED6;
+  --hue-md:#1660C8; --hue-tm:#4F49D6; --hue-lg:#2F4FD0; --hue-sx:#0B7488; --wash:9%; --wash2:4%;
+  --el-card:0 0 0 1px rgba(16,24,48,.06),0 1px 2px rgba(16,24,48,.06),0 4px 14px -6px rgba(16,24,48,.12);
+  --el-raised:0 0 0 1px rgba(16,24,48,.07),0 1px 2px rgba(16,24,48,.08),0 6px 16px -8px rgba(16,24,48,.16);
+  --el-hero:0 0 0 1px rgba(16,24,48,.06),0 2px 4px rgba(16,24,48,.06),0 12px 28px -10px rgba(16,24,48,.22),0 28px 48px -24px rgba(16,24,48,.18);
+  --el-sheet:0 -1px 0 rgba(16,24,48,.06),0 -12px 36px rgba(16,24,48,.16);
+  --el-in:inset 0 1px 2px rgba(16,24,48,.08),inset 0 0 0 1px rgba(16,24,48,.05);
+  --well:#EBEEF3; --lit:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,0)); --hairline:1px solid rgba(10,16,34,.08);
+  --ink:10,16,34; --pal-scrim:243,244,247; --scrim:rgba(10,16,34,.32);
+  color-scheme:light;
+}
+@media (prefers-color-scheme:light){
+  :root:not([data-theme="dark"]){
+    --base:#F3F4F7; --card:#FFFFFF; --raised:#EEF1F6; --top:#E3E7EE; --line:#D3D8E1; --bar:#FFFFFF;
+    --tx:#0A1022; --tx2:#3F4859; --tx4:#5F687C;
+    --acc:#0A1022; --acc-tx:#FFFFFF;
+    --win:#054E28; --loss:#841612; --doubt:#5C3800; --gold:#5E4800;
+    --win-bg:#E1F0E7; --loss-bg:#F8E5E3; --doubt-bg:#F7EDDB; --gold-bg:#F5EED6;
+    --hue-md:#1660C8; --hue-tm:#4F49D6; --hue-lg:#2F4FD0; --hue-sx:#0B7488; --wash:9%; --wash2:4%;
+    --el-card:0 0 0 1px rgba(16,24,48,.06),0 1px 2px rgba(16,24,48,.06),0 4px 14px -6px rgba(16,24,48,.12);
+    --el-raised:0 0 0 1px rgba(16,24,48,.07),0 1px 2px rgba(16,24,48,.08),0 6px 16px -8px rgba(16,24,48,.16);
+    --el-hero:0 0 0 1px rgba(16,24,48,.06),0 2px 4px rgba(16,24,48,.06),0 12px 28px -10px rgba(16,24,48,.22),0 28px 48px -24px rgba(16,24,48,.18);
+    --el-sheet:0 -1px 0 rgba(16,24,48,.06),0 -12px 36px rgba(16,24,48,.16);
+    --el-in:inset 0 1px 2px rgba(16,24,48,.08),inset 0 0 0 1px rgba(16,24,48,.05);
+    --well:#EBEEF3; --lit:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,0)); --hairline:1px solid rgba(10,16,34,.08);
+    --ink:10,16,34; --pal-scrim:243,244,247; --scrim:rgba(10,16,34,.32);
+    color-scheme:light;
+  }
+}
+
+/* ---------- the page ---------- */
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%;text-size-adjust:100%;background:var(--base)}
+body{margin:0;min-height:100vh;min-height:100dvh;background:var(--base);color:var(--tx);font-family:var(--f-ui);font-size:15px;line-height:1.5;
+  -webkit-font-smoothing:antialiased;-moz-osx-font-smoothing:grayscale;font-variant-numeric:tabular-nums;overflow-x:hidden}
+a{color:var(--tx);text-decoration:underline;text-decoration-color:rgba(var(--ink),.35);text-underline-offset:3px}
+a:hover{text-decoration-color:currentColor}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer;-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid var(--tx);outline-offset:2px}
+input,textarea,select{font-size:16px}   /* iOS zooms into a field under 16 px (the app's rule) */
+h1,h2,h3,p{margin:0}
+@supports (text-wrap-style:balance){h1,h2,h3{text-wrap-style:balance}}
+@supports (text-wrap-style:pretty){p,li{text-wrap-style:pretty}}
+[hidden]{display:none!important}   /* a class's display never shows what the page hid */
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);white-space:nowrap}
+.n{font-family:var(--f-num);font-variant-numeric:tabular-nums;letter-spacing:.005em}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+
+/* ---------- the type roles ---------- */
+.pt-t{font-size:24px;font-weight:800;letter-spacing:-.01em;line-height:1.15;color:var(--tx)}
+.t-sec{font-family:var(--f-ui);font-size:11px;font-weight:700;line-height:1.25;letter-spacing:.1em;text-transform:uppercase;color:var(--tx2)}
+.t-lab{font-family:var(--f-ui);font-size:15px;font-weight:600;line-height:1.25;color:var(--tx)}
+.t-name{font-family:var(--f-ui);font-size:18px;font-weight:600;line-height:22px;letter-spacing:-.01em;color:var(--tx)}
+.t-meta{font-family:var(--f-ui);font-size:13px;font-weight:400;line-height:1.4;color:var(--tx2)}
+.t-meta b,.t-meta .n{font-weight:600;color:inherit}
+.t-meta .n{font-family:var(--f-ui)}
+.t-fig{font-family:var(--f-num);font-size:28px;font-weight:700;line-height:1;letter-spacing:.005em;color:var(--tx)}
+.t-sfig{font-family:var(--f-num);font-size:17px;font-weight:600;line-height:1.1;letter-spacing:.005em;color:var(--tx2)}
+
+/* ---------- the top bar: the Matchweek plate and the pages, on the page's glass ---------- */
+.mw-top{position:sticky;top:0;z-index:30;background:rgba(var(--pal-scrim),.88);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%);
+  box-shadow:inset 0 -1px 0 rgba(var(--ink),.07);padding-top:env(safe-area-inset-top,0px)}
+.mw-top .in{max-width:1080px;margin:0 auto;display:flex;align-items:center;gap:12px;min-height:56px;padding:0 var(--gutter)}
+.mw-top .home{display:flex;align-items:center;min-height:44px;text-decoration:none}
+.mw-wm{display:block;height:auto;flex:none}
+.mw-top .mw-wm{width:104px}
+.mw-top nav{margin-left:auto;display:flex;align-items:center;gap:2px}
+.mw-top nav a{position:relative;display:inline-flex;align-items:center;min-height:44px;padding:0 9px;font-size:13px;font-weight:600;color:var(--tx2);text-decoration:none;white-space:nowrap}
+.mw-top nav a[aria-current="page"]{color:var(--tx)}
+.mw-top nav a[aria-current="page"]::after{content:'';position:absolute;left:9px;right:9px;bottom:6px;height:3px;border-radius:3px;background:var(--hue)}
+.mw-pill{display:inline-flex;align-items:center;min-height:24px;padding:0 10px;border-radius:999px;background:var(--card);box-shadow:var(--el-card);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2);white-space:nowrap}
+@media (max-width:389px){.mw-top nav a{padding:0 7px}.mw-top nav a[aria-current="page"]::after{left:7px;right:7px}}
+
+/* the wash of the page's hue behind its head, gone by the first box (the app's title row) */
+.mw-wash{background:linear-gradient(180deg,color-mix(in srgb,var(--hue) var(--wash),var(--base)) 0,color-mix(in srgb,var(--hue) var(--wash2),var(--base)) 64px,var(--base) 180px)}
+
+/* ---------- boxes, fields, buttons, messages ---------- */
+.box{position:relative;border-radius:var(--r-l);background:var(--lit),var(--card);box-shadow:var(--el-card);color:var(--tx)}
+.box.hero{border-radius:var(--r-xl);box-shadow:var(--el-hero)}
+.box-h{display:flex;align-items:baseline;gap:8px;min-height:40px;padding:14px 16px 8px}
+.box-b{padding:12px 16px 16px}
+.box-f{padding:12px 16px 14px;border-top:var(--hairline)}
+.fld{display:block}
+.fld + .fld{margin-top:16px}
+.fld>.t-sec{display:block;margin:0 0 8px}
+.inp{display:block;width:100%;height:52px;margin:0;padding:0 14px;border-radius:var(--r-m);border:1.5px solid var(--line);background:var(--well);box-shadow:var(--el-in);
+  color:var(--tx);font:500 17px/1.2 var(--f-ui);-webkit-appearance:none;appearance:none}
+.inp::placeholder{color:var(--tx4);font-weight:400;opacity:1}
+.inp:focus{outline:none;border-color:var(--tx)}
+.inp[aria-invalid="true"]{border-color:var(--loss)}
+.inp[readonly]{color:var(--tx);cursor:text}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:48px;padding:0 20px;border-radius:var(--r-m);border:0;
+  background:var(--acc);color:var(--acc-tx);font:700 15px/1.1 var(--f-ui);text-decoration:none;white-space:nowrap;cursor:pointer;box-shadow:var(--el-raised)}
+.btn:hover{filter:brightness(1.04)}
+.btn.ghost{background:var(--raised);color:var(--tx)}
+.btn.block{display:flex;width:100%}
+.btn[disabled],.btn[aria-disabled="true"]{opacity:.55;cursor:default;pointer-events:none}
+.btn svg{flex:none}
+.msg{display:flex;gap:10px;align-items:flex-start;padding:12px 14px;border-radius:var(--r-m);font-size:14px;line-height:1.45;color:var(--tx)}
+.msg.err{background:var(--loss-bg);box-shadow:inset 3px 0 0 var(--loss)}
+.msg.warn{background:var(--doubt-bg);box-shadow:inset 3px 0 0 var(--doubt)}
+.msg.info{background:var(--raised);box-shadow:inset 3px 0 0 var(--hue)}
+.msg svg{flex:none;margin-top:1px}
+.msg.err svg{color:var(--loss)} .msg.warn svg{color:var(--doubt)} .msg.info svg{color:var(--hue)}
+.chip{display:inline-flex;align-items:center;height:20px;padding:0 8px;border-radius:999px;background:var(--top);color:var(--tx);font-size:11px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;white-space:nowrap}
+.chip.win{background:var(--win-bg);color:var(--win)}
+
+/* ---------- the foot ---------- */
+.mw-foot{margin-top:56px;padding:32px var(--gutter) calc(36px + env(safe-area-inset-bottom,0px));border-top:var(--hairline);text-align:center;font-size:13px;line-height:1.7;color:var(--tx2)}
+.mw-foot .mw-wm{width:132px;margin:0 auto 14px}
+.mw-foot p{max-width:620px;margin:0 auto}
+.mw-foot p + p{margin-top:6px}
+.mw-foot a{color:var(--tx)}
+.mw-foot .sep{color:var(--tx4);padding:0 4px}
+
+/* ---------- a document (Privacy, Terms): the reading rules under :where(), so a type role (.t-sec, .t-meta) always wins ---------- */
+.doc{max-width:720px;margin:0 auto;padding:24px var(--gutter) 0}
+.doc .eff{margin-top:6px}
+.doc .short{margin:20px 0 8px}
+.doc .short ul{margin:0;padding:4px 16px 16px 34px}
+.doc .short h2{margin:0}
+:where(.doc) h2{margin:32px 0 10px;font-size:18px;font-weight:700;line-height:1.3;letter-spacing:-.005em}
+:where(.doc) h3{margin:18px 0 6px;font-size:15px;font-weight:600}
+:where(.doc) p,:where(.doc) li{font-size:15px;line-height:1.65;color:var(--tx2)}
+:where(.doc) p + p{margin-top:10px}
+:where(.doc) b{color:var(--tx);font-weight:600}
+:where(.doc) ul{margin:0;padding-left:20px}
+:where(.doc) li{margin:6px 0}
+:where(.doc) li::marker{color:var(--tx4)}
+.doc table{width:100%;border-collapse:collapse}
+.doc .tbl{margin:12px 0;overflow:hidden}
+.doc th,.doc td{text-align:left;vertical-align:top;padding:11px 14px;font-size:14px;line-height:1.5}
+.doc th{font-size:11px;font-weight:700;letter-spacing:.1em;text-transform:uppercase;color:var(--tx2)}
+.doc td{color:var(--tx2);border-top:var(--hairline)}
+.doc td:first-child{color:var(--tx);font-weight:600;width:38%}

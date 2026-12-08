@@ -68,7 +68,7 @@ function engine(opt = {}) {
   };
   ctx.window = ctx; ctx.UI = {
     esc: s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c])),
-    short: t => SHORTOF[t] || t, first: t => FIRST[t] || t, you: () => names[0], crest: (t, px) => '<i class="cr" data-t="' + t + '" data-px="' + px + '"></i>',
+    short: t => SHORTOF[t] || t, first: t => FIRST[t] || t, you: () => names[0], lsKey: k => k, crest: (t, px) => '<i class="cr" data-t="' + t + '" data-px="' + px + '"></i>',
     icon: (n, px) => '<svg data-icon="' + n + '" width="' + px + '"></svg>', sh: (t, o = {}) => '<div class="sh"><h2>' + t + '</h2>' + (o.aside ? '<span class="aside">' + o.aside + '</span>' : '') + '</div>', empty: (t, s) => '<div class="empty"><b>' + t + '</b>' + (s || '') + '</div>',
   };
   vm.createContext(ctx);
@@ -160,7 +160,7 @@ check('U8b a shared record is joint (Parker, 6 Dec 2026: Baha has the joint high
     && /<div class="k-row k-lane at-rec joint"><span class="k-row-i"><b class="t-lab">Joint highest score<\/b>/.test(pg) && /<span class="k-row-f"><b class="t-fig">84<\/b>/.test(recRow(pg, 'Joint highest score')) && t.indexOf('2026/27 GW' + gw + ' ') > 0 && t.indexOf('2026/27 GW' + gw + ' ') < t.indexOf('2025/26 GW7 v Parker');
 })());
 check('U9 no en or em dash, no NaN, undefined or null anywhere on the page', !DASH.test(page) && !HOLE.test(page.replace(/[^\w]null/g, '')), (page.match(/.{20}(NaN|undefined|null|[–—]).{20}/) || [''])[0]);
-check('U10 the sort state is kept in localStorage under its own key, and the page without a history still renders eight rows', /localStorage\.setItem\(KEY/.test(rd('src/pages/league/alltime.js')) && rd('src/pages/league/alltime.js').includes("const KEY = 'emt-lg-at'") && (() => { const e = engine({ history: [], fx: [] }); const p = e.alltimePage(); return count(p, /<div class="at-tr/g) === 8 && !/at-rec/.test(p) && /<span class="k-box-s t-meta">2026\/27 so far<\/span>/.test(p); })());
+check('U10 the sort state is kept in localStorage under its own key, and the page without a history still renders eight rows', /localStorage\.setItem\(KEY/.test(rd('src/pages/league/alltime.js')) && (rd('src/pages/league/alltime.js').includes("const KEY = 'emt-lg-at'") || rd('src/pages/league/alltime.js').includes("const KEY = UI.lsKey('emt-lg-at')")) && (() => { const e = engine({ history: [], fx: [] }); const p = e.alltimePage(); return count(p, /<div class="at-tr/g) === 8 && !/at-rec/.test(p) && /<span class="k-box-s t-meta">2026\/27 so far<\/span>/.test(p); })());
 
 /* ---------- S the manager sheet ---------- */
 console.log('--- S the manager sheet\'s All-time tab');

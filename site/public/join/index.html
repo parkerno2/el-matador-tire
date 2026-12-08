@@ -1,0 +1,93 @@
+<!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>Add your league · Matchweek</title>
+<meta name="description" content="Add your FPL Draft league to Matchweek with an invite code, then send every manager the link.">
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" sizes="32x32" href="../icon-32.png">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<meta name="theme-color" content="#060912">
+<script>/* the theme before the first paint (site.css): the app's own pick on this phone, else the phone's setting */(function(){var d=document.documentElement,v='',q=null;try{v=localStorage.getItem('emt-theme')||''}catch(e){}try{q=window.matchMedia?matchMedia('(prefers-color-scheme: light)'):null}catch(e){}function set(){var t=v==='light'||v==='dark'?v:(q&&q.matches?'light':'dark');d.setAttribute('data-theme',t);try{var c=document.querySelector('meta[name="theme-color"]');if(c)c.setAttribute('content',t==='light'?'#F3F4F7':'#060912')}catch(e){}}set();try{if(q&&v!=='light'&&v!=='dark'){if(q.addEventListener)q.addEventListener('change',set);else if(q.addListener)q.addListener(set)}}catch(e){}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wdth,wght@62..125,400..900&family=Barlow+Condensed:wght@500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../site.css">
+<style>
+/* Add your league: one column, the form a hero box */
+.jn{min-height:calc(100dvh - 56px)}
+.jn-in{max-width:480px;margin:0 auto;padding:24px var(--gutter) 0}
+.jn-in>h1{margin:4px 0 16px}
+.jn-note{margin:0 0 14px}
+.jn-note b{font-weight:700}
+.jn-form .box-b{padding:18px 16px 16px}
+.jn-read{display:flex;align-items:center;gap:6px;min-height:20px;margin:8px 0 0}
+.jn-read[hidden]{display:none}
+.jn-read b{font-weight:600;color:var(--tx)}
+.jn-read.ok svg{color:var(--win)}
+.jn-read.warn{color:var(--tx)}
+.jn-read.warn::before{content:'';flex:none;width:3px;align-self:stretch;border-radius:2px;background:var(--doubt);margin-right:4px}
+#jn-err{margin:16px 0 0}
+#jn-err a{color:var(--tx);font-weight:600}
+.jn-form .btn{margin-top:18px}
+.jn-alt{margin:16px 2px 0;text-align:center}
+.jn-alt a{color:var(--tx);font-weight:600}
+/* added */
+.jn-name{margin:6px 0 4px;font-size:22px;font-weight:800;line-height:1.2;letter-spacing:-.01em;overflow-wrap:anywhere}
+#jn-teams .sep{padding:0 6px;color:var(--tx4)}
+.jn-url{font-weight:600}
+.jn-acts{display:flex;gap:8px;margin-top:10px}
+.jn-acts .btn{flex:1;padding:0 14px}
+.jn-open{margin-top:10px}
+@media (min-width:720px){.jn-in{padding-top:48px}}
+</style>
+</head><body>
+<header class="mw-top"><div class="in">
+  <a class="home" href="../" aria-label="Matchweek home"><svg class="mw-wm" viewBox="0 0 564 152" role="img" aria-label="Matchweek"><defs><linearGradient id="mwE1" x1="0" y1="0" x2=".85" y2="1"><stop offset="0" stop-color="#04F5FF"/><stop offset=".45" stop-color="#2E5BFF"/><stop offset="1" stop-color="#8E44AD"/></linearGradient><linearGradient id="mwI1" x1="0" y1="0" x2=".4" y2="1"><stop offset="0" stop-color="#101E4E"/><stop offset="1" stop-color="#060B24"/></linearGradient></defs><path d="M16 8 H498 L556 66 V136 L548 144 H16 L8 136 V16 Z" fill="url(#mwI1)" stroke="url(#mwE1)" stroke-width="7"/><text x="270" y="99" text-anchor="middle" textLength="440" lengthAdjust="spacingAndGlyphs" style="font:900 62px Archivo,sans-serif;font-stretch:112%"><tspan fill="#FFD23F">MATCH</tspan><tspan fill="#FFFFFF">WEEK</tspan></text></svg></a>
+  <nav aria-label="Pages"><a href="../demo/">Demo</a><a href="../privacy.html">Privacy</a><a href="../terms.html">Terms</a></nav>
+</div></header>
+
+<main class="jn mw-wash"><div class="jn-in">
+  <h1 class="pt-t" id="jn-title">Add your league</h1>
+
+  <div class="msg info jn-note" id="jn-note" role="status" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v5.5M12 7.5v.01"/></svg><span>League <b id="jn-note-id"></b> is not on Matchweek yet.</span></div>
+
+  <section id="jn-ask" aria-labelledby="jn-title">
+    <form class="box hero jn-form" id="jn-form" novalidate>
+      <div class="box-b">
+        <label class="fld" for="jn-code"><span class="t-sec">Invite code</span>
+          <input class="inp" id="jn-code" name="code" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" maxlength="64"></label>
+        <label class="fld" for="jn-league"><span class="t-sec">League link or id</span>
+          <input class="inp" id="jn-league" name="league" type="text" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="300" placeholder="Paste the link or type the number" aria-describedby="jn-read"></label>
+        <p class="jn-read t-meta" id="jn-read" aria-live="polite" hidden></p>
+        <div class="msg err" id="jn-err" role="alert" hidden></div>
+        <button class="btn block" id="jn-go" type="submit">Add league</button>
+      </div>
+    </form>
+    <p class="jn-alt t-meta">No code yet? <a href="../#waitlist">Join the waitlist</a> or <a href="../demo/">see the demo league</a>.</p>
+  </section>
+
+  <section id="jn-done" aria-labelledby="jn-title" hidden>
+    <div class="box hero">
+      <div class="box-b">
+        <p class="t-sec">Your league</p>
+        <h2 class="jn-name" id="jn-name"></h2>
+        <p class="t-meta" id="jn-teams"></p>
+      </div>
+      <div class="box-f">
+        <label class="fld" for="jn-url"><span class="t-sec">The link to send</span></label>
+        <input class="inp jn-url" id="jn-url" type="text" readonly aria-label="The league's link">
+        <div class="jn-acts"><button class="btn ghost" id="jn-copy" type="button" aria-live="polite">Copy</button><button class="btn ghost" id="jn-share" type="button" hidden>Share</button></div>
+        <a class="btn block jn-open" id="jn-open" href="../">Open your league</a>
+      </div>
+    </div>
+    <p class="jn-alt t-meta">Send it to the group chat. Each manager taps their own team the first time.</p>
+  </section>
+
+  <noscript><p class="msg err" style="margin-top:16px">Adding a league needs JavaScript on.</p></noscript>
+</div></main>
+
+<footer class="mw-foot">
+  <p><a href="../">matchweek.gg</a><span class="sep" aria-hidden="true">·</span><a href="../privacy.html">Privacy</a><span class="sep" aria-hidden="true">·</span><a href="../terms.html">Terms</a></p>
+  <p>Matchweek is an unofficial companion app for FPL Draft leagues. Not affiliated with the Premier League, its clubs or players.</p>
+</footer>
+<script src="../league-id.js"></script>
+<script src="join.js"></script>
+</body></html>

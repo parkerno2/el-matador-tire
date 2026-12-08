@@ -17,8 +17,8 @@ export function pickerPage() {
     + '<section class="tm-pick">'
     + '<h2 class="wide">Which club is yours?</h2>'
     + '<div class="tm-pkg">' + tiles + '</div>'
-    + '<div class="card tm-pkn2"><span class="tm-pkni" aria-hidden="true">' + UI.icon('lock', 18, 'var(--p300)', 2) + '</span>'
+    + (UI.PRODUCT ? '' : '<div class="card tm-pkn2"><span class="tm-pkni" aria-hidden="true">' + UI.icon('lock', 18, 'var(--p300)', 2) + '</span>'
     + '<span><b>Sign in to edit your club</b></span>'
-    + '<button class="btn ghost tm-pkmenu" data-open="menu">Menu</button></div>'
+    + '<button class="btn ghost tm-pkmenu" data-open="menu">Menu</button></div>')   /* the product (wave 13): no sign-in */
     + '</section>';
 }

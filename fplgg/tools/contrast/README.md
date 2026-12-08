@@ -31,6 +31,11 @@ Facts bot's `fplgg/tools/factsbot/package.json` installs it). About a minute for
   `emt-theme` before the page's first script runs, so the inline script sets `html[data-theme]` before first paint. The
   first line names the theme that was on, and a walk that is not in the theme it was asked for fails. Run it in both
   themes, at 390 and 360, after any change to a colour.
+- `--product` (wave 13) walks Matchweek, the product build, on a league served as matchweek.gg serves one: DIR holds
+  `app/` (`bash fplgg/tools/matchweek/product-build.sh DIR/app`), `league.json` and `data/` (`node
+  fplgg/tools/demo/synth.js --teams 10 --out DIR`), and the local stub (`fplgg/tools/matchweek/tools/product-stub.js`)
+  composes `/l/<id>/` and answers the app's Supabase requests. The walk ends on the product's own screens: Switch team,
+  "Which team is yours?" on a first open and "Setting up".
 - `--no-photos` refuses every image from another host (the FPL photos, the crests, the flags), so the screens show what
   a phone shows when a photo fails to load (the initials in the face circles, the club's letters in a crest circle) and
   those fallbacks are read too. Not in CI (one run there); run it by hand after a change to a face or crest fallback.

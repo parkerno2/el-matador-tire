@@ -3,6 +3,13 @@
 // hand. Deployed from this repo by .github/workflows/supabase.yml (docs/SUPABASE.md). The pure pipeline is
 // ./transform.esm.js (tests/supabase.js runs it); everything Supabase-specific is in this file.
 //
+// 8 Dec 2026 (wave 13, the Matchweek beta): any league. A league's prizes, months and names come from its own row
+// (../_shared/leaguecfg.js ingestOptions; the transform's defaults are neutral), a product league (no Sheet) keeps its
+// owners and months in its own scope (../_shared/ingestplan.js writesFor), the run keeps the slim copy of FPL's league
+// details the config is made from, and a cron call with more than one league fans out, one call per league
+// (ingestplan.js fanout). FPL is asked once per address per call (a memo), and the draft per-gameweek fixtures only
+// when the classic fixtures feed failed (build() reads the classic one first). The reply counts the FPL requests.
+//
 // 10 Oct 2026 (Q8, BUGS.md #29): the nation top-up reads pulselive's season players list (the endpoints the first
 // version called answer empty since September, so nation_cache stayed empty); the Fixture BPS tab is written every
 // run; the Specials tab keeps its rows and syncs the Player of the Month from the repo's potm.json on the release
@@ -17,11 +24,14 @@
 //   Ratings     — existing frozen OVRs are read back and passed in; same RATINGS_VERSION semantics.
 
 import Ingest from './transform.esm.js';
+import * as LC from '../_shared/leaguecfg.js';
+import * as IP from '../_shared/ingestplan.js';
 import { createClient } from 'npm:@supabase/supabase-js@2';
 
 const DRAFT = 'https://draft.premierleague.com/api/';
 const CLASSIC = 'https://fantasy.premierleague.com/api/';
 const SEASON = Deno.env.get('FPL_SEASON') ?? '2026/27';
+const FANOUT_GAP_MS = Number(Deno.env.get('INGEST_FANOUT_GAP_MS') ?? '1500');   // the space between two leagues' calls
 
 const sb = createClient(Deno.env.get('SUPABASE_URL')!, Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!);
 
@@ -39,10 +49,19 @@ function secretOk(req: Request): { ok: true } | { ok: false; status: number; err
   return diff === 0 ? { ok: true } : { ok: false, status: 401, error: 'the secret is missing or wrong' };
 }
 
-async function getJson(url: string, optional = false) {
-  const r = await fetch(url, { headers: { 'User-Agent': 'matchweek-ingest/0.1' } });
-  if (!r.ok) { if (optional) return null; throw new Error(`${url} → ${r.status}`); }
-  return r.json();
+/* one call's FPL reads: each address asked once (the live gate and the run share the classic fixtures), and counted */
+type Run = { memo: Map<string, Promise<unknown>>; requests: number };
+const newRun = (): Run => ({ memo: new Map(), requests: 0 });
+async function getJson(url: string, optional = false, run?: Run) {
+  if (run && run.memo.has(url)) { const j = await run.memo.get(url); if (j === null && !optional) throw new Error(`${url} → failed`); return j; }
+  const p = (async () => {
+    if (run) run.requests++;
+    const r = await fetch(url, { headers: { 'User-Agent': 'matchweek-ingest/0.1' } });
+    if (!r.ok) { if (optional) return null; throw new Error(`${url} → ${r.status}`); }
+    return r.json();
+  })();
+  if (run) run.memo.set(url, p.catch(() => null));
+  return p;
 }
 
 type Row = unknown[];
@@ -67,8 +86,10 @@ async function writeBlock(leagueId: string | null, tab: string, block: string, h
   if (error) throw error;
 }
 
-/** Statics = what Code.gs read back from the sheet before computing. Here: from our own tables. */
-async function loadStatics(leagueId: string, cfg: Record<string, unknown>) {
+/** Statics = what Code.gs read back from the sheet before computing. Here: from our own tables. A product league
+ *  (o.own) counts its finished GW Stats blocks in its own scope, and reads no EA table (o.ea false: its Rosters OVR is
+ *  the house curve; the app rates players itself in the clean mode). */
+async function loadStatics(leagueId: string, cfg: Record<string, unknown>, o: { own: boolean; ea: boolean }) {
   const st: Record<string, unknown> = {};
   const ratings = await readTab(leagueId, 'Ratings');
   const existing: Record<string, number> = {};
@@ -85,11 +106,13 @@ async function loadStatics(leagueId: string, cfg: Record<string, unknown>) {
     for (const r of t.rows) { const c = String(r[ci]).replace(/\.0$/, ''), o = parseFloat(String(r[oi])); if (c && o) m[c] = Math.round(o); }
     return m;
   };
-  st.fc27 = await tbl('FC27', 'fpl_code', 'ea_ovr_fc27');
-  st.fc26 = await tbl('EA Map', 'fpl_code', 'ea_ovr_fc26');
+  st.fc27 = o.ea ? await tbl('FC27', 'fpl_code', 'ea_ovr_fc27') : {};
+  st.fc26 = o.ea ? await tbl('EA Map', 'fpl_code', 'ea_ovr_fc26') : {};
   const { data: nat } = await sb.from('nation_cache').select('code, iso');
   st.natMap = Object.fromEntries((nat ?? []).map((n: { code: number; iso: string }) => [String(n.code), n.iso]));
-  const { data: gs } = await sb.from('tab_snapshots').select('block, final').eq('tab', 'GW Stats').is('league_id', null);
+  let gq = sb.from('tab_snapshots').select('block, final').eq('tab', 'GW Stats');
+  gq = o.own ? gq.eq('league_id', leagueId) : gq.is('league_id', null);
+  const { data: gs } = await gq;
   st.gwStatsFinal = Object.fromEntries((gs ?? []).filter((b: { final: boolean }) => b.final).map((b: { block: string }) => [b.block, true]));
   const { data: gl } = await sb.from('tab_snapshots').select('block').eq('tab', 'GW Log').eq('league_id', leagueId);
   st.gwLogLogged = Object.fromEntries((gl ?? []).map((b: { block: string }) => [b.block, true]));
@@ -143,39 +166,34 @@ async function syncSpecials(leagueId: string, players: Row[]): Promise<{ wrote: 
   return { wrote: out.wrote, rows: out.rows.length };
 }
 
-async function ingestLeague(league: { id: string; fpl_league_id: number; config: Record<string, unknown> }, global: { boot: unknown; classic: unknown }) {
+async function ingestLeague(league: { id: string; fpl_league_id: number; config: Record<string, unknown> }, global: { boot: unknown; classic: { fixtures?: unknown } }, run: Run) {
   const L = league.fpl_league_id;
-  const details = await getJson(`${DRAFT}league/${L}/details`);
-  const statics = await loadStatics(league.id, league.config);
-  const plan = Ingest.fetchPlan(L, global.boot, details, statics);
+  const asked = run.requests;
+  // the league's own prizes, months and names (none: neutral), and whether it is the Sheet's league or a product one
+  const o = LC.ingestOptions(league.config) as { own: boolean; ea: boolean; config: Record<string, unknown> };
+  const details = await getJson(`${DRAFT}league/${L}/details`, false, run);
+  const statics = await loadStatics(league.id, league.config, o);
+  const plan = Ingest.fetchPlan(L, global.boot, details, statics, { classicFixtures: global.classic.fixtures != null });
   const results = [];
   for (let i = 0; i < plan.plan.length; i += 6) {
     const batch = plan.plan.slice(i, i + 6);
-    results.push(...await Promise.all(batch.map(async (it: { path: string; optional?: boolean }) => ({ item: it, json: await getJson(DRAFT + it.path, !!it.optional) }))));
+    results.push(...await Promise.all(batch.map(async (it: { path: string; optional?: boolean }) => ({ item: it, json: await getJson(DRAFT + it.path, !!it.optional, run) }))));
   }
   const raw = Ingest.assemble(global.boot, details, results);
   raw.classic = global.classic;
-  const cfgOverrides = (league.config as { ingest?: Record<string, unknown> }).ingest ?? {}; // prizes / motmPeriods / ratings / midseasonGw
-  const T = Ingest.build(raw, statics, { now: new Date(), config: cfgOverrides }) as Record<string, Tab>;
+  const T = Ingest.build(raw, statics, { now: new Date(), config: o.config }) as Record<string, Tab>;
 
-  // ---- per-league tabs (one block each) ----
-  for (const tab of ['Grades', 'Draft Board', 'Rosters', 'H2H Fixtures', 'Transactions', 'Standings', 'MOTM', 'Meta'])
-    await writeBlock(league.id, tab, 'all', T[tab].header, T[tab].rows);
-  await writeBlock(league.id, 'Ratings', 'all', T.Ratings.header, T.Ratings.rows, { meta: { version: T.Ratings.version } });
-  if (T['GW Log'].rows) await writeBlock(league.id, 'GW Log', String(T['GW Log'].gw), T['GW Log'].header, T['GW Log'].rows, { final: true });
-  const specials = await syncSpecials(league.id, T.Players.rows as Row[]);
-
-  // ---- global tabs (same for every league; written by the first league of the cycle, cheap to repeat) ----
-  for (const tab of ['Clubs', 'Club Fixtures', 'Matchweeks', 'Players'])
-    await writeBlock(null, tab, 'all', T[tab].header, T[tab].rows);
-  if (T.Predictions.gw) await writeBlock(null, 'Predictions', String(T.Predictions.gw), T.Predictions.header, T.Predictions.rows);
-  for (const b of T['GW Stats'].blocks ?? []) await writeBlock(null, 'GW Stats', String(b.gw), T['GW Stats'].header, b.rows, { final: b.final });
-  // Fixture BPS (Code.gs v3.21): the current gameweek only, rewritten every run; left as it was when no feed lists the fixtures
-  if (T['Fixture BPS'].rows) await writeBlock(null, 'Fixture BPS', 'all', T['Fixture BPS'].header, T['Fixture BPS'].rows);
+  // every block, in order (ingestplan.js writesFor): the league's tabs, then the global ones (Fixture BPS: Code.gs v3.21,
+  // the current gameweek only, left as it was when no feed lists the fixtures); a product league's owners and months in
+  // its own scope; the slim details the config is made from
+  for (const w of IP.writesFor(T, league.id, { own: o.own, lite: LC.liteOf(details) }))
+    await writeBlock(w.league, w.tab, w.block, w.header, w.rows, w.extra);
+  // Specials (the POTM rows and the web app's address) belong to the Sheet's league; the product reads no Specials
+  const specials = o.own ? null : await syncSpecials(league.id, T.Players.rows as Row[]);
 
   const nations = await topUpNations((T.Players.rows as Row[]).map((r) => String(r[0])), statics.natMap as Record<string, string>);
   const meta = T._meta as { curEv: number; classicOverlay?: { used: number; seen: number } };
-  return { league: L, curEv: meta.curEv, tabs: Object.keys(T).length, classicOverlay: meta.classicOverlay ?? null, fixtureBps: T['Fixture BPS'].rows ? T['Fixture BPS'].rows.length : null, specials, nations };
+  return { league: L, curEv: meta.curEv, tabs: Object.keys(T).length, own: o.own, fplRequests: run.requests - asked, classicOverlay: meta.classicOverlay ?? null, fixtureBps: T['Fixture BPS'].rows ? T['Fixture BPS'].rows.length : null, specials, nations };
 }
 
 Deno.serve(async (req) => {
@@ -183,6 +201,7 @@ Deno.serve(async (req) => {
   if (!gate.ok) return Response.json({ ok: false, error: gate.error }, { status: gate.status });
   const started = new Date().toISOString();
   const out: unknown[] = [];
+  const run = newRun();
   try {
     const url = new URL(req.url);
     const only = url.searchParams.get('league'); // optional: ingest one league by fpl id
@@ -195,30 +214,43 @@ Deno.serve(async (req) => {
     // The hourly cron never passes mode=live, so deadline captures and freezes are unaffected.
     const mode = url.searchParams.get('mode');
     if (mode === 'live') {
-      const fx = await getJson(`${CLASSIC}fixtures/`, true) ?? [];
+      const fx = await getJson(`${CLASSIC}fixtures/`, true, run) ?? [];
       const now = Date.now();
       const live = (fx as { kickoff_time?: string; finished?: boolean; finished_provisional?: boolean }[]).some((f) =>
         f.kickoff_time && !f.finished &&
         now >= Date.parse(f.kickoff_time) - 15 * 60e3 && now <= Date.parse(f.kickoff_time) + 165 * 60e3);
       if (!live) return Response.json({ ok: true, mode: 'live', skipped: 'no fixtures in a live window' });
     }
+    // more than one league and no league named: one call per league, spaced, each with its own time and CPU budget; this
+    // call answers the cron at once (pg_net waits 8 s) and stays alive until the calls are made (EdgeRuntime.waitUntil)
+    const fan = IP.fanout(leagues ?? [], only, `${Deno.env.get('SUPABASE_URL')}/functions/v1/ingest`, FANOUT_GAP_MS);
+    if (fan) {
+      const calls = Promise.all(fan.map((f) => new Promise((res) => setTimeout(res, f.delayMs))
+        .then(() => fetch(f.url, { headers: { 'x-ingest-secret': Deno.env.get('INGEST_SECRET') ?? '' } }))   // the ingest requires the secret (S1)
+        .then((r) => ({ league: f.league, status: r.status }), (e) => ({ league: f.league, error: String(e) }))))
+        .then((r) => console.log(JSON.stringify({ fanout: r })));
+      // deno-lint-ignore no-explicit-any
+      const rt = (globalThis as any).EdgeRuntime;
+      if (rt?.waitUntil) rt.waitUntil(calls); else await calls;
+      return Response.json({ ok: true, started, mode: mode ?? 'hourly', fanout: fan.map((f) => f.league) });
+    }
     // global fetches ONCE per cycle, shared by every league
-    const boot = await getJson(`${DRAFT}bootstrap-static`);
-    const cboot = await getJson(`${CLASSIC}bootstrap-static/`, true);
-    const cfx = await getJson(`${CLASSIC}fixtures/`, true);
+    const boot = await getJson(`${DRAFT}bootstrap-static`, false, run);
+    const cboot = await getJson(`${CLASSIC}bootstrap-static/`, true, run);
+    const cfx = await getJson(`${CLASSIC}fixtures/`, true, run);
     const evs = boot.events.data ?? boot.events;
     const lastDone = evs.filter((e: { finished: boolean }) => e.finished).map((e: { id: number }) => e.id).pop();
-    const dream = lastDone ? await getJson(`${CLASSIC}dream-team/${lastDone}/`, true) : null;
+    const dream = lastDone ? await getJson(`${CLASSIC}dream-team/${lastDone}/`, true, run) : null;
     // classic live overlay (v3.2 port): the classic event/{gw}/live feed repairs a frozen draft feed
     const curEvG = (evs.find((e: { finished: boolean }) => !e.finished) ?? {}).id ?? null;
-    const clive = curEvG ? await getJson(`${CLASSIC}event/${curEvG}/live/`, true) : null;
+    const clive = curEvG ? await getJson(`${CLASSIC}event/${curEvG}/live/`, true, run) : null;
     const global = { boot, classic: { boot: cboot, fixtures: cfx, dream, live: clive } };
     for (const lg of leagues ?? []) {
-      try { out.push(await ingestLeague(lg, global)); }
+      try { out.push(await ingestLeague(lg, global, run)); }
       catch (e) { out.push({ league: lg.fpl_league_id, error: String(e) }); }
     }
     await sb.from('ingest_runs').insert({ started_at: started, finished_at: new Date().toISOString(), ok: true, error: null });
-    return Response.json({ ok: true, started, leagues: out });
+    return Response.json({ ok: true, started, fplRequests: run.requests, leagues: out });
   } catch (e) {
     await sb.from('ingest_runs').insert({ started_at: started, finished_at: new Date().toISOString(), ok: false, error: String(e) });
     return Response.json({ ok: false, error: String(e), leagues: out }, { status: 500 });

@@ -7,7 +7,7 @@ import * as K from '../../kit.js';
 import { esc, memo, f1, dayDate, clubFx, fdGrid, fdLegend } from './bits.js';
 
 export const FIX = { sort: 'players' };
-try { const v = localStorage.getItem('emt-tm-fsort'); if (v === 'players' || v === 'easy') FIX.sort = v; } catch (e) { }
+try { const v = localStorage.getItem(UI.lsKey('emt-tm-fsort')); if (v === 'players' || v === 'easy') FIX.sort = v; } catch (e) { }
 
 function gwsAhead() {
   const max = Math.max(...(D.cf || []).map(x => num(x.GW)), 0) || 38;

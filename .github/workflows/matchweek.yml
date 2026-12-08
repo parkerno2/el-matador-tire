@@ -11,6 +11,11 @@
 #   10 Oct 2026) photographs every screen of that demo at 390 px in Chromium and WebKit and checks the invariants (no
 #   player twice in a team view, no NaN, undefined or null, no overflow or clipped text, no console error, no EA asset,
 #   no em or en dash in UI text): a finding makes the run red and nothing is committed; the gallery is the run's artifact.
+#   Matchweek, the product (wave 13, 8 Dec 2026): fplgg/tools/matchweek/product-build.sh writes site/public/app/, the
+#   app the Worker serves for any league at matchweek.gg/l/<id>/ (the same source with __MW_PRODUCT__, no league in it),
+#   and fails when an El Matador name is in it (the demo's leak check). The contrast audit (both themes) and the gallery
+#   then run on it for a synthetic league of ten through the local stub (fplgg/tools/matchweek/tools/product-stub.js),
+#   and the commit carries site/public/app with the rest.
 #   Details: fplgg/tools/matchweek/README.md and fplgg/tools/demo/README.md
 name: Build Matchweek app
 on:
@@ -40,6 +45,9 @@ jobs:
       - name: Build
         if: github.event_name != 'schedule'   # the daily run refreshes the demo only, so phones are not asked to re-download an unchanged app
         run: bash fplgg/tools/matchweek/ci-build.sh
+      - name: Build Matchweek, the product (site/public/app, wave 13; fails on an El Matador name in it)
+        if: github.event_name != 'schedule'
+        run: bash fplgg/tools/matchweek/product-build.sh
       - name: Build the demo league (site/public/demo)
         run: node fplgg/tools/demo/build-demo.js
       - name: Install Playwright for the contrast audit and the gallery (the Facts bot's pin; WebKit for the gallery)
@@ -59,14 +67,22 @@ jobs:
         run: NODE_PATH=$PWD/fplgg/tools/factsbot/node_modules node fplgg/tools/gallery/gallery.js --dir site/public --out /tmp/mw-gallery --alt 360/index.html
       - name: The same gallery at 360 px
         run: NODE_PATH=$PWD/fplgg/tools/factsbot/node_modules node fplgg/tools/gallery/gallery.js --dir site/public --out /tmp/mw-gallery/360 --width 360 --alt ../index.html
+      - name: The product on a synthetic league of ten (wave 13), the contrast audit in both themes and the gallery, through the local stub
+        if: github.event_name != 'schedule'
+        run: |
+          node fplgg/tools/demo/synth.js --teams 10 --out /tmp/mw-product
+          cp -r site/public/app /tmp/mw-product/app
+          NODE_PATH=$PWD/fplgg/tools/factsbot/node_modules node fplgg/tools/contrast/audit.js --product --dir /tmp/mw-product --theme dark
+          NODE_PATH=$PWD/fplgg/tools/factsbot/node_modules node fplgg/tools/contrast/audit.js --product --dir /tmp/mw-product --theme light
+          NODE_PATH=$PWD/fplgg/tools/factsbot/node_modules node fplgg/tools/gallery/gallery.js --product --dir /tmp/mw-product --out /tmp/mw-gallery/product --browsers chromium
       - name: Keep the gallery
         if: always()
         uses: actions/upload-artifact@v4
         with: { name: gallery, path: /tmp/mw-gallery, if-no-files-found: ignore }
       - name: Commit the build
         run: |
-          FILES="index.html app.js app.css core.js sw.js manifest.webmanifest site/public/demo"
-          OTHER=$(git status --porcelain --untracked-files=all | grep -v -E '^.. (index\.html|app\.js|app\.css|core\.js|sw\.js|manifest\.webmanifest|site/public/demo/.+)$' || true)
+          FILES="index.html app.js app.css core.js sw.js manifest.webmanifest site/public/demo site/public/app"
+          OTHER=$(git status --porcelain --untracked-files=all | grep -v -E '^.. (index\.html|app\.js|app\.css|core\.js|sw\.js|manifest\.webmanifest|site/public/demo/.+|site/public/app/.+)$' || true)
           if [ -n "$OTHER" ]; then echo "build touched other files, refusing to commit:"; echo "$OTHER"; exit 1; fi
           git config user.name "el-matador-build"
           git config user.email "actions@users.noreply.github.com"

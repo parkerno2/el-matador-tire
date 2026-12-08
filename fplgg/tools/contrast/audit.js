@@ -20,7 +20,13 @@
    the first 80), --report the JSON of every offender with its rect. DIR holds the demo as demo/ (default: site/public). Exits 1 with the list of offenders (screen, selector, text,
    colours, ratio, rule) when any text fails, 0 and "CONTRAST OK" when none does. The CI steps in preview.yml and
    matchweek.yml run it; README.md says how to run it locally. The Gameweek Show's screens need a voiced show, which the
-   demo does not carry, so they are checked by tests/app-contrast.js from the stylesheet's own colours instead. */
+   demo does not carry, so they are checked by tests/app-contrast.js from the stylesheet's own colours instead.
+   --product (wave 13): the walk on Matchweek, the product build, for a league served the way matchweek.gg serves one:
+   DIR holds app/ (fplgg/tools/matchweek/product-build.sh DIR/app), league.json and data/ (fplgg/tools/demo/synth.js
+   --out DIR), and the local stub (fplgg/tools/matchweek/tools/product-stub.js) composes /l/<id>/ from them and answers
+   the app's Supabase requests from data/. The followed team is the product's key for that league; after the sheets the
+   walk reads two screens only the product has: "Which team is yours?" on a first open, and "Setting up" (the same
+   league before its first ingest). */
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http');
 /* the Stats tab's groups and their stats, in the order of src/pages/stats/board.js GROUPS (wave 8) */
@@ -160,15 +166,27 @@ const gradientColors = s => (String(s).match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)
   if (shots) fs.mkdirSync(shots, { recursive: true });
   if (crops) fs.mkdirSync(crops, { recursive: true });
   let cropN = 0;
-  const demo = path.join(dir, 'demo');
-  if (!fs.existsSync(path.join(demo, 'index.html'))) { console.error('no demo at ' + demo + ' (build it: node fplgg/tools/demo/build-demo.js --data site/public/demo/data --out ' + demo + ')'); process.exit(2); }
-  let index = {}; try { index = JSON.parse(fs.readFileSync(path.join(demo, 'data', 'index.json'), 'utf8')); } catch (e) { }
+  const product = process.argv.includes('--product');   /* wave 13: the product build on a league through the local stub */
+  const PS = product ? require(path.join(ROOT, 'fplgg', 'tools', 'matchweek', 'tools', 'product-stub.js')) : null;
+  const PL = product ? PS.fromDir(dir) : null;
+  const demo = product ? PL.app : path.join(dir, 'demo'), dataDir = product ? PL.data : path.join(demo, 'data');
+  if (!fs.existsSync(path.join(demo, 'index.html'))) { console.error(product ? 'no product build at ' + demo + ' (bash fplgg/tools/matchweek/product-build.sh ' + demo + ')' : 'no demo at ' + demo + ' (build it: node fplgg/tools/demo/build-demo.js --data site/public/demo/data --out ' + demo + ')'); process.exit(2); }
+  let index = {}; try { index = JSON.parse(fs.readFileSync(path.join(dataDir, 'index.json'), 'utf8')); } catch (e) { }
   const at = arg('--at', '') || index.taken || new Date().toISOString();
   const { chromium } = require('playwright');
-  const { srv, port } = await serve(dir);
-  const base = 'http://127.0.0.1:' + port + '/demo/';
+  const stub = product ? await PS.serve({ app: PL.app, leagues: PL.leagues }) : null;
+  const { srv, port } = product ? stub : await serve(dir);
+  const base = product ? stub.base(PL.id) : 'http://127.0.0.1:' + port + '/demo/';
+  /* the product's keys for its league (src/ui.js lsKey); the demo's are today's */
+  const KEY = k => (product ? PS.lsKey(k, PL.id) : k);
   const browser = await chromium.launch({ headless: true });
   const page = await browser.newPage({ viewport: { width, height: 844 }, deviceScaleFactor: 1 });
+  if (product) {
+    await PS.route(page, PL.leagues);   /* Supabase's host answered by the stub */
+    /* the followed team is there before the first open, so the walk never meets the question (it is read on its own below) */
+    let first = ''; try { first = (JSON.parse(fs.readFileSync(path.join(dataDir, 'standings.json'), 'utf8')).rows[0] || {}).Team || ''; } catch (e) { }
+    await page.addInitScript(([k, t]) => { try { if (t && localStorage.getItem(k) === null) localStorage.setItem(k, t); } catch (e) { } }, [KEY('emt-myteam'), first]);
+  }
   /* --no-photos: every image from another host is refused (the FPL photos, the crests, the flags), so the screens show
      the fallbacks a phone shows when a photo fails to load (the initials in the face circles), and those are read too */
   const noPhotos = process.argv.includes('--no-photos');
@@ -258,7 +276,7 @@ const gradientColors = s => (String(s).match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)
   /* boot: follow the first team in the table, so My team and the Matchup open on a team */
   await page.goto(base, { waitUntil: 'domcontentloaded' }); await settled();
   const team = await page.evaluate(() => (D.st && D.st[0] && D.st[0].Team) || Object.keys(TEAMS)[0]);
-  await page.evaluate(t => { try { localStorage.setItem('emt-myteam', t); localStorage.setItem('emt-tm-lview', 'pitch'); } catch (e) { } }, team);
+  await page.evaluate(([t, k, v]) => { try { localStorage.setItem(k, t); localStorage.setItem(v, 'pitch'); } catch (e) { } }, [team, KEY('emt-myteam'), KEY('emt-tm-lview')]);
   await page.goto(base + '#/matchday/home', { waitUntil: 'domcontentloaded' }); await settled();
   const now = await page.evaluate(() => new Date().toISOString());
   const state = await page.evaluate(() => ({ gw: D.gw, phase: (window.MW && window.MW.UI && window.MW.UI.statePill && window.MW.UI.statePill().replace(/<[^>]+>/g, '')) || '' }));
@@ -352,6 +370,18 @@ const gradientColors = s => (String(s).match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)
   await page.evaluate(() => window.MW.openSheet('menu', 'how')); await sheetOpen(); await scan('menu, how it works', { sheet: true }); await closeSheets();
   await page.evaluate(() => window.MW.openSheet('search')); await sheetOpen(); await page.evaluate(() => { const i = document.querySelector('.sk-search input'); if (i) { i.value = 'sa'; i.dispatchEvent(new Event('input', { bubbles: true })); } }); await page.waitForTimeout(500); await scan('search', { sheet: true }); await closeSheets();
   await page.evaluate(() => window.MW.openSheet('identity')); await page.waitForTimeout(300); if (await page.$('.sheet')) { await sheetOpen(); await scan('club identity', { sheet: true }); await closeSheets(); }
+  /* the product's own screens (wave 13): Switch team from the menu, then the first open of the same league before its
+     first ingest: "Which team is yours?", and once answered, "Setting up" */
+  if (product) {
+    await page.evaluate(() => window.MW.pick()); await page.waitForSelector('.pk .pk-row', { timeout: 8000 }); await page.waitForTimeout(300);
+    check('product: Switch team shows every team of the league once, the followed one marked', (await page.$$eval('.pk .pk-row', b => b.length)) === Object.keys(PL.leagues[PL.id].cfg.teams).length && (await page.$$eval('.pk .pk-row.you', b => b.length)) === 1);
+    await scan('team picker, switch team');
+    await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+    await page.goto(stub.base(PL.pendingId), { waitUntil: 'domcontentloaded' }); await page.waitForSelector('.pk .pk-row', { timeout: 30000 }); await page.waitForTimeout(400);
+    await scan('team picker, first open');
+    await tap('.pk [data-pk=""]'); await page.waitForSelector('#app > .mw-setup', { timeout: 30000 }); await page.waitForTimeout(300);
+    await scan('setting up');
+  }
 
   check('no console errors during the walk', errors.length === 0, errors.slice(0, 4).join(' || '));
   if (offsite.length && !noPhotos) console.log('  note: ' + offsite.length + ' third-party image or font requests failed on this network (a crest, flag or font host): ' + [...new Set(offsite.map(u => u.replace(/^https?:\/\/([^/]+).*/, '$1')))].join(', '));

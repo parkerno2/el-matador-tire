@@ -7,7 +7,7 @@ import { allTime, nameOf, f1, f2, thisSeason } from '../../alltime.js';
 import { tap } from './overview.js';
 
 const esc = UI.esc;
-const KEY = 'emt-lg-at';
+const KEY = UI.lsKey('emt-lg-at');
 /* wave 11 (the audit: "PTS / A / GAME" took three lines, the name column 58 px at 360): the games played moved to
    the line under the name ("2 seasons · 52 played"), so every head fits its column, Pts a game on two lines by
    design */

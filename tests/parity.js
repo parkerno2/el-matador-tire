@@ -136,7 +136,7 @@ function world(opts) {
     const name = decodeURIComponent((/sheet=([^&]+)/.exec(url) || /\/tab\/([^?]+)$/.exec(url) || [])[1] || '');
     if (/supabase/.test(url)) {
       if (opts.sbDown) return { status: 0, error: 'fetch failed' };
-      if (/\/health$/.test(url)) return { status: 200, text: JSON.stringify({ leagues: [{ league: 45380, standingsUpdated: '2026-10-10T14:07:03+00:00' }] }) };
+      if (/\/health\?league=45380$/.test(url)) return { status: 200, text: JSON.stringify({ leagues: [{ league: 45380, standingsUpdated: '2026-10-10T14:07:03+00:00' }] }) };
       if (name === 'Managers' || name === 'Social' || name === 'Posts' || name === 'Fixture BPS') return { status: 404, text: '{"error":"no such tab"}' };
       const rows = rowsOf(name); if (name === 'H2H Fixtures' && opts.sbScore) rows[0][4] = opts.sbScore;
       return { status: 200, text: JSON.stringify({ header: cols[name] || ['GW'], rows }) };
@@ -151,7 +151,7 @@ function world(opts) {
   let res = await P.main({ fetchText: w.fetchText, now: () => now, log: m => lines.push(m) });
   check('all tabs read from both sides: exit 0, 12 tabs, the absent one missing, the rest agree', res.code === 0 && res.report.tabs.length === 12 && res.report.summary.missing === 1 && res.report.summary.same + res.report.summary.empty === 11 && res.report.summary.differs === 0, JSON.stringify(res.report.summary));
   check('the report carries the time, the league, the freshness and the markdown', res.report.at === '2026-10-10T14:30:00Z' && res.report.league === 45380 && res.report.fresh.sheet === '2026-10-10T14:14:42Z' && res.report.fresh.supabase === '2026-10-10T14:07:03Z' && /^## Supabase parity/.test(res.report.md));
-  check('every tab was asked of both sources, plus Meta and /health', P.TABS.every(t => w.urls.some(u => u === P.gvizUrl(t)) && w.urls.some(u => u === P.sbUrl(t))) && w.urls.some(u => /sheet=Meta/.test(u)) && w.urls.some(u => /\/health$/.test(u)));
+  check('every tab was asked of both sources, plus Meta and /health?league= (wave 13: /health names no league unless asked)', P.TABS.every(t => w.urls.some(u => u === P.gvizUrl(t)) && w.urls.some(u => u === P.sbUrl(t))) && w.urls.some(u => /sheet=Meta/.test(u)) && w.urls.some(u => /\/health\?league=45380$/.test(u)));
   check('one log line per tab and a closing line', lines.filter(l => /^(ok|DIFFERS|missing|ERROR)/.test(l)).length === 12 && /^compared 12 tabs: 0 differ, 1 not on Supabase, 11 agree$/.test(lines[lines.length - 1]), lines[lines.length - 1]);
   w = world({ sbScore: 44 }); lines = [];
   res = await P.main({ fetchText: w.fetchText, now: () => now, log: m => lines.push(m) });

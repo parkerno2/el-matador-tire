@@ -11,7 +11,8 @@ import { frame } from './bits.js';
 const PEN = '<svg width="10" height="10" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M4 20h4L19 9l-4-4L4 16z"/></svg>';
 export function strip(team) {
   if (!TEAMS[team]) return '';
-  const lead = '<button type="button" class="cx-ed" data-open="identity" aria-label="Edit club identity">' + UI.crest(team, 40) + '<i>' + PEN + '</i></button>';
+  /* the product (wave 13) has no club identity to edit: the crest alone */
+  const lead = UI.PRODUCT ? UI.crest(team, 40) : '<button type="button" class="cx-ed" data-open="identity" aria-label="Edit club identity">' + UI.crest(team, 40) + '<i>' + PEN + '</i></button>';
   return '<div class="cx tm-me"><span class="cx-c">' + lead + '</span>'
     + '<span class="cx-m"><span class="cx-l1"><b class="t-lab cx-n">' + UI.esc(team) + '</b></span>'
     + '<span class="cx-l2"><span class="t-meta cx-mt">' + UI.esc(mgrOf(team)) + ' · you</span></span></span></div>';

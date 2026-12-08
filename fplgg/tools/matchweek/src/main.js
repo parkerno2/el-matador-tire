@@ -10,12 +10,13 @@ import { SHEETS } from './sheets/index.js';
 import { maybeSendFacts, maybeSendRecapFacts, computeFacts, computeRecapFacts } from './feed/showfacts.js';
 import { articlesWanted, artHref } from './feed/articles.js';   /* new articles reach Home and their gameweek without opening one */
 import { installErrorReporting, flushErrors } from './errors.js';   /* phones report script errors to the backend (A4) */
-import { installReadTab, readMeta, staleInfo, matchOn, dataSource, dataReport, DEMO, PREVIEW } from './data/tabs.js';   /* the sheet reader with a header guard, the stale banner (A5), the data source behind a flag (B3), the demo (Q2) */
+import { installReadTab, readMeta, staleInfo, matchOn, dataSource, dataReport, settingUp, DEMO, PREVIEW } from './data/tabs.js';   /* the sheet reader with a header guard, the stale banner (A5), the data source behind a flag (B3), the demo (Q2) */
 import { lockPage, unlockPage, pageY, setPageY, locked, vpNote, healViewport } from './sheets/lock.js';
 import { swapHTML } from './swap.js';   /* a redraw keeps the pictures that had loaded (Parker, 11 Oct 2026: photos disappearing on live refreshes) */
 import { showIntro } from './intro.js';   /* the one-time intro on a device that has never used the app (P1, 11 Oct 2026) */   /* the page behind a sheet: locked in place, back exactly where it was */
 import { countOpen } from './usage.js';   /* one anonymous hit per app open, per gameweek (4 Dec 2026) */
 import * as form from './data/form.js';   /* player form, roles, the in-form list, a manager's results (4 Dec 2026); window.MW.form */
+import { openPicker, wanted as pickWanted } from './pick.js';   /* the product's "Which team is yours?" (wave 13) */
 if (!DEMO && !PREVIEW) installErrorReporting();   /* the demo has no backend to report to; the preview keeps its errors out of the league's count */
 installReadTab();
 /* the trial palettes (4 Dec 2026): with one on, the engine's own team colours follow it, once, before the first render;
@@ -29,13 +30,23 @@ Pal.watchTheme(() => { try { render({ keepScroll: true }); if (STACK.length) ref
 /* the demo league (Q2): nobody is signed in, whatever an older page on this origin left in localStorage; the engine's
    authRead is a classic-script global, so the window property is what its own calls resolve to */
 if (DEMO) try { window.authRead = () => null; } catch (e) { }
+/* Matchweek, the product (wave 13): nobody signs in for the beta, and the team this phone follows is kept for this league
+   alone (UI.lsKey: emt-<id>-myteam), so the engine's two readers (classic-script globals, like readTab) read that */
+if (UI.PRODUCT) try {
+  window.authRead = () => null;
+  window.myTeam = () => { const t = UI.keptTeam(); return t && TEAMS[t] ? t : null; };
+} catch (e) { }
 
+/* the product (wave 13; AI articles are off for beta leagues, and a product league has no web app to write any): no
+   article page for a league whose config carries none, so an article address lands on Home */
+export const ARTICLES = !UI.PRODUCT || (typeof RECAPS !== 'undefined' && RECAPS.length > 0) || (typeof PREVIEWS !== 'undefined' && PREVIEWS.length > 0);
 const PAGES = { matchday, team, league, stats, article };
+if (!ARTICLES) delete PAGES.article;
 const app = document.getElementById('app');
 /* the one-time intro (src/intro.js): a device that has never used the app has no emt- key yet. Read before the first write below */
 const FRESH = (() => { try { return !Object.keys(localStorage).some(k => k.indexOf('emt-') === 0); } catch (e) { return false; } })();
 const LAST = {};
-try { Object.assign(LAST, JSON.parse(localStorage.getItem('emt-subs') || '{}')); } catch (e) { }
+try { Object.assign(LAST, JSON.parse(localStorage.getItem(UI.lsKey('emt-subs')) || '{}')); } catch (e) { }
 /* the Feed is cut (Parker, 5 Dec 2026): an old address lands on Home, an old article address on the article */
 export function feedGone(h = location.hash) {
   const m = /^#\/?feed(?:\/|$)(?:articles\/([^/]+))?/.exec(h || '');
@@ -65,7 +76,7 @@ export function parse(h = location.hash) {
   return { page, sub, args: parts.slice(2), moved: !!to };
 }
 
-let CUR = null, RENDERING = false, VIA_POP = false;
+let CUR = null, RENDERING = false, VIA_POP = false, SETUP_T;   /* SETUP_T: the product's setting-up retry (setupScreen) */
 const SCROLLS = {};
 /* tappable divs and spans get a keyboard role, so every [data-open] / [data-go] can be reached and pressed */
 function a11y(root) {
@@ -80,6 +91,8 @@ addEventListener('keydown', e => {
 let ST;
 addEventListener('scroll', () => { clearTimeout(ST); ST = setTimeout(() => { if (!locked()) SCROLLS[location.hash] = scrollY; }, 120); }, { passive: true });
 export function render(opt = {}) {
+  if (settingUp()) { setupScreen(); return; }   /* the product's league before its first ingest (wave 13): the calm screen, retried on its own */
+  clearTimeout(SETUP_T);
   if (!D || !D.ro || !D.ro.length) return;
   { const moved = feedGone(); if (moved) history.replaceState(history.state, '', moved); }
   const r = parse();
@@ -88,7 +101,7 @@ export function render(opt = {}) {
   { const canon = '#/' + r.page + (r.sub ? '/' + r.sub : '') + (r.args.length ? '/' + r.args.map(encodeURIComponent).join('/') : '');
     const raw = (location.hash || '').replace(/^#\/?/, '').split('/').filter(Boolean);
     if (location.hash !== canon && (r.moved || !raw.length || !PAGES[raw[0]] || (raw[1] && !(mod.subs || []).some(s => s.id === raw[1])))) history.replaceState(history.state, '', canon); }
-  LAST[r.page] = r.sub; try { localStorage.setItem('emt-subs', JSON.stringify(LAST)); } catch (e) { }
+  LAST[r.page] = r.sub; try { localStorage.setItem(UI.lsKey('emt-subs'), JSON.stringify(LAST)); } catch (e) { }
   const same = CUR && CUR.page === r.page && CUR.sub === r.sub && CUR.args.join('/') === r.args.join('/');
   const y = same ? pageY() : 0;
   RENDERING = true;
@@ -230,6 +243,16 @@ document.addEventListener('click', e => {
   }
   const g = e.target.closest('[data-go]');
   if (g) { e.preventDefault(); closeAllThen(g.getAttribute('data-go')); return; }
+  /* the product's Switch team (Menu) and Pick your team (Home): "Which team is yours?", over the page once any sheet has gone */
+  const pk = e.target.closest('[data-pickteam]');
+  if (pk) {
+    e.preventDefault();
+    const n = STACK.length;
+    if (!n) { openPicker(); return; }
+    for (let k = 0; k < n; k++) dropTop();
+    history.go(-n); setTimeout(() => openPicker(), 260);
+    return;
+  }
   const a = e.target.closest('a[href^="#/"]');
   if (a && STACK.length) { e.preventDefault(); closeAllThen(a.getAttribute('href')); }
 });
@@ -252,11 +275,21 @@ export function reload(quiet) {
     .catch(e => {
       BUSY = false;
       if (D.ro && D.ro.length) return false;   /* keep what's on screen; the caller says so */
+      if (settingUp()) { setupScreen(); return false; }   /* the product's league before its first ingest: never the "couldn't reach" screen */
       console.error(e);
       app.innerHTML = '<div class="boot">' + UI.leagueCrest(44) + '<div class="err" style="text-align:center">Couldn’t reach the league data. Check your connection and try again.</div><button class="btn" id="retry">Try again</button></div>';
       const b = document.getElementById('retry'); b && (b.onclick = () => { boot(); });
       return false;
     });
+}
+/* the product's league before its first ingest has finished (wave 13: no Standings rows yet, src/data/tabs.js settingUp):
+   one calm screen in the loading screen's place, and the data asked for again every SETUP_RETRY_MS on its own; the first
+   read with rows draws the app over it */
+export const SETUP_RETRY_MS = 30e3;
+export const setupText = () => 'Setting up ' + UI.leagueName() + '. Back in a minute.';
+function setupScreen() {   /* the two sentences a line each, so the league's name is never split across them */
+  if (!document.querySelector('#app > .mw-setup')) app.innerHTML = '<div class="boot mw-setup" role="status">' + UI.leagueCrest(44) + UI.mwMark(30) + '<span class="mw-setup-t">' + setupText().split(/(?<=\.) (?=Back in a minute\.$)/).map(s => '<span>' + UI.esc(s) + '</span>').join(' ') + '</span></div>';
+  clearTimeout(SETUP_T); SETUP_T = setTimeout(() => reload(true), SETUP_RETRY_MS);
 }
 let EDGE_T;
 function scheduleEdge() {
@@ -287,9 +320,11 @@ setInterval(() => { if (D && D.ro && D.ro.length) { document.querySelectorAll('#
 
 function boot() {
   app.innerHTML = '<div class="boot">' + UI.leagueCrest(44) + UI.mwMark(30) + '<div class="bar"><i></i></div><span>' + (DEMO ? 'Loading the demo league' : 'Loading ' + UI.esc(UI.leagueName())) + '</span></div>';
+  if (pickWanted()) openPicker({ first: true });   /* the product's first open of a league: which team is yours (the teams are in LEAGUE, so it asks while the data loads) */
   reload(false);
 }
 window.MW = { render, openSheet, closeSheet, reload, refreshSheet, UI, facts: { preview: computeFacts, recap: computeRecapFacts }, data: { source: dataSource, report: dataReport }, form };
+window.MW.pick = openPicker;   /* the product's "Which team is yours?" (wave 13; Menu's Switch team, the tools' walks) */
 /* pinch-to-zoom is on (P1, 11 Oct 2026): no viewport cap, no gesture handler; touch-action:manipulation keeps double-tap quiet */
 /* warm the image cache once the first page is up: every club badge, every rostered player's flag and face (FC cutout or FPL photo, yours first).
    The service worker keeps them across deploys, so sheets and pitches draw at once */

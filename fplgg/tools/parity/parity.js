@@ -239,7 +239,7 @@ async function readSupabase(ft, name) {
   try { return parseSupabase(JSON.parse(r.text)); } catch (e) { return { error: String(e.message).slice(0, 120) }; }
 }
 async function readHealth(ft) {
-  const r = await ft(SB_BASE + '/health');
+  const r = await ft(SB_BASE + '/health?league=' + LEAGUE);   /* wave 13: /health names no league unless asked for one */
   if (!r || r.status !== 200) return { error: bad(r) };
   try { return JSON.parse(r.text); } catch (e) { return { error: 'not JSON' }; }
 }

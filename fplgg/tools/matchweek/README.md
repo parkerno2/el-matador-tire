@@ -44,6 +44,20 @@ Until 8 Oct 2026 the source lived in `matchweek-src.tar.gz` (still in git histor
 
 matchweek.gg/demo/ is this app built with `__MW_DEMO__` (esbuild define) on a frozen, anonymised snapshot of the league's tabs: `fplgg/tools/demo/build-demo.js`, run by the same workflow after `ci-build.sh` and once a day. `src/data/tabs.js` (`DEMO`) is where the demo behaves differently (its data source, every write off, no service worker, the label). See `fplgg/tools/demo/README.md`.
 
+## Matchweek, the product (wave 13)
+
+matchweek.gg/l/<FPL Draft league id>/ is this app for any league: `product-build.sh` builds it with `__MW_PRODUCT__`
+into `site/public/app/` (the Build workflow runs it after `ci-build.sh` and commits the folder), and the Worker serves
+each league's `index.html`, `core.js` (`const LEAGUE=<config>;` and `const HISTORY=[];` in front of `core.gen.js`) and
+manifest from it. What the flag changes: the data comes from Supabase's `tabs` function for `LEAGUE.fpl` and never the
+Sheet (`src/data/tabs.js`), so the Sheet-only tabs are empty, `D.api` is blank and every write is off; the first open
+asks "Which team is yours?" (`src/pick.js`) and keeps the answer per league (`UI.lsKey`: `emt-<id>-myteam`; the theme is
+shared); a league whose first ingest has not finished shows "Setting up" and tries again on its own; no sign-in, no
+article page or Show while the league has no article; the theme is Auto when the phone keeps none. The build fails on
+any El Matador name in its output (the demo's leak check, `tools/product.js`). `tools/product-stub.js` is a local stand-in
+for the Worker and Supabase, so `tests/app-product.js`, the contrast audit and the gallery (`--product`) can run it on a
+synthetic league (`fplgg/tools/demo/synth.js --teams 10 --out DIR`, then `product-build.sh DIR/app`).
+
 ## Deploying
 
 Push a change under `fplgg/tools/matchweek/` to `main`. The **Build Matchweek app** workflow (`.github/workflows/matchweek.yml`) runs `npm ci` and `ci-build.sh` here and commits the six root files as el-matador-build (`build: matchweek app from <sha>`). Actions tab → Build Matchweek app → Run workflow rebuilds without a source change. `?v=BUILD` busts the caches, and the new SW clears old caches when it activates. A phone that had the old app open may need one pull-to-refresh.

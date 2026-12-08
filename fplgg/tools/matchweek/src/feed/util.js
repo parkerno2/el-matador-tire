@@ -4,9 +4,9 @@ import * as UI from '../ui.js';
 
 export const esc = UI.esc;
 
-/* ---------- local storage (every read and write guarded) ---------- */
-export function lsGet(k, dflt) { try { const v = localStorage.getItem(k); return v == null ? dflt : JSON.parse(v); } catch (e) { return dflt; } }
-export function lsSet(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { } }
+/* ---------- local storage (every read and write guarded; the product keeps each league's under its id, UI.lsKey) ---------- */
+export function lsGet(k, dflt) { try { const v = localStorage.getItem(UI.lsKey(k)); return v == null ? dflt : JSON.parse(v); } catch (e) { return dflt; } }
+export function lsSet(k, v) { try { localStorage.setItem(UI.lsKey(k), JSON.stringify(v)); } catch (e) { } }
 
 /* local state changes (a kept selection call, a new article, a show voiced) bump this so memos rebuild */
 let VER = 0;

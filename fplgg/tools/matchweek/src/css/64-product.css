@@ -1,0 +1,21 @@
+/* ===== Matchweek, the product (wave 13; only the product build draws these) ===== */
+/* "Which team is yours?" (src/pick.js): full screen over the app, the league's teams as crest-lane rows in one box */
+.pk{position:fixed;inset:0;z-index:78;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--base)}
+html.pk-on,html.pk-on body{overflow:hidden}
+html.pk-on #app{visibility:hidden}   /* the page behind is inert and covered: not drawn, not read */
+.pk-p{max-width:480px;margin:0 auto;padding:0 0 calc(24px + var(--safe-b))}
+.pk-p:focus{outline:none}
+.pk-h{position:relative;display:flex;flex-direction:column;gap:10px;padding:calc(18px + var(--safe-t)) 16px 14px}
+.pk-lg{display:flex;align-items:center;gap:8px;min-height:36px;padding-right:44px;font:600 13px/1.35 var(--f-ui);color:var(--tx2)}
+.pk-lg .cr{flex:none}
+.pk-ln{min-width:0}
+.pk-t{margin:0;font-size:24px;font-weight:800;letter-spacing:-.01em;line-height:1.1;color:var(--tx)}
+.pk-x{position:absolute;top:calc(18px + var(--safe-t));right:12px;display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:var(--raised);box-shadow:var(--el-raised)}
+.pk-x::after{content:'';position:absolute;inset:-4px}
+.pk-row{width:100%;min-height:56px}
+.pk-row .k-row-i{align-self:center}
+.pk-f{display:flex;justify-content:center;padding:16px var(--gutter) 0}
+.pk-look{min-width:160px}
+/* the league before its first ingest has finished (main.js setupScreen): the loading screen's place, calm, no bar */
+.mw-setup-t{max-width:360px;padding:0 24px;text-align:center;font:400 15px/1.4 var(--f-ui);color:var(--tx2)}
+.mw-setup-t > span{display:block;text-wrap:balance}
