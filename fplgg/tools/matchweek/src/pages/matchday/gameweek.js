@@ -30,7 +30,7 @@ const youFirst = list => { const me = UI.you(); return list.map((f, i) => ({ f, 
 function rowOf(f, g) {
   const me = UI.you(), flip = me === f.Away, L = flip ? f.Away : f.Home, R = flip ? f.Home : f.Away, mine = me === L;
   /* a finished week carries no record: today's would read as that week's (as its form, the review of 5 Dec 2026) */
-  const side = t => ({ team: t, name: FIRSTOF(t), full: t, mgr: FIRSTOF(t), you: me === t, rec: g < D.gw ? '' : undefined });
+  const side = t => (UI.isAvgT(t) ? M.avgSide(t) : { team: t, name: FIRSTOF(t), full: t, mgr: FIRSTOF(t), you: me === t, rec: g < D.gw ? '' : undefined });
   const d = { i: fxOf(g).indexOf(f), href: '', mine, kicker: derbyName(f.Home, f.Away) || '', L: side(L), R: side(R), num: { kind: 'vs' }, win: null, live: null };
   if (g < D.gw || fin(f.Finished)) {
     d.num = { l: String(num(flip ? f['Away pts'] : f['Home pts'])), r: String(num(flip ? f['Home pts'] : f['Away pts'])), kind: 'final' };
@@ -56,7 +56,7 @@ function matchups(g) {
 function topScore(g) {
   let best = null;
   fxOf(g).forEach(f => { const s = g === D.gw ? mscore(f) : { hs: num(f['Home pts']), as2: num(f['Away pts']) };
-    [[f.Home, s.hs], [f.Away, s.as2]].forEach(([t, p]) => { if (!best || p > best.p) best = { t, p }; }); });
+    [[f.Home, s.hs], [f.Away, s.as2]].filter(x => TEAMS[x[0]]).forEach(([t, p]) => { if (!best || p > best.p) best = { t, p }; }); });   /* a manager's score, never League average's */
   return best;
 }
 function stateLine(g) {
@@ -66,7 +66,7 @@ function stateLine(g) {
   const ph = g < D.gw ? 'ft' : M.phase();
   if (ph === 'ft' || ph === 'prov') {
     const b = topScore(g);
-    return (ph === 'prov' ? 'Provisional until FPL confirms' + (b ? '<u>·</u>' : '') : '') + (b ? 'Top score <b>' + b.p + '</b>, ' + esc(short(b.t)) : '');
+    return (ph === 'prov' ? UI.say('Provisional until FPL confirms', 'Provisional until confirmed') + (b ? '<u>·</u>' : '') : '') + (b ? 'Top score <b>' + b.p + '</b>, ' + esc(short(b.t)) : '');
   }
   if (ph === 'live') {
     const done = cf.filter(x => fin(x.Finished)).length, live = cf.filter(M.liveFx).length, left = cf.length - done - live;
@@ -143,7 +143,7 @@ function fixtures(g) {
   if (!rows.length) return '';
   const days = []; rows.forEach(x => { const d = M.koOf(x), k = M.dayKey(d); let o = days.find(y => y.k === k); if (!o) { o = { k, d, list: [] }; days.push(o); } o.list.push(x); });
   /* wave 11 review: the fixtures in one bounded box, the switch in its header, a day as a quiet line inside it */
-  return K.box(Object.assign({ title: 'Premier League', cls: 'md-pl-box', body: days.map(o => '<div class="md-day t-meta">' + esc(o.d ? M.tDayLong(o.d) : 'Date to be confirmed') + '</div><div class="md-pl">' + o.list.map(x => fixture(x, g)).join('') + '</div>').join('') }, g > D.gw ? {} : { id: 'md-pl', aside: plSeg() }));
+  return K.box(Object.assign({ title: UI.say('Premier League', 'Club fixtures'), cls: 'md-pl-box', body: days.map(o => '<div class="md-day t-meta">' + esc(o.d ? M.tDayLong(o.d) : 'Date to be confirmed') + '</div><div class="md-pl">' + o.list.map(x => fixture(x, g)).join('') + '</div>').join('') }, g > D.gw ? {} : { id: 'md-pl', aside: plSeg() }));
 }
 
 /* ---------- the page body ---------- */
