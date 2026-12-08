@@ -1,6 +1,6 @@
 {
- "at": "2026-12-08T15:38:33.411Z",
- "snapshot": "2026-12-08T02:38:53.673Z",
+ "at": "2026-12-08T20:17:21.753Z",
+ "snapshot": "2026-12-08T18:59:09.928Z",
  "width": 360,
  "browsers": [
   "chromium",
@@ -8,7 +8,7 @@
  ],
  "states": {
   "pre": "Before kick-off (2 h before the deadline of 2026-12-05 11:00 UTC), GW15",
-  "snap": "At the snapshot (2026-12-08 02:38 UTC), GW15"
+  "snap": "At the snapshot (2026-12-08 18:59 UTC), GW15"
  },
  "screens": [
   "matchday home",

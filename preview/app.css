@@ -155,6 +155,10 @@
   --el-well:inset 0 1px 0 rgba(1,4,14,.4),inset 0 2px 6px rgba(1,4,14,.25);   /* the well under a matchup card's score: recessed */
   --mc-wash:7%; --tx-wash:6%;   /* a manager's colour on the hero's top corner; the light on a stat's hero */
   --wash:15%; --wash2:7%; --wash-s:12%;   /* the tab's wash behind the title row: its top, 64 px down, the status strip */
+  /* the sticky chrome (the strip under the status bar, the section tabs, the bottom bar) is solid in both themes (Parker
+     on his iPhone, 8 Dec 2026: "a little bit of fog ... the different elements of the page are showing up": the frosted
+     glass let the cards and their names ghost through); its opacity, blur and the bottom bar's hairline */
+  --glass-strip:1; --glass-tabs:1; --glass-nav:1; --glass-blur:none; --glass-blur-tabs:none; --glass-blur-nav:none; --chrome-hair:.07;
   --spectrum:conic-gradient(#ff5a5a,#ffd23f,#6ad06a,#3bc6c6,#4a7bff,#b86bff,#ff5a5a);
   --spectrum-h:linear-gradient(90deg,#e05858,#e0a040,#c8c840,#58c058,#40c0b0,#40a0e0,#4a6ee8,#9a60e0,#d058b0,#e05858);
   --pitch-a:#1A4029; --pitch-b:#1D472D;
@@ -246,7 +250,7 @@ body .sheet{--hue:var(--tx)}
    in half): the segments share the width, the active one is the purple pill inside the track. A set too long for a
    very narrow phone still scrolls sideways. */
 .pills{position:sticky;top:var(--safe-t);z-index:20;display:flex;gap:0;padding:8px 16px 10px;overflow-x:auto;scrollbar-width:none;
-  background:rgba(var(--pal-scrim),.86);-webkit-backdrop-filter:blur(14px) saturate(140%);backdrop-filter:blur(14px) saturate(140%)}
+  background:rgba(var(--pal-scrim),.86);-webkit-backdrop-filter:var(--glass-blur-tabs);backdrop-filter:var(--glass-blur-tabs)}
 .pills::-webkit-scrollbar{display:none}
 .pills a,.pills button{position:relative;isolation:isolate;flex:1 0 auto;justify-content:center;padding:8px 7px;border-radius:0;background:var(--raised);color:var(--tx2);font-size:12px;font-weight:700;white-space:nowrap;min-height:40px;display:inline-flex;align-items:center;gap:5px}
 .pills>:first-child{border-radius:999px 0 0 999px;padding-left:10px}
@@ -479,7 +483,7 @@ body .sheet{--hue:var(--tx)}
    never depends on the viewport's height. It stays put because the page cannot rubber-band (html, 01-tokens.css), a
    short page no longer scrolls (#app above) and a redraw that moved nothing scrolls nothing (src/sheets/lock.js). */
 .nav{position:fixed;left:0;right:0;bottom:0;z-index:40;height:calc(var(--nav-h) + var(--safe-b-nav));padding:6px 6px var(--safe-b-nav);display:flex;justify-content:space-around;align-items:flex-start;
-  background:var(--nav-glass);-webkit-backdrop-filter:blur(16px) saturate(150%);backdrop-filter:blur(16px) saturate(150%);border-top:1px solid var(--hair)}
+  background:var(--nav-glass);-webkit-backdrop-filter:var(--glass-blur-nav);backdrop-filter:var(--glass-blur-nav);border-top:1px solid var(--hair)}
 .nav a{position:relative;display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;font-weight:600;color:var(--tx3);width:80px;min-height:52px}
 .nav em{display:flex;align-items:center;justify-content:center;width:56px;height:30px;border-radius:15px;transition:background .2s}
 .nav svg{fill:none;stroke:var(--tx3);stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
@@ -536,7 +540,7 @@ html.sheet-open{overflow:hidden}
 }
 
 /* installed on an iPhone the page runs under the status bar: keep a base-coloured strip behind it */
-body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--safe-t);background:rgba(var(--pal-scrim),.92);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);z-index:35;pointer-events:none}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--safe-t);background:rgba(var(--pal-scrim),.92);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);z-index:35;pointer-events:none}
 /* things that open a sheet without looking like a button still answer the finger */
 [role=button][data-open]{cursor:pointer}
 .tm-tdf:active,.tm-tds [data-open]:active,.lg-step[data-open]:active,.md-gt[data-open]:active,.md-nx .md-mt:active,.tm-tx[data-open]:active{opacity:.7}
@@ -622,6 +626,7 @@ html[data-pal="matchnight"]{
   --well:rgba(2,4,12,.36); --lit:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,0) 46%); --hairline:1px solid rgba(255,255,255,.07);
   --sh-1:0 1px 2px rgba(0,0,0,.3); --sh-2:0 10px 28px rgba(0,0,0,.38);
   --hue-md:#55A6FF; --hue-tm:#948CFF; --hue-lg:#7292FF; --hue-sx:#35D0EA; --wash:15%; --wash2:7%; --wash-s:12%;
+  --glass-strip:1; --glass-tabs:1; --glass-nav:1; --glass-blur:none; --glass-blur-tabs:none; --glass-blur-nav:none; --chrome-hair:.07;
   --win-fill:var(--win); --doubt-fill:var(--doubt); --loss-fill:var(--loss); --on-status:var(--base);
   --lift:var(--raised); --el-well:inset 0 1px 0 rgba(1,4,14,.4),inset 0 2px 6px rgba(1,4,14,.25); --mc-wash:7%; --tx-wash:6%;
   --ink:255,255,255; --glint:255,255,255; --shade:1,3,10; --shade-2:1,4,14; --shade-k:0,0,0; --live-rgb:25,210,122;
@@ -660,6 +665,7 @@ html[data-pal="matchnight"]{
   --well:rgba(2,4,12,.36); --lit:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,0) 46%); --hairline:1px solid rgba(255,255,255,.07);
   --sh-1:0 1px 2px rgba(0,0,0,.3); --sh-2:0 10px 28px rgba(0,0,0,.38);
   --hue-md:#55A6FF; --hue-tm:#948CFF; --hue-lg:#7292FF; --hue-sx:#35D0EA; --wash:15%; --wash2:7%; --wash-s:12%;
+  --glass-strip:1; --glass-tabs:1; --glass-nav:1; --glass-blur:none; --glass-blur-tabs:none; --glass-blur-nav:none; --chrome-hair:.07;
   --win-fill:var(--win); --doubt-fill:var(--doubt); --loss-fill:var(--loss); --on-status:var(--base);
   --lift:var(--raised); --el-well:inset 0 1px 0 rgba(1,4,14,.4),inset 0 2px 6px rgba(1,4,14,.25); --mc-wash:7%; --tx-wash:6%;
   --ink:255,255,255; --glint:255,255,255; --shade:1,3,10; --shade-2:1,4,14; --shade-k:0,0,0; --live-rgb:25,210,122;
@@ -704,7 +710,13 @@ html[data-pal][data-theme="light"]{
   --el-in:inset 0 1px 2px rgba(16,24,48,.08),inset 0 0 0 1px rgba(16,24,48,.05);
   --well:#EBEEF3; --lit:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,0)); --hairline:1px solid rgba(10,16,34,.08);
   --sh-1:0 1px 2px rgba(16,24,48,.12); --sh-2:0 10px 28px rgba(16,24,48,.18);
-  --hue-md:#1660C8; --hue-tm:#4F49D6; --hue-lg:#2F4FD0; --hue-sx:#0B7488; --wash:9%; --wash2:4%; --wash-s:8%;
+  --hue-md:#1660C8; --hue-tm:#4F49D6; --hue-lg:#2F4FD0; --hue-sx:#0B7488; --wash:0%; --wash2:0%; --wash-s:0%;
+  /* Daylight's chrome is solid (Parker on his iPhone, 8 Dec 2026: "a little bit of fog ... the different elements of
+     the page are showing up"): on the light base the tab's wash, the frosted strip under the status bar, the section
+     tabs and the bottom bar let the white cards and their names ghost through, and the tinted strip sat on the plain
+     tabs as a second band. No wash, one opaque surface (the base), a firmer hairline. Midnight's chrome is solid too,
+     with its wash. */
+  --glass-strip:1; --glass-tabs:1; --glass-nav:1; --glass-blur:none; --glass-blur-tabs:none; --glass-blur-nav:none; --chrome-hair:.10;
   --win-fill:#36C47A; --doubt-fill:#F5B33F; --loss-fill:#F28A8A; --on-status:#0A1022;
   --lift:#FFFFFF; --el-well:inset 0 1px 0 rgba(16,24,48,.06),inset 0 1px 3px rgba(16,24,48,.06); --mc-wash:5%; --tx-wash:3%;
   --ink:10,16,34; --glint:255,255,255; --shade:16,24,48; --shade-2:16,24,48; --shade-k:16,24,48; --live-rgb:5,78,40;
@@ -726,7 +738,7 @@ html[data-pal] .pills{background:rgba(var(--pal-scrim),.86)}
 html[data-pal] .pb.pj{background:rgba(var(--pal-scrim),.85)}
 html[data-pal] .nav{background:rgba(var(--pal-scrim),.94)}
 html[data-pal] .sheet .sheet-x{background:rgba(var(--pal-scrim),.72)}
-html[data-pal] body::before{background:color-mix(in srgb,var(--hue) var(--wash-s),rgba(var(--pal-scrim),.94))}   /* the status strip carries the wash's tint */
+html[data-pal] body::before{background:color-mix(in srgb,var(--hue) var(--wash-s),rgba(var(--pal-scrim),var(--glass-strip)))}   /* the status strip carries the wash's tint */
 html[data-pal] .id-save{background:linear-gradient(180deg,rgba(var(--pal-scrim),0) 0%,rgba(var(--pal-scrim),.94) 22%)}
 html[data-pal] .intro{background:rgba(var(--pal-scrim),.74)}
 html[data-pal] .ps-own{background:rgba(var(--pal-scrim),.68)}
@@ -853,7 +865,7 @@ html[data-pal] .state.live i{width:6px;height:6px}
 html[data-pal] .state.ft{background:var(--gold-bg);color:var(--gold);box-shadow:none}
 /* the section switch (wave 11): text tabs on one hairline, the page you are on white with a 3 px underline in the tab's
    hue (Parker: "you know exactly which page you're on"), the others the one grey; sticky, on the page's glass */
-html[data-pal] .pills{gap:0;padding:0 12px;background:rgba(var(--pal-scrim),.92);isolation:isolate}
+html[data-pal] .pills{gap:0;padding:0 12px;background:rgba(var(--pal-scrim),var(--glass-tabs));isolation:isolate}
 html[data-pal] .pills::after{content:'';position:absolute;left:16px;right:16px;bottom:0;height:1px;background:rgba(var(--ink),.08);z-index:-1}
 html[data-pal] .pills a,html[data-pal] .pills button{background:transparent;padding:0 8px;min-height:46px;font-size:14px;font-weight:600;color:var(--tx2);border-radius:0}
 html[data-pal] .pills>:first-child,html[data-pal] .pills>:last-child,html[data-pal] .pills>:only-child{border-radius:0}
@@ -866,7 +878,7 @@ html[data-pal] #app{background:linear-gradient(180deg,color-mix(in srgb,var(--hu
 /* the bottom bar: the overlay level, frosted, a lit top edge; the tab you are on a white plate. No shadow cast up over
    the page (it dimmed a live bubble or a card's name scrolled just above the bar below 7:1 and 4.5:1: the contrast
    audit, 7 Dec 2026); the glass and the lit edge lift it */
-html[data-pal] .nav{background:rgba(var(--pal-scrim),.88);border-top:0;box-shadow:inset 0 1px 0 rgba(var(--ink),.07)}
+html[data-pal] .nav{background:rgba(var(--pal-scrim),var(--glass-nav));border-top:0;box-shadow:inset 0 1px 0 rgba(var(--ink),var(--chrome-hair))}
 html[data-pal] .nav .on em{background:var(--hue);box-shadow:inset 0 1px 0 rgba(var(--glint),.22),0 1px 2px rgba(var(--shade),.5),0 4px 10px -2px rgba(var(--shade),.5)}   /* the tab's hue (wave 11), its icon --base */
 /* a sheet: the overlay level, its own solid surface over a deeper scrim */
 html[data-pal] .scrim{background:var(--scrim)}
@@ -4328,6 +4340,27 @@ html .sheet .sk-tabs{top:44px}
 .intro-dots i{width:6px;height:6px;border-radius:50%;background:var(--top)}
 .intro-dots i.on{background:var(--p300)}
 .intro-b{display:flex;gap:8px}
+/* ===== Matchweek, the product (wave 13; only the product build draws these) ===== */
+/* "Which team is yours?" (src/pick.js): full screen over the app, the league's teams as crest-lane rows in one box */
+.pk{position:fixed;inset:0;z-index:78;overflow-y:auto;overscroll-behavior:contain;-webkit-overflow-scrolling:touch;background:var(--base)}
+html.pk-on,html.pk-on body{overflow:hidden}
+html.pk-on #app{visibility:hidden}   /* the page behind is inert and covered: not drawn, not read */
+.pk-p{max-width:480px;margin:0 auto;padding:0 0 calc(24px + var(--safe-b))}
+.pk-p:focus{outline:none}
+.pk-h{position:relative;display:flex;flex-direction:column;gap:10px;padding:calc(18px + var(--safe-t)) 16px 14px}
+.pk-lg{display:flex;align-items:center;gap:8px;min-height:36px;padding-right:44px;font:600 13px/1.35 var(--f-ui);color:var(--tx2)}
+.pk-lg .cr{flex:none}
+.pk-ln{min-width:0}
+.pk-t{margin:0;font-size:24px;font-weight:800;letter-spacing:-.01em;line-height:1.1;color:var(--tx)}
+.pk-x{position:absolute;top:calc(18px + var(--safe-t));right:12px;display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:var(--raised);box-shadow:var(--el-raised)}
+.pk-x::after{content:'';position:absolute;inset:-4px}
+.pk-row{width:100%;min-height:56px}
+.pk-row .k-row-i{align-self:center}
+.pk-f{display:flex;justify-content:center;padding:16px var(--gutter) 0}
+.pk-look{min-width:160px}
+/* the league before its first ingest has finished (main.js setupScreen): the loading screen's place, calm, no bar */
+.mw-setup-t{max-width:360px;padding:0 24px;text-align:center;font:400 15px/1.4 var(--f-ui);color:var(--tx2)}
+.mw-setup-t > span{display:block;text-wrap:balance}
 /* ===== the player sheet's figures on the main palette (wave 11, 7 Dec 2026) =====
    From 10 Oct 2026 to wave 11 the surfaces that carry numbers (the player sheet below its hero, the Matchup page's Why
    fold, League > Stats) sat in a charcoal scope of their own (--st-*, near black #0B0B0D and #1A1A1C), made when the app
