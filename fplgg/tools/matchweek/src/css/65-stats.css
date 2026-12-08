@@ -11,7 +11,7 @@
 .sheet.sk-player .ps-rating span em.up{color:var(--win)} .sheet.sk-player .ps-rating span em.dn{color:var(--loss)}
 /* the red points chip (0 to 2) and the red rating badge (under 70): dark figures on the red, as on the green and amber
    ones (white on red reads 3.3:1); a blank's chip is outlined with the quiet number in it */
-.sheet.sk-player .sk-pc.p1,.sheet.sk-player .ps-rb.no{background:var(--loss);color:var(--base)}
+.sheet.sk-player .sk-pc.p1,.sheet.sk-player .ps-rb.no{background:var(--loss-fill);color:var(--on-status)}
 .sheet.sk-player .sk-pc.z{color:var(--num2);box-shadow:inset 0 0 0 1.5px var(--line)}
 /* the match log's event tags: the quiet number, the clean sheet green, a red card red */
 .sheet.sk-player .ps-ev.cs,.sheet.sk-player .ps-ev.gc,.sheet.sk-player .ps-ev.rc,.sheet.sk-player .ps-ev.bn{color:var(--num2)}

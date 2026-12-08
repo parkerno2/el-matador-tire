@@ -3,7 +3,7 @@
 
 /* Matchday's own tokens: the one green pitch and the chip that sits on it */
 .md{
-  --md-pitch-a:#1A4029; --md-pitch-b:#1D472D; --md-line:rgba(255,255,255,.2);
+  --md-pitch-a:var(--pitch-a); --md-pitch-b:var(--pitch-b); --md-line:rgba(255,255,255,.2);
   --md-chip:rgba(7,20,12,.84); --md-chip-tx:#E4EAE6; --md-chip-live:#7CF7B8; --md-chip-q:#9FB0A6; --md-shade:rgba(0,0,0,.4);
 }
 .md-end{height:8px}
@@ -142,6 +142,7 @@ body[data-page="matchday"] .demo-tag span{display:none}
 .md-hh{padding:8px 0 10px}
 .md-bench{padding:8px 0 4px}
 .md-bench > .k-hh-h:first-child{margin-top:0;border-top:0}
+.md-avg .md-bench .k-hh-s.none.r{visibility:hidden}   /* against League average (an odd league): your bench alone, no empty slots for nobody's */
 .md-if .k-pp:first-child{border-top:0}
 /* the points over the last five on the names' baseline: a small figure and its unit */
 .md-ift{display:inline-flex;align-items:baseline;gap:3px;white-space:nowrap}

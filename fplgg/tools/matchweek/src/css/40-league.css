@@ -9,7 +9,7 @@
 .lg-id h1{margin:0;font-size:28px;line-height:.95;color:var(--tx)}
 .lg-id .meta{font-size:13px;color:var(--tx2)}
 .lg-prog{position:relative;display:flex;align-items:center;gap:10px;padding:14px 16px 16px}
-.lg-prog .bar{position:relative;flex:1;height:5px;border-radius:3px;background:rgba(255,255,255,.12)}
+.lg-prog .bar{position:relative;flex:1;height:5px;border-radius:3px;background:rgba(var(--ink),.12)}
 .lg-prog .bar i{position:absolute;left:0;top:0;bottom:0;border-radius:3px;background:var(--p100)}
 .lg-prog .bar i.cur{background:var(--p300);opacity:.75;border-radius:0 3px 3px 0}
 .lg-prog .bar i.cur.live{background:var(--live);opacity:1;animation:lgblink 1.6s ease-in-out infinite}
@@ -187,8 +187,11 @@
 .lg-tlab .l{transform:translateX(-5px)}
 .lg-tlab .r{transform:translateX(-100%);text-align:right}
 .lg-tlab b{color:var(--gold);font-weight:700}
+/* at 360 the halfway label's word takes a line of its own, clear of the final day's (wave 12: "$90 HALFWAY$870 FINAL DAY" ran together by 3 px) */
+@media (max-width:370px){ .lg-tlab:not(.top){height:44px} }
+@media (min-width:371px){ .lg-tlab .hwb{display:none} }
 .lg-ptiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px}
-.lg-pt{display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:var(--r-m);background:var(--raised);box-shadow:var(--el-raised);min-width:0}
+.lg-pt{display:flex;flex-direction:column;gap:4px;padding:12px;border-radius:var(--r-m);background:var(--lift);box-shadow:var(--el-raised);min-width:0}
 .lg-pt .k{font:700 11px/1.25 var(--f-ui);letter-spacing:.1em;text-transform:uppercase;color:var(--tx2)}
 .lg-pt > b{font:700 28px/1 var(--f-num);color:var(--gold)}
 .lg-pt > b small{font:400 13px/1 var(--f-ui);color:var(--tx2)}
@@ -374,7 +377,7 @@
 .lg-derby .mid .rec span:first-child{text-align:right}
 .lg-derby .mid .rec i{font-style:normal;color:var(--tx4);padding:0 3px}
 .lg-derby .mid .rec .lost{font-weight:400}
-.lg-derby .mid .k-vs{font:400 15px/28px var(--f-ui);color:var(--tx2)}
+.lg-derby .mid .k-vs{font:400 13px/28px var(--f-ui);color:var(--tx2)}   /* a pair yet to meet (a new league, wave 12): the meta role's size on the figure's line */
 .lg-derby .mid > .t-meta{white-space:nowrap}
 .lg-derby .meta{display:flex;flex-direction:column;gap:2px;margin-top:8px}
 /* a meta line hangs from its label: the label in a 96 px column, the line wrapping under the line, never under the label */
@@ -416,7 +419,7 @@ main.lgx .lg-derby .meta .m.jt .l{display:block;line-height:19px}
 .lg-pick.on span{color:var(--tx)}
 .lg-mets{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:3px;margin:8px 12px 2px;padding:3px;border-radius:12px;background:var(--raised)}
 .lg-mets button{min-height:40px;padding:0 2px;border-radius:9px;color:var(--tx2);font-size:12px;font-weight:700;white-space:nowrap}
-.lg-mets button.on{background:var(--p500);color:#fff}
+.lg-mets button.on{background:var(--p500);color:var(--acc-tx)}
 @media (max-width:374px){.lg-mets{grid-template-columns:repeat(3,minmax(0,1fr))}}
 .lg-ct{display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px;padding:14px 14px 0}
 .lg-ct b{font-size:15px;font-weight:800}
@@ -465,7 +468,7 @@ main.lgx .lg-derby .meta .m.jt .l{display:block;line-height:19px}
 .lg-luck .ax span:last-child{grid-column:3;grid-row:1;justify-self:end}
 .lg-lk{display:grid;grid-template-columns:20px 100px minmax(0,1fr) 52px;align-items:center;gap:8px;min-height:46px;padding:4px 14px;cursor:pointer}
 .lg-lk + .lg-lk{border-top:1px solid var(--hair)}
-.lg-lk.you{background:rgba(122,149,255,.08)}
+.lg-lk.you{background:rgba(var(--you-rgb),.08)}
 .lg-lk .nm{display:flex;flex-direction:column;min-width:0}
 .lg-lk .nm b{font-size:13px;font-weight:800;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lg-lk.you .nm b{color:var(--you)}
@@ -479,7 +482,7 @@ main.lgx .lg-derby .meta .m.jt .l{display:block;line-height:19px}
 
 .lg-mts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;margin:0 var(--gutter)}
 .lg-mt{position:relative;overflow:hidden;display:flex;flex-direction:column;gap:10px;padding:12px;border-radius:14px;background:var(--card);border:1px solid var(--top);cursor:pointer;min-width:0}
-.lg-mt.you{border-color:rgba(122,149,255,.55)}
+.lg-mt.you{border-color:rgba(var(--you-rgb),.55)}
 .lg-mt > *:not(.glow){position:relative}
 .lg-mt .top{display:flex;align-items:center;gap:8px;min-width:0}
 .lg-mt .tx{display:flex;flex-direction:column;min-width:0}
