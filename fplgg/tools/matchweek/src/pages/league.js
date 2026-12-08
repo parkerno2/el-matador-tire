@@ -8,7 +8,7 @@
    Moves is Transfers since 8 Dec 2026 (Parker: "I think moves is great but I would probably have it be transfers
    instead"): #/league/transfers, and #/league/moves (and #/league/moves/draft) still land there (alias). */
 import * as UI from '../ui.js';
-import { oddsReady, odds, money, POT, heavyPending, settleHeavy } from './league/data.js';
+import { oddsReady, odds, money, POT, HAS_POT, HAS_MOTM, heavyPending, settleHeavy } from './league/data.js';   /* any league (wave 12): the pot and the MOTM tab only where the league has them */
 import { overview, motmPage } from './league/overview.js';
 import { results, scoresGrid, mountResults } from './league/results.js';
 import { derbiesPage } from './league/derbies.js';
@@ -17,6 +17,9 @@ import { movesPage, mountMoves } from './league/moves.js';   /* the transfers lo
 
 /* "MOTM race" (Parker, 7 Dec 2026: MOTM alone read as Man of the Match): the Manager of the Month race */
 const SUBS = [{ id: 'overview', label: 'Table' }, { id: 'motm', label: 'MOTM race' }, { id: 'transfers', label: 'Transfers' }, { id: 'derbies', label: 'Derbies' }, { id: 'alltime', label: 'All-time' }];
+/* any league (wave 12): the MOTM tab only where the league has Manager of the Month periods; without it the scores by
+   gameweek (its grid) sit on the Table tab under the results, and #/league/motm lands on the Table */
+if (!HAS_MOTM) SUBS.splice(SUBS.findIndex(s => s.id === 'motm'), 1);
 const NEEDS_ODDS = { overview: 1 };
 
 function season() {
@@ -34,7 +37,7 @@ function compactHead() {
    second review's item 13: it pushed the table's first row to y=411); the Menu header is its place */
 function head() {
   const md = UI.week().mode, done = D.gwsDone, cur = md === 'live' || md === 'prov' || md === 'final';
-  const line = '<p class="lg-line t-meta">' + season() + ' · <span class="n">' + Object.keys(TEAMS).length + '</span> managers · <span class="n">' + money(POT) + '</span> pool · <span class="n">GW' + (cur ? D.gw : done) + '</span> of <span class="n">38</span></p>';
+  const line = '<p class="lg-line t-meta">' + season() + ' · <span class="n">' + Object.keys(TEAMS).length + '</span> managers' + (HAS_POT ? ' · <span class="n">' + money(POT) + '</span> pool' : '') + ' · <span class="n">GW' + (cur ? D.gw : done) + '</span> of <span class="n">38</span></p>';
   return UI.pageHead('League', { body: line });
 }
 
