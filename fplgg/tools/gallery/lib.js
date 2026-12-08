@@ -48,7 +48,7 @@ function duplicates(codes) {
 const KIND_WORDS = {
   duplicate: 'a player twice in one team view', text: 'NaN, undefined or null shown', dash: 'an em or en dash in UI text',
   overflow: 'horizontal overflow', clipped: 'clipped text', broken: 'a word broken across lines', console: 'a console error', ea: 'an EA asset requested', thirdparty: 'a picture from another site under brand.images own',
-  sheet: 'a sheet that did not render', screen: 'a screen that did not render',
+  sheet: 'a sheet that did not render', screen: 'a screen that did not render', 'sheet-read': 'a request to the Sheet in the product build',
   baseline: 'one line on two baselines (more than 1 px apart)', type: 'text outside the five roles',
 };
 /* the readable list: one line per finding, grouped by kind, the kinds in a fixed order */

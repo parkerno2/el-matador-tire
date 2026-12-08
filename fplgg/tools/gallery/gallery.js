@@ -30,7 +30,13 @@
    DIR holds the demo as demo/ (default: site/public). The Preview workflow runs it on the branch's app over the committed
    snapshot and commits OUT as preview/shots/ beside the preview; the Build workflow runs it on the fresh demo and keeps OUT
    as the run's artifact; a finding makes either run red and nothing is published. The contrast rules are the contrast
-   audit's business (fplgg/tools/contrast/audit.js), which runs beside this and is not repeated here. */
+   audit's business (fplgg/tools/contrast/audit.js), which runs beside this and is not repeated here.
+   --product (wave 13): the walk on Matchweek, the product build, for a league served the way matchweek.gg serves one:
+   DIR holds app/ (fplgg/tools/matchweek/product-build.sh DIR/app), league.json and data/ (fplgg/tools/demo/synth.js
+   --out DIR), and the local stub (fplgg/tools/matchweek/tools/product-stub.js) composes /l/<id>/ from them and answers
+   the app's Supabase requests from data/. The followed team is written under the product's key for that league, and
+   no request may go to the Sheet (docs.google.com, script.google.com); after the sheets the walk photographs Switch
+   team, then the first open of the same league before its first ingest: "Which team is yours?" and "Setting up". */
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http');
 const L = require('./lib.js');
@@ -130,14 +136,17 @@ function collectSrc(rootSel) {
   const dir = path.resolve(arg('--dir', path.join(ROOT, 'site', 'public'))), out = path.resolve(arg('--out', path.join(ROOT, 'preview', 'shots'))), width = +arg('--width', 390), quality = +arg('--quality', 70);
   const browsers = arg('--browsers', 'chromium,webkit').split(',').map(s => s.trim()).filter(Boolean), only = arg('--only', ''), alt = arg('--alt', ''), pal = arg('--pal', ''), theme = arg('--theme', ''), noPhotos = process.argv.includes('--no-photos');   /* --alt 360/index.html: a link on the index to the same screens at another width */
   const tsArg = arg('--type-scope', ''), typeScope = !tsArg ? L.TYPE_SCOPE : tsArg === 'all' ? 'all' : tsArg.split(',').map(s => s.trim()).filter(Boolean);
-  const demo = path.join(dir, 'demo');
-  if (!fs.existsSync(path.join(demo, 'index.html'))) { console.error('no demo at ' + demo + ' (build it: node fplgg/tools/demo/build-demo.js --data site/public/demo/data --out ' + demo + ')'); process.exit(2); }
-  let index = {}; try { index = JSON.parse(fs.readFileSync(path.join(demo, 'data', 'index.json'), 'utf8')); } catch (e) { }
+  const product = process.argv.includes('--product');   /* wave 13: the product build on a league through the local stub */
+  const PS = product ? require(path.join(ROOT, 'fplgg', 'tools', 'matchweek', 'tools', 'product-stub.js')) : null;
+  const PL = product ? PS.fromDir(dir) : null;
+  const demo = product ? PL.app : path.join(dir, 'demo'), dataDir = product ? PL.data : path.join(demo, 'data');
+  if (!fs.existsSync(path.join(demo, 'index.html'))) { console.error(product ? 'no product build at ' + demo + ' (bash fplgg/tools/matchweek/product-build.sh ' + demo + ')' : 'no demo at ' + demo + ' (build it: node fplgg/tools/demo/build-demo.js --data site/public/demo/data --out ' + demo + ')'); process.exit(2); }
+  let index = {}; try { index = JSON.parse(fs.readFileSync(path.join(dataDir, 'index.json'), 'utf8')); } catch (e) { }
   const taken = arg('--at', '') || index.taken || new Date().toISOString();
   /* the states the data allows: the snapshot's own time always; before kick-off when a deadline has passed by then */
-  let mw = []; try { mw = JSON.parse(fs.readFileSync(path.join(demo, 'data', 'matchweeks.json'), 'utf8')).rows || []; } catch (e) { }
-  let teamOnDisk = ''; try { const st = JSON.parse(fs.readFileSync(path.join(demo, 'data', 'standings.json'), 'utf8')).rows || []; teamOnDisk = (st[0] && st[0].Team) || ''; } catch (e) { }
-  if (!teamOnDisk) { console.error('no team in ' + path.join(demo, 'data', 'standings.json')); process.exit(2); }
+  let mw = []; try { mw = JSON.parse(fs.readFileSync(path.join(dataDir, 'matchweeks.json'), 'utf8')).rows || []; } catch (e) { }
+  let teamOnDisk = ''; try { const st = JSON.parse(fs.readFileSync(path.join(dataDir, 'standings.json'), 'utf8')).rows || []; teamOnDisk = (st[0] && st[0].Team) || ''; } catch (e) { }
+  if (!teamOnDisk) { console.error('no team in ' + path.join(dataDir, 'standings.json')); process.exit(2); }
   const passed = mw.map(r => Date.parse(r['Deadline (UTC)'])).filter(d => d && d <= Date.parse(taken)).sort((a, b) => b - a);
   const deadline = passed[0] ? new Date(passed[0]).toISOString() : '';
   const STATES = { snap: { at: taken, label: 'At the snapshot (' + taken.slice(0, 16).replace('T', ' ') + ' UTC)' } };
@@ -145,8 +154,10 @@ function collectSrc(rootSel) {
   const states = arg('--states', deadline ? 'pre,snap' : 'snap').split(',').map(s => s.trim()).filter(s => STATES[s]);
   if (!states.length) { console.error('no state to run'); process.exit(2); }
   const pw = require('playwright');
-  const { srv, port } = await serve(dir);
-  const base = 'http://127.0.0.1:' + port + '/demo/';
+  const stub = product ? await PS.serve({ app: PL.app, leagues: PL.leagues }) : null;
+  const { srv, port } = product ? stub : await serve(dir);
+  const base = product ? stub.base(PL.id) : 'http://127.0.0.1:' + port + '/demo/';
+  const SHEET_RE = /^https:\/\/(docs|script)\.google\.com\//i;   /* the product never reads the Sheet or its web app */
   fs.rmSync(out, { recursive: true, force: true }); fs.mkdirSync(out, { recursive: true });
   const findings = [], noted = [], shots = [], screensAll = [], typeCounts = [];
   let textsAll = 0;
@@ -170,6 +181,11 @@ function collectSrc(rootSel) {
       /* --theme light|dark|auto: the Appearance choice (Menu; src/palette.js THEMES) is there before the page's own inline
          script reads it, so the first paint is already in that theme (Daylight, 8 Dec 2026) */
       if (theme) await context.addInitScript(t => { try { localStorage.setItem('emt-theme', t); } catch (e) { } }, theme);
+      /* the product (wave 13): Supabase's host answered by the stub, and the followed team under the league's own key */
+      if (product) {
+        await PS.route(context, PL.leagues);
+        await context.addInitScript(([k, v, t]) => { try { if (t && localStorage.getItem(k) === null) localStorage.setItem(k, t); localStorage.setItem(v, 'pitch'); } catch (e) { } }, [PS.lsKey('emt-myteam', PL.id), PS.lsKey('emt-tm-lview', PL.id), teamOnDisk]);
+      }
       const page = await context.newPage();
       /* --no-photos: every image from another host is refused (the FPL photos, the crests, the flags), as the contrast
          audit's flag: the screens show the initials fallback, and two runs of the same build photograph the same pixels
@@ -179,7 +195,7 @@ function collectSrc(rootSel) {
       const screenState = { name: 'boot' };
       page.on('console', m => { if (m.type() !== 'error') return; const loc = (m.location() || {}).url || ''; if (/\/show\/gw\d+\.json$/.test(loc)) return; if (/^https?:/.test(loc) && !loc.startsWith(base) && /Failed to load resource/.test(m.text())) { offsite.push(loc.slice(0, 80)); return; } errors.push({ screen: screenState.name, text: (loc ? loc.slice(-50) + ': ' : '') + m.text().slice(0, 160) }); });
       page.on('pageerror', e => errors.push({ screen: screenState.name, text: 'pageerror: ' + String(e && e.message || e).slice(0, 160) }));
-      page.on('request', r => { const u = r.url(); if (EA_RE.test(u.replace(base, ''))) ea.push({ screen: screenState.name, url: u.slice(0, 120) }); if (thirdParty(u, r.resourceType(), 'http://127.0.0.1:' + port + '/')) third.push({ screen: screenState.name, url: u.slice(0, 120) }); });
+      page.on('request', r => { const u = r.url(); if (EA_RE.test(u.replace(base, ''))) ea.push({ screen: screenState.name, url: u.slice(0, 120) }); if (thirdParty(u, r.resourceType(), 'http://127.0.0.1:' + port + '/')) third.push({ screen: screenState.name, url: u.slice(0, 120) }); if (product && SHEET_RE.test(u)) find('sheet-read', screenState.name, bname, st, u.slice(0, 120)); });
       let own = false;
       await page.clock.setFixedTime(new Date(S.at));
       const settled = async () => { await page.waitForSelector('.nav', { timeout: 60000 }); await page.waitForFunction(() => !document.querySelector('.boot'), null, { timeout: 60000 }); await page.waitForTimeout(350); };
@@ -205,7 +221,7 @@ function collectSrc(rootSel) {
         catch (e) { find('screen', name, bname, st, 'the page could not be read: ' + String(e.message || e).slice(0, 120)); return; }
         textsAll += r.texts;
         if (opt.sheet && r.texts === 0) find('sheet', name, bname, st, 'the sheet shows no text');
-        if (!opt.sheet && r.texts < 5) find('screen', name, bname, st, 'the page shows ' + r.texts + ' pieces of text');
+        if (!opt.sheet && r.texts < (opt.min == null ? 5 : opt.min)) find('screen', name, bname, st, 'the page shows ' + r.texts + ' pieces of text');
         if (r.overflow) find('overflow', name, bname, st, r.overflow);
         r.bad.forEach(b => find('text', name, bname, st, '"' + b.word + '" in ' + b.sel + ': "' + b.text + '"'));
         r.dashes.forEach(d => { if (d.kind === 'fail') find('dash', name, bname, st, d.sel + ': "' + d.text + '"'); else noted.push({ screen: name + ' [' + bname + ', ' + st + ']', detail: d.sel + ': "' + d.text + '"' }); });
@@ -295,6 +311,21 @@ function collectSrc(rootSel) {
         await sheet('search', async () => { await page.evaluate(() => window.MW.openSheet('search')); await page.waitForSelector('.sheet.in', { timeout: 8000 }); await page.evaluate(() => { const i = document.querySelector('.sk-search input'); if (i) { i.value = 'sa'; i.dispatchEvent(new Event('input', { bubbles: true })); } }); await page.waitForTimeout(500); });
         await page.evaluate(() => window.MW.openSheet('identity')); await page.waitForTimeout(300);
         if (await page.$('.sheet')) await sheet('club identity', async () => { });
+        /* the product's own screens (wave 13): Switch team, then the first open of the league before its first ingest */
+        if (product) {
+          await closeSheets();
+          screenState.name = 'team picker, switch team';
+          await page.evaluate(() => window.MW.pick()); await page.waitForSelector('.pk .pk-row', { timeout: 8000 }); await page.waitForTimeout(300);
+          const n = await page.$$eval('.pk .pk-row', b => b.length), mine = await page.$$eval('.pk .pk-row.you', b => b.length);
+          if (n !== Object.keys(PL.leagues[PL.id].cfg.teams).length || mine !== 1) find('screen', screenState.name, bname, st, n + ' teams, ' + mine + ' marked as yours');
+          await scan('team picker, switch team');
+          await page.keyboard.press('Escape'); await page.waitForTimeout(200);
+          screenState.name = 'team picker, first open';
+          await page.goto(stub.base(PL.pendingId), { waitUntil: 'domcontentloaded' }); await page.waitForSelector('.pk .pk-row', { timeout: 30000 }); await page.waitForTimeout(400);
+          await scan('team picker, first open');
+          await tap('.pk [data-pk=""]'); await page.waitForSelector('#app > .mw-setup', { timeout: 30000 }); await page.waitForTimeout(300);
+          await scan('setting up', { min: 1 });
+        }
       } catch (e) {
         find('screen', screenState.name, bname, st, 'the walk stopped: ' + String(e.message || e).split('\n')[0].slice(0, 160));
       }
