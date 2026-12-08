@@ -20,7 +20,7 @@ const check = (label, cond, info) => { if (!cond) fails++; console.log((cond ? '
 const MW = __dirname + '/../fplgg/tools/matchweek/';
 const rd = f => fs.readFileSync(MW + f, 'utf8');
 const SWAP = rd('src/swap.js'), MAIN = rd('src/main.js'), KIT = rd('src/sheets/kit.js'), CORE = rd('core.gen.js'), PLAYER = rd('src/sheets/player.js');
-const COMP = rd('src/css/02-components.css'), SHEETS = rd('src/css/60-sheets.css');
+const TK = require('./fixtures/tokens.js'), COMP0 = rd('src/css/02-components.css'), COMP = TK.resolve(COMP0, TK.blocks(COMP0, '.fc')), SHEETS = rd('src/css/60-sheets.css');   /* the Plate's own colours are tokens on .fc (Daylight): read resolved */
 function lift(src, name) {
   const i = src.search(new RegExp('^(export )?(function ' + name + '\\(|const ' + name + ' ?=)', 'm')); if (i < 0) throw new Error('no ' + name);
   const start = src.slice(i).startsWith('export ') ? i + 7 : i;
@@ -67,19 +67,20 @@ console.log('--- 2. no filter on the Plate photos, the sheet\'s Plate decoded be
 check('the Plate photo has no CSS filter (an override after the generated plate CSS)', /\.fc \.face img\{filter:none\}/.test(COMP));
 check('the player sheet\'s Plate decodes its photo synchronously', /\.replace\(\/ decoding="async"\/g, ' decoding="sync"'\)/.test(PLAYER));
 
-console.log('--- 3. the club code only stands in for a missing badge');
-const kctx = { D: { clubs: { MCI: 43, LIV: 14 } }, CLUBDOM: {}, esc: s => String(s), clubName: c => ({ MCI: 'Man City', LIV: 'Liverpool' })[c] || c, Math, String };
+console.log('--- 3. our club mark stands in for a missing or failed badge (wave 12; the code alone before)');
+const kctx = { D: { clubs: { MCI: 43, LIV: 14 } }, CLUBDOM: {}, esc: s => String(s), clubName: c => ({ MCI: 'Man City', LIV: 'Liverpool' })[c] || c, Math, String, Set, parseInt };
 vm.createContext(kctx);
-vm.runInContext(lift(CORE, 'badgeImg') + '\n;this.badgeImg = badgeImg; this.UI = { badge: (c, px) => badgeImg(c, px) };', kctx);
+vm.runInContext(lift(CORE, 'badgeImg') + 'const CLUBMARK=' + /const CLUBMARK=(\{[\s\S]*?\});/.exec(CORE)[1] + ';\nconst clubMark=' + /const clubMark=([\s\S]*?\n\};)/.exec(CORE)[1] + '\nconst BADGEBAD=new Set();\n' + lift(CORE, 'CMFAIL') + '\n;this.badgeImg = badgeImg; this.CMFAIL = CMFAIL; this.UI = { say: (a) => a, clean: () => false, badge: (c, px) => badgeImg(c, px) };', kctx);
 vm.runInContext(lift(KIT, 'cb') + '\n;this.cb = cb;', kctx);
 const city = kctx.cb('MCI', 18), none = kctx.cb('XXX', 18);
 check('a circle with a badge is marked im and still carries the code for a failed load', /class="sk-cb im"/.test(city) && /<em>MCI<\/em>/.test(city) && /<img class="crest"/.test(city), city);
-check('a club with no badge has no im mark, so its code shows', /class="sk-cb"/.test(none) && !/<img/.test(none));
-/* the badge's own error handler: hides the image and takes the mark off the circle */
-const cls = new Set(['sk-cb', 'im']), img = { style: {}, parentNode: { classList: { remove: c => cls.delete(c) } } };
+check('a club with no badge wears our club mark filling the circle (cmk), never a bare code', /^<span class="sk-cb cmk"[^>]*><svg class="crest cm/.test(none) && !/<img|<em>/.test(none), none);
+/* the badge's own error handler (core's CMFAIL): our mark fills the circle and the circle loses im */
+const cls = new Set(['sk-cb', 'im']), cbox = { innerHTML: '', classList: { contains: c => cls.has(c), remove: c => cls.delete(c), add: c => cls.add(c) } };
+const img = { style: { height: '13px' }, getAttribute: k => ({ alt: 'MCI', src: 'https://resources.premierleague.com/premierleague/badges/50/t43.png' })[k], parentNode: cbox };
 const h = /onerror="([^"]*)"/.exec(city)[1];
-const ectx = { __img: img }; vm.createContext(ectx); vm.runInContext('(function(){' + h + '}).call(__img)', ectx);
-check('a badge that fails to load hides itself and shows the code', img.style.display === 'none' && !cls.has('im'), h);
+kctx.__img = img; vm.runInContext('(function(){' + h + '}).call(__img)', kctx);
+check('a badge that fails to load gives way to our club mark, which fills the circle (im off, cmk on)', h === 'CMFAIL(this)' && /^<svg class="crest cm" viewBox="0 0 40 40" role="img"/.test(cbox.innerHTML) && !cls.has('im') && cls.has('cmk'), h);
 check('the CSS hides the code inside a circle marked im', /\.sk-cb\.im em\{visibility:hidden\}/.test(SHEETS));
 
 console.log('--- 4. no box behind the rating; the dark tiers shade the card\'s corner; the beam fades out');

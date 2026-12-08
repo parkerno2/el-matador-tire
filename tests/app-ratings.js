@@ -61,7 +61,7 @@ check('core.gen.js and src-prod/base.js carry the same house rating block (HOUSE
 
 /* ---------- the reader leaves the EA tabs out on house ratings ---------- */
 const TABS = rd('src/data/tabs.js');
-check('tabs.js exports HOUSE from LEAGUE.ratings and answers the EA tabs empty without a request when it is set, from any source', /export const HOUSE = typeof LEAGUE !== 'undefined' && !!LEAGUE && LEAGUE\.ratings === 'house';/.test(TABS) && /if \(HOUSE && DEMO_EMPTY\.includes\(name\)\) \{ REPORT\[name\] = 'left out \(house ratings\), empty'; return Promise\.resolve\(demoEmpty\(name\)\); \}/.test(TABS));
+check('tabs.js exports HOUSE from LEAGUE.ratings and answers the EA tabs empty without a request when it is set, from any source', /export const HOUSE = typeof LEAGUE !== 'undefined' && !!LEAGUE && \(LEAGUE\.ratings === 'house' \|\| !!\(LEAGUE\.brand && LEAGUE\.brand\.clean === true\)\);/.test(TABS) && /if \(HOUSE && DEMO_EMPTY\.includes\(name\)\) \{ REPORT\[name\] = 'left out \(house ratings\), empty'; return Promise\.resolve\(demoEmpty\(name\)\); \}/.test(TABS));
 
 /* ---------- the player sheet ---------- */
 const PJ = rd('src/sheets/player.js');

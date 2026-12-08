@@ -39,7 +39,9 @@ Object.keys(CONTRACT).forEach(k => check('D3 the contract token ' + k + ' is in 
 Object.keys(ALIAS).forEach(k => check('D3b ' + k + ' is ' + ALIAS[k] + ' in :root', ROOT[k] === ALIAS[k], ROOT[k]));
 check('D4 01-tokens.css knows no palette (the palettes are one file, so the default\'s own checks read the default)', !/data-pal/.test(TOK));
 /* nothing in the palette file applies without the attribute: every rule's every selector starts at html[data-pal */
-const sels = []; PAL.replace(/([^{}]+)\{[^{}]*\}/g, (m, s) => { s.split(',').forEach(x => sels.push(x.trim())); });
+/* a selector list split at its own commas, not at those inside :where() (Daylight's dark islands, 8 Dec 2026, are one :where list) */
+const topSplit = s => { const out = []; let d = 0, cur = ''; for (const ch of s) { if (ch === '(') d++; if (ch === ')') d--; if (ch === ',' && !d) { out.push(cur); cur = ''; } else cur += ch; } out.push(cur); return out; };
+const sels = []; PAL.replace(/([^{}]+)\{[^{}]*\}/g, (m, s) => { topSplit(s).forEach(x => sels.push(x.trim())); });
 const loose = sels.filter(s => !/^html\[data-pal(="[a-z]+")?\]/.test(s) && !/^:where\(html\[data-pal\]\)/.test(s));
 check('D5 every rule of 03-palettes.css sits under html[data-pal] (' + sels.length + ' selectors)', sels.length > 100 && loose.length === 0, loose.slice(0, 3).join(' | '));
 check('D6 no palette rule touches the Plate\'s tiers (the cards do not change)', !sels.some(s => /\.fc\.(gold|silver|spec|elite|totw|potm|blue)/.test(s)));
@@ -196,7 +198,9 @@ check('K2 one design at every size: the same shape, the flat fill and the rim in
 check('K3 no gloss, no gradient, no shadow in a palette crest', [big, small].every(s => !/gradient|filter|drop-shadow|opacity/.test(s)));
 check('K4 one shape for all eight (the shield; no pennant)', X.CREST_SHAPE === 'M50 4 L88 12 C90 46 84 78 50 104 C16 78 10 46 12 12 Z' && !/teamShape/.test((UIJS.match(/if \(Pal\.on\(\)\) return Pal\.crestSVG\([^\n]*/) || [''])[0]));
 check('K5 no drop shadow under a crest and no glow in a palette', /html\[data-pal\] \.abar \.pt \.cr,[^{]*\{filter:none\}/.test(PAL) && /html\[data-pal\] \.glow\{display:none!important\}/.test(PAL.replace(/html\[data-pal\] [^{,]*,(?=html\[data-pal\] \.glow)/g, '')));
-check('K6 one green pitch: My team and the manager sheet take the Matchup green', /html\[data-pal\] \.tm-pitch\{--s1:#1A4029!important;--s2:#1D472D!important/.test(PAL) && /html\[data-pal\] \.ms-pitch\{background:repeating-linear-gradient\(180deg,#1A4029 0 44px,#1D472D 44px 88px\)/.test(PAL));
+/* the pitch's stripes are tokens (--pitch-a, --pitch-b, 01-tokens.css; Daylight, 8 Dec 2026): read resolved */
+const PALR = require('./fixtures/tokens.js').resolve(PAL, require('./fixtures/tokens.js').blocks(rd('src/css/01-tokens.css'), ':root'));
+check('K6 one green pitch: My team and the manager sheet take the Matchup green', /html\[data-pal\] \.tm-pitch\{--s1:#1A4029!important;--s2:#1D472D!important/.test(PALR) && /html\[data-pal\] \.ms-pitch\{background:repeating-linear-gradient\(180deg,#1A4029 0 44px,#1D472D 44px 88px\)/.test(PALR) && /--md-pitch-a:var\(--pitch-a\); --md-pitch-b:var\(--pitch-b\)/.test(rd('src/css/20-matchday.css')));
 
 console.log('--- W the switch');
 const TPL = rd('index.template.html');

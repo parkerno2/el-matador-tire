@@ -66,13 +66,15 @@ console.log('--- F the Feed');
 check('F1 to F3 the reactions and the voice posts are gone: no reaction bar, no reactions list, no AI post module', !/frx-l|reactBar/.test(rd('src/feed/render.js')) && !/REACTS/.test(rd('src/feed/social.js')) && !fs.existsSync(path.join(MW, 'src/feed/ai-posts.js')));
 const demo = require(path.join(ROOT, 'fplgg/tools/demo/build-demo.js'));
 const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'mw-polish-')); fs.writeFileSync(path.join(tmp, 'recap-gw1.html'), '<!doctype html>');
-const sample = "const RECAPS=[\n  {gw:1,href:'recap-gw1.html',title:'One',\n   sub:'a'},\n  {gw:2,href:'recap-gw2.html',title:'Two',\n   sub:'b'}\n];\nconst PREVIEWS=[\n  {gw:2,href:'preview-gw2.html',title:'P',\n   sub:'c'}\n];\nconst X=1;";
+/* since wave 12 the hand-built pages are league.json's recaps and previews (the engine's RECAPS and PREVIEWS read them), so
+   demoArticles trims the config's two lists, not the engine's text */
+const sample = { name: 'X', recaps: [{ gw: 1, href: 'recap-gw1.html', title: 'One', sub: 'a' }, { gw: 2, href: 'recap-gw2.html', title: 'Two', sub: 'b' }], previews: [{ gw: 2, href: 'preview-gw2.html', title: 'P', sub: 'c' }] };
 const outS = demo.demoArticles(sample, tmp);
-check('F4 demoArticles keeps an article whose page exists one folder up (href ../recap-gw1.html) and drops the rest', /const RECAPS=\[\n  \{gw:1,href:'\.\.\/recap-gw1\.html',title:'One',\n   sub:'a'\}\n\];/.test(outS) && /const PREVIEWS=\[\];/.test(outS) && /const X=1;/.test(outS));
-const CORE = rd('core.gen.js'), real = demo.demoArticles(CORE, demo.SITE);
-const hrefs = [...real.matchAll(/const (?:RECAPS|PREVIEWS)=\[([\s\S]*?)\];/g)].flatMap(m => [...m[1].matchAll(/href:'([^']+)'/g)].map(x => x[1]));
-check('F5 on the real core every demo article card opens a page under site/public (' + hrefs.length + ' kept of ' + (CORE.match(/href:'(?:recap|preview)-gw\d+\.html'/g) || []).length + ')', hrefs.length > 0 && hrefs.every(h => /^\.\.\//.test(h) && fs.existsSync(path.join(demo.SITE, h.slice(3)))), hrefs.join(', '));
-check('F6 the demo build applies it to core.js', /demoArticles\(demoCore\(core\), SITE\)/.test(fs.readFileSync(path.join(ROOT, 'fplgg/tools/demo/build-demo.js'), 'utf8')));
+check('F4 demoArticles keeps an article whose page exists one folder up (href ../recap-gw1.html) and drops the rest', JSON.stringify(outS.recaps) === JSON.stringify([{ gw: 1, href: '../recap-gw1.html', title: 'One', sub: 'a' }]) && JSON.stringify(outS.previews) === '[]' && outS.name === 'X' && sample.recaps.length === 2);
+const LCFG = JSON.parse(rd('league.json')), real = demo.demoArticles(LCFG, demo.SITE);
+const hrefs = [].concat(real.recaps || [], real.previews || []).map(a => a.href);
+check('F5 on the real league every demo article card opens a page under site/public (' + hrefs.length + ' kept of ' + [].concat(LCFG.recaps || [], LCFG.previews || []).length + ')', hrefs.length > 0 && hrefs.every(h => /^\.\.\//.test(h) && fs.existsSync(path.join(demo.SITE, h.slice(3)))), hrefs.join(', '));
+check('F6 the demo build applies it to the config it anonymises for core.js', /names\.anonymiseLeague\(demoArticles\(cfg, SITE\), m(?:, \{ clean: !noClean(?:, images: ownImages \? 'own' : 'official')? \})?\)/.test(fs.readFileSync(path.join(ROOT, 'fplgg/tools/demo/build-demo.js'), 'utf8')));
 
 console.log('--- R readability');
 const small = [];

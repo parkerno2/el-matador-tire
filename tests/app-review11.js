@@ -22,7 +22,7 @@ console.log('--- G the Gameweek screen in boxes');
 const GW = strip(rd('src/pages/matchday/gameweek.js')), MCSS = rd('src/css/20-matchday.css');
 check('G1 If it ended now is a bounded box (K.box, id md-live-table), not a loose section', /K\.box\(\{ title: 'If it ended now', id: 'md-live-table'/.test(GW) && !/K\.section\('If it ended now'/.test(GW));
 check('G2 each row of that table wears its manager\'s crest lane (k-lane plus K.tab), your row the faint lift of the League table, not an accent bar', /'<div class="md-tr k-lane' \+ \(r\.t === me \? ' me' : ''\) \+ '"' \+ K\.tab\(r\.t\)/.test(GW) && /\.md-tr\.me\{background:color-mix\(in srgb,var\(--tx\) 4%,transparent\)\}/.test(MCSS) && !/\.md-tr\.me\{[^}]*inset 3px/.test(MCSS));
-check('G3 the Premier League fixtures are one bounded box with the Matchup | All switch in its header, a day a quiet line inside it', /K\.box\(Object\.assign\(\{ title: 'Premier League', cls: 'md-pl-box', body: days\.map/.test(GW) && /\{ id: 'md-pl', aside: plSeg\(\) \}/.test(GW) && !/K\.section\('Premier League'/.test(GW));
+check('G3 the Premier League fixtures are one bounded box with the Matchup | All switch in its header, a day a quiet line inside it', /K\.box\(Object\.assign\(\{ title: UI\.say\('Premier League', 'Club fixtures'\), cls: 'md-pl-box', body: days\.map/.test(GW) && /\{ id: 'md-pl', aside: plSeg\(\) \}/.test(GW) && !/K\.section\('Premier League'/.test(GW));
 
 console.log('--- F More\'s Doubts read one way a side');
 const UIJ = rd('src/ui.js'), KCSS = rd('src/css/15-kit.css'), MAIN = rd('src/main.js'), MDP = rd('src/pages/matchday.js');
@@ -51,6 +51,10 @@ check('T1 All-time\'s sort heads have a 44 px hit area over their 27 px', /\.at-
 console.log('--- R the wave 11b review');
 check('R1 a remembered sub-page goes through the page\'s alias (a phone that last left League on Moves opens Transfers)', /const last = LAST\[page\] && \(\(mod\.alias && mod\.alias\[LAST\[page\]\]\) \|\| LAST\[page\]\);/.test(MAIN) && /\(!parts\[1\] && last && subs\.includes\(last\)\) \? last : subs\[0\]/.test(MAIN));
 check('R2 Squad health and Overview name the same rows with the same words (In form, Fading)', /\(head \|\| \(up \? 'In form' : 'Fading'\)\)/.test(rd('src/pages/team/squad.js')) && !/Trending (up|down)/.test(strip(rd('src/pages/team/squad.js'))));
+
+check('R3 CI runs the contrast audit in Daylight too: the build and the preview (wave 12)', ['matchweek.yml', 'preview.yml'].every(f => /contrast\/audit\.js --dir \S+ --theme light --report \/tmp\/mw-contrast-light\.json/.test(fs.readFileSync(path.join(__dirname, '..', '.github/workflows', f), 'utf8'))));
+
+check('R4 the cloud ingest counts MOTM totals for league teams only, so an odd league\'s average opponent cannot stop the run (as Code.gs v3.39)', /var e = leToEntry\[s\[0\]\]; if \(e == null \|\| !teams\[e\]\) return;/.test(fs.readFileSync(path.join(__dirname, '..', 'supabase/functions/ingest/transform.esm.js'), 'utf8')));
 
 console.log(fails ? fails + ' FAILED' : 'ALL PASS');
 process.exit(fails ? 1 : 0);

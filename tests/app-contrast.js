@@ -48,7 +48,7 @@ console.log('--- S the player sheet\'s figures (65-stats.css, no scope since wav
 const body = strip(ST);
 check('S1 no stats scope: no --st- token and no rule that redefines the surfaces in 65-stats.css', !/--st-[a-z]/.test(body) && !/--base:|--card:|--raised:|--top:/.test(body));
 check('S4 no purple token anywhere in the stats stylesheet', !/--p[0-9]{3}\b|#37003C|#5B2D8E|#7B52D3|#A88BEB|#CDBDF0/i.test(body), (body.match(/--p[0-9]{3}\b/g) || []).join(' '));
-check('S6 the red points chip and the red rating badge carry dark figures on the red', body.includes('.sheet.sk-player .sk-pc.p1,.sheet.sk-player .ps-rb.no{background:var(--loss);color:var(--base)}'));
+check('S6 the red points chip and the red rating badge carry dark figures on the red', body.includes('.sheet.sk-player .sk-pc.p1,.sheet.sk-player .ps-rb.no{background:var(--loss-fill);color:var(--on-status)}') && /--loss-fill:var\(--loss\); --on-status:var\(--base\);/.test(TOK));
 check('S7 the rating arrows read the app\'s green and red', body.includes('.sheet.sk-player .ps-rating span em.up{color:var(--win)} .sheet.sk-player .ps-rating span em.dn{color:var(--loss)}'));
 check('S8 white on the app\'s red is why: under 7:1', pr('tx', 'loss') < 7, r1(pr('tx', 'loss')) + ':1');
 check('S9 the quiet numbers on the player sheet (xP in the breakdown and the match log) read the quiet number', body.includes('.sheet.sk-player .ps-bd b.xv,.sheet.sk-player .ps-bd.hd b.xv,.sheet.sk-player .ps-ml .xp{color:var(--num2)}'));
@@ -59,12 +59,12 @@ check('W1 65-stats.css is the last stylesheet ci-build.sh concatenates (src/css/
 check('W2 ci-build.sh concatenates src/css/*.css', /cat src\/css\/\*\.css/.test(fs.readFileSync(MW + 'ci-build.sh', 'utf8')));
 const player = fs.readFileSync(MW + 'src/sheets/player.js', 'utf8'), league = fs.readFileSync(MW + 'src/pages/league.js', 'utf8'), matchup = fs.readFileSync(MW + 'src/pages/matchday/matchup.js', 'utf8'), kit = fs.readFileSync(MW + 'src/sheets/kit.js', 'utf8');
 check('W3 the player sheet is .sheet.sk-player', /cls: 'sk-player'/.test(player));
-check('W4 the season card carries the rating badge in its colour (ps-rb ok, wn, no) and the arrow (ps-rating em)', player.includes('ps-rb') && player.includes('ps-rating') && /\.ps-rb\.no\{background:var\(--loss\);color:var\(--base\)\}/.test(fs.readFileSync(MW + 'src/css/60-sheets.css', 'utf8')));
+check('W4 the season card carries the rating badge in its colour (ps-rb ok, wn, no) and the arrow (ps-rating em)', player.includes('ps-rb') && player.includes('ps-rating') && /\.ps-rb\.no\{background:var\(--loss-fill\);color:var\(--on-status\)\}/.test(fs.readFileSync(MW + 'src/css/60-sheets.css', 'utf8')));
 check('W5 the kit colours the next five green, amber, red', kit.includes("return n <= 2 ? 'var(--win)' : n === 3 ? 'var(--doubt)' : 'var(--loss)';"));
 check('W6 League\'s tabs render inside main.lgx-<tab> (wave 6: League > Stats went to the Stats tab)', league.includes('<main class="lgx lgx-\' + sub + \'">') && !/case 'stats'/.test(league));
 check('W7 the Matchup page\'s folded stats are .md-stats (the Minutes risk card and the tiles went with the redesign of 4 Dec 2026)', /<div class="md-stats' \+ \(mine \? ' md-mine' : ''\)/.test(matchup) && !/md-rks|md-tiles2/.test(matchup));
 check('W8 the kit\'s points tiers are the UI pass\'s (p3 from 6, p2 from 3, else p1, z for no minutes)', kit.includes("return dnp ? 'z' : v >= 6 ? 'p3' : v >= 3 ? 'p2' : 'p1';"));
-check('W9 the sheet\'s red chip carries dark figures on red everywhere (DESIGN.md: nothing is white on --loss)', /\.sk-pc\.p1\{background:var\(--loss\);color:var\(--base\)\}/.test(fs.readFileSync(MW + 'src/css/60-sheets.css', 'utf8')));
+check('W9 the sheet\'s red chip carries dark figures on red everywhere (DESIGN.md: nothing is white on --loss)', /\.sk-pc\.p1\{background:var\(--loss-fill\);color:var\(--on-status\)\}/.test(fs.readFileSync(MW + 'src/css/60-sheets.css', 'utf8')) && /--loss-fill:var\(--loss\); --on-status:var\(--base\);/.test(TOK)   /* the fill tokens (Daylight, 8 Dec 2026) are the status colour and --base in the dark */);
 
 
 /* ===== the whole app (DESIGN.md, Parker's contrast pass of 10 Oct 2026) ===== */
@@ -84,7 +84,9 @@ const TOKCSS = strip(TOK);
 check('X7 a number inside a quiet label reads --num2 (.sub .n, .k .n and the rest)', /\.sub \.n,\.n\.sub,\.muted \.n,\.n\.muted,\.k \.n,\.n\.k\{color:var\(--num2\)\}/.test(TOKCSS));
 const COMP = strip(fs.readFileSync(MW + 'src/css/02-components.css', 'utf8'));
 check('X8 the status badge glyph is dark (--base), and the badge arrows are dark in ui.js', /\.fc \.st b\{[^}]*color:var\(--base\)/.test(COMP) && (fs.readFileSync(MW + 'src/ui.js', 'utf8').match(/fill="#0E0A13"\/><\/svg>';/g) || []).length === 2);
-check('X9 a count on the active pill sits on white with dark figures', /\.pills \.on \.ct\{background:#fff;color:var\(--base\)\}/.test(COMP) && /\.pills \.ct\{[^}]*color:#fff\}/.test(COMP));
+/* Daylight (8 Dec 2026): every colour a rule paints is a token, so a rule is read with its tokens resolved (tests/fixtures/tokens.js) */
+const TK = require('./fixtures/tokens.js'), ROOT = TK.blocks(TOK, ':root'), COMPR = TK.resolve(COMP, Object.assign({}, ROOT, TK.blocks(COMP, '.fc')));
+check('X9 a count on the active pill sits on white with dark figures', /\.pills \.on \.ct\{background:var\(--tx\);color:var\(--base\)\}/.test(COMP) && ROOT['--tx'] === '#FFFFFF' && /\.pills \.ct\{[^}]*color:var\(--tx\)\}/.test(COMP));
 check('X10 a status chip is the status colour on its own 14% tint (the one chip, 5 Dec 2026), never white on red; My team has no form squares left (wave 11: plain figures)', /\.chip\.out,\.chip\.bad\{--chip-bg:color-mix\(in srgb,var\(--loss\) 14%,transparent\);--chip-tx:var\(--loss\)\}/.test(COMP) && !/\.chip[^{]*\{[^}]*color:#fff/.test(COMP) && !/\.tm-pc\b/.test(strip(fs.readFileSync(MW + 'src/css/30-team.css', 'utf8'))));   /* wave 11: My team's last five are plain figures (no squares left there) */
 const FEED = strip(fs.readFileSync(MW + 'src/css/50-voices.css', 'utf8') + fs.readFileSync(MW + 'src/css/57-articles.css', 'utf8')),   /* the Feed's stylesheet went with it (5 Dec 2026); what is left of it and the articles' */ MD = strip(fs.readFileSync(MW + 'src/css/20-matchday.css', 'utf8')), LG = strip(fs.readFileSync(MW + 'src/css/40-league.css', 'utf8'));
 const purpleFill = /#37003C|#5B2D8E|#7B52D3|var\(--p900\)|var\(--p700\)|var\(--p500\)/i;
@@ -111,7 +113,7 @@ const lumH = h => lum(h), rr = (a, b) => (Math.max(lumH(a), lumH(b)) + 0.05) / (
 check('P8 the dark tiers: white reads 7:1 on the projection bubble', rr('#FFFFFF', '#15111D') >= 7);
 
 console.log('--- G the Gameweek Show\'s stylesheet (no voiced show in the demo, so the audit cannot open it)');
-const SHOW = strip(fs.readFileSync(MW + 'src/css/55-show.css', 'utf8'));
+const SHOW0 = fs.readFileSync(MW + 'src/css/55-show.css', 'utf8'), SHOW = TK.resolve(strip(SHOW0), Object.assign({}, ROOT, TK.blocks(SHOW0, ':root')));   /* the Show's house colours are tokens (Daylight): read resolved */
 const showBg = ['#2A0730', '#120A18', '#0B0710'];   /* the stage gradient's stops */
 const showText = {}; SHOW.replace(/\.(gs-[a-z0-9-]+(?:[ >][^{]*)?|fgs-[a-z0-9-]+)\{([^}]*?color:(#[0-9A-Fa-f]{6})[^}]*)\}/g, (m, sel, body, c) => { const bg = /(?:^|;)background:(#[0-9A-Fa-f]{3,8})\b/.exec(body); showText[sel.trim()] = { c: c.toUpperCase(), bg: bg ? require('../fplgg/tools/contrast/lib.js').hex(require('../fplgg/tools/contrast/lib.js').parseColor(bg[1])) : null }; });
 check('G1 the show\'s text colours were found in 55-show.css', Object.keys(showText).length >= 6, Object.keys(showText).length + ' rules');
@@ -164,7 +166,7 @@ check('C13 --no-photos refuses every off-site image so the initials fallback is 
 const TEAMCSS = strip(fs.readFileSync(MW + 'src/css/30-team.css', 'utf8')), UIJS = fs.readFileSync(MW + 'src/ui.js', 'utf8');
 check('C14 a subbed-off face dims its picture, never its initials (the fallback reads the one grey, --tx2 since wave 6, on the circle); the Overview\'s XI faces went in wave 11b, their rules with them', !/\.tm-xif/.test(TEAMCSS) && !/\.tm-lr\.off \.fc-i,/.test(TEAMCSS) && /\.tm-lr\.off \.fc-i \.ini\{color:var\(--tx2\)\}/.test(TEAMCSS) && rx('tx2', 'raised') >= 4.5 && rx('tx2', 'top') >= 4.5);
 check('C15 the face circle sets its font-size to its width, so the initials (.36em) scale with the circle', /style="width:' \+ px \+ 'px;height:' \+ px \+ 'px;font-size:' \+ px \+ 'px'/.test(UIJS) && /\.fc-i \.ini\{[^}]*font-size:\.36em\}/.test(COMP));
-check('C16 no box behind the Plate rating (Parker, 11 Oct 2026: "super unnecessary"); the four dark tiers, whose mid-tone fills give no colour 7:1, shade the card\'s top left corner instead, the same darkness the box had (tests/app-images.js checks the band lies in it)', /\.fc\.spec::before,\.fc\.elite::before,\.fc\.totw::before,\.fc\.potm::before\{[^}]*rgba\(8,6,12,\.62\)/.test(COMP) && !/\.fc \.rt::before/.test(COMP));
+check('C16 no box behind the Plate rating (Parker, 11 Oct 2026: "super unnecessary"); the four dark tiers, whose mid-tone fills give no colour 7:1, shade the card\'s top left corner instead, the same darkness the box had (tests/app-images.js checks the band lies in it)', /\.fc\.spec::before,\.fc\.elite::before,\.fc\.totw::before,\.fc\.potm::before\{[^}]*rgba\(8,6,12,\.62\)/.test(COMPR) && !/\.fc \.rt::before/.test(COMP));
 check('C18 the player sheet\'s H or A marker rule is the direct child only, so the crest circle\'s letters stay dark on white when the crest fails to load', /\.ps-fc\.ps-nx > em\{/.test(strip(fs.readFileSync(MW + 'src/css/60-sheets.css', 'utf8'))) && !/\.ps-fc\.ps-nx em\{/.test(strip(fs.readFileSync(MW + 'src/css/60-sheets.css', 'utf8'))));
 check('C19 the audit lets a scroll settle (a sticky bar through an observer and a transition) before it reads the covers', /waitForTimeout\(v \? 350 : 40\)/.test(AUD));
 /* C17 (a voice post's header) went with the Feed, 5 Dec 2026 */
