@@ -148,6 +148,9 @@
 export const FORMATIONS = (() => { const out = []; for (let d = 3; d <= 5; d++) for (let m = 2; m <= 5; m++) { const f = 10 - d - m; if (f >= 1 && f <= 3) out.push([d, m, f]); } return out; })();
 export const POS = [['GKP', 'Goalkeepers'], ['DEF', 'Defenders'], ['MID', 'Midfielders'], ['FWD', 'Forwards']];
 export const closeMargin = () => (typeof CLOSE_MARGIN === 'number' ? CLOSE_MARGIN : 5);
+/* every other manager in words, for the all-play copy (wave 12: "all seven" in a league of eight, "all fifteen" in sixteen) */
+const NUMW = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen'];
+export const allRivals = () => { const n = Object.keys(TEAMS).length - 1; return n === 1 ? 'the other one' : 'all ' + (NUMW[n] || String(n)); };
 export const CATS = [['app', 'Appearances'], ['goals', 'Goals'], ['assists', 'Assists'], ['cs', 'Clean sheets'], ['defcon', 'Defensive contributions'], ['bonus', 'Bonus'], ['saves', 'Saves'], ['gc', 'Goals conceded'], ['cards', 'Cards'], ['other', 'Other']];
 const EXPLAIN = { minutes: 'app', goals_scored: 'goals', assists: 'assists', clean_sheets: 'cs', defensive_contribution: 'defcon', bonus: 'bonus', saves: 'saves', penalties_saved: 'saves', goals_conceded: 'gc', yellow_cards: 'cards', red_cards: 'cards' };
 
@@ -248,7 +251,9 @@ export function tables() {
     T.forEach(t => { teams[t] = { real: { w: 0, d: 0, l: 0, pts: 0, pf: 0, rank: 0 }, ap: { w: 0, d: 0, l: 0, pts: 0, rank: 0 }, xp: { w: 0, d: 0, l: 0, pts: 0, xf: 0, xa: 0, rank: 0 }, luck: { sched: 0, chances: 0 }, weeks: [] }; });
     const add = (o, r) => { if (r === 'W') { o.w++; o.pts += 3; } else if (r === 'D') { o.d++; o.pts += 1; } else o.l++; };
     const L = typeof luckAgg === 'function' ? luckAgg() : {};
-    const xOf = (t, g) => r1((((L[t] || {}).gws || {})[g] || { x: 0 }).x);
+    /* League average (an odd league, wave 12) has no xP of its own: its xP is the managers' mean, as its score is theirs */
+    const xRaw = (t, g) => ((((L[t] || {}).gws || {})[g] || { x: 0 }).x);
+    const xOf = (t, g) => r1(teams[t] ? xRaw(t, g) : T.length ? T.reduce((s, u) => s + xRaw(u, g), 0) / T.length : 0);
     const byGw = {};
     (D.fx || []).forEach(f => { const g = num(f.GW); if (fset.has(g)) (byGw[g] = byGw[g] || []).push(f); });
     gws.forEach(g => {
@@ -259,7 +264,7 @@ export function tables() {
         const R = teams[t].real; add(R, resOf(sc[t], sc[o])); R.pf += sc[t];
         const xf = xOf(t, g), xa = xOf(o, g), X = teams[t].xp; add(X, resOf(xf, xa)); X.xf += xf; X.xa += xa;
         let beat = 0, tie = 0, n = 0;
-        Object.keys(sc).forEach(u => { if (u === t) return; n++; if (sc[t] > sc[u]) beat++; else if (sc[t] === sc[u]) tie++; });
+        Object.keys(sc).forEach(u => { if (u === t || !teams[u]) return; n++;   /* the all-play rivals are the managers, never League average */ if (sc[t] > sc[u]) beat++; else if (sc[t] === sc[u]) tie++; });
         const A = teams[t].ap, wk = n ? (beat + tie * 0.5) / n * 3 : 0; A.w += beat; A.d += tie; A.l += n - beat - tie; A.pts += wk;
         teams[t].weeks.push({ gw: g, opp: o, me: sc[t], op: sc[o], res: resOf(sc[t], sc[o]), w: beat, d: tie, l: n - beat - tie, ap: wk });
       }));

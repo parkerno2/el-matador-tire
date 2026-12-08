@@ -280,22 +280,26 @@ function backLine(b) {
   return (b.ban ? 'Back from a ban: ' : 'Back from ' + plural(b.out, 'game') + ' out: ') + since + ' since';
 }
 
+/* the rights-clean mode's words (ui.js say, inlined: this file imports nothing): off, FPL is named as the source of a
+   flag; on (league.json brand.clean), the flag alone */
+const cleanWords = () => typeof LEAGUE !== 'undefined' && !!LEAGUE && !!LEAGUE.brand && LEAGUE.brand.clean === true;
+const per = (ours, cl) => (cleanWords() ? cl : ours);
 export function playerRole(code) {
   code = codeOf(code);
   const p = playerRow(code), t = trail(code); if (!t) return null;
   const st = String((p && p.Status) || 'a').trim().toLowerCase(), news = noDash(p && p.News);
   const out = (key, why, chance) => ({ key, label: key === 'doubt' && chance != null ? 'Doubt ' + chance + '%' : LABEL[key], why, chance: chance == null ? null : chance, counts: null });
-  if (st === 'i') return out('injured', news || 'Flagged injured by FPL');
-  if (st === 's') return out('suspended', news || 'Suspended, per FPL');
-  if (st === 'u') return out('unavailable', news || 'Flagged unavailable by FPL');
-  if (st === 'n') return out('unavailable', news || 'Not eligible to play, per FPL');
+  if (st === 'i') return out('injured', news || per('Flagged injured by FPL', 'Flagged injured'));
+  if (st === 's') return out('suspended', news || per('Suspended, per FPL', 'Suspended'));
+  if (st === 'u') return out('unavailable', news || per('Flagged unavailable by FPL', 'Flagged unavailable'));
+  if (st === 'n') return out('unavailable', news || per('Not eligible to play, per FPL', 'Not eligible to play'));
   const ix = fixtureIndex(), club = t.club, W = windowOf(t, ix), x = W.x;
   const counts = () => ({ club, matches: x.m, starts: x.s, subs: x.subs, mins: x.mins, recent: { matches: x.m3, starts: x.s3, apps: x.a3 }, gws: W.gws, since: t.since });
   /* back from an absence, his minutes still managed: Returning, whatever the window alone would say */
   const b = x.m ? comeback(t, ix, code) : null;
   /* FPL's flag first: a doubt is Doubt; at ROLE.minChance or more it carries the Returning line for the player sheet */
   if (st === 'd') {
-    const m = /(\d{1,3})\s*% chance/i.exec(news) || /(\d{1,3})\s*%/.exec(news), chance = m ? +m[1] : null, r = out('doubt', news || 'Flagged doubtful by FPL', chance);
+    const m = /(\d{1,3})\s*% chance/i.exec(news) || /(\d{1,3})\s*%/.exec(news), chance = m ? +m[1] : null, r = out('doubt', news || per('Flagged doubtful by FPL', 'Flagged doubtful'), chance);
     if (b && chance != null && chance >= ROLE.minChance) r.returning = { why: backLine(b), back: b };
     return r;
   }
