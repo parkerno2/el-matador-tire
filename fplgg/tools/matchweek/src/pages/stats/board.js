@@ -92,7 +92,7 @@ export const STATS = {
   pf: { name: 'Points scored', fmt: t => pts(val('pf')(t)), unit: ' pts',
     def: () => 'Your gameweek scores added up, every finished gameweek.',
     detail: { title: 'A gameweek and the best', lines: t => { const R = I.results().teams[t]; return [{ html: n(f1(R.avg)) + ' a gameweek' + (R.hi ? ' · best ' + n(R.hi.me) + ' in GW' + R.hi.gw : '') }]; } } },
-  ap: { name: 'All-play', fmt: t => pct(val('ap')(t)), scale: 100, unit: '%',
+  ap: { name: 'All-play', fmt: t => pct(val('ap')(t)), scale: 100, unit: ' points',
     def: () => 'The share of games you would have won playing ' + I.allRivals() + ' managers every gameweek, a draw counting half.',
     detail: { title: 'All-play record', lines: t => { const a = I.tables().teams[t].ap, r = typeof mpxRecord === 'function' ? mpxRecord(t) : null; return [{ html: n(rec(a)) + ' against the league' + (r && r.played ? ' · ' + n(ORDN(r.pos)) + ' in the table' : '') }]; } } },
   luck: { name: 'Luck', fmt: t => sgn(val('luck')(t), 1), dp: 1, signed: true,
@@ -227,13 +227,15 @@ export function avgText(id) {
   if (M.scale) return pct(S.avg);
   return f1(S.avg);
 }
-/* the line under your figure: the gap to the leader (or to the next one when you lead) and to the league's average */
+/* the line under your figure: the gap to the leader (or to the next one when you lead) and to the league's average. A
+   share's gap is between two percentages, so it is in percentage points, said "points" (Parker's review, 8 Dec 2026:
+   All-play's "34% behind CJ" was 71% less 37%: "34 points behind CJ") */
 export function gaps(id, me) {
   const S = board()[id], M = STATS[id];
   if (!S || !(me in S.v)) return '';
   if (id === 'luck') return luckLine(S, me);
   const k = M.scale || 1, show = v => (M.scale ? Math.round(v * k) : v), mine = show(S.v[me]);
-  const one = (txt, u) => (u === ' pts' && txt === '1' ? ' pt' : u || '');
+  const one = (txt, u) => (u === ' pts' && txt === '1' ? ' pt' : u === ' points' && txt === '1' ? ' point' : u || '');
   const whole = d => { const x = M.dp ? f1(d) : String(Math.round(d)); return x + one(x, M.unit); };
   const bits = [];
   if (S.rank[me] === 1) {
@@ -242,7 +244,7 @@ export function gaps(id, me) {
     else { const next = S.order.find(t => t !== me); if (next) bits.push(whole(Math.abs(mine - show(S.v[next]))) + (S.low ? ' fewer than ' : ' ahead of ') + esc(first(next))); }
   } else bits.push(whole(Math.abs(show(S.v[S.lead[0]]) - mine)) + (S.low ? ' more than ' : ' behind ') + esc(names(S.lead)));
   const avg = M.scale ? Math.round(S.avg * k) : Math.round(S.avg * 10) / 10, d = Math.round((mine - avg) * 10) / 10;
-  const av = v => (M.scale ? String(Math.round(v)) + '%' : f1(v) + (M.unit || ''));
+  const av = v => (M.scale ? whole(v) : f1(v) + (M.unit || ''));
   if (!d) bits.push('on the average');
   else bits.push(av(Math.abs(d)) + (S.low ? (d < 0 ? ' fewer than' : ' more than') : (d > 0 ? ' above' : ' below')) + ' the average');
   return bits.join(' · ');
