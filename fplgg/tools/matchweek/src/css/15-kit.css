@@ -220,6 +220,10 @@ header.k-mh .k-mh-n{font-size:18px;line-height:1.15}
    the lanes' wash reached down over the records and, with a light lane (Violet) opposite, took them under 7:1 (wave 12) */
 .k-mc-top{display:block;color:var(--tx)}
 .k-mc-top:active{background:color-mix(in srgb,var(--tx) 3%,transparent)}
+/* a finished week's card opens its past matchup (wave 14): a quiet chevron at the right edge says so (Parker, 8 Dec 2026),
+   with room kept for it so the right-hand crest never sits under it */
+.k-mc .k-mc-top.go{position:relative} .k-mc.cp .k-mc-top.go,.k-mc.hero .k-mc-top.go{padding-right:30px}
+.k-go{position:absolute;right:9px;top:50%;transform:translateY(-50%);display:flex;color:var(--tx3);pointer-events:none}
 .k-mc-k{display:block;padding:12px 16px 0}
 .k-mc.hero .k-mc-top{padding:16px 16px 0}
 .k-mc.hero .k-mc-k + .k-mc-top{padding-top:8px}
@@ -372,8 +376,12 @@ header.k-mh .k-mh-n{font-size:18px;line-height:1.15}
 @media (prefers-reduced-motion:reduce){.k-ld{animation:none}}
 
 /* the header's stand-in once it has scrolled away: 56 px, pinned to the top. Solid whenever it shows and absent
-   otherwise (the review of 5 Dec 2026: it faded in see-through over the view switch); it slides in, never fades */
-.k-pin{position:sticky;top:0;z-index:18;height:0}
+   otherwise (the review of 5 Dec 2026: it faded in see-through over the view switch); it slides in, never fades.
+   Its box is the bar's own height and ends where the header does (the margin takes the height back, so nothing under
+   it moves): it sticks at the top just as the view switch under it sticks at 56 px, and the page shows the bar only
+   once it has stuck, so the bar is never drawn over the switch (the hands-on review of 8 Dec 2026: the switch was
+   hidden at 205, half hidden at 225). Taps go through it to the header */
+.k-pin{position:sticky;top:0;z-index:18;height:calc(56px + var(--safe-t));margin-top:calc(-56px - var(--safe-t));pointer-events:none}
 .k-pin-in{position:absolute;left:0;right:0;top:0;display:none;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;height:calc(56px + var(--safe-t));padding:var(--safe-t) 14px 3px;
   background:var(--bar);border-bottom:1px solid var(--top);pointer-events:none}
 .k-pin.on .k-pin-in{display:grid;animation:k-pin-in .16s ease-out}
