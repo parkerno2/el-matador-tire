@@ -61,7 +61,7 @@ export function upcomingBlock(x) {
   const body = rows.map(r => r.blank ? '<div class="ps-up none">' + gw(r) + '<span class="t"><span class="d">No match</span></span></div>'
     : r.fs.map(z => '<div class="ps-up">' + gw(r) + K.cb(z.opp, 28) + '<span class="t"><span class="nm"><b>' + esc(K.clubName(z.opp)) + '</b> <span class="ha">(' + (z.home ? 'H' : 'A') + ')</span></span>'
       + '<span class="d">' + (z.ko ? esc(UI.dayFull(z.ko)) : 'TBC') + '</span></span>' + fdrChip(z.n) + '</div>').join('')).join('');
-  return UI.sh('Upcoming') + '<div class="card ps-ups"><div class="ps-up hd"><span>GW</span><span>Opponent</span><span>Difficulty</span></div>' + body + '</div>';
+  return K.box('Upcoming', '<div class="ps-ups"><div class="ps-up hd"><span>GW</span><span>Opponent</span><span>Difficulty</span></div>' + body + '</div>');
 }
 
 /* ---------- the points breakdown: GW Stats' Explain ---------- */
@@ -193,7 +193,7 @@ export function ictCard(x, rows) {
   const wk = (rows || []).filter(a => a && ictFinal(a.r)).slice(-5);
   const strip = wk.length ? '<div class="ps-iw"><span class="k">Last five</span><div class="ps-iws">' + wk.map((a, i) => '<div class="ps-iwc"' + col5(i, wk.length) + '><span class="sub">GW' + a.g + '</span>'
     + (a.r.Mins > 0 ? '<b class="n">' + fx1(a.r.ICT) + '</b>' : '<span class="dnp">DNP</span>') + '</div>').join('') + '</div></div>' : '';
-  return UI.sh('ICT index') + '<div class="card ps-ict">' + top + (bars ? '<div class="ps-ibs">' + bars + '</div>' : '') + strip + '</div>';
+  return K.box('ICT index', '<div class="ps-ict">' + top + (bars ? '<div class="ps-ibs">' + bars + '</div>' : '') + strip + '</div>');
 }
 /* the ICT tab's season table: ICT index, influence, creativity, threat; the total, per 90 (from 90 minutes on) and his
    place among his position; under it how many players the places are among, and FPL's rank of his index, a line each */
@@ -202,8 +202,8 @@ export function ictSeasonHTML(x, rows) {
   const v = k => (S[k] === null ? '-' : fx1(S[k])), p90 = k => (S[k] === null || !(S.mins >= 90) ? '-' : fx1(S[k] * 90 / S.mins));
   const line = (l, k, cls) => '<div class="ps-it' + (cls ? ' ' + cls : '') + '"><span>' + l + '</span><b class="n">' + v(k) + '</b><b class="n">' + p90(k) + '</b><b class="n">' + (S.pl[k] || '-') + '</b></div>';
   const foot = [S.n ? 'Ranked among the ' + S.n + ' ' + (K.POSPL[x.pos] || 'players').toLowerCase() + ' who have played' : '', S.rank ? 'FPL rank <b class="n">' + K.ord(S.rank) + '</b>' : ''].filter(Boolean).map(t => '<span>' + t + '</span>').join('');
-  return UI.sh('Season', { aside: K.plural(Math.round(S.mins), 'minute') }) + '<div class="card ps-its"><div class="ps-it hd"><span></span><b>Total</b><b>Per 90</b><b>' + esc(x.pos) + ' rank</b></div>'
-    + line('ICT index', 'ict', 'top') + ICTK.map(([k, l]) => line(l, k)).join('') + (foot ? '<div class="foot">' + foot + '</div>' : '') + '</div>';
+  return K.box('Season', '<div class="ps-its"><div class="ps-it hd"><span></span><b>Total</b><b>Per 90</b><b>' + esc(x.pos) + ' rank</b></div>'
+    + line('ICT index', 'ict', 'top') + ICTK.map(([k, l]) => line(l, k)).join('') + (foot ? '<div class="foot">' + foot + '</div>' : '') + '</div>', { aside: K.plural(Math.round(S.mins), 'minute'), hero: true });
 }
 /* every final gameweek he played, newest first: [{ g, r }] */
 export function ictWeeks(code) {
@@ -219,8 +219,8 @@ export function ictGamesHTML(x) {
   const ws = ictWeeks(x.code); if (!ws.length) return '';
   const opp = (club, g) => (D.cf || []).filter(f => num(f.GW) === g && (f.Home === club || f.Away === club)).map(f => (f.Home === club ? f.Away : f.Home));
   const c = v => (has(v) ? fx1(v) : '-');
-  return UI.sh('By gameweek', { aside: K.plural(ws.length, 'gameweek') }) + '<div class="card ps-igs"><div class="ps-ig hd"><span>GW</span><span></span><b>I</b><b>C</b><b>T</b><b>ICT</b></div>'
-    + ws.map(({ g, r }) => { const o = opp(r.Club, g); return '<div class="ps-ig"><span class="gw">GW' + g + '</span><span class="bd">' + o.map(z => K.cb(z, o.length > 1 ? 20 : 24)).join('') + '</span><b class="n">' + c(r.I) + '</b><b class="n">' + c(r.C) + '</b><b class="n">' + c(r.T) + '</b><b class="n ict">' + fx1(r.ICT) + '</b></div>'; }).join('') + '</div>';
+  return K.box('By gameweek', '<div class="ps-igs"><div class="ps-ig hd"><span>GW</span><span></span><b>I</b><b>C</b><b>T</b><b>ICT</b></div>'
+    + ws.map(({ g, r }) => { const o = opp(r.Club, g); return '<div class="ps-ig"><span class="gw">GW' + g + '</span><span class="bd">' + o.map(z => K.cb(z, o.length > 1 ? 20 : 24)).join('') + '</span><b class="n">' + c(r.I) + '</b><b class="n">' + c(r.C) + '</b><b class="n">' + c(r.T) + '</b><b class="n ict">' + fx1(r.ICT) + '</b></div>'; }).join('') + '</div>', { aside: K.plural(ws.length, 'gameweek') });
 }
 
 /* ---------- history: previous seasons from the web app ---------- */
@@ -264,8 +264,7 @@ export function historyHTML(e) {
   if (e.st === 'wait') return pad + '<div class="ps-wait" role="status">Loading previous seasons</div>';
   if (e.st === 'err') return pad + '<div class="empty"><b>Couldn’t load previous seasons</b><button type="button" class="btn ghost ps-retry" data-ps-past>Try again</button></div>';
   if (!e.seasons.length) return pad + UI.empty('No previous Premier League seasons', '');
-  return UI.sh('Previous seasons', { aside: K.plural(e.seasons.length, 'season') })
-    + '<div class="card ps-pst"><div class="ps-pr hd"><span>Season</span><b>PTS</b><b>MINS</b><b>G</b><b>A</b><b>CS</b></div>' + e.seasons.map(seasonRow).join('') + '</div>';
+  return K.box('Previous seasons', '<div class="ps-pst"><div class="ps-pr hd"><span>Season</span><b>PTS</b><b>MINS</b><b>G</b><b>A</b><b>CS</b></div>' + e.seasons.map(seasonRow).join('') + '</div>', { aside: K.plural(e.seasons.length, 'season') });
 }
 /* the panel for a player: starts the request when there is none, and calls back once it settles */
 export function historyPanel(x, onDone, retry) {

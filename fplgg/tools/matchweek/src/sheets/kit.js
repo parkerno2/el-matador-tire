@@ -1,7 +1,7 @@
 /* kit.js — small helpers shared by the sheets (player, manager, identity, search, menu).
    Engine globals (D, TEAMS, num, fin, …) come from core.js as bare names. */
 import * as UI from '../ui.js';
-import { resultDot } from '../kit.js';
+import { resultDot, box as kitBox } from '../kit.js';
 
 const esc = UI.esc;
 
@@ -95,7 +95,15 @@ export function pc(v, opt = {}) {
 /* a result with the score: the FormStrip's circle (the app's one form indicator, 5 Dec 2026) and the score beside it;
    a match still on is the green LIVE chip */
 export function res(r, score, live) {
-  return '<span class="sk-res' + (live ? ' lv' : '') + '">' + (live ? '<span class="chip live">LIVE</span>' : resultDot(r)) + (score ? '<b class="n">' + score + '</b>' : '') + '</span>';
+  return '<span class="sk-res' + (live ? ' lv' : '') + '">' + (live ? '<span class="chip live">LIVE</span>' : resultDot(r)) + (score ? '<b class="n">' + scoreHTML(score, live) + '</b>' : '') + '</span>';
+}
+/* a result's score, "39-42": the winner's figure bold, the loser's regular weight, both white (Parker, 7 Dec 2026: "if I
+   lost to Owen 37 to 60, my 37 should not be bold"); a draw bold on both sides; a live score is not a result yet */
+export function scoreHTML(score, live) {
+  const m = /^(\d+)-(\d+)$/.exec(String(score));
+  if (!m || live) return esc(score);
+  const a = +m[1], b = +m[2];
+  return (a < b ? '<span class="lost">' + a + '</span>' : a) + '-' + (b < a ? '<span class="lost">' + b + '</span>' : b);
 }
 /* fixture difficulty in the three standard colours (Parker, 10 Oct 2026): 1 and 2 green, 3 amber, 4 and 5 red */
 export function fdrColor(n) { return n <= 2 ? 'var(--win)' : n === 3 ? 'var(--doubt)' : 'var(--loss)'; }
@@ -128,6 +136,15 @@ export function wireTabs(el, lazy) {
 }
 export function panel(id, html, on) { return '<section data-panel="' + id + '"' + (on ? '' : ' hidden') + (html === null ? '' : ' data-done="1"') + '>' + (html || '') + '</section>'; }
 export function note(t) { return '<p class="sk-note">' + t + '</p>'; }
+/* the bounded box (wave 11, src/kit.js box): a sheet is a stack of these, each a card with a header that says what it
+   is. opt: aside (HTML on the header's right), link { label, href }, foot (a meta line under a hairline), hero (the
+   sheet's one E2), cls, id, label */
+export const box = (title, body, opt = {}) => kitBox(Object.assign({}, opt, { title, body }));
+/* a box's row of figure cells (the Season and All-time lines): each a figure over its label, the cells split by
+   hairlines; [[figure, label, cls]] (cls 'lo' for a quiet figure) */
+export function cells(list) {
+  return '<div class="sk-cells" style="--n:' + list.length + '">' + list.map(([v, l, c]) => '<div class="sk-cell"><b class="t-fig' + (c ? ' ' + c : '') + '">' + v + '</b><span class="t-sec">' + l + '</span></div>').join('') + '</div>';
+}
 export function rgbaOf(hex, a) { const v = parseInt(String(hex).slice(1), 16); return 'rgba(' + (v >> 16) + ',' + ((v >> 8) & 255) + ',' + (v & 255) + ',' + a + ')'; }
 /* club pattern as a CSS background layer (stripes, hoops, halves, sash) in the team's accent */
 export function patternBg(kind, col, a = .16) {

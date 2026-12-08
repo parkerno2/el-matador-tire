@@ -145,7 +145,7 @@ function thisMatch(x) {
   }
   const head = '<div class="ps-nmh"><span class="k">Gameweek ' + g + (fs.length > 1 ? ' · double' : '') + '</span><span class="sub">' + esc(UI.day(ko)) + '</span></div>';
   const rows = fs.map(f => '<div class="ps-fx">' + sideHTML(f.Home, club) + fxMid(f, club) + sideHTML(f.Away, club) + '</div>').join('');
-  return UI.sh('This match') + '<div class="card ps-nm">' + head + rows + '<div class="ps-cells">' + cells + '</div></div>';
+  return K.box('This match', '<div class="ps-nm">' + head + rows + '<div class="ps-cells">' + cells + '</div></div>');
 }
 
 /* ---------- overview: this gameweek, itemised ---------- */
@@ -157,7 +157,7 @@ function gwBlock(x) {
   if (!gwFixtures(club, D.gw).length) return '';
   if (fxStarted(club)) {
     const r = gwsRow(code);
-    if (!r) return UI.sh('Gameweek ' + D.gw) + UI.empty('No numbers yet', 'His stats land a few minutes after kick-off.');
+    if (!r) return K.box('Gameweek ' + D.gw, '<div class="k-box-p">' + UI.empty('No numbers yet', 'His stats land a few minutes after kick-off.') + '</div>');
     const rows = bdOf(r), pb = (D.pbonus || {})[code] || 0, xp = xpOf(r);
     const xs = {}; rows.forEach((b, i) => { if (b.x !== null && b.x !== undefined) xs[i] = b.x; });
     const xr = psxRound(xs, xp);
@@ -172,18 +172,17 @@ function gwBlock(x) {
       }
     }
     if (!r.Mins && !r.Pts) {
-      return UI.sh('Gameweek ' + D.gw, { aside: done ? 'full time' : 'live' }) + '<div class="card ps-gw">' + live
-        + '<div class="ps-bd two none"><span>' + (done ? 'Did not play.' : 'Not on the pitch yet.') + '</span></div></div>';
+      return K.box('Gameweek ' + D.gw, '<div class="ps-gw">' + live
+        + '<div class="ps-bd two none"><span>' + (done ? 'Did not play.' : 'Not on the pitch yet.') + '</span></div></div>', { aside: done ? 'full time' : 'live' });
     }
     const body = rows.length ? rows.map((b, i) => '<div class="ps-bd"><span>' + esc(b.lbl) + '</span><b class="n">' + sgnPts(b.pts) + '</b><b class="n xv">' + (b.x === null || b.x === undefined ? '-' : sgnX(xr[i])) + '</b></div>').join('')
       : '<div class="ps-bd none"><span>' + (r.Mins ? 'Nothing scored yet' : 'Not on the pitch yet') + '</span></div>';
     const pbRow = pb && !r.Bonus ? '<div class="ps-bd"><span>Bonus, provisional</span><b class="n">' + sgnPts(pb) + '</b><b class="n xv">-</b></div>' : '';
     const cs = r.Mins >= 60 && x.pos !== 'FWD' ? ' · clean-sheet odds ' + Math.round(Math.exp(-r.xGC) * 100) + '%' : '';
-    return UI.sh('Gameweek ' + D.gw, { aside: done ? 'full time' : 'live' })
-      + '<div class="card ps-gw">' + live
+    return K.box('Gameweek ' + D.gw, '<div class="ps-gw">' + live
       + '<div class="ps-bd hd"><span></span><b>PTS</b><b class="xv">xP</b></div>' + body + pbRow
       + '<div class="ps-bd tot"><span>Total</span><b class="n">' + (Math.round(r.Pts) + (r.Bonus ? 0 : pb)) + '</b><b class="n xv">' + K.f1(xp) + '</b></div>'
-      + '<div class="foot">xG ' + r.xG.toFixed(2) + ' · xA ' + r.xA.toFixed(2) + cs + '</div></div>';
+      + '<div class="foot">xG ' + r.xG.toFixed(2) + ' · xA ' + r.xA.toFixed(2) + cs + '</div></div>', { aside: done ? 'full time' : 'live' });
   }
   const h = hpPlayer(x.eng, D.gw);
   if (!h.nfx) return '';
@@ -199,7 +198,7 @@ function gwBlock(x) {
 }
 /* a folded card: one tappable row (label, a figure, a chevron), the body under it hidden until the tap (mount wires it) */
 function fold(label, figure, body, cls, aside) {
-  return '<div class="card ps-fold ' + (cls || '') + '"><button type="button" class="ps-prow" data-ps-fold aria-expanded="false"><span>' + esc(label) + (aside ? '<small>' + esc(aside) + '</small>' : '') + '</span>' + (figure || '') + UI.icon('chev', 16, 'var(--tx3)') + '</button><div class="ps-fbody" hidden>' + body + '</div></div>';
+  return '<div class="k-box ps-fold ' + (cls || '') + '"><button type="button" class="ps-prow" data-ps-fold aria-expanded="false"><span>' + esc(label) + (aside ? '<small>' + esc(aside) + '</small>' : '') + '</span>' + (figure || '') + UI.icon('chev', 16, 'var(--tx3)') + '</button><div class="ps-fbody" hidden>' + body + '</div></div>';
 }
 
 /* ---------- form, season ---------- */
@@ -221,9 +220,9 @@ function apps(x) {
    "GW12 · DNP", and sat off centre); the latest on the right, a game he missed says DNP on a line of its own */
 function formBlock(x) {
   const all = apps(x), last = all.slice(-5);
-  if (!last.length) return UI.sh('Form') + UI.empty('No matches yet', 'His form shows here after his first finished game.');
+  if (!last.length) return K.box('Form', '<div class="k-box-p">' + UI.empty('No matches yet', 'His form shows here after his first finished game.') + '</div>');
   const chips = last.map((a, i) => '<div class="ps-fm"' + (i === 0 && last.length < 5 ? ' style="grid-column-start:' + (6 - last.length) + '"' : '') + '>' + K.pc(a.r.Pts, { dnp: !a.r.Mins, w: 44, h: 34 }) + '<span class="op">' + a.opp.map(o => K.cb(o.o, 22)).join('') + '</span><span class="sub">GW' + a.g + '</span>' + (a.r.Mins ? '' : '<span class="dnp">DNP</span>') + '</div>').join('');
-  return UI.sh('Form') + '<div class="card ps-form"><div class="ps-fms">' + chips + '</div></div>';
+  return K.box('Form', '<div class="ps-form"><div class="ps-fms">' + chips + '</div></div>');
 }
 /* his season so far, summed from the GW Stats rows up to now (a match still to come this gameweek is left out) */
 function seasonSums(x) {
@@ -241,10 +240,10 @@ export const ratingCls = o => o >= 78 ? 'ok' : o >= 70 ? 'wn' : 'no';
 /* the season card, first on the sheet: apps, goals, assists, points and the rating with its badge */
 function seasonCard(x) {
   const S = seasonSums(x), p = x.p, o = dynOvr(p), fd = formDelta(p);
-  return UI.sh('Season') + '<div class="card ps-season"><div class="ps-cells ps-cells5">'
+  return K.box('Season', '<div class="ps-season"><div class="ps-cells ps-cells5">'
     + cell(S.ap, 'apps') + cell(S.G, 'goals') + cell(S.A, 'assists') + cell(seasonTot(p), 'points')
     + '<div class="ps-cell ps-rating"><b class="n ps-rb ' + ratingCls(o) + '">' + o + '</b><span>rating' + (fd ? ' <em class="' + (fd > 0 ? 'up' : 'dn') + '">' + (fd > 0 ? '▲' : '▼') + Math.abs(fd) + '</em>' : '') + '</span></div>'
-    + '</div></div>';
+    + '</div></div>', { hero: true });
 }
 /* the rest, folded under More: minutes, bonus, the per-90 rates, floor and ceiling, best and last three, drafted.
    xG and xA per 90 are shown only when the projection rates him and the rate is not 0.00 (nothing to read in a zero) */
@@ -316,10 +315,10 @@ function matchesPanel(x) {
   }).join('');
   const tt = (l, v, c) => '<div' + (c ? ' class="' + c + '"' : '') + '><b class="n">' + v + '</b><span>' + l + '</span></div>';
   const X = PP.totalsExtra(rows, x.pos);   /* ICT lives on its own tab (6 Dec 2026): one home per figure */
-  return UI.sh('Match log', { aside: K.plural(rows.length, 'gameweek') }) + '<div class="card ps-mls">' + list + '</div>'
-    + UI.sh('Season totals') + '<div class="card ps-tot">' + tt('points', T.pts) + tt('xP', K.f1(T.xp)) + tt('bonus', X.bonus) + tt('BPS', X.bps)
+  return K.box('Match log', '<div class="ps-mls">' + list + '</div>', { aside: K.plural(rows.length, 'gameweek') })
+    + K.box('Season totals', '<div class="ps-tot">' + tt('points', T.pts) + tt('xP', K.f1(T.xp)) + tt('bonus', X.bonus) + tt('BPS', X.bps)
     + tt('goals', T.g) + tt('assists', T.a) + tt('xG', X.xg) + tt('xA', X.xa)
-    + tt('minutes', T.min) + tt('clean sheets', T.cs) + tt('conceded', T.gc) + (X.sv !== null ? tt('saves', X.sv) : '') + '</div>';
+    + tt('minutes', T.min) + tt('clean sheets', T.cs) + tt('conceded', T.gc) + (X.sv !== null ? tt('saves', X.sv) : '') + '</div>');
 }
 
 /* ---------- ICT: the Overview's card and the fourth tab (Parker, 6 Dec 2026: "Instead of the FIFA stats it should be like
@@ -352,12 +351,12 @@ function ictTab(x) {
        bottom): top 10% at the 90th percentile, bottom 30% at the 30th */
     const share = pc => pc >= 50 ? 'Top ' + Math.max(1, 100 - pc) + '%' : 'Bottom ' + Math.max(1, pc) + '%';
     const bar = (l, v, pc) => '<div class="ps-lp"><span>' + l + '</span><b class="n">' + v + '</b><i><u style="width:' + Math.max(2, pc) + '%"></u></i><em>' + share(pc) + '</em></div>';
-    league = UI.sh('In this league') + '<div class="card pad ps-lps">'
+    league = K.box('In this league', '<div class="pad ps-lps">'
       + bar('Points', s.pts, s.pc.pts) + bar('Per game', avg.toFixed(1), apc) + bar('Team of the Week', s.totw, s.pc.totw) + bar('Impact', s.imp, s.imp)
-      + '<div class="sub ps-lpn">Against the league’s ' + s.n + ' rostered ' + (K.POSPL[p.Pos] || 'players').toLowerCase() + '.</div></div>';
+      + '<div class="sub ps-lpn">Against the league’s ' + s.n + ' rostered ' + (K.POSPL[p.Pos] || 'players').toLowerCase() + '.</div></div>');
   }
   return (body || '<div style="height:12px"></div>' + UI.empty('No ICT yet', ''))
-    + league + UI.sh('Card rating') + '<div class="card pad ps-rl">' + ratingLine(x) + '</div>';
+    + league + K.box('Card rating', '<div class="pad ps-rl">' + ratingLine(x) + '</div>');
 }
 
 /* ---------- the sheet ---------- */
