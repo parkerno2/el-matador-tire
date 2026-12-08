@@ -4,6 +4,15 @@
    whenever no palette is on, nothing below changes */
 let Pal = { on: () => false, remap: () => null };
 export function setPalette(p) { if (p) Pal = p; }
+/* the rights-clean mode (wave 12, 8 Dec 2026; the commercial review's blockers): league.json's brand.clean, core's
+   CLEAN. On (the demo, a league sold to a stranger): the clean rating, and words that name nobody else's product as ours:
+   say(today's words, the clean words) at every place the app named FPL or the Premier League. Off (El Matador): every
+   string is today's, word for word. The pictures are their own setting, brand.images (core's OWN_IMG): 'official' (the
+   default: FPL's photos, the Premier League's badges, our designs only as the fallback) or 'own' (no picture from
+   another site: our club marks and initials everywhere) */
+export const clean = () => typeof LEAGUE !== 'undefined' && !!LEAGUE && !!LEAGUE.brand && LEAGUE.brand.clean === true;
+export const say = (ours, cl) => (clean() ? cl : ours);
+export const ownImages = () => typeof LEAGUE !== 'undefined' && !!LEAGUE && !!LEAGUE.brand && LEAGUE.brand.images === 'own';
 export const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
@@ -13,6 +22,8 @@ export const pct = (v, lt = 1) => { const x = v * 100; return x > 0 && x < lt ? 
 export const TEAM_NAMES = () => Object.keys(TEAMS);
 export const short = t => (SHORTOF && SHORTOF[t]) || t;
 export const first = t => (FIRSTOF ? FIRSTOF(t) : t);
+/* the league's name (league.json name; any league, wave 12) */
+export const leagueName = () => (typeof LEAGUE !== 'undefined' && LEAGUE && LEAGUE.name) || 'Matchweek';
 
 /* ---------- team identity: presets, custom colours, the badge rule ---------- */
 export const PRESETS = {
@@ -31,10 +42,9 @@ export const PRESETS = {
   brown: { name: 'Brown', deep: '#633e24', accent: '#b07c58', light: '#eacebc' },
   mono: { name: 'Mono', deep: '#2D2339', accent: '#FFFFFF', light: '#D3CADF' },
 };
-export const TEAM_DEFAULT = {
-  'Cold Palmers': 'steel', 'Devils U21s': 'red', 'The Soaring Gulls': 'teal', 'I Am a Baleba': 'gold',
-  'Kobbie Mainoo Fan': 'orange', 'Trophy Hunters': 'orchid', 'Team Jacob': 'brown', 'In It to McGinn It': 'magenta',
-};
+/* a team's colour until its manager picks one (wave 12: league.json teams[t].preset, else its own col as a custom colour) */
+const LTEAM = t => (typeof LEAGUE !== 'undefined' && LEAGUE && LEAGUE.teams && LEAGUE.teams[t]) || {};
+export const teamDefault = t => (PRESETS[LTEAM(t).preset] ? LTEAM(t).preset : null);
 
 /* OKLab helpers for custom colours */
 const lin = c => { c /= 255; return c <= .04045 ? c / 12.92 : Math.pow((c + .055) / 1.055, 2.4); };
@@ -73,16 +83,18 @@ export function ownColors(team) {
   if (/^#[0-9a-f]{6}$/i.test(c)) return { key: 'custom', ...stepsFromHex(c) };
   const LEGACY = { royal: 'steel', navy: 'steel', aurora: 'steel', sky: 'sky', amethyst: 'orchid', magenta: 'magenta', gold: 'gold', crimson: 'red', tangerine: 'orange', umber: 'brown', forest: 'olive', teal: 'teal' };
   const k0 = PRESETS[c] ? c : LEGACY[c];
-  const key = k0 || TEAM_DEFAULT[team] || 'mono';
-  return { key, ...PRESETS[key] };
+  const key = k0 || teamDefault(team);
+  if (!key && /^#[0-9a-f]{6}$/i.test(LTEAM(team).col || '')) return { key: 'custom', ...stepsFromHex(LTEAM(team).col) };
+  return { key: key || 'mono', ...PRESETS[key || 'mono'] };
 }
 export const SHAPES = { shield: 'M50 4 L88 12 C90 46 84 78 50 104 C16 78 10 46 12 12 Z', heater: 'M14 8 H86 V50 C86 80 66 98 50 105 C34 98 14 80 14 50 Z', roundel: 'M50 8 A46 46 0 1 1 49.9 8 Z', pennant: 'M14 8 H86 V60 L50 105 L14 60 Z', hex: 'M50 5 L89 24 V74 L50 105 L11 74 V24 Z' };
-const TEAM_SHAPE = { 'Cold Palmers': 'pennant' };
-export function teamShape(team) { const s = PROF(team).shape; return SHAPES[s] ? s : (TEAM_SHAPE[team] || 'shield'); }
+export function teamShape(team) { const s = PROF(team).shape, d = LTEAM(team).shape; return SHAPES[s] ? s : SHAPES[d] ? d : 'shield'; }   /* the manager's pick, else league.json's (wave 12) */
+/* a team's emblem: its own (league.json crest.emblem), else its initials (any league, wave 12), as a manager's pick of
+   initials already draws them */
 function emblemOf(team) {
   const t = TEAMS[team]; if (!t) return '';
   const c = CREST && CREST[t.ini]; if (!c) return '';
-  if (PROF(team).emblem === 'initials') return '<text x="50" y="66" text-anchor="middle" font-family="Archivo,sans-serif" font-stretch="82%" font-weight="800" font-size="' + (t.ini.length > 2 ? 32 : 40) + '" fill="#FFFFFF">' + esc(t.ini) + '</text>';
+  if (PROF(team).emblem === 'initials' || !c.emblem) return '<text x="50" y="66" text-anchor="middle" font-family="Archivo,sans-serif" font-stretch="82%" font-weight="800" font-size="' + (t.ini.length > 2 ? 32 : 40) + '" fill="#FFFFFF">' + esc(t.ini) + '</text>';
   return String(c.emblem || '').replace(/<!--[\s\S]*?-->/g, '').replace(/#[0-9A-Fa-f]{3,6}\b/g, '#FFFFFF');
 }
 /* with a palette on: the emblem through the palette's one-weight filter, fitted to the same box at the same centre
@@ -90,13 +102,13 @@ function emblemOf(team) {
 const PAL_EMBLEM_MIN = 20, PAL_FIT = {};
 function palEmblem(team) {
   const t = TEAMS[team], c = t && CREST && CREST[t.ini]; if (!c) return '';
-  if (PROF(team).emblem === 'initials') return '<text x="50" y="62" text-anchor="middle" font-family="Archivo,sans-serif" font-stretch="82%" font-weight="800" font-size="' + (t.ini.length > 2 ? 30 : 36) + '" fill="#FFFFFF">' + esc(t.ini) + '</text>';
+  if (PROF(team).emblem === 'initials' || !c.emblem) return '<text x="50" y="62" text-anchor="middle" font-family="Archivo,sans-serif" font-stretch="82%" font-weight="800" font-size="' + (t.ini.length > 2 ? 30 : 36) + '" fill="#FFFFFF">' + esc(t.ini) + '</text>';
   return Pal.emblem(c.emblem);
 }
 function palFit(team) {
   const t = TEAMS[team], k = t ? t.ini + '|' + (PROF(team).emblem || '') : '';
   if (!k || PAL_FIT[k] !== undefined) return PAL_FIT[k] || '';
-  if (PROF(team).emblem === 'initials' || typeof document === 'undefined' || !document.body || !document.createElementNS) return '';
+  if (PROF(team).emblem === 'initials' || !(CREST[TEAMS[team].ini] || {}).emblem || typeof document === 'undefined' || !document.body || !document.createElementNS) return '';
   try {
     const NS = 'http://www.w3.org/2000/svg', svg = document.createElementNS(NS, 'svg'), g = document.createElementNS(NS, 'g');
     svg.setAttribute('viewBox', '0 0 100 108'); svg.setAttribute('width', '100'); svg.setAttribute('height', '108'); svg.style.cssText = 'position:absolute;left:-999px;top:0;visibility:hidden';
@@ -110,6 +122,7 @@ function palFit(team) {
 let CID = 0;
 /* the badge rule: under 32 px the shape in the accent with a light keyline; 32 px and up deep fill, light keyline, white emblem */
 export function crest(team, px = 32, opt = {}) {
+  if (isAvgT(team)) return avgMark(px);
   if (!TEAMS[team]) return '';
   const col = teamColors(team), d = SHAPES[teamShape(team)], h = Math.round(px * 1.08);
   const lab = 'aria-label="' + esc(team) + ' crest" role="img"';
@@ -123,10 +136,23 @@ export function crest(team, px = 32, opt = {}) {
     + '<path d="' + d + '" fill="none" stroke="' + col.light + '" stroke-width="3.4" transform="translate(50 54) scale(.88) translate(-50 -54)"/>'
     + '<g transform="translate(0,6)">' + emblemOf(team) + '</g></svg></span>';
 }
+/* the average team (an odd league, wave 12): FPL Draft adds one so every manager has a fixture, scoring the league's
+   average for the gameweek. It is nobody, so it never wears a team's colour: the same shield on the raised surface with a
+   grey rim (--tx3), and a level line through two scores, one over it and one under (the mean) */
+export const isAvgT = t => typeof isAvg === 'function' && isAvg(t);
+export const AVG_FULL = 'League average';
+export function avgMark(px = 32) {
+  const S = Pal.CREST_SHAPE || 'M50 4 L88 12 C90 46 84 78 50 104 C16 78 10 46 12 12 Z', h = Math.round(px * 1.08);
+  return '<span class="cr cr-avg"><svg width="' + px + '" height="' + h + '" viewBox="0 0 100 108" aria-label="' + AVG_FULL + '" role="img">'
+    + '<path d="' + S + '" style="fill:var(--top)"/>'
+    + '<path d="' + S + '" fill="none" style="stroke:var(--tx3)" stroke-width="6" stroke-linejoin="round" transform="translate(50 54) scale(.94) translate(-50 -54)"/>'
+    + (px >= 18 ? '<circle cx="37" cy="38" r="6" style="fill:var(--tx3)"/><circle cx="63" cy="70" r="6" style="fill:var(--tx3)"/>' : '')
+    + '<path d="M28 54 H72" fill="none" style="stroke:var(--tx3)" stroke-width="7" stroke-linecap="round"/></svg></span>';
+}
 export function leagueCrest(px = 24) {
   /* with a palette on: the same shield as the teams, the raised surface as the fill, the rim in --lc-rim (03-palettes.css) */
   if (Pal.on()) return '<span class="cr"><svg width="' + px + '" height="' + Math.round(px * 1.08) + '" viewBox="0 0 100 108" aria-label="' + esc((typeof LEAGUE !== 'undefined' && LEAGUE && LEAGUE.name) || 'League') + '"><path d="' + Pal.CREST_SHAPE + '" style="fill:var(--raised)"/><path d="' + Pal.CREST_SHAPE + '" fill="none" style="stroke:var(--lc-rim)" stroke-width="6" stroke-linejoin="round" transform="translate(50 54) scale(.94) translate(-50 -54)"/><path d="M34 40 L50 30 L66 40 L66 60 L50 72 L34 60 Z" fill="none" style="stroke:var(--lc-rim)" stroke-width="4.5" stroke-linejoin="round"/></svg></span>';
-  return '<span class="cr"><svg width="' + px + '" height="' + Math.round(px * 32 / 28) + '" viewBox="0 0 28 32" aria-label="El Matador Tire"><path d="M14 1 L26 5 V15 C26 23 20 28 14 31 C8 28 2 23 2 15 V5 Z" fill="#5B2D8E" stroke="#CDBDF0" stroke-width="1.4"/><path d="M9 12 L14 9 L19 12 L19 18 L14 22 L9 18 Z" fill="none" stroke="#CDBDF0" stroke-width="1.3" opacity=".7"/></svg></span>';
+  return '<span class="cr"><svg width="' + px + '" height="' + Math.round(px * 32 / 28) + '" viewBox="0 0 28 32" aria-label="' + esc(leagueName()) + '"><path d="M14 1 L26 5 V15 C26 23 20 28 14 31 C8 28 2 23 2 15 V5 Z" fill="#5B2D8E" stroke="#CDBDF0" stroke-width="1.4"/><path d="M9 12 L14 9 L19 12 L19 18 L14 22 L9 18 Z" fill="none" stroke="#CDBDF0" stroke-width="1.3" opacity=".7"/></svg></span>';
 }
 export const glow = (team, side, alpha = .45, size = 230) => {
   if (Pal.on()) return '';   /* no team-colour glow in a palette */
@@ -153,16 +179,17 @@ export const fplPhoto = u => (typeof isFplPhoto === 'function' ? isFplPhoto(u) :
    chain carries class fpl, from the first src and whenever the chain falls through to one */
 export function chainImg(urls, attrs, last) {
   if (fplPhoto(urls[0])) attrs = /\bclass="/.test(attrs) ? attrs.replace(/\bclass="/, 'class="fpl ') : 'class="fpl" ' + attrs;
-  return '<img ' + attrs + ' src="' + urls[0] + '" data-alt="' + urls.slice(1).join('|') + '" onerror="var a=(this.dataset.alt||\'\').split(\'|\').filter(Boolean);if(a.length){this.src=a.shift();this.dataset.alt=a.join(\'|\');this.classList.toggle(\'fpl\',this.src.indexOf(\'premierleague25/photos\')>-1)}else{this.onerror=null;' + last + '}">';
+  return '<img ' + attrs + ' src="' + urls[0] + '" data-alt="' + urls.slice(1).join('|') + '" onerror="try{FACEBAD.add(this.getAttribute(\'src\'))}catch(e){}var a=(this.dataset.alt||\'\').split(\'|\').filter(Boolean);if(a.length){this.src=a.shift();this.dataset.alt=a.join(\'|\');this.classList.toggle(\'fpl\',this.src.indexOf(\'premierleague25/photos\')>-1)}else{this.onerror=null;' + last + '}">';
 }
-/* a face in a circle: the FC cutout or FPL photo, then initials */
+/* a face in a circle: the FC cutout or FPL photo, then his two initials on the designed disc (core's faceIni, 16-marks.css);
+   a photo that failed this session (FACEBAD, emptied every ten minutes) is skipped, so a redraw goes straight to them */
 export function face(p, px = 32, opt = {}) {
   if (!p) return '<span class="fc-i" style="width:' + px + 'px;height:' + px + 'px"></span>';
   if (typeof p !== 'object') p = player(p) || { Code: p, Player: '' };
-  const code = String(p.Code), ini = esc(initials ? initials(p.Player || '') : '');
+  const code = String(p.Code), ini = esc(typeof faceIni === 'function' ? faceIni(p) : initials ? initials(p.Player || '') : '');
   const ring = opt.ring ? ';box-shadow:inset 0 0 0 ' + (opt.ringW || 2) + 'px ' + opt.ring : '';
   const bg = opt.bg ? ';background:' + opt.bg : '';
-  const urls = faceSrcs(code);
+  const urls = faceSrcs(code).filter(u => typeof FACEBAD === 'undefined' || !FACEBAD.has(u));
   return '<span class="fc-i' + (opt.cls ? ' ' + opt.cls : '') + '" style="width:' + px + 'px;height:' + px + 'px;font-size:' + px + 'px' + bg + ring + '">'
     + (urls.length
       ? chainImg(urls, 'loading="lazy" decoding="async" alt="' + esc(p.Player || '') + '" data-c="' + esc(code) + '"', 'this.replaceWith(Object.assign(document.createElement(\'span\'),{className:\'ini\',textContent:\'' + ini + '\'}))')
@@ -409,6 +436,9 @@ export function fitMore(root) {
     });
     if (wrapped) s.classList.add('stk');
   });
+  /* both sides of a row read the same way (wave 12, a 16-team league at 360: "Dewsbury-Hall" stacked on the left sat 2 px
+     off the right's name and figure on one line, the figure's taller face setting that line's baseline) */
+  (root || document).querySelectorAll('.k-xr.pl').forEach(r => { if (r.querySelector('.k-xs.stk')) r.querySelectorAll('.k-xs').forEach(s => s.classList.add('stk')); });
 }
 
 /* ---------- icons ---------- */
@@ -433,6 +463,8 @@ const IC = {
   gear: '<circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>',
   refresh: '<path d="M20 11a8 8 0 1 0-2.3 5.7M20 4v7h-7"/>',
   lock: '<rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/>',
+  /* Appearance (Daylight, 8 Dec 2026): a circle half filled */
+  theme: '<circle cx="12" cy="12" r="8.5"/><path d="M12 3.5a8.5 8.5 0 0 1 0 17z" fill="currentColor" stroke="none"/>',
   info: '<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.5"/>',
   bolt: '<path d="M13 2 4 14h7l-1 8 9-12h-7z"/>',
   up: '<path d="M12 19V5M5 12l7-7 7 7"/>',
@@ -485,7 +517,7 @@ export function sh(title, opt = {}) {
 export function navBar(active) {
   /* Stats takes the Feed's place (5 Dec 2026, Parker: "willing to sacrifice the feed"); the Feed is cut the same night, its unread dot with it */
   const items = [['matchday', 'Matchday', '#/matchday'], ['team', 'My team', '#/team'], ['league', 'League', '#/league'], ['stats', 'Stats', '#/stats']];
-  return '<nav class="nav" aria-label="Main">' + items.map(([k, l, h]) => '<a href="' + h + '"' + (k === active ? ' class="on" aria-current="page"' : '') + '><em>' + icon(k, 22, k === active ? '#fff' : 'var(--tx3)', 1.8) + '</em>' + l + '</a>').join('') + '</nav>';
+  return '<nav class="nav" aria-label="Main">' + items.map(([k, l, h]) => '<a href="' + h + '"' + (k === active ? ' class="on" aria-current="page"' : '') + '><em>' + icon(k, 22, k === active ? 'var(--acc-tx)' : 'var(--tx3)', 1.8) + '</em>' + l + '</a>').join('') + '</nav>';
 }
 /* each club's own colour (its accent step), and a pair for side-by-side bars: when two clubs' colours are too alike
    to tell apart, the second one steps to its lighter or darker shade */
