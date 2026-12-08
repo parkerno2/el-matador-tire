@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T20:24:05.852Z",
+ "at": "2026-12-08T22:50:33.223Z",
  "snapshot": "2026-12-08T18:59:09.928Z",
  "width": 390,
  "browsers": [
@@ -24,6 +24,7 @@
   "matchday gameweek, every matchup open",
   "matchday gameweek, players shown",
   "matchday gameweek, the one before",
+  "matchup, a finished one of an earlier gameweek",
   "matchday gameweek, the next",
   "team overview",
   "team lineup pitch",
@@ -96,8 +97,8 @@
   "team picker, first open",
   "setting up"
  ],
- "shots": 170,
- "texts": 31786,
+ "shots": 172,
+ "texts": 32096,
  "findings": [],
  "noted": [],
  "typeScope": [
@@ -283,6 +284,19 @@
   },
   {
    "screen": "matchday gameweek, the one before",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchup, a finished one of an earlier gameweek",
    "browser": "chromium",
    "state": "pre",
    "baseline": 0,
@@ -1388,6 +1402,19 @@
   },
   {
    "screen": "matchday gameweek, the one before",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchup, a finished one of an earlier gameweek",
    "browser": "chromium",
    "state": "snap",
    "baseline": 0,

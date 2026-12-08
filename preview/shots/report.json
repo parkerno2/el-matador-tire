@@ -1,5 +1,5 @@
 {
- "at": "2026-12-08T20:11:46.484Z",
+ "at": "2026-12-08T22:38:32.145Z",
  "snapshot": "2026-12-08T18:59:09.928Z",
  "width": 390,
  "browsers": [
@@ -24,6 +24,7 @@
   "matchday gameweek, every matchup open",
   "matchday gameweek, players shown",
   "matchday gameweek, the one before",
+  "matchup, a finished one of an earlier gameweek",
   "matchday gameweek, the next",
   "team overview",
   "team lineup pitch",
@@ -94,8 +95,8 @@
   "search",
   "club identity"
  ],
- "shots": 328,
- "texts": 54500,
+ "shots": 332,
+ "texts": 55056,
  "findings": [],
  "noted": [],
  "typeScope": [
@@ -280,6 +281,19 @@
    }
   },
   {
+   "screen": "matchup, a finished one of an earlier gameweek",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
    "screen": "matchday gameweek, the next",
    "browser": "chromium",
    "state": "pre",
@@ -1346,6 +1360,19 @@
    }
   },
   {
+   "screen": "matchup, a finished one of an earlier gameweek",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
    "screen": "matchday gameweek, the next",
    "browser": "chromium",
    "state": "snap",
@@ -2412,6 +2439,19 @@
    }
   },
   {
+   "screen": "matchup, a finished one of an earlier gameweek",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
    "screen": "matchday gameweek, the next",
    "browser": "webkit",
    "state": "pre",
@@ -3466,6 +3506,19 @@
   },
   {
    "screen": "matchday gameweek, the one before",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchup, a finished one of an earlier gameweek",
    "browser": "webkit",
    "state": "snap",
    "baseline": 0,

@@ -1108,6 +1108,10 @@ header.k-mh .k-mh-n{font-size:18px;line-height:1.15}
    the lanes' wash reached down over the records and, with a light lane (Violet) opposite, took them under 7:1 (wave 12) */
 .k-mc-top{display:block;color:var(--tx)}
 .k-mc-top:active{background:color-mix(in srgb,var(--tx) 3%,transparent)}
+/* a finished week's card opens its past matchup (wave 14): a quiet chevron at the right edge says so (Parker, 8 Dec 2026),
+   with room kept for it so the right-hand crest never sits under it */
+.k-mc .k-mc-top.go{position:relative} .k-mc.cp .k-mc-top.go,.k-mc.hero .k-mc-top.go{padding-right:30px}
+.k-go{position:absolute;right:9px;top:50%;transform:translateY(-50%);display:flex;color:var(--tx3);pointer-events:none}
 .k-mc-k{display:block;padding:12px 16px 0}
 .k-mc.hero .k-mc-top{padding:16px 16px 0}
 .k-mc.hero .k-mc-k + .k-mc-top{padding-top:8px}
@@ -1260,8 +1264,12 @@ header.k-mh .k-mh-n{font-size:18px;line-height:1.15}
 @media (prefers-reduced-motion:reduce){.k-ld{animation:none}}
 
 /* the header's stand-in once it has scrolled away: 56 px, pinned to the top. Solid whenever it shows and absent
-   otherwise (the review of 5 Dec 2026: it faded in see-through over the view switch); it slides in, never fades */
-.k-pin{position:sticky;top:0;z-index:18;height:0}
+   otherwise (the review of 5 Dec 2026: it faded in see-through over the view switch); it slides in, never fades.
+   Its box is the bar's own height and ends where the header does (the margin takes the height back, so nothing under
+   it moves): it sticks at the top just as the view switch under it sticks at 56 px, and the page shows the bar only
+   once it has stuck, so the bar is never drawn over the switch (the hands-on review of 8 Dec 2026: the switch was
+   hidden at 205, half hidden at 225). Taps go through it to the header */
+.k-pin{position:sticky;top:0;z-index:18;height:calc(56px + var(--safe-t));margin-top:calc(-56px - var(--safe-t));pointer-events:none}
 .k-pin-in{position:absolute;left:0;right:0;top:0;display:none;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:center;gap:10px;height:calc(56px + var(--safe-t));padding:var(--safe-t) 14px 3px;
   background:var(--bar);border-bottom:1px solid var(--top);pointer-events:none}
 .k-pin.on .k-pin-in{display:grid;animation:k-pin-in .16s ease-out}
@@ -1591,7 +1599,7 @@ body[data-page="matchday"] .demo-tag span{display:none}
 .md-hh{padding:8px 0 10px}
 .md-bench{padding:8px 0 4px}
 .md-bench > .k-hh-h:first-child{margin-top:0;border-top:0}
-.md-avg .md-bench .k-hh-s.none.r{visibility:hidden}   /* against League average (an odd league): your bench alone, no empty slots for nobody's */
+.md-avg .md-bench .k-hh-s.none.r,.md-past.md-avg .k-hh-s.none.r{visibility:hidden}   /* against League average (an odd league): your bench alone (and on a past matchup your XI and top scorer), no empty slots for nobody's */
 .md-if .k-pp:first-child{border-top:0}
 /* the points over the last five on the names' baseline: a small figure and its unit */
 .md-ift{display:inline-flex;align-items:baseline;gap:3px;white-space:nowrap}
@@ -1695,6 +1703,10 @@ body[data-page="matchday"] .demo-tag span{display:none}
   .md-tk{flex-basis:66px}
   .md-th,.md-tr{grid-template-columns:16px 24px 18px minmax(0,1fr) 46px 32px 24px;gap:6px;padding:0 12px}
 }
+
+/* ---------- a past matchup (wave 14, matchday/past.js): the live page's boxes; the top scorers one Head to head row ---------- */
+.md-tsc{padding:8px 0 10px}
+.md-nolog .empty{margin:0;padding:18px 16px;background:none;border:0}
 /* ===== The context strip (src/context.js): My team, the manager sheet and Stats, 64 px. The crest and the form
    circles centre; the name and the record share a baseline, as do the meta line's words. ===== */
 .cx{display:flex;align-items:center;gap:12px;min-height:64px;padding:8px 16px}
@@ -2666,7 +2678,10 @@ button.sx-r:focus-visible{outline:2px solid var(--tx);outline-offset:-2px}
 .lg-grid .sc{overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:none;-webkit-overflow-scrolling:touch}
 .lg-grid .sc::-webkit-scrollbar{display:none}
 /* a fade off the team names' edge: a column scrolling under them goes out of sight, never a stray letter */
-.lg-grid .tm::after{content:'';position:absolute;top:0;bottom:0;left:100%;width:14px;pointer-events:none;background:linear-gradient(90deg,var(--card) 30%,transparent)}
+.lg-grid .tm::after{content:'';position:absolute;top:0;bottom:0;left:100%;width:14px;pointer-events:none;background:linear-gradient(90deg,var(--card) 30%,transparent);transition:opacity .2s}
+/* no fade while a whole column sits against the names (results.js flush, the hands-on review 8 Dec 2026: it lay over
+   the first column, "GW11" cut); it comes back while a column passes under them */
+.lg-grid .sc.flush .tm::after{opacity:0}
 .lg-grid table{border-collapse:collapse;border-spacing:0;min-width:100%}
 .lg-grid th,.lg-grid td{font-weight:400;text-align:center;padding:0}
 .lg-grid thead th{font:700 11px/1.1 var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--tx2);padding:10px 0 4px;vertical-align:bottom}
@@ -2719,7 +2734,10 @@ button.sx-r:focus-visible{outline:2px solid var(--tx);outline-offset:-2px}
 .lg-mv .side .in{flex:1 1 140px}
 .lg-mv .in > .chip,.lg-mv .out > .chip{margin-right:6px}
 .lg-mv .pn{color:var(--tx);overflow-wrap:normal;word-break:keep-all}
-.lg-mv .pn[data-open]{cursor:pointer}
+/* a player's name opens his sheet: a 44 px target (at least as wide as the name) centred on the 14 px name, the line
+   itself unmoved (the hands-on review, 8 Dec 2026: 41 by 14) */
+.lg-mv .pn[data-open]{position:relative;cursor:pointer}
+.lg-mv .pn[data-open]::after{content:'';position:absolute;left:50%;top:50%;width:max(100%,44px);height:44px;transform:translate(-50%,-50%)}
 .lg-mv .out .pn,.lg-mv.no .pn{color:var(--tx2)}
 /* the draft board: a box a round, a row a pick in the drafting manager's lane */
 .lg-dr .r{display:grid;grid-template-columns:26px 30px minmax(0,1fr) auto;align-items:center;gap:10px;min-height:52px;padding:6px 16px}
@@ -2764,8 +2782,8 @@ button.sx-r:focus-visible{outline:2px solid var(--tx);outline-offset:-2px}
 .lg-derby .meta .m{display:block;padding-left:104px;text-indent:-104px}
 .lg-derby .meta .m em{display:inline-block;width:96px;margin-right:8px;text-indent:0;font:700 11px/1.25 var(--f-ui);font-style:normal;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2)}
 .lg-derby .meta .now em{color:var(--tx)}
-/* a shared biggest win: the label floats in its column on the same 19 px lines as the wins, each win a line of its own,
-   so "JOINT" sits on the first win's baseline and "BIGGEST WIN" on the second's */
+/* a shared biggest win: one Biggest win row, the label floating in its column on the first win's 19 px line and each
+   win a line of its own under it (the hands-on review, 8 Dec 2026: "JOINT" over "BIGGEST WIN" read as two rows) */
 main.lgx .lg-derby .meta .m.jt{display:block;padding-left:104px;text-indent:0}
 main.lgx .lg-derby .meta .m.jt em{float:left;width:96px;margin:0 0 0 -104px;line-height:19px}
 main.lgx .lg-derby .meta .m.jt .l{display:block;line-height:19px}
@@ -3406,6 +3424,14 @@ html.gs-on{overflow:hidden}
 .sk-res > b .lost{font-weight:400}   /* the losing figure of a result regular, the winner's bold (sheets/kit.js scoreHTML) */
 .sk-tabs{padding-top:16px}
 .sheet .sk-tabs{top:0}
+.sk-tabs-at{display:block;height:0}   /* where the tab bar rests in the flow (sheets/kit.js tabTop): a tab change comes back to it */
+/* the head strip is a handle (wave 14, the hands-on review: once a sheet had scrolled, a drag on the grab bar scrolled
+   it). Over the sheet's own top the strip stays clear and lets a tap through to the hero under it; once the sheet has
+   scrolled it is solid, so it takes the touch itself and pans nothing: a drag that starts on it moves the sheet
+   (main.js swipeToClose). The search sheet's head is its bar, which its strip overlays, so the bar pans nothing instead
+   (a tap still focuses the field) */
+.sheet.sc:not(.sk-search) .sheet-hd{pointer-events:auto;touch-action:none}
+.sheet.sk-search .sr-bar{touch-action:none}
 .sk-note{margin:10px 16px 0;font-size:12px;line-height:1.45;color:var(--tx3)}
 .sk-av{display:inline-flex;flex:none;border-radius:50%;overflow:hidden;background:var(--top);box-shadow:0 0 0 2px rgba(var(--ink),.18)}
 .sk-av img{width:100%;height:100%;object-fit:cover}
@@ -3746,12 +3772,22 @@ html.gs-on{overflow:hidden}
 .ms-nx .k-mh{margin:0 var(--gutter)}
 
 /* lineup on their pitch */
-.ms-pitch{position:relative;padding:14px 8px 12px;display:flex;flex-direction:column;gap:10px;
+.ms-pitch{position:relative;padding:14px 4px 12px;display:flex;flex-direction:column;gap:10px;
   background:linear-gradient(180deg,color-mix(in oklab,var(--pt) 72%,var(--base)) 0%,color-mix(in oklab,var(--pt) 52%,var(--base)) 100%);border-color:color-mix(in oklab,var(--pt) 60%,var(--line))}
 .ms-lines{position:absolute;inset:8px;border:1.5px solid rgba(var(--ink),.1);border-radius:10px;pointer-events:none;
   background:radial-gradient(circle at 50% 50%,transparent 38px,rgba(var(--ink),.1) 39px,rgba(var(--ink),.1) 40.5px,transparent 41.5px),linear-gradient(180deg,transparent calc(50% - .75px),rgba(var(--ink),.1) calc(50% - .75px),rgba(var(--ink),.1) calc(50% + .75px),transparent calc(50% + .75px))}
-.ms-pitch .row{position:relative;display:flex;justify-content:center;gap:5px;padding:0;border:0}
-.ms-pitch .plate{width:min(64px,calc((100% - 20px) / 5))!important}
+.ms-pitch .row{position:relative;display:flex;justify-content:center;gap:4px;padding:0;border:0}
+/* his pitch's cards as the Matchup's pitch sizes them (wave 14, the hands-on review: Calvert-Lewin, Dewsbury-Hall and
+   Muharemović cut short on a rival's sheet, whole on Matchday): a card takes up to 72 px (66 on a phone under 375) and a row of
+   five shares the width, 4 px apart, where every row used to be cut to a fifth of it, so the names (sized from their
+   length below, as Matchday's) get Matchday's room; manager.js fitPitch steps a name still wider than its card down
+   until it is whole */
+.ms-pitch .plate{flex:0 1 72px;width:auto!important;min-width:0}
+@media (max-width:374px){.ms-pitch .plate{flex-basis:66px}}
+/* the rating a hair lower on these small cards (7% to 8.5% of the card, about a pixel): on a dark tier its figure then
+   sits wholly inside the card's shaded corner (02-components.css .fc.elite::before), so it reads 7:1 at every width a
+   row of five gives it (55 to 64 px; at 7% its glyphs met the keyline above the shade at some of them) */
+.ms-pitch .fc .rt{top:8.5%}
 .ms-pitch .fc .nm{top:65.5%;left:4%;right:4%;font-size:min(11.5px,16.5cqw,calc(132cqw / var(--nl,10)));line-height:1.15}   /* names as on My team's pitch (the wave 11 review) */
 .ms-pitch .fc .meta{top:82%}
 .ms-bench{display:flex;flex-wrap:wrap;justify-content:space-around;align-items:flex-start;gap:8px 6px;margin:8px var(--gutter) 0;padding:10px 12px 12px;background:var(--card);border:1px solid var(--top);border-radius:var(--r-l)}
@@ -4182,7 +4218,6 @@ html.gs-on{overflow:hidden}
 .mn-fr > div{display:flex;flex-direction:column;gap:4px;min-width:0;flex:1}
 .mn-fr b{font-size:14px}
 .mn-rf{flex:none;min-height:40px;padding:0 12px;font-size:13px}
-.mn-classic{margin-top:10px}
 .mn-foot{margin:16px 16px 0;text-align:center;font-size:11.5px;color:var(--tx4)}
 .mn-ht{padding:10px 60px 0 16px}
 .mn-ht h2{margin:2px 0 0;font-size:24px;font-weight:800}
@@ -4228,6 +4263,11 @@ html.gs-on{overflow:hidden}
 .mn-teams button b,.mn-teams button span{max-width:100%;overflow:visible;text-overflow:clip;white-space:normal;text-align:center;overflow-wrap:normal;word-break:keep-all}
 .mn-teams button .t-lab{line-height:1.2}
 .mn-teams button .t-meta{line-height:1.25}
+/* Menu > Switch team and Search's Teams (wave 14, the hands-on review of 8 Dec 2026): each tile is the team's name over the
+   manager's first name; a name on three lines makes its row taller, so the first names sit on the tiles' foot, one line
+   across the row */
+.mn-teams .mn-tt,.sr-teams .sr-tt{margin-top:auto}
+.sr-teams button .t-lab{line-height:1.2}
 .mn-teams button.on{border-color:var(--tx)}
 .mn-swn{margin:12px 4px 0}
 .mn-row{display:flex;align-items:center;gap:12px;width:100%;min-height:56px;padding:10px 16px;text-align:left;color:var(--tx)}
@@ -4242,7 +4282,6 @@ html.gs-on{overflow:hidden}
 .mn-ap-s{flex:none;margin-left:auto}
 .mn-ap-s button{padding:0 12px}
 @media (max-width:389px){.mn-ap-s{flex:1 1 100%;margin-left:0}.mn-ap-s button{flex:1 1 0;justify-content:center}}
-.mn-wrap > .mn-classic{margin-top:12px}
 .mn-foot{margin:20px 16px 0;text-align:center}
 .mn-legal a.t-meta{font-size:13px}
 /* the commissioner's App opens: a manager a row in his crest lane, the latest gameweeks a column each, then All */
