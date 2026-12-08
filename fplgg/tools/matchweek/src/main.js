@@ -55,7 +55,9 @@ export function parse(h = location.hash) {
   const subs = (mod.subs || []).map(s => s.id);
   /* a page with no sub-pages (Stats since wave 8, 6 Dec 2026) is one address: #/stats/results, or any old view, lands on #/stats */
   if (!subs.length) return { page, sub: '', args: [], moved: !!to };
-  if (!sub || !subs.includes(sub)) sub = (!parts[1] && LAST[page] && subs.includes(LAST[page])) ? LAST[page] : subs[0];
+  /* the remembered sub-page goes through the alias too (wave 11b: a phone that last left League on Moves opens Transfers) */
+  const last = LAST[page] && ((mod.alias && mod.alias[LAST[page]]) || LAST[page]);
+  if (!sub || !subs.includes(sub)) sub = (!parts[1] && last && subs.includes(last)) ? last : subs[0];
   return { page, sub, args: parts.slice(2), moved: !!to };
 }
 

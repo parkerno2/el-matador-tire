@@ -286,18 +286,19 @@ const recFor = s => (s.rec != null ? s.rec : recOf(s.team));
    table and no More: a week with nothing to open)
 
    THE MORE PANEL (wave 11, the audit's item 2: "More shows only the head-to-head wins"). Its rows follow the week's
-   state, in this order, each a two-sided row on the card's well with both sides in their crest lanes (the 3 px tabs at
-   the well's edges):
+   state, in this order, each a two-sided row on the card's well (no crest-lane tabs at the well's edges since 8 Dec
+   2026: every player carries his club's badge instead):
      pre    In form (the top two of each XI over the last five), Biggest projection (each side), Doubts (by role),
             the series on one line
      live   Playing now, Still to come, Top scorer so far, Bench points
      final  Top scorer (each side), Score v projection, Bench points, the series on one line
    d.more = { rows: { <id>: row } }, ids as MORE_ORDER names them; a row left out is not drawn. A row is one of:
      { l, r }                      two figures (text): "3  PLAYING NOW  2"
-     { l: [p, ..], r: [p, ..] }    players a side, p = { name, fig, code }: the label on its own line over the two
-                                   sides, then one line each, the name and its figure, the code making it open the
-                                   player sheet ("IN FORM" over "Saka 32 ... 41 Palmer"); p.role (a playerRole) puts its
-                                   chip where the figure goes (Doubts); an empty side says None
+     { l: [p, ..], r: [p, ..] }    players a side, p = { name, fig, code, club }: the label on its own line over the
+                                   two sides, then one line each, his club's badge, the name and its figure, the code
+                                   making it open the player sheet ("IN FORM" over "[ARS] Saka 32 ... 41 Palmer [CHE]");
+                                   p.club is his club's code (from the player's own row when left out); p.role (a
+                                   playerRole) puts its chip where the figure goes (Doubts); an empty side says None
      { text }                      one line across the well (the series: "You lead 5-4")
      label                         optional: the row's label in place of MORE_LABEL's
    Without d.more the card reads what d already carries: the series, Playing now, Still to come, Bench points and
@@ -328,10 +329,19 @@ const cmpRow = (label, a, b, cls) => {
   const lo = (v, o) => (!isNaN(v) && !isNaN(o) && v < o ? ' lo' : '');
   return '<span class="k-xr' + (cls ? ' ' + cls : '') + '"><b class="n' + lo(x, y) + '">' + esc(a) + '</b><em>' + esc(label) + '</em><b class="n' + lo(y, x) + '">' + esc(b) + '</b></span>';
 };
-/* one side's players: a line each, the name (a label) and its figure (a small figure), mirrored on the right; p.role (a
-   playerRole) puts the role's chip where the figure goes (Doubts); a side with nobody says None (wave 11, Matchday) */
-const morePl = (list, r) => '<span class="k-xs' + (r ? ' r' : '') + '">' + ((list || []).length ? list.map(p => { const f = p.role ? roleTag(p.role) : '<b class="t-sfig">' + esc(p.fig == null ? '' : p.fig) + '</b>'; return '<span class="k-xp"' + (p.code ? ' data-open="player:' + esc(p.code) + '" role="button" tabindex="0"' : '') + '>'
-  + (r ? f + '<b class="t-lab">' + esc(p.name) + '</b>' : '<b class="t-lab">' + esc(p.name) + '</b>' + f) + '</span>'; }).join('') : '<span class="k-xn t-meta">None</span>') + '</span>';
+/* one side's players: a line each, his club's badge, the name (a label) and its figure (a small figure), mirrored on the
+   right, the badge at the card's edge as the fixture bands carry theirs; p.role (a playerRole) puts the role's chip
+   where the figure goes (Doubts); a side with nobody says None (wave 11, Matchday). 8 Dec 2026 (Parker, on the crest-lane
+   bars down both sides: "it should probably be either their image or their club, probably their club"): the club's
+   badge (clubBadge: the light circle, the club's code when the badge is missing), sized to the 22 px line. The badge
+   and the name hold together (k-xpn), so a chip that goes under the name (UI.fitMore) starts where the name does */
+export const MORE_BADGE = 18;
+const clubOfP = p => p.club || (p.code && typeof UI.player === 'function' ? (UI.player(p.code) || {}).Club : '') || '';
+const morePl = (list, r) => '<span class="k-xs' + (r ? ' r' : '') + '">' + ((list || []).length ? list.map(p => {
+  const f = p.role ? roleTag(p.role) : '<b class="t-sfig">' + esc(p.fig == null ? '' : p.fig) + '</b>';
+  const c = clubOfP(p), bd = c ? clubBadge(c, MORE_BADGE) : '', nm = '<b class="t-lab">' + esc(p.name) + '</b>';
+  const who = '<span class="k-xpn">' + (r ? nm + bd : bd + nm) + '</span>';
+  return '<span class="k-xp"' + (p.code ? ' data-open="player:' + esc(p.code) + '" role="button" tabindex="0"' : '') + '>' + (r ? f + who : who + f) + '</span>'; }).join('') : '<span class="k-xn t-meta">None</span>') + '</span>';
 function moreRow(id, row, st) {
   const label = row.label || (id === 'top' && st === 'live' ? 'Top scorer so far' : MORE_LABEL[id] || id);
   if (row.text != null) return '<span class="k-xr ln one" data-more="' + esc(id) + '"><em>' + esc(label) + '</em><b class="t-meta">' + esc(row.text) + '</b></span>';

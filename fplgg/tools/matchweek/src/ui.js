@@ -396,13 +396,14 @@ export function fitBar(root) {
 
 /* the More panel's players rows (Doubts; wave 11 review): when a role chip has no room beside its name on one side, every
    chip on that side goes under its name, so the side reads one way (at 360 two of three chips had wrapped and one had
-   not). Run after a draw, when a card's More opens, on a resize and once the fonts are in. */
+   not). A figure too since 8 Dec 2026 (the club badge beside each name: "Calvert-Lewin 33" left one pixel at 360). Run
+   after a draw, when a card's More opens, on a resize and once the fonts are in. */
 export function fitMore(root) {
   if (typeof document === 'undefined') return;
   (root || document).querySelectorAll('.k-xr.pl .k-xs').forEach(s => {
     s.classList.remove('stk');
     const wrapped = [...s.querySelectorAll('.k-xp')].some(x => {
-      const a = x.querySelector('.t-lab'), b = x.querySelector('.k-rt'); if (!a || !b) return false;
+      const a = x.querySelector('.t-lab'), b = x.querySelector('.k-rt') || x.querySelector(':scope > .t-sfig'); if (!a || !b) return false;
       const ra = a.getBoundingClientRect(), rb = b.getBoundingClientRect();
       return ra.height > 0 && Math.abs(rb.top - ra.top) > 4;
     });
