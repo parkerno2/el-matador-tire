@@ -226,6 +226,20 @@ function formBlock(x) {
   const chips = last.map((a, i) => '<div class="ps-fm"' + (i === 0 && last.length < 5 ? ' style="grid-column-start:' + (6 - last.length) + '"' : '') + '>' + K.pc(a.r.Pts, { dnp: !a.r.Mins, w: 44, h: 34 }) + '<span class="op">' + a.opp.map(o => K.cb(o.o, 22)).join('') + '</span><span class="sub">GW' + a.g + '</span>' + (a.r.Mins ? '' : '<span class="dnp">DNP</span>') + '</div>').join('');
   return K.box('Form', '<div class="ps-form"><div class="ps-fms">' + chips + '</div></div>');
 }
+/* every player's games: the gameweeks he played (a GW Stats row with minutes), up to now, a match still to come this
+   gameweek left out (seasonSums' apps, counted the same way), by code */
+function gamesByCode() {
+  const m = {};
+  Object.keys(D.gwsByGw || {}).map(Number).forEach(g => {
+    if (g > D.gw) return;
+    Object.entries(D.gwsByGw[g] || {}).forEach(([c, r]) => { if (!r || !(num(r.Mins) > 0) || (g === D.gw && !fxStarted(r.Club))) return; m[c] = (m[c] || 0) + 1; });
+  });
+  return m;
+}
+/* points a game (Parker's review, 8 Dec 2026: "Per game 0.2" for Saliba, 3 points in 1 appearance, was his season over
+   the finished gameweeks): the season's points over the games he played, the Season card's two figures; null before
+   his first game */
+export const perGame = (p, games) => { const n = games[String(p.Code)] || 0; return n ? seasonTot(p) / n : null; };
 /* his season so far, summed from the GW Stats rows up to now (a match still to come this gameweek is left out) */
 function seasonSums(x) {
   const o = { G: 0, xG: 0, A: 0, xA: 0, M: 0, B: 0, ap: 0, bg: [] };
@@ -262,7 +276,7 @@ function moreBlock(x) {
     + row('xG', S.xG.toFixed(2)) + row('xA', S.xA.toFixed(2))
     + (F ? row('Per start', F.perStart === null ? null : K.f1(F.perStart)) + row('xG per 90', rate(F.xg)) + row('xA per 90', rate(F.xa))
       + row('6+ points', Math.round(F.hitRate * 100) + '% <small>' + F.hits + ' of ' + F.n + '</small>') + row('Floor', F.n >= 3 ? F.floor : null) + row('Ceiling', F.n >= 3 ? F.ceil : null) : '')
-    + (best ? row('Best', best.r.Pts + ' <small>v ' + esc(K.clubName(best.opp[0].o)) + '</small>') + row('Last three', l3) + row('Per game', plrAvg(x.p).toFixed(1)) : '')
+    + (best ? row('Best', best.r.Pts + ' <small>v ' + esc(K.clubName(best.opp[0].o)) + '</small>') + row('Last three', l3) + row('Per game', S.ap ? K.f1(seasonTot(x.p) / S.ap) : null) : '')
     + row('Drafted', draft);
   return fold('More', '', body, 'ps-more');
 }
@@ -353,18 +367,37 @@ function ratingLine(x) {
   const why = x.pos === 'GKP' && typeof ICT_GKP !== 'undefined' && !ICT_GKP ? '; a keeper’s ICT does not count' : x.prow && min && mins < min ? '; his ICT counts from ' + min + ' minutes' : '';
   return 'The card’s <b class="n">' + o + '</b> is ' + base + form + why + '.';
 }
+/* In this league's lines (Parker's review, 8 Dec 2026): his figure on each against the rostered players at his position
+   (leagueStats). A group under PLACE_UNDER (50) gets his place, 1st the best: "40th of 40", "=18th of 40" when others
+   share his figure (the engine's places, pl; "=" as the ICT tab's places, player-parity.js placeText, so a tie shares
+   the higher place). A percentile there moves in steps of 100 / n, so "Bottom 1%" was the last of 40 and a zero
+   shared by 23 of 40 read "Bottom 29%". A larger group keeps the share (BUGS #57: never "1st" for the bottom): top 10%
+   at the 90th percentile, bottom 30% at the 30th. The bar is the percentile, and a figure of zero or less draws none.
+   pg: his points a game to one decimal (null before his first game), pgs: the group's who have played */
+export const PLACE_UNDER = 50;
+export const placeW = pl => (pl.tie > 1 ? '=' : '') + K.ord(pl.at) + ' of ' + pl.of;
+export const shareW = pc => pc >= 50 ? 'Top ' + Math.max(1, 100 - pc) + '%' : 'Bottom ' + Math.max(1, pc) + '%';
+export function leagueRows(s, pg, pgs) {
+  const small = s.n < PLACE_UNDER;
+  const pgPl = pg === null ? null : { at: 1 + pgs.filter(v => v > pg).length, tie: pgs.filter(v => v === pg).length, of: pgs.length };
+  const line = (l, v, shown, pc, pl) => '<div class="ps-lp"><span>' + l + '</span><b class="n">' + shown + '</b><i>' + (v !== null && v > 0 ? '<u style="width:' + Math.max(2, pc) + '%"></u>' : '') + '</i>'
+    + '<em>' + (v === null ? '' : small ? placeW(pl) : shareW(pc)) + '</em></div>';
+  return line('Points', s.pts, s.pts, s.pc.pts, s.pl.pts)
+    + line('Per game', pg, pg === null ? '-' : K.f1(pg), pg === null ? 0 : pctRank(pg, pgs), pgPl)
+    + line('Team of the Week', s.totw, s.totw, s.pc.totw, s.pl.totw)
+    + line('Impact', s.imp, s.imp, s.imp, s.pl.imp);
+}
 function ictTab(x) {
   const body = PP.ictSeasonHTML(x, histRows(x.code)) + PP.ictGamesHTML(x);
   let league = '';
   if (x.own) {
-    const { p } = x, s = leagueStats(x.own), pool = (D.ro || []).filter(r => r.Pos === p.Pos), avg = plrAvg(x.own), apc = pctRank(avg, pool.map(r => plrAvg(r)));
-    /* the percentile as a share of the league, never as a place (BUGS #57: "1st" read as the best when it meant the
-       bottom): top 10% at the 90th percentile, bottom 30% at the 30th */
-    const share = pc => pc >= 50 ? 'Top ' + Math.max(1, 100 - pc) + '%' : 'Bottom ' + Math.max(1, pc) + '%';
-    const bar = (l, v, pc) => '<div class="ps-lp"><span>' + l + '</span><b class="n">' + v + '</b><i><u style="width:' + Math.max(2, pc) + '%"></u></i><em>' + share(pc) + '</em></div>';
-    league = K.box('In this league', '<div class="pad ps-lps">'
-      + bar('Points', s.pts, s.pc.pts) + bar('Per game', avg.toFixed(1), apc) + bar('Team of the Week', s.totw, s.pc.totw) + bar('Impact', s.imp, s.imp)
-      + '<div class="sub ps-lpn">Against the league’s ' + s.n + ' rostered ' + (K.POSPL[p.Pos] || 'players').toLowerCase() + '.</div></div>');
+    const { p } = x, s = leagueStats(x.own), pool = (D.ro || []).filter(r => r.Pos === p.Pos), games = gamesByCode();
+    /* Per game: his points over the games he played (perGame), among the rostered players at his position who have
+       played, each to the one decimal shown (equal figures share a place) */
+    const r1 = v => Math.round(v * 10) / 10, pg = perGame(x.own, games), pgs = pool.map(r => perGame(r, games)).filter(v => v !== null).map(r1);
+    league = K.box('In this league', '<div class="pad ps-lps">' + leagueRows(s, pg === null ? null : r1(pg), pgs)
+      + '<div class="sub ps-lpn">Against the league’s ' + s.n + ' rostered ' + (K.POSPL[p.Pos] || 'players').toLowerCase()
+      + (pg !== null && pgs.length < s.n ? '; per game, the ' + pgs.length + ' who have played' : '') + '.</div></div>');
   }
   return (body || '<div style="height:12px"></div>' + UI.empty('No ICT yet', ''))
     + league + K.box('Card rating', '<div class="pad ps-rl">' + ratingLine(x) + '</div>');

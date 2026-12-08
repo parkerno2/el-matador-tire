@@ -110,13 +110,31 @@ export function scoreHTML(score, live) {
 /* fixture difficulty in the three standard colours (Parker, 10 Oct 2026): 1 and 2 green, 3 amber, 4 and 5 red */
 export function fdrColor(n) { return n <= 2 ? 'var(--win)' : n === 3 ? 'var(--doubt)' : 'var(--loss)'; }
 export const FDRWORD = { 1: 'easy', 2: 'easy', 3: 'medium', 4: 'hard', 5: 'very hard' };
-/* the pill switcher inside a sheet (local, not routes) */
+/* the pill switcher inside a sheet (local, not routes). The bar sticks under the sheet's head; the empty marker before it
+   stays where the bar rests in the flow, so a tab change can find that place while the bar is pinned (tabTop) */
 export function tabs(items, on) {
-  return '<nav class="pills sk-tabs" role="tablist" aria-label="Sections">' + items.map(([id, label]) =>
+  return '<span class="sk-tabs-at" aria-hidden="true"></span><nav class="pills sk-tabs" role="tablist" aria-label="Sections">' + items.map(([id, label]) =>
     '<button type="button" role="tab" data-tab="' + id + '" aria-selected="' + (id === on) + '"' + (id === on ? ' class="on"' : '') + '>' + esc(label) + '</button>').join('') + '</nav>';
 }
-/* wire the switcher; the choice survives a data refresh (the sheet element persists, main.js only swaps its innerHTML) */
-export function wireTabs(el, lazy) {
+/* the sheet's scroll at which the tab bar sits at its resting place and its pinned place at once: where the marker is in
+   the sheet's content, less the bar's sticky top (the 44 px head). Wave 14 (the hands-on review of 8 Dec 2026: Saliba's
+   Matches opened on GW6 and CJ's Squad 900 px deep): the old reset read the bar's own offsetTop, which once pinned is its
+   pinned place, so a sheet scrolled past it kept the old depth. null without a marker */
+export function tabTop(el) {
+  const at = el && el.querySelector('.sk-tabs-at'), nav = el && el.querySelector('.sk-tabs');
+  if (!at || !nav) return null;
+  const pin = parseFloat(getComputedStyle(nav).top) || 0;
+  return Math.max(0, Math.round(at.getBoundingClientRect().top - el.getBoundingClientRect().top + el.scrollTop - pin));
+}
+/* a tab change opens the new tab at its top: a sheet scrolled past the bar comes back to where the bar rests (pinned
+   there, as it was); one that has not reached it stays where it is. Never deeper */
+export function tabReset(el) {
+  const top = tabTop(el);
+  if (top !== null && el.scrollTop > top) el.scrollTop = top;
+}
+/* wire the switcher; the choice survives a data refresh (the sheet element persists, main.js only swaps its innerHTML).
+   after(id): called once a tab is on show (the manager sheet fits its pitch's names when Overview shows) */
+export function wireTabs(el, lazy, after) {
   const show = id => {
     el.dataset.tab = id;
     el.querySelectorAll('.sk-tabs [data-tab]').forEach(b => { const on = b.dataset.tab === id; b.classList.toggle('on', on); b.setAttribute('aria-selected', on); });
@@ -126,12 +144,13 @@ export function wireTabs(el, lazy) {
       p.hidden = !on;
     });
     UI.showOn(el, '.sk-tabs');
+    if (after) try { after(id); } catch (e) { console.error(e); }
   };
   const nav = el.querySelector('.sk-tabs');
   if (nav) nav.addEventListener('click', e => {
     const b = e.target.closest('[data-tab]'); if (!b) return;
     const was = el.dataset.tab; show(b.dataset.tab);
-    if (was !== b.dataset.tab) { const top = nav.offsetTop - 4; if (el.scrollTop > top) el.scrollTop = top; }
+    if (was !== b.dataset.tab) tabReset(el);
   });
   const first = el.dataset.tab && el.querySelector('[data-panel="' + el.dataset.tab + '"]') ? el.dataset.tab : (el.querySelector('.sk-tabs [data-tab]') || {}).dataset?.tab;
   if (first) show(first);

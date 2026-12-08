@@ -22,7 +22,7 @@ import * as K from './kit.js';
 import * as PP from './player-parity.js';   /* the season's ICT, as the player sheet reads it */
 import { allTime, managerOf, nameOf, f1, f2, pct } from '../alltime.js';
 import { mark } from '../pages/league/alltime.js';
-import { formStrip, boxRow, roleTag, lane, tab } from '../kit.js';   /* the one form indicator, the box's row, the crest lane */
+import { formStrip, boxRow, roleTag, lane, tab, matchupHref } from '../kit.js';   /* the one form indicator, the box's row, the crest lane, a matchup's address (wave 14) */
 import { matchRow } from '../matchcard.js';   /* his matchup as one row, "GW14 v Ravi 16-17" (wave 6) */
 import { mgrOf } from '../context.js';
 import { leaders, tables } from '../data/insights.js';   /* his Luck and all-play share, as Stats shows them (wave 8) */
@@ -137,6 +137,29 @@ function lineup(team) {
     + (bench.length ? '<div class="ms-bench"><span class="k t-sec">Bench</span>' + bench.map(p => '<button type="button" data-open="player:' + esc(p.Code) + '">' + UI.face(p, 30) + '<span class="t-meta">' + esc(p.Player) + '</span></button>').join('') + '</div>' : '')
     + subs, { aside: formation(xi) + (real ? '' : ' · likely XI'), cls: 'ms-lu' });
 }
+/* every name on his pitch whole (wave 14, the hands-on review: Calvert-Lewin cut short on a 54 px card). The stylesheet sizes each
+   name from its length on a card as wide as Matchday's (60-sheets.css .ms-pitch); a name whose letters still run wider
+   than its card (a font's own widths, a phone's minimum size) steps down a quarter pixel at a time until it fits, never
+   to an ellipsis. Runs when Overview shows (a hidden pitch measures nothing) and again once the fonts are in.
+   FIT_MIN: the floor, a safety stop for a box that measures nothing */
+export const FIT_MIN = 4;
+export function fitPitch(root) {
+  if (!root || !root.querySelectorAll) return 0;
+  let n = 0;
+  root.querySelectorAll('.ms-pitch .fc .nm').forEach(nm => {
+    nm.style.fontSize = '';
+    if (!nm.clientWidth) return;
+    for (let px = parseFloat(getComputedStyle(nm).fontSize); nm.scrollWidth > nm.clientWidth && px > FIT_MIN; ) { px = Math.round((px - .25) * 100) / 100; nm.style.fontSize = px + 'px'; n++; }
+  });
+  return n;
+}
+function fitLater(el) {
+  fitPitch(el);
+  try { if (document.fonts && document.fonts.status !== 'loaded') document.fonts.ready.then(() => { if (el.isConnected) fitPitch(el); }); } catch (e) { }
+}
+/* a turned phone gives the cards another width: the open manager sheet fits its names again */
+let FIT_T;
+if (typeof addEventListener === 'function') addEventListener('resize', () => { clearTimeout(FIT_T); FIT_T = setTimeout(() => { try { document.querySelectorAll('.sheet.sk-manager').forEach(s => fitPitch(s)); } catch (e) { } }, 150); });
 /* his top scorer in the XI (My team's Overview shows yours with this same box, wave 11b) */
 export function topScorer(team) {
   const ex = K.effXi(team), inEx = new Set(ex.map(p => String(p.Code)));
@@ -230,7 +253,9 @@ function resultsPanel(team) {
     const T = { w: 0, d: 0, l: 0, pf: 0, pa: 0 };
     const rows = rs.slice().reverse().map(r => {
       const lv = r.live && !D.provOver; if (!lv) T[r.res.toLowerCase()]++; T.pf += r.my; T.pa += r.their;
-      return '<div class="ms-r k-lane' + (r.live ? ' lv' : '') + '"' + tab(r.opp) + '><span class="gw t-cell q">GW' + r.g + '</span>' + UI.crest(r.opp, 24)
+      /* a result opens its matchup (wave 14): the sheet closes and the page opens, this gameweek's or a past one's */
+      const go = matchupHref(r.f), lab = 'Gameweek ' + r.g + ', ' + (r.home ? 'v ' : 'at ') + shortName(r.opp) + ', ' + (lv ? '' : { W: 'won ', L: 'lost ', D: 'drew ' }[r.res]) + r.my + '-' + r.their + (r.pos ? ', ' + K.ord(r.pos) + ' after' : '') + (r.xp === null ? '' : ', xP ' + K.f1(r.xp)) + ', open the matchup';
+      return '<div class="ms-r k-lane' + (r.live ? ' lv' : '') + '"' + tab(r.opp) + (go ? ' data-go="' + esc(go) + '" role="button" tabindex="0" aria-label="' + esc(lab) + '"' : '') + '><span class="gw t-cell q">GW' + r.g + '</span>' + UI.crest(r.opp, 24)
         + '<div class="ms-ro"><b class="t-lab">' + (r.home ? 'v ' : 'at ') + esc(shortName(r.opp)) + '</b>' + (r.nm ? '<span class="t-meta">' + esc(r.nm) + '</span>' : '') + '</div>'
         + K.res(r.res, r.my + '-' + r.their, lv) + '<span class="ms-rp t-cell q">' + (r.pos ? K.ord(r.pos) : '') + '</span><span class="ms-rx t-cell q">' + (r.xp === null ? '-' : K.f1(r.xp)) + '</span></div>';
     }).join('');
@@ -326,7 +351,7 @@ export default {
   },
   mount(el, team) {
     if (!TEAMS[team]) return;
-    K.wireTabs(el, { squad: () => squadPanel(team), results: () => resultsPanel(team), alltime: () => alltimePanel(team) });
+    K.wireTabs(el, { squad: () => squadPanel(team), results: () => resultsPanel(team), alltime: () => alltimePanel(team) }, id => { if (id === 'overview') fitLater(el); });
     /* wired once per sheet element (a refresh mounts again on the same element), reading the team it shows now */
     el.__msTeam = team;
     if (el.__ms) return;
@@ -345,7 +370,7 @@ export default {
       const h = e.target.closest('.ms-ch .hit'); if (!h) return;
       const g = h.dataset.g, A = ((K.luck()[t] || {}).gws || {})[g]; const o = el.querySelector('[data-readout]');
       el.querySelectorAll('.ms-ch .hit').forEach(r => r.classList.toggle('on', r === h));
-      if (A && o) o.innerHTML = '<b>GW' + g + '</b>: actual ' + Math.round(A.act) + ', xP ' + K.f1(A.x) + ' (' + K.sgn(A.act - A.x) + ')';
+      if (A && o) o.innerHTML = '<b>GW' + g + '</b>: actual ' + Math.round(A.act) + ', xP ' + K.f1(A.x) + ' (' + K.sgn(Math.round(A.act) - Math.round(A.x * 10) / 10) + ')'   /* the gap of the two figures as shown (wave 14) */;
     });
   },
 };
