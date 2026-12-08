@@ -1,4 +1,4 @@
-/* feed/articles.js — the weekly recaps and previews written in the cloud (Code.gs v3.13), read from the league sheet.
+/* feed/articles.js: the weekly recaps and previews written in the cloud (Code.gs v3.13), read from the league sheet.
    GET ?articles=1      → { live:[{id,gw,kind,title,sub,approved,written}], waiting:[{gw,kind,status,since}], commish, review }
    GET ?article=<id>    → { id, gw, kind, approved, written, auto, a } for live articles only
    POST articles        → { commish, review, drafts:[{id,gw,kind,status,written,model,note,redos,a}], live:[{id,gw,kind,redos,note,rewrite}] }
@@ -11,7 +11,10 @@
    A server without review (v3.13) counts as review mode.
    The list is cached on this phone (shown at once next time) and refreshed whenever an article opens and on each data
    refresh (main.js), at most once a minute; the server caches it for 5 minutes and clears that on every change. The built-in
-   RECAPS/PREVIEWS (hand-built pages from GW1 to GW4) merge in and keep linking to their own HTML pages. */
+   RECAPS/PREVIEWS (hand-built pages from GW1 to GW4) merge in and keep linking to their own HTML pages.
+   The hands-on review (8 Dec 2026: an article took 2.3 to 2.9 s to open the first time, fetched from the web app on the
+   tap, 51 ms after): the newest preview and the newest recap are fetched quietly once the first page is drawn
+   (prefetchNewest, from feed/index.js warm and when the list lands), so the tap finds them on this phone. */
 import { lsGet, lsSet, bump } from './util.js';
 
 const LKEY = 'emt-articles', BKEY = 'emt-artbodies', FRESH = 60e3, MAX_REDOS = 3;
@@ -59,6 +62,7 @@ export function articlesWanted(force) {
         const gone = Object.keys(S.bodies).filter(id => !ids.has(id));
         if (gone.length) { gone.forEach(id => { delete S.bodies[id]; }); saveBodies(); }   /* unpublished since: not served from this phone either */
         if (JSON.stringify(n) !== JSON.stringify(S.list) || gone.length) { S.list = n; lsSet(LKEY, n); changed(); }
+        prefetchNewest();   /* a newer preview or recap than the list this phone kept */
       }
       draftsWanted(force);
     });
@@ -115,13 +119,16 @@ export function allArticles() {
   return out.sort((a, b) => b.ord - a.ord || String(b.approved || '').localeCompare(String(a.approved || '')));
 }
 
-/* one article: a cached live one, the commissioner's draft, or fetched now ({loading}) */
-function fetchBody(id, quiet) {
+/* one article: a cached live one, the commissioner's draft, or fetched now ({loading}). A prefetch (pre) redraws
+   nothing unless an article page is waiting on it, and a failed one marks nothing: the tap fetches it as before */
+function fetchBody(id, quiet, pre) {
   if (S.bq[id] || !D || !D.api) return;
   S.bq[id] = 1;
   getJSON('article=' + encodeURIComponent(id)).then(r => {
     delete S.bq[id];
-    if (r && r.ok && r.a) { S.bodies[id] = { id: r.id || id, gw: r.gw, kind: r.kind, approved: r.approved || '', written: r.written || '', auto: r.auto, a: r.a }; delete S.stale[id]; saveBodies(); changed(); return; }
+    const reading = !pre || document.body.dataset.page === 'article';
+    if (r && r.ok && r.a) { S.bodies[id] = { id: r.id || id, gw: r.gw, kind: r.kind, approved: r.approved || '', written: r.written || '', auto: r.auto, a: r.a }; delete S.stale[id]; saveBodies(); if (reading) changed(); else bump(); return; }
+    if (pre) { if (reading) changed(); return; }   /* an article page that opened meanwhile asks again on its redraw */
     /* a newer version could not be fetched: keep the one on screen (the next list refresh tries again), never loop */
     if (quiet) { delete S.stale[id]; return; }
     S.miss[id] = r ? (r.error || 'notfound') : 'net';
@@ -139,6 +146,28 @@ export function body(id) {
   return { ok: false, loading: true };
 }
 export function retry(id) { delete S.miss[id]; changed(); }
+
+/* ---------- the prefetch: the newest preview and the newest recap, ready before the tap ---------- */
+/* the newest live preview and the newest live recap in the list on hand (the built-in pages are their own HTML) */
+export function newestIds() {
+  const top = k => live().filter(a => KIND(a.kind) === k).sort((a, b) => +b.gw - +a.gw || String(b.approved || '').localeCompare(String(a.approved || '')))[0];
+  return ['Preview', 'Recap'].map(top).filter(Boolean).map(a => a.id);
+}
+export const PREFETCH_MS = 2000;   /* after the first page is drawn and its own reads are in */
+const PF = { t: 0, tried: {} };
+/* once per article per app open, quietly, only from the league's own web app (D.api: none in the demo or the product;
+   warm leaves out the preview build too); an article already on this phone and current is not fetched again. True
+   when a fetch was scheduled */
+export function prefetchNewest() {
+  if (PF.t || !D || !D.api) return false;
+  const want = () => newestIds().filter(id => !PF.tried[id] && !S.bq[id] && (!S.bodies[id] || S.stale[id]));
+  if (!want().length) return false;
+  PF.t = setTimeout(() => {
+    const go = () => { PF.t = 0; want().forEach(id => { PF.tried[id] = 1; fetchBody(id, true, true); }); };
+    if (typeof requestIdleCallback === 'function') requestIdleCallback(go, { timeout: 4000 }); else go();
+  }, PREFETCH_MS);
+  return true;
+}
 
 /* ---------- the commissioner's read: approve, rewrite with a note, drop (a draft); rewrite or take down (a live one) ---------- */
 export function mod(id, op, note) {
