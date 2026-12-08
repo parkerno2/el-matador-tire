@@ -1,19 +1,22 @@
 /* League: the competition over the season (wave 6, 5 Dec 2026, the second review's lanes): five tabs, each a stack of
    bounded boxes with the crest lane on every manager row since wave 11 (7 Dec 2026; kit.js box, boxRow, tab). Since 6 Dec 2026
    (Parker: "put manager of the month as one of the tabs in league and move results below the table"): Table (the table,
-   the all-play and luck table second, each gameweek's results with its recap and past Show, the season records, the
-   prizes), MOTM (the Manager of the Month race, the months so far, the scores by gameweek), Moves, Derbies, All-time; #/league/results lands on the Table. League > Stats went to the Stats tab and
-   League > Players to My team > Players; their old addresses land there (main.js MOVED), #/league/money on the Table. */
+   the all-play and luck table second, each gameweek's results with its recap and past Show, the prizes), MOTM (the
+   Manager of the Month race, the months so far, the scores by gameweek), Transfers, Derbies (this season's records at
+   the top since 8 Dec 2026), All-time; #/league/results lands on the Table. League > Stats went to the Stats tab and
+   League > Players to My team > Players; their old addresses land there (main.js MOVED), #/league/money on the Table.
+   Moves is Transfers since 8 Dec 2026 (Parker: "I think moves is great but I would probably have it be transfers
+   instead"): #/league/transfers, and #/league/moves (and #/league/moves/draft) still land there (alias). */
 import * as UI from '../ui.js';
 import { oddsReady, odds, money, POT, heavyPending, settleHeavy } from './league/data.js';
 import { overview, motmPage } from './league/overview.js';
 import { results, scoresGrid, mountResults } from './league/results.js';
 import { derbiesPage } from './league/derbies.js';
 import { alltimePage, mountAlltime } from './league/alltime.js';
-import { movesPage, mountMoves } from './league/moves.js';   /* the moves log and the draft board (4 Dec 2026) */
+import { movesPage, mountMoves } from './league/moves.js';   /* the transfers log and the draft board (4 Dec 2026) */
 
 /* "MOTM race" (Parker, 7 Dec 2026: MOTM alone read as Man of the Match): the Manager of the Month race */
-const SUBS = [{ id: 'overview', label: 'Table' }, { id: 'motm', label: 'MOTM race' }, { id: 'moves', label: 'Moves' }, { id: 'derbies', label: 'Derbies' }, { id: 'alltime', label: 'All-time' }];
+const SUBS = [{ id: 'overview', label: 'Table' }, { id: 'motm', label: 'MOTM race' }, { id: 'transfers', label: 'Transfers' }, { id: 'derbies', label: 'Derbies' }, { id: 'alltime', label: 'All-time' }];
 const NEEDS_ODDS = { overview: 1 };
 
 function season() {
@@ -39,14 +42,14 @@ let PENDING = 0;
 export default {
   title: 'League',
   subs: SUBS,
-  alias: { money: 'overview', results: 'overview' },
+  alias: { money: 'overview', results: 'overview', moves: 'transfers' },
   render(sub, args) {
     let body;
     switch (sub) {
       case 'motm': body = motmPage(scoresGrid()); break;
       case 'derbies': body = derbiesPage(); break;
       case 'alltime': body = alltimePage(); break;
-      case 'moves': body = movesPage(args); break;
+      case 'transfers': body = movesPage(args); break;
       default: body = overview(results());
     }
     return (sub === 'overview' ? head() : compactHead()) + UI.pills(SUBS.map(s => ({ label: s.label, href: '#/league/' + s.id, on: s.id === sub })))
@@ -66,7 +69,7 @@ export default {
     }
     if (sub === 'overview' || sub === 'motm') mountResults(root);
     if (sub === 'alltime') mountAlltime(root);
-    if (sub === 'moves') mountMoves(root);
+    if (sub === 'transfers') mountMoves(root);
     /* title odds take ~0.5 s and the month's projections ~50 ms: draw the page first, then fill them in */
     if ((NEEDS_ODDS[sub] && !oddsReady()) || heavyPending()) {
       const tok = ++PENDING;
