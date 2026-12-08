@@ -11,6 +11,7 @@
    old link to #/league/moves/draft still lands, with the switch to go back. And the log starts with one row of the
    league's Transfers net, the Stats sheet's numbers ("Transfers net: Luca +137 pts · You 5th, +68 pts"), opening it. */
 import * as UI from '../../ui.js';
+import * as K from '../../kit.js';   /* the bounded box and the crest lane (wave 11) */
 import { DEMO } from '../../data/tabs.js';
 import { leaders } from '../../data/insights.js';   /* the Transfers net row: the Stats tab's own numbers */
 import { STATS, names as namesOf } from '../stats/board.js';
@@ -77,19 +78,22 @@ function state(t, bare) {
   if (d) parts.push(esc(d));
   return '<span class="sub">' + parts.join(' · ') + '</span>';
 }
+/* wave 11: every move a row of its gameweek's box in the mover's crest lane (kit.js tab; you white); a trade's two
+   sides each in their own */
+const laneOf = team => (TEAMS[team] ? K.tab(team) : '');
 export function moveRow(t, me) {
   const R = result(t.Result), a = t.Team, cls = 'lg-mv' + (R.ok || R.pend ? '' : ' no') + (a === me ? ' you' : '');
   if (!isTrade(t)) {
-    return '<div class="' + cls + '"><div class="hd">' + head(a, me) + state(t) + '</div>'
+    return '<div class="' + cls + ' k-lane"' + laneOf(a) + '><div class="hd">' + head(a, me) + state(t) + '</div>'
       + '<div class="io"><span class="in"><i class="chip good">IN</i>' + list(names(t.In), R.ok ? a : '') + '</span><span class="out"><i class="chip bad">OUT</i>' + list(names(t.Out), a) + '</span></div></div>';
   }
   const b = tradeOther(t), ins = names(t.In), outs = names(t.Out);
   const mine = a === me || b === me;
   /* each side, what it received: the proposer the In players, the other club the Out players */
-  if (b) return '<div class="' + cls + ' tr' + (mine && a !== me ? ' you' : '') + '"><div class="hd"><span class="who"><b>Trade</b></span>' + state(t, 1) + '</div>'
-    + '<div class="side">' + head(a, me) + '<span class="in"><i class="chip good">IN</i>' + list(ins, R.ok ? a : b) + '</span></div>'
-    + '<div class="side">' + head(b, me) + '<span class="in"><i class="chip good">IN</i>' + list(outs, R.ok ? b : a) + '</span></div></div>';
-  return '<div class="' + cls + ' tr"><div class="hd">' + head(a, me) + state(t) + '</div>'
+  if (b) return '<div class="' + cls + ' tr' + (mine && a !== me ? ' you' : '') + '"><div class="hd"><span class="who"><b class="t-lab">Trade</b></span>' + state(t, 1) + '</div>'
+    + '<div class="side k-lane"' + laneOf(a) + '>' + head(a, me) + '<span class="in"><i class="chip good">IN</i>' + list(ins, R.ok ? a : b) + '</span></div>'
+    + '<div class="side k-lane"' + laneOf(b) + '>' + head(b, me) + '<span class="in"><i class="chip good">IN</i>' + list(outs, R.ok ? b : a) + '</span></div></div>';
+  return '<div class="' + cls + ' tr k-lane"' + laneOf(a) + '><div class="hd">' + head(a, me) + state(t) + '</div>'
     + '<div class="io"><span class="in"><i class="chip good">IN</i>' + list(ins, R.ok ? a : '') + '</span><span class="out"><i class="chip bad">OUT</i>' + list(outs, a) + '</span></div></div>';
 }
 /* the league's Transfers net in one row, as Stats ranks it: the leader, then you; it opens the stat's sheet */
@@ -103,16 +107,14 @@ export function netRow() {
 }
 function movesLog() {
   const tx = moveRows(), me = UI.you();
-  if (!tx.length) return UI.sh('Moves') + UI.empty('No moves yet', 'Every waiver, free-agent signing and trade lands here.');
+  if (!tx.length) return K.box({ title: 'Moves', body: UI.empty('No moves yet', 'Every waiver, free-agent signing and trade lands here.') });
   const trades = tx.filter(isTrade).length;
   const show = MV.all ? tx : tx.slice(0, PAGE);
-  let html = '', g = null;
-  show.forEach(t => {
-    if (t.GW !== g) { if (g !== null) html += '</div>'; g = t.GW; html += '<div class="lg-mvg k">Gameweek <span class="n">' + esc(t.GW) + '</span></div><div class="card lg-mvl">'; }
-    html += moveRow(t, me);
-  });
-  if (g !== null) html += '</div>';
-  return netRow() + UI.sh('Moves', { aside: tx.length + ' move' + (tx.length === 1 ? '' : 's') + (trades ? ', ' + trades + ' trade' + (trades === 1 ? '' : 's') : '') }) + html
+  /* a bounded box a gameweek (wave 11), its moves counted in its header, newest first */
+  const groups = [];
+  show.forEach(t => { const last = groups[groups.length - 1]; if (last && last.g === t.GW) last.rows.push(t); else groups.push({ g: t.GW, rows: [t] }); });
+  const html = groups.map(x => K.box({ title: 'Gameweek ' + x.g, aside: '<span class="n">' + x.rows.length + '</span> move' + (x.rows.length === 1 ? '' : 's'), cls: 'lg-mvl', body: x.rows.map(t => moveRow(t, me)).join('') })).join('');
+  return netRow() + K.section('Moves', { aside: '<span class="n">' + tx.length + '</span> move' + (tx.length === 1 ? '' : 's') + (trades ? ', <span class="n">' + trades + '</span> trade' + (trades === 1 ? '' : 's') : '') }) + html
     + (show.length < tx.length ? '<button type="button" class="btn ghost lg-plmore" data-mvall>Show all ' + tx.length + '</button>' : '');
 }
 
@@ -148,19 +150,19 @@ function draftCode(r) {
 }
 export function draftBoard() {
   draftWanted();
-  if (DB.rows === null) return UI.sh('Draft') + '<p class="lg-cap">Loading the draft board…</p>';
+  if (DB.rows === null) return K.section('Draft') + '<p class="lg-cap">Loading the draft board…</p>';
   const rows = DB.rows, me = UI.you();
-  if (!rows.length) return UI.sh('Draft') + UI.empty('No draft board yet', 'Every round and pick shows here once FPL Draft’s board is in.');
+  if (!rows.length) return K.box({ title: 'Draft', body: UI.empty('No draft board yet', 'Every round and pick shows here once FPL Draft’s board is in.') });
   const rounds = [...new Set(rows.map(r => r.round))].sort((a, b) => a - b);
   const POS = { GKP: 'GK', DEF: 'DEF', MID: 'MID', FWD: 'FWD' };
-  return UI.sh('Draft', { aside: rounds.length + ' round' + (rounds.length === 1 ? '' : 's') + ', ' + rows.length + ' pick' + (rows.length === 1 ? '' : 's') }) + rounds.map(rd => '<div class="lg-mvg k">Round <span class="n">' + rd + '</span></div><div class="card lg-dr">' + rows.filter(r => r.round === rd).map(r => {
+  return K.section('Draft', { aside: '<span class="n">' + rounds.length + '</span> round' + (rounds.length === 1 ? '' : 's') + ', <span class="n">' + rows.length + '</span> pick' + (rows.length === 1 ? '' : 's') }) + rounds.map(rd => K.box({ title: 'Round ' + rd, cls: 'lg-dr', body: rows.filter(r => r.round === rd).map(r => {
     const c = draftCode(r), tm = TEAMS[r.team] ? r.team : null, p = c ? UI.player(c) : null;
     const meta = esc(r.club) + (r.pos ? ' · ' + esc(POS[r.pos] || r.pos) : '');
-    return '<div class="r' + (tm && tm === me ? ' you' : '') + '"' + (c ? ' data-open="player:' + esc(c) + '" role="button" tabindex="0" aria-label="' + esc('Pick ' + r.overall + ', ' + r.player + ', ' + (tm || r.team)) + '"' : '') + '>'
-      + '<span class="o n">' + r.overall + '</span>' + UI.face(p || { Code: c, Player: r.player }, 30)
-      + '<span class="nm"><b>' + esc(r.player) + '</b><span class="sub">' + meta + '</span></span>'
-      + '<span class="by">' + (tm ? UI.crest(tm, 18) : '') + '<span>' + esc(tm ? UI.first(tm) : r.team) + '</span></span></div>';
-  }).join('') + '</div>').join('');
+    return '<div class="r k-lane' + (tm && tm === me ? ' you' : '') + '"' + (tm ? K.tab(tm) : '') + (c ? ' data-open="player:' + esc(c) + '" role="button" tabindex="0" aria-label="' + esc('Pick ' + r.overall + ', ' + r.player + ', ' + (tm || r.team)) + '"' : '') + '>'
+      + '<span class="o t-sfig">' + r.overall + '</span>' + UI.face(p || { Code: c, Player: r.player }, 30)
+      + '<span class="nm"><b class="t-lab">' + esc(r.player) + '</b><span class="t-meta">' + meta + '</span></span>'
+      + '<span class="by t-meta">' + (tm ? UI.crest(tm, 18) : '') + '<span>' + esc(tm ? UI.first(tm) : r.team) + '</span></span></div>';
+  }).join('') })).join('');
 }
 
 /* ---------- the page ---------- */

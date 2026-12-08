@@ -25,73 +25,77 @@ export function moveTag(n) {
   return '<span class="mv eq" aria-label="no change">-</span>';
 }
 
-/* ---------- block 1: the table ----------
-   Parker, 10 Oct 2026 (Q6): no money in the table, PF as its own column, the line under the name only the manager and
-   his form. Columns: #, crest, Team, W-D-L, PF, Pts, Title. */
+/* ---------- block 1: the table (wave 11: a bounded box, the screen's hero) ----------
+   Parker, 10 Oct 2026 (Q6): no money in the table, PF as its own column, the manager and his form on the row. Wave 11
+   (the audit's item 6: rows of 69 or 88 px, 105 at 360, as the form fitted or not; W-D-L 2.9 px from PF): every row is
+   two fixed lines. Line one: the rank, the manager's first name (one name per person) and the four figures, W-D-L,
+   PF, Pts and Title, each in a right-aligned column of its own, W-D-L 12 px clear of PF. Line two, under the name and
+   the figures: his team's name and his form, the form at the row's right end. A long team name never pushes the
+   figures, so every row is the same height at 360, 390 and 402 px. The crest lane (kit.js tab) on every row, you
+   white. The prize places end under 3rd with the line labelled. */
+const TH = '<div class="lg-th" aria-hidden="true"><span>#</span><span></span><span>Manager</span><span>W-D-L</span><span>PF</span><span>Pts</span><span>Title</span></div>';
 export function tableBlock() {
   const rows = table(), mv = movement(), sum = tableSummary(), w = wk(), me = UI.you();
   const ready = oddsReady(), od = ready ? odds() : null;
-  const maxT = od ? Math.max(1, ...rows.map(r => od.title[r.team] || 0)) : 1;
-  const after = w.basis ? 'After gameweek ' + w.basis + ' of 38' : 'Before gameweek 1 of 38';
   const tag = w.prov ? '<span class="chip lg-tag prov">Provisional</span>' : '';   /* live: the pill at the top says it, once (11 Oct 2026) */
-  let h = '<section class="lg-hero lg-tbl" aria-labelledby="lg-tbl-h">'
-    + '<div class="lg-tbl-hd"><div class="l"><h2 id="lg-tbl-h" class="t-sec">The table</h2><span class="t-meta">' + after + '</span>' + tag + '</div>'
-    + '<div class="r"><b class="t-lab">' + esc(sum.big) + '</b><span class="t-meta">' + esc(sum.sub) + '</span></div></div>'
-    + '<div class="lg-th" aria-hidden="true"><span>#</span><span></span><span>Team</span><span>W-D-L</span><span>PF</span><span>Pts</span><span>Title</span></div>';
+  let body = '<div class="lg-tsum k-box-p"><b class="t-lab">' + esc(sum.big) + '</b><span class="t-meta">' + esc(sum.sub) + '</span></div>' + TH;
   rows.forEach((r, i) => {
     const you = r.team === me;
     const v = od ? od.title[r.team] || 0 : null;
-    const lab = ord(r.pos) + ', ' + r.team + ', ' + r.pts + ' points, ' + r.w + ' won ' + r.d + ' drawn ' + r.l + ' lost, ' + r.pf + ' points for' + (v != null ? ', title chance ' + pctTxt(v) : '');
-    h += '<div class="lg-tr' + (you ? ' you' : '') + '" style="--tc:' + UI.tc(r.team) + '"' + tap(r.team, lab) + '>'
-      + '<span class="pos"><b class="t-sfig">' + r.pos + '</b>' + moveTag(mv ? mv.by[r.team] : null) + '</span>'
-      + UI.crest(r.team, 32)
-      + '<span class="nm"><span class="tn t-lab">' + esc(r.team) + '</span><span class="l2">'
-      + '<span class="mg t-meta">' + esc(UI.first(r.team)) + (you ? ' · you' : '') + '</span>' + formDots(r.team) + '</span></span>'
+    const lab = ord(r.pos) + ', ' + UI.first(r.team) + (you ? ' (you)' : '') + ', ' + r.team + ', ' + r.pts + ' points, ' + r.w + ' won ' + r.d + ' drawn ' + r.l + ' lost, ' + r.pf + ' points for' + (v != null ? ', title chance ' + pctTxt(v) : '');
+    body += '<div class="lg-tr k-lane' + (you ? ' you' : '') + '"' + K.tab(r.team) + tap(r.team, lab) + '>'
+      + '<b class="pos t-sfig">' + r.pos + '</b>' + moveTag(mv ? mv.by[r.team] : null)
+      + UI.crest(r.team, 28)
+      + '<b class="mg t-lab">' + esc(UI.first(r.team)) + '</b>'
       + '<span class="rec t-sfig">' + r.w + '-' + r.d + '-' + r.l + '</span>'
       + '<span class="pf t-sfig">' + r.pf + '</span>'
-      + '<span class="pts t-fig">' + r.pts + '</span>'
-      + '<span class="tc">' + (od ? '<b class="t-sfig">' + pctTxt(v) + '</b><span class="tb"><i style="width:' + Math.max(2, v / maxT * 100).toFixed(1) + '%"></i></span>'
-        : '<b class="t-sfig">' + UI.waitN() + '</b><span class="tb wait"><i></i></span>') + '</span>'
+      + '<b class="pts t-fig">' + r.pts + '</b>'
+      + (od ? '<span class="tc t-sfig">' + pctTxt(v) + '</span>' : '<span class="tc t-sfig wait">' + UI.waitN() + '</span>')
+      + '<span class="l2"><span class="tn t-meta">' + esc(r.team) + '</span>' + formDots(r.team) + '</span>'
       + '</div>';
-    if (i === 2) h += '<div class="lg-zone" aria-hidden="true"></div>';   /* the prize places end here: a line, no text */
+    /* the prize places end here (wave 11: the line labelled, the audit's "gold line under 3rd unlabelled") */
+    if (i === 2) body += '<div class="lg-zone" role="separator" aria-label="Prize places: 1st to 3rd"><span class="t-sec">Prize places</span></div>';
   });
   const notes = [];
   if (w.live) notes.push('The table moves when GW' + D.gw + ' is over.');
   if (w.prov) notes.push('GW' + D.gw + ' is in at full time and provisional until FPL confirms it.');
-  h += (notes.length ? '<div class="foot lg-foot"><p>' + notes.join(' ') + '</p></div>' : '') + '</section>';   /* every result is right under the table now */
-  return h;
+  const asideTxt = w.basis ? 'After <span class="n">GW' + w.basis + '</span> of <span class="n">38</span>' : 'Before <span class="n">GW1</span>';
+  return K.box({ title: 'The table', aside: asideTxt + tag, body, foot: notes.length ? notes.join(' ') : '', hero: true, cls: 'lg-tbl', id: 'lg-tbl' });
 }
 
 /* ---------- block 1b: the all-play table ----------
-   Parker, 6 Dec 2026: "add a section in the table tab to see the all play record and explain what it means", then "it
-   should be second" and "they want to know if they have been screwed over, i.e. all play record and luck index". Every
-   finished gameweek, each manager's score against all seven others (src/data/insights.js tables(), the numbers Stats
-   shows): the share won with the all-play record under the name, his place in the real table, and the luck the fixture
-   list has handed him (table points minus all-play points, Stats' schedule luck). Ranked as Stats ranks it. */
-const luckTxt = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1);
+   Parker, 6 Dec 2026: "add a section in the table tab to see the all play record", then "it should be second" and
+   "they want to know if they have been screwed over, i.e. all play record and luck index". Every finished gameweek,
+   each manager's score against all seven others (src/data/insights.js tables(), the numbers Stats shows): the share won
+   with the all-play record under the name, his place in the real table, and the luck the fixture list has handed him
+   (table points minus all-play points, Stats' schedule luck). Ranked as Stats ranks it. Wave 11: a bounded box with
+   the crest lane on every row; the two explainer paragraphs cut (the brief). */
+const luckTxt = v => (v > 0 ? '+' : v < 0 ? '\u2212' : '') + Math.abs(v).toFixed(1);
 export function allPlayBlock() {
   const TB = apTables(), gws = TB.gws || [];
   if (!gws.length || !TB.order || !TB.order.ap.length) return '';
   const me = UI.you(), pos = {}; table().forEach(r => { pos[r.team] = r.pos; });
   const span = gws.length === 1 ? 'GW' + gws[0] : 'GW' + gws[0] + '-' + gws[gws.length - 1];
-  let h = '<section class="lg-hero lg-ap" aria-labelledby="lg-ap-h"><div class="lg-ap-hd"><h2 id="lg-ap-h" class="t-sec">All-play and luck</h2><span class="t-meta">' + span + '</span></div>'
-    + '<p class="t-meta lg-ap-x">Every gameweek, your score against all seven other managers, not just the one you drew. The table with the fixture luck taken out.</p>'
-    + '<div class="lg-aph" aria-hidden="true"><span class="t-sec">#</span><span></span><span class="t-sec">Manager</span><span class="t-sec">Won</span><span class="t-sec">Table</span><span class="t-sec">Luck</span></div>';
+  let body = '<div class="lg-aph" aria-hidden="true"><span>#</span><span></span><span>Manager</span><span>Won</span><span>Table</span><span>Luck</span></div>';
   TB.order.ap.forEach((t, i) => {
     const X = TB.teams[t], a = X.ap, n = a.w + a.d + a.l, pc = n ? Math.round((a.w + a.d / 2) / n * 100) : 0, you = t === me, p = pos[t], lk = X.luck.sched;
     const lab = ord(i + 1) + ' in all-play, ' + UI.first(t) + ', ' + a.w + ' won ' + a.d + ' drawn ' + a.l + ' lost against the league, ' + pc + ' percent' + (p ? ', ' + ord(p) + ' in the table' : '') + ', luck ' + luckTxt(lk) + ' points';
-    h += '<div class="lg-apr' + (you ? ' you' : '') + '"' + tap(t, lab) + '><b class="t-sfig i">' + (i + 1) + '</b>' + UI.crest(t, 28)
+    body += '<div class="lg-apr k-lane' + (you ? ' you' : '') + '"' + K.tab(t) + tap(t, lab) + '><b class="t-sfig i">' + (i + 1) + '</b>' + UI.crest(t, 28)
       + '<span class="who"><b class="t-lab nm">' + esc(UI.first(t)) + '</b><span class="t-sfig rec">' + a.w + '-' + a.d + '-' + a.l + '</span></span>'
       + '<b class="t-fig pc">' + pc + '%</b><span class="t-sfig tbl">' + (p ? ord(p) : '-') + '</span>'
       + '<span class="t-sfig lk' + (lk >= 0.05 ? ' up' : lk <= -0.05 ? ' dn' : '') + '">' + luckTxt(lk) + '</span></div>';
   });
-  return h + '<p class="t-meta lg-ap-f">Luck is table points minus all-play points: what the fixture list has given or taken. Below zero, the fixtures owe you.</p></section>';
+  return K.box({ title: 'All-play and luck', aside: '<span class="n">' + span + '</span>', body, cls: 'lg-ap', id: 'lg-ap' });
 }
 
 /* ---------- block 2: Manager of the Month ----------
    Parker, 10 Oct 2026 (Q6): the race leads with real points (the month so far, the live gameweek as it stands, scored
    like the scoreboard), ranked by them with the projection breaking ties; the projection is the secondary figure and
-   the marker on the bar; before the month has a point the projection is the main number, labelled Projected. */
+   the marker on the bar; before the month has a point the projection is the main number, labelled Projected. Wave 11
+   (the audit: "MOTM dense, 11 to 13 px"): the race is the MOTM tab's hero box on the five type roles. The month's
+   gameweeks and the state line head it; each row is the crest lane, the rank, the crest, the first name with the bar
+   under it, the points (the row's figure) with the projection under them, and the win chance; the key is its foot.
+   The month before lives in the months box under it, once. */
 export function motmBlock() {
   const m = motm(), me = UI.you(), w = wk();
   const range = 'GW' + m.a + '-' + m.b, pn = p => String(p[0]);   /* the period as the sheet names it (Aug & Sep) */
@@ -101,7 +105,9 @@ export function motmBlock() {
   if (m.st.complete) when = 'decided';
   else if (!m.st.started) when = 'starts ' + dayWord(m.firstKo);
   else when = 'ends ' + dayWord(m.lastKo);
-  const pips = m.gws.map(x => '<span class="pip ' + x.st + '"><i></i><span class="n">' + (x.st === 'live' ? 'GW' + x.g + ' LIVE' : x.st === 'prov' ? 'GW' + x.g + ' FT' : 'GW' + x.g) + '</span></span>').join('');
+  /* a gameweek's pip: its bar (live pulsing green, full time striped) and its number; the state line under them says
+     it in words (wave 11: "GW15 LIVE" crowded its neighbours at 390 px) */
+  const pips = m.gws.map(x => '<span class="pip ' + x.st + '"' + (x.st === 'live' ? ' aria-label="GW' + x.g + ' live"' : x.st === 'prov' ? ' aria-label="GW' + x.g + ' at full time"' : '') + '><i></i><span class="n">GW' + x.g + '</span></span>').join('');
   const played = m.gws.filter(x => x.st === 'done').length;
   const live = w.live && m.gws.some(x => x.st === 'live'), prov = w.prov && m.gws.some(x => x.st === 'prov');
   const bits = [];
@@ -112,34 +118,30 @@ export function motmBlock() {
   if (m.st.complete) state = UI.first(leader.t) + ' wins it with ' + leader.banked;
   else if (!m.anyBanked) state = played + ' of ' + m.gws.length + ' played · no points yet';
   else state = bits.join(', ') + ' · ' + UI.first(leader.t) + ' leads on ' + leader.banked;
-  const last = m.last ? pn(m.last.per) + ' went to ' + m.last.who.map(theShort).join(' and ') + ' (' + m.last.pts + ')' : '';
   const maxV = Math.max(1, ...m.rows.map(r => r.hi)) * 1.04;
   const pc = v => Math.max(0, Math.min(100, v / maxV * 100)).toFixed(1);
   const favWin = Math.max(...m.rows.map(r => r.win));
   const colHead = byPts ? 'Points' + (live ? ' <em class="live-c">LIVE</em>' : prov ? ' <em>FT</em>' : '') : 'Projected';
-  let h = '<section class="lg-hero lg-motm" aria-labelledby="lg-motm-h">'
-    + '<div class="lg-motm-top"><div class="hd"><div><span class="k">Manager of the Month</span><h2 id="lg-motm-h" class="wide">' + esc(pn(m.per)) + ' race</h2>'
-    + '<span class="sub">Most points in ' + range + ' · ' + esc(when) + '</span></div></div>'
-    + '<div class="lg-pips" aria-label="' + played + ' of ' + m.gws.length + ' gameweeks played">' + pips + '</div>'
-    + '<div class="lg-pipnote"><span>' + esc(state) + '</span>' + (last ? '<span>' + esc(last) + '</span>' : '') + '</div></div>'
-    + '<div class="lg-mh" aria-hidden="true"><span></span><span>' + range + '</span><span class="ph">' + colHead + '</span><span>Win</span></div>';
+  let body = '<div class="lg-motm-top k-box-p"><div class="lg-pips" aria-label="' + played + ' of ' + m.gws.length + ' gameweeks played">' + pips + '</div>'
+    + '<p class="lg-pipnote t-meta"><span>' + esc(state) + '</span></p></div>'
+    + '<div class="lg-mh" aria-hidden="true"><span>#</span><span></span><span>Manager</span><span class="ph">' + colHead + '</span><span>Win</span></div>';
   m.rows.forEach((r, i) => {
     const you = r.t === me;
     const winTxt = r.win >= 0.995 && r.win < 1 ? '>99%' : r.win > 0 && r.win < 0.005 ? '<1%' : Math.round(r.win * 100) + '%';
     const main = byPts ? Math.round(r.banked) : Math.round(r.proj);
     const lab = r.t + ': ' + Math.round(r.banked) + ' points, ' + Math.round(r.proj) + ' projected, likely ' + Math.round(r.lo) + ' to ' + Math.round(r.hi) + ', win chance ' + winTxt;
-    h += '<div class="lg-mr' + (you ? ' you' : '') + '" style="--tc:' + UI.tc(r.t) + '"' + tap(r.t, lab) + '>'
-      + '<span class="rk n">' + (i + 1) + '</span>' + UI.crest(r.t, 24)
-      + '<span class="ln"><span class="tn t-lab">' + esc(UI.first(r.t)) + '</span><span class="lane" aria-hidden="true">'
+    body += '<div class="lg-mr k-lane' + (you ? ' you' : '') + '"' + K.tab(r.t) + tap(r.t, lab) + '>'
+      + '<b class="rk t-sfig">' + (i + 1) + '</b>' + UI.crest(r.t, 28)
+      + '<span class="ln"><b class="tn t-lab">' + esc(UI.first(r.t)) + '</b><span class="lane" aria-hidden="true">'
       + (r.sd > 0.01 ? '<span class="rg" style="left:' + pc(r.lo) + '%;width:' + (pc(r.hi) - pc(r.lo)).toFixed(1) + '%"></span>' : '')
       + (r.proj > r.banked + 0.05 ? '<span class="pj" style="left:' + pc(r.banked) + '%;width:' + (pc(r.proj) - pc(r.banked)).toFixed(1) + '%"></span>' : '')
       + (r.banked > 0 ? '<span class="bk" style="width:' + pc(r.banked) + '%"></span>' : '')
       + '<span class="mk" style="left:' + pc(r.proj) + '%"></span></span></span>'
-      + '<span class="pv"><b class="n pr">' + main + '</b>' + (byPts && !m.st.complete ? '<small class="n sm">' + Math.round(r.proj) + ' proj</small>' : '') + '</span>'
-      + '<b class="n wn' + (r.win === favWin && r.win > 0 ? ' fav' : '') + '">' + winTxt + '</b></div>';
+      + '<span class="pv"><b class="t-fig pr">' + main + '</b>' + (byPts && !m.st.complete ? '<small class="t-meta sm"><span class="n">' + Math.round(r.proj) + '</span> proj</small>' : '') + '</span>'
+      + '<b class="t-sfig wn' + (r.win === favWin && r.win > 0 ? ' fav' : '') + '">' + winTxt + '</b></div>';
   });
-  h += '<div class="lg-key" aria-hidden="true"><span><i class="k-bk"></i>points</span><span><i class="k-mk"></i>projected</span><span><i class="k-rg"></i>likely range</span></div></section>';
-  return h;
+  const key = '<span class="lg-key" aria-hidden="true"><span><i class="k-bk"></i>points</span><span><i class="k-mk"></i>projected</span><span><i class="k-rg"></i>likely range</span></span>';
+  return K.box({ title: pn(m.per) + ' race', aside: '<span class="n">' + range + '</span> · ' + esc(when), body, foot: key, hero: true, cls: 'lg-motm', id: 'lg-motm' });
 }
 
 /* ---------- block 3: the prize pool ---------- */
@@ -179,18 +181,18 @@ export function poolBlock() {
     });
     const cur = s.items.find(x => x.kind === 'motm');
     const starts = cur && !periodStarted(cur.per) ? ' Starts ' + dayWord(koOf(cur.per[1], 'first')) + '.' : '';
-    next = '<div class="lg-next"><i></i><span>Next payout: <b>' + parts.join(' and ') + '</b>, after GW' + s.gw + (d ? ' on ' + esc(dayMonth(d)) : '') + '.' + esc(starts) + '</span></div>';
-  } else next = '<div class="lg-next"><i></i><span>Every prize has been paid. See you next season.</span></div>';
-  return '<section class="lg-hero lg-pool" aria-labelledby="lg-pool-h">'
-    + '<div class="lg-pool-top"><span id="lg-pool-h" class="k">Prize pool · 38 gameweeks</span><b class="big n">' + money(POT) + '</b>'
-    + '<div class="lg-pool-sub"><b>' + money(P.left) + '</b> still to win · ' + money(P.paid) + ' paid so far</div></div>'
-    + '<div class="lg-podium">' + step(1, 's2', PAY.second, '2nd') + step(0, 's1', PAY.first, '1st') + step(2, 's3', PAY.third, '3rd') + '</div>'
-    + '<div class="lg-season"><div class="hd"><span class="k">The season so far</span><span class="sub">' + P.stops.filter(s => s.paid).length + ' of ' + P.stops.length + ' payouts made</span></div>' + labels + '</div>'
-    + '<div class="lg-ptiles">'
-    + '<div class="lg-pt"><span class="k">Halfway · GW19</span><b class="n">' + money(PAY.half) + '</b><span class="h">' + (on ? UI.crest(hw.team, 18) : '') + '<span>' + esc(hwTxt) + '</span></span></div>'
-    + '<div class="lg-pt"><span class="k">Manager of the Month</span><b class="n">' + money(PAY.motm) + ' <small>× 9</small></b><span class="h">' + UI.crest(fav, 18) + '<span>' + esc(mTxt) + '</span></span></div>'
-    + '</div>' + next
-    + '</section>';
+    next = '<span class="lg-next"><i></i><span>Next payout: <b>' + parts.join(' and ') + '</b>, after GW' + s.gw + (d ? ' on ' + esc(dayMonth(d)) : '') + '.' + esc(starts) + '</span></span>';
+  } else next = '<span class="lg-next"><i></i><span>Every prize has been paid. See you next season.</span></span>';
+  /* wave 11: a bounded box like every other; the pot's figure the one gold figure on the page, the podium's steps gold */
+  return K.box({ title: 'Prize pool', aside: '<span class="n">38</span> gameweeks', cls: 'lg-pool', id: 'lg-pool', foot: next,
+    body: '<div class="lg-pool-top"><b class="big n">' + money(POT) + '</b>'
+      + '<div class="lg-pool-sub"><b>' + money(P.left) + '</b> still to win · ' + money(P.paid) + ' paid so far</div></div>'
+      + '<div class="lg-podium">' + step(1, 's2', PAY.second, '2nd') + step(0, 's1', PAY.first, '1st') + step(2, 's3', PAY.third, '3rd') + '</div>'
+      + '<div class="lg-season"><div class="hd"><span class="t-sec">The season so far</span><span class="sub">' + P.stops.filter(s => s.paid).length + ' of ' + P.stops.length + ' payouts made</span></div>' + labels + '</div>'
+      + '<div class="lg-ptiles">'
+      + '<div class="lg-pt"><span class="k">Halfway · GW19</span><b class="n">' + money(PAY.half) + '</b><span class="h">' + (on ? UI.crest(hw.team, 18) : '') + '<span>' + esc(hwTxt) + '</span></span></div>'
+      + '<div class="lg-pt"><span class="k">Manager of the Month</span><b class="n">' + money(PAY.motm) + ' <small>× 9</small></b><span class="h">' + UI.crest(fav, 18) + '<span>' + esc(mTxt) + '</span></span></div>'
+      + '</div>' });
 }
 function periodStarted(p) { return D.gw > p[1] || (D.gw === p[1] && D.dlPassed) || D.gwsDone >= p[1]; }
 
