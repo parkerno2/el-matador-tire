@@ -12,7 +12,7 @@ import { esc, safe, frame, f1, words, list, plateMarked, subMarks, gwFix, oppChi
 import { gwState } from './overview.js';
 
 export const VIEW = { lineup: 'pitch' };
-try { const v = localStorage.getItem('emt-tm-lview'); if (v === 'list' || v === 'pitch') VIEW.lineup = v; } catch (e) { }
+try { const v = localStorage.getItem(UI.lsKey('emt-tm-lview')); if (v === 'list' || v === 'pitch') VIEW.lineup = v; } catch (e) { }
 
 const ORDER = { GKP: 0, DEF: 1, MID: 2, FWD: 3 };
 
