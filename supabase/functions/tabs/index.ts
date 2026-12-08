@@ -89,17 +89,20 @@ const store = {
 Deno.serve(async (req) => {
   const path = new URL(req.url).pathname;
 
-  // /health: ingest freshness for the status page (last runs + per-league staleness)
+  // /health: ingest freshness for the status page (last runs + how many leagues are active). Wave 13: it no longer lists
+  // every registered league's id and name (anyone could read the beta's league list from it); /health?league=<id> adds
+  // that one league's Standings time, without its name (fplgg/tools/parity/parity.js asks for El Matador's this way)
   if (req.method === 'GET' && /\/health\/?$/.test(path)) {
     try {
       const { data: runs } = await sb.from('ingest_runs').select('started_at, finished_at, ok, error').order('id', { ascending: false }).limit(10);
-      const { data: lgs } = await sb.from('leagues').select('id, name, fpl_league_id').eq('season', SEASON).eq('status', 'active');
+      const { data: lgs } = await sb.from('leagues').select('id, fpl_league_id').eq('season', SEASON).eq('status', 'active');
+      const one = Number(new URL(req.url).searchParams.get('league'));
       const leagues = [];
-      for (const lg of lgs ?? []) {
+      for (const lg of (lgs ?? []).filter(l => Number.isInteger(one) && one > 0 && Number(l.fpl_league_id) === one)) {
         const { data: t } = await sb.from('tab_snapshots').select('updated_at').eq('league_id', lg.id).eq('tab', 'Standings').maybeSingle();
-        leagues.push({ league: lg.fpl_league_id, name: lg.name, standingsUpdated: t?.updated_at ?? null });
+        leagues.push({ league: lg.fpl_league_id, standingsUpdated: t?.updated_at ?? null });
       }
-      return json(200, { now: new Date().toISOString(), runs: runs ?? [], leagues }, { 'Cache-Control': 'no-store' });
+      return json(200, { now: new Date().toISOString(), runs: runs ?? [], activeLeagues: (lgs ?? []).length, leagues }, { 'Cache-Control': 'no-store' });
     } catch (e) { return json(500, { error: String((e as Error).message ?? e) }); }
   }
 
