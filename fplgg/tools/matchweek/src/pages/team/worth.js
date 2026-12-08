@@ -78,7 +78,7 @@ function detail(c) {
     + fact('Next ' + c.next.length, fx)
     + fact('Standing', stand)
     + fact(esc(o.name), outv)
-    + '<a class="tm-cxa t-lab" href="https://draft.premierleague.com/" target="_blank" rel="noopener">Opens FPL Draft' + UI.icon('chev', 13, 'currentColor', 2.4) + '</a>';
+    + '<a class="tm-cxa t-lab" href="https://draft.premierleague.com/" target="_blank" rel="noopener">' + UI.say('Opens FPL Draft', 'Opens the Draft game') + UI.icon('chev', 13, 'currentColor', 2.4) + '</a>';
 }
 
 /* tag: the gap chip on this row (off when every row fills the gap: the header says it once) */
