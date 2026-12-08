@@ -23,7 +23,7 @@ concurrency: { group: matchweek-preview, cancel-in-progress: false }
 jobs:
   preview:
     runs-on: ubuntu-24.04   # pinned: Playwright 1.56 cannot install its browsers on Ubuntu 26 (ubuntu-latest since 19 Oct 2026)
-    timeout-minutes: 20
+    timeout-minutes: 40   # wave 13: the product audit and gallery need about 10 more minutes (run #33 hit 20)
     steps:
       - uses: actions/checkout@v4
         with: { fetch-depth: 0 }
