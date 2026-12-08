@@ -25,7 +25,7 @@ const PAGES = {
   overview: t => strip(t) + overviewPage(t),
   lineup: lineupPage, squad: t => (D.dlPassed ? squadPage(t) + worthBlock(t) : worthBlock(t, { hero: true }) + squadPage(t)), season: seasonPage, fixtures: fixturesPage,
 };
-const save = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
+const save = (k, v) => { try { localStorage.setItem(UI.lsKey(k), v); } catch (e) { } };
 const rerender = () => window.MW && window.MW.render({ keepScroll: true });
 
 
@@ -37,7 +37,7 @@ function bind(root) {
     const t = e.target;
     let b;
     if ((b = t.closest('[data-pick]'))) { UI.setYou(b.getAttribute('data-pick')); window.MW.render(); return; }
-    if ((b = t.closest('[data-unpick]'))) { try { localStorage.removeItem('emt-myteam'); } catch (er) { } window.MW.render(); return; }
+    if ((b = t.closest('[data-unpick]'))) { UI.clearYou(); window.MW.render(); return; }
     if ((b = t.closest('[data-lview]'))) { VIEW.lineup = b.getAttribute('data-lview'); save('emt-tm-lview', VIEW.lineup); rerender(); return; }
     if ((b = t.closest('[data-ssort]'))) { SORT.squad = b.getAttribute('data-ssort'); save('emt-tm-ssort', SORT.squad); rerender(); return; }
     if ((b = t.closest('[data-sc-more]'))) { scoutToggle(b); return; }
