@@ -76,7 +76,8 @@
      on the bottom"); the indicator itself keeps 22 px or more */
   --safe-b-nav:max(calc(var(--safe-b) - 12px),6px);
   --safe-b:env(safe-area-inset-bottom,0px);
-  --safe-t:env(safe-area-inset-top,0px);
+  --safe-t:calc(env(safe-area-inset-top,0px) + var(--ios-top,0px));   /* --ios-top: the Home Screen app's extra top on an iPhone (below the :root block) */
+  --ios-edge:40px;
   /* the theme layer (Daylight, 8 Dec 2026): a rule paints with tokens only, so a theme is a set of tokens and no rule.
      The triples are r,g,b for rgba(var(--x),alpha):
        --ink      the foreground at a low alpha: a hairline, a track, a tint, a dashed rim, the grab bar
@@ -109,6 +110,18 @@
   --pitch-a:#1A4029; --pitch-b:#1D472D;
   --phead-top:#2A0B33; --nav-glass:rgba(18,13,24,.92); --scrim:rgba(5,3,8,.6);
   color-scheme:dark;
+}
+/* the Home Screen app on an iPhone (iOS 26 and later): the system draws a soft blur over the top of the screen, under the
+   status bar and some 40 points below it, whatever the page does (no meta tag or CSS turns it off, and with the
+   black-translucent status bar no fixed strip stops it). Parker, 8 Dec 2026: "everything at the top of the screen, when
+   you scroll down, gets a little foggy ... move the entire app down a little bit". So there the reserved top (--safe-t)
+   grows by --ios-edge: the solid strip under the status bar (02-components.css body::before) covers the blurred band, so the
+   blur only ever has our plain base to blur, and the title, the section tabs, the pinned bars and the sheets all start
+   below it. Safari in a tab, Android and the desktop keep the status bar's own inset. One number to tune. */
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone) {
+    html{--ios-top:var(--ios-edge)}   /* set nowhere else, so html needs no weight over :root */
+  }
 }
 *{box-sizing:border-box}
 /* The page never rubber-bands (4 Dec 2026, Parker on his iPhone: "the bottom bar on the screen pops up"). Safari reads
