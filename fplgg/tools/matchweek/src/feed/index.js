@@ -36,7 +36,7 @@ export function jiveTodo(team) {
   if (!team || !TEAMS[team] || !D || !D.ro || D.dlPassed) return [];
   const out = [], F = flagged(team), W = UI.waivers(), onWaivers = !!(W && W.phase === 'waivers');
   /* the waiver deadline: time-bound, so it leads */
-  if (onWaivers) out.push({ html: '<b>Waivers close ' + esc(UI.soonWhen(W.wv)) + '.</b> Claims go in on FPL Draft' + (W.pick ? ', and you’re ' + ord(W.pick) + ' in the order' : '') + '. After the run, free agents are instant pickups until the deadline.', faces: [], action: { label: 'Transfers', href: '#/team/transfers' }, kind: 'waivers' });
+  if (onWaivers) out.push({ html: '<b>Waivers close ' + esc(UI.soonWhen(W.wv)) + '.</b> ' + UI.say('Claims go in on FPL Draft', 'Claims go in on the official Draft game') + (W.pick ? ', and you’re ' + ord(W.pick) + ' in the order' : '') + '. After the run, free agents are instant pickups until the deadline.', faces: [], action: { label: 'Transfers', href: '#/team/transfers' }, kind: 'waivers' });
   if (F.xi.length) {
     const d = F.xi.filter(p => p.Status === 'd'), same = d.length === F.xi.length && d.every(p => chanceOf(p) === chanceOf(d[0]));
     const nm = F.xi.slice(0, 3).map(p => esc(p.Player));

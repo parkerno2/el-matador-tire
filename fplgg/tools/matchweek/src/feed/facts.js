@@ -91,7 +91,7 @@ export function recordsTo(g) {
   let hi = null, lo = null;
   (D.fx || []).forEach(f => {
     if (!fin(f.Finished) || num(f.GW) > g) return;
-    [[f.Home, num(f['Home pts'])], [f.Away, num(f['Away pts'])]].forEach(([t, p]) => {
+    [[f.Home, num(f['Home pts'])], [f.Away, num(f['Away pts'])]].filter(x => TEAMS[x[0]]).forEach(([t, p]) => {   /* the managers' scores, never League average's */
       if (!hi || p > hi.p) hi = { p, who: [[t, num(f.GW)]] }; else if (p === hi.p) hi.who.push([t, num(f.GW)]);
       if (!lo || p < lo.p) lo = { p, who: [[t, num(f.GW)]] }; else if (p === lo.p) lo.who.push([t, num(f.GW)]);
     });
@@ -109,7 +109,8 @@ function motmTotals0(per) {
     if (!fin(f.Finished) && !(live && g === D.gw)) return;
     /* effPtsOf() for these weeks equals mscore()'s live-corrected score, which the posts already hold */
     const sc = g === D.gw ? ms(f) : null;
-    t[f.Home] = (t[f.Home] || 0) + (sc ? sc.hs : effPtsOf(f, f.Home)); t[f.Away] = (t[f.Away] || 0) + (sc ? sc.as2 : effPtsOf(f, f.Away)); n++;
+    if (TEAMS[f.Home]) t[f.Home] = (t[f.Home] || 0) + (sc ? sc.hs : effPtsOf(f, f.Home));
+    if (TEAMS[f.Away]) t[f.Away] = (t[f.Away] || 0) + (sc ? sc.as2 : effPtsOf(f, f.Away)); n++;   /* League average (an odd league) is in nobody's month */
   });
   return { rows: Object.entries(t).sort((a, b) => b[1] - a[1]), any: n > 0 };
 }
@@ -139,14 +140,18 @@ export function resultsLuck() {
     const out = {}, byGw = {};
     (D.fx || []).forEach(f => { const g = num(f.GW); if (g <= D.gwsDone && fin(f.Finished)) (byGw[g] = byGw[g] || []).push(f); });
     Object.keys(byGw).forEach(g => {
-      const fs = byGw[g]; if (fs.length < 4) return;
+      /* a full gameweek: every matchup in. An odd league's matchup against League average (wave 12) counts for the
+         real side's points, as in the table; the all-play rivals are the managers only, as in the engine's schedLuck */
+      const half = Math.floor(Object.keys(TEAMS).length / 2);
+      const fs = byGw[g]; if (fs.length < half) return;
       const sc = {}; fs.forEach(f => { sc[f.Home] = num(f['Home pts']); sc[f.Away] = num(f['Away pts']); });
-      if (Object.keys(sc).length < 8) return;
-      fs.forEach(f => [f.Home, f.Away].forEach(t => {
+      if (Object.keys(sc).length < 2 * half) return;
+      const rv = Object.keys(sc).filter(x => TEAMS[x]).length - 1;
+      fs.forEach(f => [f.Home, f.Away].filter(t => TEAMS[t]).forEach(t => {
         const opp = f.Home === t ? f.Away : f.Home, mine = sc[t], theirs = sc[opp];
         const act = mine > theirs ? 3 : mine === theirs ? 1 : 0;
-        let beat = 0, tie = 0; Object.keys(sc).forEach(o => { if (o === t) return; if (mine > sc[o]) beat++; else if (mine === sc[o]) tie++; });
-        const o2 = out[t] = out[t] || { pts: 0, ap: 0, gws: 0 }; o2.pts += act; o2.ap += (beat + tie * .5) / 7 * 3; o2.gws++;
+        let beat = 0, tie = 0; Object.keys(sc).forEach(o => { if (o === t || !TEAMS[o]) return; if (mine > sc[o]) beat++; else if (mine === sc[o]) tie++; });
+        const o2 = out[t] = out[t] || { pts: 0, ap: 0, gws: 0 }; o2.pts += act; o2.ap += (beat + tie * .5) / rv * 3; o2.gws++;
       }));
     });
     return Object.keys(out).map(t => ({ team: t, pts: out[t].pts, ap: out[t].ap, d: out[t].pts - out[t].ap, gws: out[t].gws })).sort((a, b) => a.d - b.d);
@@ -227,11 +232,12 @@ export function formGuide() {
     const gws = finishedFxGws(3); if (gws.length < 3) return null;
     const t = {}; Object.keys(TEAMS).forEach(n => { t[n] = { team: n, lp: 0, pf: 0, res: [] }; });
     gws.forEach(g => fxOf(g).forEach(f => {
-      if (!fin(f.Finished) || !t[f.Home] || !t[f.Away]) return;
-      const h = num(f['Home pts']), a = num(f['Away pts']);
-      t[f.Home].pf += h; t[f.Away].pf += a;
-      t[f.Home].res.push(h > a ? 'W' : h < a ? 'L' : 'D'); t[f.Away].res.push(a > h ? 'W' : a < h ? 'L' : 'D');
-      if (h > a) t[f.Home].lp += 3; else if (a > h) t[f.Away].lp += 3; else { t[f.Home].lp++; t[f.Away].lp++; }
+      if (!fin(f.Finished) || (!t[f.Home] && !t[f.Away])) return;
+      /* a match against League average (an odd league) counts for the real side */
+      const h = num(f['Home pts']), a = num(f['Away pts']), H = t[f.Home] || { lp: 0, pf: 0, res: [] }, A = t[f.Away] || { lp: 0, pf: 0, res: [] };
+      H.pf += h; A.pf += a;
+      H.res.push(h > a ? 'W' : h < a ? 'L' : 'D'); A.res.push(a > h ? 'W' : a < h ? 'L' : 'D');
+      if (h > a) H.lp += 3; else if (a > h) A.lp += 3; else { H.lp++; A.lp++; }
     }));
     return { gws, rows: Object.values(t).sort((a, b) => b.lp - a.lp || b.pf - a.pf) };
   });
@@ -268,7 +274,7 @@ export function modelCheck(g) {
     const out = [];
     for (const f of fx) {
       if (!fin(f.Finished)) return null;
-      for (const t of [f.Home, f.Away]) {
+      for (const t of [f.Home, f.Away].filter(x => TEAMS[x])) {   /* League average has no XI */
         const xi = glFor(g, t).filter(r => r.Started === 'XI');
         if (xi.length !== 11 || xi.some(r => E[String(r.Code)] === null || E[String(r.Code)] === undefined)) return null;
         const proj = xi.reduce((s, r) => s + E[String(r.Code)], 0), act = fxPts(f, t);
