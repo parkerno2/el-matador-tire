@@ -37,23 +37,36 @@
   --r-s:8px; --r-m:12px; --r-l:16px; --r-xl:20px;
   --sh-1:0 1px 2px rgba(0,0,0,.3);
   --sh-2:0 10px 28px rgba(0,0,0,.38);
-  /* depth (design D, 7 Dec 2026; Parker: "you hit the card depth feel the most"): one light, straight above. A level is
-     a lit top edge (the light catching the lip), a tight contact shadow and a soft ambient one; offset, blur and spread
-     grow with height and the opacity falls. The shadow is the page's navy taken near black, never grey-black, so it
-     reads as depth, not dirt. On a dark page a surface also gets lighter as it rises (the palette's --card, --raised).
-       --e1  a card: lists, the other matchups, the stat panels
-       --e2  the one hero a screen: your matchup, a stat's headline, the season summary (the most light, the deepest shadow)
-       --e3  what floats over the page: a sheet, the bottom bar
-       --e-in a recessed well or track (the comparison table under a score, a bar's track, the section switch)
-     --lit is the light falling on an E2 face; --hairline the line between the rows of a card (a shadow lifts a card, a
-     hairline splits it, never the other way round) */
-  --e1:inset 0 1px 0 rgba(255,255,255,.055),0 1px 1px rgba(1,4,14,.45),0 4px 10px -2px rgba(1,4,14,.5);
-  --e2:inset 0 1px 0 rgba(255,255,255,.1),0 1px 2px rgba(1,4,14,.5),0 8px 16px -4px rgba(1,4,14,.55),0 22px 40px -12px rgba(1,4,14,.8);
-  --e3:inset 0 1px 0 rgba(255,255,255,.08),0 -10px 40px rgba(1,4,14,.65);
-  --e-in:inset 0 1px 2px rgba(1,4,14,.55),inset 0 0 0 1px rgba(1,4,14,.25);
-  --well:rgba(4,8,22,.34);
-  --lit:linear-gradient(180deg,rgba(255,255,255,.04),rgba(255,255,255,0) 46%);
+  /* the elevation scale (wave 11, 7 Dec 2026; design D's depth made one scale. Parker: "make each page feel like it pops
+     and has depth, drop shadows, and clarity"). One light, straight above. Five levels, each a surface and a shadow:
+       page    --base, no shadow                          the page itself
+       card    --card,   --el-card                         a bounded box, a list row card, the other matchups
+       raised  --raised, --el-raised                       a control or a block lifted inside a card (a button, a tile)
+       hero    --raised, --el-hero (and --lit)             the one hero a screen: your matchup, a stat's headline (lifts most)
+       sheet   --bar,    --el-sheet                        what floats over the page: a sheet, the bottom bar
+       in      --well,   --el-in                           a recessed well or track (a table under a score, a bar's track)
+     A level is a lit top edge (the light catching the lip), a tight contact shadow and a soft ambient one; offset, blur and
+     spread grow with height and the opacity falls. The shadow is the page's navy taken near black, never grey-black, so
+     it reads as depth, not dirt. --lit is the light falling on a hero's face; --hairline the line between the rows of a
+     box (a shadow lifts a box, a hairline splits it, never the other way round). --e1, --e2 and --e3 are the old names
+     of card, hero and sheet, kept for the stylesheets that read them */
+  --el-page:none;
+  --el-card:inset 0 1px 0 rgba(255,255,255,.06),0 1px 1px rgba(1,3,10,.55),0 6px 14px -4px rgba(1,3,10,.6);
+  --el-raised:inset 0 1px 0 rgba(255,255,255,.08),0 1px 2px rgba(1,3,10,.6),0 8px 18px -6px rgba(1,3,10,.65);
+  --el-hero:inset 0 1px 0 rgba(255,255,255,.11),0 1px 2px rgba(1,3,10,.6),0 10px 20px -6px rgba(1,3,10,.6),0 26px 48px -14px rgba(1,3,10,.9);
+  --el-sheet:inset 0 1px 0 rgba(255,255,255,.09),0 -12px 44px rgba(1,3,10,.7);
+  --el-in:inset 0 1px 2px rgba(1,3,10,.6),inset 0 0 0 1px rgba(1,3,10,.3);
+  --e1:var(--el-card); --e2:var(--el-hero); --e3:var(--el-sheet); --e-in:var(--el-in);
+  --well:rgba(2,4,12,.36);
+  --lit:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,0) 46%);
   --hairline:1px solid rgba(255,255,255,.07);
+  /* each tab's own hue (wave 11; Parker: "each menu doesn't necessarily feel unique"; "when reviewing it you know exactly
+     which page you're on"). Chrome only: the active nav pill, a soft wash behind the title row, the sub-tab underline
+     (02-components.css, 03-palettes.css). The hue never touches a number, a bar or a chip: green, amber and red stay
+     status, a crest colour stays a manager, white stays you. Every hue reads 6.8:1 or better on --base, and --base reads
+     as well on it (the nav's icon). My team's is a blue-violet, never the purple Parker banned for fills */
+  --hue-md:#55A6FF; --hue-tm:#948CFF; --hue-lg:#7292FF; --hue-sx:#35D0EA;
+  --hue:var(--hue-md);
   /* a manager's colour as an accent (a stat row's tab, his half of a win bar, the faint wash on a hero): kit.js lane()
      writes --mc, --mcL and --mcR from the crest; these are the stand-ins before it does */
   --mc:transparent; --mcL:var(--bar-lead); --mcR:var(--bar-trail);

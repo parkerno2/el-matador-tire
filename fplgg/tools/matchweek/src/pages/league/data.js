@@ -328,20 +328,6 @@ export function derbies() {
     return { ...r, meet, playedFx: played, ever, big, aw, bw, dr, fxIdx };
   }); });
 }
-/* the named rivalries' records of all time: the biggest win and the highest score in any of their meetings, every
-   holder of a shared record listed, newest first ({ v, who: [...] }, null before a meeting) */
-export function derbyRecords() {
-  return memo('drecs', () => {
-    const rows = derbies().filter(r => r.nm), wins = [], scores = [];
-    rows.forEach(r => {
-      if (r.big) wins.push(...r.big.wins);
-      r.ever.forEach(m => { scores.push({ t: m.ta, s: m.sa, o: m.tb, os: m.sb, season: m.season, cur: m.cur, g: m.g }, { t: m.tb, s: m.sb, o: m.ta, os: m.sa, season: m.season, cur: m.cur, g: m.g }); });
-    });
-    const top = (list, k) => { if (!list.length) return null; const v = Math.max(...list.map(x => x[k])); return { v, who: list.filter(x => x[k] === v).sort(newest) }; };
-    return { big: top(wins, 'm'), hi: top(scores, 's') };
-  });
-}
-
 /* ---------- stats ---------- */
 export function lab() {
   return memo('lab', () => fastXi(() => {

@@ -1,9 +1,12 @@
-/* matchday/home.js: the Matchday tab's root (the redesign of 4 Dec 2026; design D, 7 Dec 2026). Your matchup as the
-   hero card (kit.js matchupCard: the score, the form, the To play / Projected / Win chance table, More), what needs
-   doing before the deadline (hidden when there is nothing), the other matchups as compact cards that expand the same
-   way, then the Gameweek Show and the newest preview, one row each. Live: in your card's foot, where you would finish
-   if it ended now. Who is on the pitch lives on the Matchup page (Parker's change 2: "it seems like it's in an awkward
-   spot"; the minute there wears the green live dot). OPEN holds the cards opened this visit (src/pages/matchday.js). */
+/* matchday/home.js: the Matchday tab's root (the redesign of 4 Dec 2026; design D, 7 Dec 2026; wave 11). The matchups and
+   nothing else (Parker, 7 Dec 2026: "let's just have this be the space to see the matchups, nothing else"): your matchup
+   as the hero card (kit.js matchupCard: the score, the form, the To play / Projected / Win chance table, More), the other
+   matchups as compact cards that expand the same way, in the one order (yours first), then the Gameweek Show and the
+   newest preview, one row each. More's rows follow the week's state (model.js moreRows): before the deadline In form,
+   Biggest projection, Doubts and the series, so the To do list left Home (it is My team's, on Lineup; todo() stays here
+   for it). Live: in your card's foot, where you would finish if it ended now. Who is on the pitch lives on the Matchup
+   page (Parker's change 2: "it seems like it's in an awkward spot"; the minute there wears the green live dot). OPEN holds
+   the cards opened this visit, on Home and the Gameweek screen (src/pages/matchday.js). */
 import * as UI from '../../ui.js';
 import * as K from '../../kit.js';
 import { isCommishTeam } from '../../feed/articles.js';
@@ -12,24 +15,16 @@ import { shows, showPending, mmss } from '../../feed/index.js';
 import { pic } from '../../feed/voices.js';
 import { showSlot, showNoteHTML } from '../../feed/showsync.js';
 import { newestPreview, linesHTML } from '../../feed/gwarticles.js';
-import { playerRole } from '../../data/form.js';
 
 const esc = UI.esc;
 const nb = s => esc(s).replace(/ /g, ' ');
 
 /* ---------- to do: the starters of your XI who are not plain starters (out, a doubt, fringe, rotation, returning) ----------
-   Only while the lineup can still change, and only players whose match has not started. Worst first. */
-const RANK = { injured: 0, suspended: 0, unavailable: 0, doubt: 1, fringe: 2, rotation: 3, returning: 3 };
+   Only while the lineup can still change, and only players whose match has not started; worst first (model.js doubts).
+   Not drawn on Home since wave 11 (Home is the matchups; your card's More carries the Doubts row): My team's Lineup. */
 export function todo(m) {
   if (!m || !m.mine || m.ph !== 'pre') return [];
-  return m.tl.players.filter(x => !x.started).map(x => ({ x, role: playerRole(x.code) })).filter(o => o.role && o.role.key !== 'starter')
-    .sort((a, b) => RANK[a.role.key] - RANK[b.role.key] || b.x.final - a.x.final);
-}
-function todoBlock(m) {
-  const list = todo(m);
-  if (!list.length) return '';
-  return K.section('To do', { count: list.length, link: { label: 'Lineup', href: '#/team/lineup' } })
-    + '<div class="md-todo">' + list.map(o => K.playerRow(o.x.p, { sub: esc(o.role.why), bubble: M.bubble(o.x) })).join('') + '</div>';
+  return M.doubts(m.tl.players);
 }
 
 /* ---------- live: who is on the pitch in your matchup, both sides, the longest on first (the Matchup page and the
@@ -80,13 +75,12 @@ export function render() {
   const yi = M.youIndex(), featured = yi < 0;
   const hi = featured ? M.featuredIndex() : yi;
   const hm = M.mx(hi), d = M.rowData(hm);
-  const others = fx.map((f, i) => i).filter(i => i !== hi).map(M.mx);
+  const others = M.order().filter(i => i !== hi).map(M.mx);
   /* your card: the derby's name alone over it (the series moved to the Matchup page's header, Parker, 5 Dec 2026); the
      other matchups as compact rows that keep each side's form (Parker: form on most screens), the detail on Gameweek */
   const ien = ifEndedLink(hm);
   return (featured ? '<button class="md-pick" data-open="menu">' + UI.icon('team', 16, 'currentColor') + '<span><b>Pick your team</b> to make this page yours</span>' + UI.icon('chev', 14, 'currentColor', 2.2) + '</button>' : '')
     + '<div class="md-you' + (ien ? ' ft' : '') + '">' + K.matchupCard(Object.assign(d, { kicker: hm.derby || '' }), { hero: true, id: 'md-hero', open: OPEN.has(hm.i) }) + ien + '</div>'
-    + todoBlock(hm)
     + K.section(featured ? 'Matchups' : 'Other matchups', { link: { label: 'Gameweek ' + D.gw, href: '#/matchday/gameweek' } })
     + '<div class="md-rows">' + others.map(m => K.matchupCard(M.rowData(m), { open: OPEN.has(m.i) })).join('') + '</div>'
     + showRow()

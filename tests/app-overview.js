@@ -19,6 +19,7 @@ const SHORTOF = {}; Object.keys(cfg.teams).forEach(t => { SHORTOF[t] = cfg.teams
 const names = Object.keys(TEAMS);
 const strip = src => src.replace(/^import [^\n]*\n/gm, '').replace(/^export (function|const|let|async function)/gm, '$1').replace(/^export \{[^}]*\};?\s*$/gm, '');
 const count = (h, re) => (h.match(re) || []).length;
+const KITBOX = require('./fixtures/kit-box.js')();
 
 /* ---------- a season: GW1 to GW5 finished, GW6 live (the October period is GW6 to GW9) ---------- */
 function fixtures(live) {
@@ -63,6 +64,7 @@ function engine(opt = {}) {
     week: () => ({ mode: opt.zero ? 'pre' : 'live' }), oddsReady: () => true, titleOdds: () => ({ title: Object.fromEntries(names.map((n, i) => [n, 40 - i * 4])) }), day: d => 'Sat',
   };
   vm.createContext(ctx);
+  ctx.K = Object.assign(vm.runInContext(KITBOX, ctx), { formStrip: ctx.K.formStrip });   /* the kit's box, rows and lane (wave 11) */
   vm.runInContext(strip(DATA) + '\n' + strip(OVER) + '\n;this.X = { tableBlock, motmBlock, motm, table, heavyPending, settleHeavy };', ctx, { filename: 'league.js' });
   return ctx;
 }
@@ -74,14 +76,14 @@ console.log('--- T the table');
 {
   const E = engine(), h = E.X.tableBlock(), rs = rows(h), st = E.D.st;
   check('T1 eight rows and no dollar sign anywhere in the table', rs.length === 8 && !/\$/.test(h), (h.match(/\$\S*/g) || []).join(' '));
-  check('T2 the column heads are #, crest, Team, W-D-L, PF, Pts, Title', /<div class="lg-th" aria-hidden="true"><span>#<\/span><span><\/span><span>Team<\/span><span>W-D-L<\/span><span>PF<\/span><span>Pts<\/span><span>Title<\/span><\/div>/.test(h));
-  const pf = rs.map(r => [/<span class="tn t-lab">([^<]+)<\/span>/.exec(r)[1], +/<span class="pf t-sfig">(\d+)<\/span>/.exec(r)[1], /<span class="rec t-sfig">([^<]+)<\/span>/.exec(r)[1], +/<span class="pts t-fig">(\d+)<\/span>/.exec(r)[1]]);
+  check('T2 the column heads are #, crest, Manager, W-D-L, PF, Pts, Title (wave 11: the first name leads the row)', /<div class="lg-th" aria-hidden="true"><span>#<\/span><span><\/span><span>Manager<\/span><span>W-D-L<\/span><span>PF<\/span><span>Pts<\/span><span>Title<\/span><\/div>/.test(h));
+  const pf = rs.map(r => [/<span class="tn t-meta">([^<]+)<\/span>/.exec(r)[1], +/<span class="pf t-sfig">(\d+)<\/span>/.exec(r)[1], /<span class="rec t-sfig">([^<]+)<\/span>/.exec(r)[1], +/<b class="pts t-fig">(\d+)<\/b>/.exec(r)[1]]);
   check('T3 PF on every row equals the Standings tab\'s Pts For, the record W-D-L with hyphens, Pts the League Pts', pf.every(([t, p, rec, pts]) => { const s = st.find(x => x.Team === t); return p === +s['Pts For'] && rec === s.W + '-' + s.D + '-' + s.L && pts === +s['League Pts']; }), JSON.stringify(pf));
-  const l2 = rs.map(r => /<span class="l2">([^]*?)<\/span><\/span>/.exec(r)[1]);
-  check('T4 the line under the name is the manager\'s first name ("· you" on yours, wave 6: one name per person) and the form, nothing else', l2.every(x => /^<span class="mg t-meta">[A-Za-z]+( · you)?<\/span><span class="k-fs sm"/.test(x) && !/\d|for|\$|pz/.test(txt(x))) && l2.filter(x => /· you/.test(x)).length === 1, l2[0]);
+  const l2 = rs.map(r => /<span class="l2">([^]*?)<\/span><\/div>$/.exec(r)[1]);
+  check('T4 two fixed lines (wave 11): line one the manager\'s first name (one name per person) and the figures; line two the team\'s name and the form, nothing else; your row marked by the row, once', rs.every(r => /<b class="mg t-lab">[A-Za-z]+<\/b>/.test(r)) && l2.every((x, i) => /^<span class="tn t-meta">[^<]+<\/span><span class="k-fs sm"/.test(x) && txt(x.replace(/<span class="k-fs[^]*$/, '')).trim() === E.X.table()[i].team.replace(/&/g, '&amp;')) && count(h, /<div class="lg-tr k-lane you"/g) === 1, l2[0]);
   check('T5 the form on every row is the kit\'s FormStrip at the table size (the consistency pass, 5 Dec 2026): five circles, each its letter', rs.every(r => count(r, /<span class="k-fs sm"/g) === 1 && count(r, /<i class="[wld]">[WLD]<\/i>|<i class="e"><\/i>/g) === 5) && /return K\.formStrip\(team, \{ pos: false, sm: true \}\);/.test(OVER) && !/fdots/.test(OVER));
-  check('T6 one plain line under 3rd with no text, and no prize class on any row', count(h, /<div class="lg-zone" aria-hidden="true"><\/div>/g) === 1 && rs.indexOf(rs[3]) === 3 && h.indexOf('lg-zone') > h.indexOf(rs[2]) && h.indexOf('lg-zone') < h.indexOf(rs[3]) && !/lg-tr prize| prize"/.test(h));
-  check('T7 the footnote is the data state (the table moves when the live gameweek is over) and nothing else', /<p>The table moves when GW6 is over\.<\/p>/.test(h) && count(h, /<p>/g) === 1);
+  check('T6 one line under 3rd, labelled (wave 11: the audit\'s "gold line under 3rd unlabelled"), and no prize class on any row', count(h, /<div class="lg-zone" role="separator" aria-label="Prize places: 1st to 3rd"><span class="t-sec">Prize places<\/span><\/div>/g) === 1 && rs.indexOf(rs[3]) === 3 && h.indexOf('lg-zone') > h.indexOf(rs[2]) && h.indexOf('lg-zone') < h.indexOf(rs[3]) && !/lg-tr prize| prize"/.test(h));
+  check('T7 the footnote is the data state (the table moves when the live gameweek is over) and nothing else: the box\'s foot', /<footer class="k-box-f t-meta">The table moves when GW6 is over\.<\/footer>/.test(h) && count(h, /<p[ >]/g) === 0);
   check('T8 no em or en dash in the table, the no-change marker included', !/[–—]/.test(h));
   check('T9 the row\'s label carries the points for', rs.every(r => /aria-label="[^"]*\d+ points for/.test(r)));
 }
@@ -92,14 +94,14 @@ console.log('--- R the race with the live gameweek');
   const order = m.rows.map(r => r.t), banked = m.rows.map(r => r.banked);
   check('R1 ranked by the month\'s points, the live gameweek included, descending', banked.every((b, i) => i === 0 || banked[i - 1] >= b) && banked[0] === 29 && banked[7] === 7, banked.join(','));
   check('R2 the leader is the team with the most live points, not the best projection', order[0] === names[0] && m.rows[0].proj < Math.max(...m.rows.map(r => r.proj)));
-  const mains = row(h, /<b class="n pr">(\d+)<\/b>/g).map(x => +/\d+/.exec(x)[0]);
+  const mains = row(h, /<b class="t-fig pr">(\d+)<\/b>/g).map(x => +/\d+/.exec(x)[0]);
   check('R3 the big number of each row is those points', mains.join(',') === banked.map(Math.round).join(','), mains.join(','));
   check('R4 the column head is Points with the live tag', /<span class="ph">Points <em class="live-c">LIVE<\/em><\/span>/.test(h));
-  const sm = row(h, /<small class="n sm">(\d+) proj<\/small>/g).map(x => +/\d+/.exec(x)[0]);
+  const sm = row(h, /<small class="t-meta sm"><span class="n">(\d+)<\/span> proj<\/small>/g).map(x => +/\d+/.exec(x)[0]);
   check('R5 the projection is the small secondary figure on every row, and the marker on the bar', sm.join(',') === m.rows.map(r => Math.round(r.proj)).join(',') && count(h, /<span class="mk" style="left:/g) === 8);
-  check('R6 win chance on every row, the favourite marked', count(h, /<b class="n wn[^"]*">[<>]?\d+%<\/b>/g) === 8 && count(h, / fav">/g) === 1);
+  check('R6 win chance on every row, the favourite marked', count(h, /<b class="t-sfig wn[^"]*">[<>]?\d+%<\/b>/g) === 8 && count(h, / fav">/g) === 1);
   check('R7 no dollar sign, no em or en dash in the race', !/\$/.test(h) && !/[–—]/.test(h), (h.match(/[^\s]*[\$–—][^\s]*/g) || []).join(' '));
-  check('R8 the state line names the live leader by points, by his first name (wave 6)', /GW6 live · [A-Za-z]+ leads on 29/.test(h), /lg-pipnote"><span>([^<]*)/.exec(h)[1]);
+  check('R8 the state line names the live leader by points, by his first name (wave 6)', /GW6 live · [A-Za-z]+ leads on 29/.test(h), /lg-pipnote t-meta"><span>([^<]*)/.exec(h)[1]);
   check('R9 the key reads points, projected, likely range', /<i class="k-bk"><\/i>points<\/span><span><i class="k-mk"><\/i>projected<\/span><span><i class="k-rg"><\/i>likely range/.test(h));
   check('R10 no explanatory note under the race (the method is on How it works)', !/simulations|bars fill|20,000/.test(h));
 }
@@ -113,8 +115,8 @@ console.log('--- Z before the month has a point');
 {
   const E = engine({ zero: true }), m = E.X.motm(), h = E.X.motmBlock();
   check('Z1 nothing banked: ranked by the projection', !m.anyBanked && m.rows.every((r, i) => i === 0 || m.rows[i - 1].proj >= r.proj));
-  const mains = row(h, /<b class="n pr">(\d+)<\/b>/g).map(x => +/\d+/.exec(x)[0]);
-  check('Z2 the main number is the projection, headed Projected, with no secondary figure', /<span class="ph">Projected<\/span>/.test(h) && mains.join(',') === m.rows.map(r => Math.round(r.proj)).join(',') && !/class="n sm"/.test(h));
+  const mains = row(h, /<b class="t-fig pr">(\d+)<\/b>/g).map(x => +/\d+/.exec(x)[0]);
+  check('Z2 the main number is the projection, headed Projected, with no secondary figure', /<span class="ph">Projected<\/span>/.test(h) && mains.join(',') === m.rows.map(r => Math.round(r.proj)).join(',') && !/class="t-meta sm"/.test(h));
   check('Z3 the state line says no points yet', /0 of 4 played · no points yet/.test(h));
 }
 
@@ -130,8 +132,8 @@ console.log('--- F a live refresh');
   E.X.settleHeavy();
   const m2 = E.X.motm(), after = m2.rows.map(r => r.t + ':' + r.banked).join(',');
   check('F3 settleHeavy recomputes it: the numbers and the order change', !E.X.heavyPending() && after !== before && m2.rows[0].t === names[7] && m2.rows[0].banked === 37, after);
-  const h = E.X.motmBlock(), mains = row(h, /<b class="n pr">(\d+)<\/b>/g).map(x => +/\d+/.exec(x)[0]);
-  check('F4 the block drawn after the settle shows the new numbers in the new order', mains[0] === 37 && new RegExp('<span class="tn t-lab">' + (FIRST[names[7]] || names[7]) + '</span>').test(rows(h.replace(/lg-mr/g, 'lg-tr'))[0] || h.slice(h.indexOf('lg-mr'), h.indexOf('lg-mr') + 400)));
+  const h = E.X.motmBlock(), mains = row(h, /<b class="t-fig pr">(\d+)<\/b>/g).map(x => +/\d+/.exec(x)[0]);
+  check('F4 the block drawn after the settle shows the new numbers in the new order', mains[0] === 37 && new RegExp('<b class="tn t-lab">' + (FIRST[names[7]] || names[7]) + '</b>').test(h.slice(h.indexOf('<div class="lg-mr'), h.indexOf('<div class="lg-mr') + 600)));
   check('F5 the same load again: the fresh value, nothing pending', E.X.motm().rows.map(r => r.t + ':' + r.banked).join(',') === after && !E.X.heavyPending());
   /* the League page's mount is what settles it and redraws, on every render, so a live refresh needs no page load */
   const mount = LEAGUE_JS.slice(LEAGUE_JS.indexOf('mount(root, sub)'));
@@ -141,9 +143,9 @@ console.log('--- F a live refresh');
 
 console.log('--- C the code');
 check('C1 data.js ranks the race by points with the projection breaking ties, and by the projection before any point', /if \(rows\.some\(r => r\.banked > 0\)\) rows\.sort\(\(p, q\) => q\.banked - p\.banked \|\| q\.proj - p\.proj\);\n\s+else rows\.sort\(\(p, q\) => q\.proj - p\.proj \|\| q\.banked - p\.banked\);/.test(DATA));
-check('C2 overview.js has no prize amount, no prize band text and no cash tag', !/PRIZE|lg-cash|Prize places above|money\(FINAL\) \+ ' at GW38'/.test(OVER.slice(0, OVER.indexOf('block 3'))));
-check('C3 the CSS lays the table out in seven columns at every width, the zone a line with no text, no prize bar', count(CSS, /\.lg-th,\.lg-tr\{[^}]*grid-template-columns:\d+px \d+px minmax\(0,1fr\) \d+px \d+px \d+px \d+px/g) === 2 && /\.lg-zone\{height:0;border-top:1px solid/.test(CSS) && !/\.lg-tr\.prize/.test(CSS) && !/\.lg-cash\{/.test(CSS));
-check('C4 the CSS keeps a team name whole: it wraps (never clamped or cut, wave 6), no ellipsis', /\.lg-tr \.tn\{display:block;line-height:1\.2;overflow-wrap:normal/.test(CSS) && !/\.lg-tr \.tn\{[^}]*(text-overflow:ellipsis|line-clamp)/.test(CSS));
+check('C2 overview.js has no prize amount and no cash tag in the table; the prize line carries its label alone (wave 11)', !/PRIZE|lg-cash|Prize places above|money\(FINAL\) \+ ' at GW38'/.test(OVER.slice(0, OVER.indexOf('block 3'))));
+check('C3 the CSS lays the table out in seven columns at every width (one grid, wave 11), the zone a gold line with its label, no prize bar', count(CSS, /\.lg-th,\.lg-tr\{[^}]*grid-template-columns:\d+px \d+px minmax\(0,1fr\) \d+px \d+px \d+px \d+px/g) === 1 && /\.lg-zone::before\{content:'';flex:1;height:1px;background:color-mix\(in srgb,var\(--gold\)/.test(CSS) && !/\.lg-tr\.prize/.test(CSS) && !/\.lg-cash\{/.test(CSS));
+check('C4 the CSS keeps a team name whole: never clamped or cut (wave 6), no ellipsis; the two lines fixed (wave 11: the first name and the figures, then the team and the form)', /\.lg-tr > \.l2 \.tn\{min-width:0;overflow-wrap:normal/.test(CSS) && !/\.lg-tr[^{]*\.tn\{[^}]*(text-overflow:ellipsis|line-clamp)/.test(CSS) && /\.lg-tr > \.l2\{grid-column:3 \/ -1;grid-row:2;/.test(CSS));
 check('C5 the table\'s form tiles (square since design D, 7 Dec 2026) are the FormStrip\'s fixed fills at 15 px (the old 6 px dots are gone)', /\.k-fs i\.w,\.k-rd\.w\{background:var\(--res-w\)\}/.test(rd('src/css/15-kit.css')) && /\.k-fs\.sm i\{width:15px;height:15px;border-radius:3\.5px\}/.test(rd('src/css/15-kit.css')) && !/\.fdots/.test(rd('src/css/02-components.css') + CSS));
 check('C6 the browser check exists (fplgg/tools/preview/check-overview.js) and is not a suite the gate runs', fs.existsSync(ROOT + 'fplgg/tools/preview/check-overview.js') && !fs.existsSync(ROOT + 'tests/check-overview.js'));
 

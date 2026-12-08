@@ -64,9 +64,12 @@
 
 /* ---------- the eight ranked: one grid, each row a subgrid so the bars line up whatever the names ---------- */
 /* the edge tracks are max-content: a subgrid row's padding is part of their size, so the columns start inside it */
-.sx-ch{display:grid;grid-template-columns:max-content 22px max-content minmax(0,1fr) max-content;column-gap:10px;margin:0 var(--gutter);padding:4px 0 6px;overflow:hidden;border-radius:var(--r-l);background:var(--lit),var(--card);box-shadow:var(--e1)}
-.sx-r{grid-column:1 / -1;display:grid;grid-template-columns:20px 22px 60px minmax(0,1fr) 48px;grid-template-columns:subgrid;align-items:baseline;padding:9px 14px;box-shadow:inset 3px 0 0 var(--mc)}
-.sx-r:not(.sx-rh) + .sx-r{border-top:var(--hairline)}
+.sx-ch{display:grid;grid-template-columns:max-content 22px max-content minmax(0,1fr) max-content max-content;column-gap:10px;margin:0 var(--gutter);padding:4px 0 6px;overflow:hidden;border-radius:var(--r-l);background:var(--lit),var(--card);box-shadow:var(--e1)}
+/* a manager's row (wave 11b): a list item holding his row, a button, and under it the lines his figure is made of;
+   both are subgrids of the chart, so the lines' figures sit in the row's figure column */
+.sx-li{grid-column:1 / -1;display:grid;grid-template-columns:20px 22px 60px minmax(0,1fr) 48px 14px;grid-template-columns:subgrid}
+.sx-li + .sx-li{border-top:var(--hairline)}
+.sx-r{grid-column:1 / -1;display:grid;grid-template-columns:20px 22px 60px minmax(0,1fr) 48px 14px;grid-template-columns:subgrid;align-items:baseline;width:100%;padding:9px 14px;text-align:left;color:var(--tx);box-shadow:inset 3px 0 0 var(--mc)}
 .sx-r > *{line-height:1.2}
 .sx-r .cr{align-self:center;flex:none;line-height:0}
 .sx-i{min-width:20px;text-align:right;white-space:nowrap}
@@ -89,6 +92,33 @@
 .sx-al.l::after{left:0;margin-left:0}
 .sx-al.r{transform:translateX(-100%)}
 .sx-al.r::after{left:auto;right:0;margin-left:0}
+
+/* ---------- the open row (wave 11b): a row shows what his figure is made of, in place ----------
+   The row is a button (aria-expanded); its chevron turns when open. The lines sit under the row inside the same box,
+   in his crest lane, on a recessed well: [label: a player (label) or a week (small figure, white)][meta][his share
+   (small figure, the row's figure column)], one baseline a line. Hidden lines are display none (no space kept). */
+button.sx-r{cursor:pointer;-webkit-tap-highlight-color:transparent}
+button.sx-r:active{background:color-mix(in srgb,var(--tx) 4%,transparent)}
+button.sx-r.you:active{background:var(--raised)}
+button.sx-r:focus-visible{outline:2px solid var(--tx);outline-offset:-2px}
+.sx-x{align-self:center;display:flex;align-items:center;justify-content:flex-end;color:var(--tx2);line-height:0;transition:transform .18s cubic-bezier(.2,.8,.2,1)}
+.sx-r[aria-expanded="true"] .sx-x{transform:rotate(180deg)}
+.sx-bd{grid-column:1 / -1;display:grid;grid-template-columns:20px 22px 60px minmax(0,1fr) 48px 14px;grid-template-columns:subgrid;padding:2px 14px 10px;background:var(--well);box-shadow:inset 3px 0 0 var(--mc)}
+.sx-bd[hidden]{display:none}
+.sx-bs{grid-column:3 / 6;display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;column-gap:10px;min-width:0}
+.sx-bi{grid-column:1 / -1;display:grid;grid-template-columns:max-content minmax(0,1fr) max-content;grid-template-columns:subgrid;align-items:baseline;padding:5px 0}
+.sx-bi > *{line-height:1.25}
+.sx-bi[data-open]{cursor:pointer}
+.sx-bi[data-open]:active .sx-bn{color:var(--tx2)}
+.sx-bn{white-space:nowrap}
+.sx-bk{white-space:nowrap;color:var(--tx)}
+.sx-bm{min-width:0;line-height:1.3}
+.sx-bm .n{white-space:nowrap}
+.sx-bw{grid-column:1 / 3;line-height:1.3}
+.sx-bf{grid-column:3;text-align:right;white-space:nowrap}
+.sx-bf.up{color:var(--win)}
+.sx-bf.dn{color:var(--loss)}
+@media (prefers-reduced-motion:reduce){.sx-x{transition:none}}
 
 /* ---------- the detail: one row a manager, in the ranked order ---------- */
 .sx-dt{display:grid;grid-template-columns:max-content max-content minmax(0,1fr);column-gap:10px;margin:0 var(--gutter);padding-bottom:4px;overflow:hidden;border-radius:var(--r-l);background:var(--lit),var(--card);box-shadow:var(--e1)}
@@ -130,7 +160,8 @@
 /* ---------- narrow phones ---------- */
 @media (max-width:374px){
   .sx-ch{column-gap:8px}
-  .sx-r,.sx-d{padding-left:12px;padding-right:12px}
+  .sx-r,.sx-d,.sx-bd{padding-left:12px;padding-right:12px}
+  .sx-bs{column-gap:8px}
   .sx-k{padding-right:132px}
   .sx-tabs{margin:0 12px}
   .sx-tabs button{padding-left:0;padding-right:0}

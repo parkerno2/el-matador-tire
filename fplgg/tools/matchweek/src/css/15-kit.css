@@ -6,6 +6,38 @@
    the rules here place them. One line, one baseline: a line that mixes roles aligns on the baseline (flex and grid
    align-items:baseline), and only crests, circles, chips and chevrons are centred (align-self:center). */
 
+/* ---------- Box and BoxRow (wave 11): the bounded box and its zones ----------
+   A screen is a stack of boxes: each an E1 card (lit top edge, navy shadow) with a header that says what it is, rows
+   split by hairlines, and the same zones in the same places on every screen: [lane tab][lead][identity][figure][context].
+   The hero box is the screen's one E2. Rows run edge to edge inside the box, so the crest tab sits on its left edge. */
+.k-box{position:relative;margin:0 var(--gutter);overflow:hidden;border-radius:var(--r-l);background:var(--lit),var(--card);box-shadow:var(--el-card);color:var(--tx)}
+.k-box + .k-box,.k-box + .k-sec{margin-top:12px}
+.k-box.hero{border-radius:var(--r-xl);background:var(--lit),var(--raised);box-shadow:var(--el-hero)}
+.k-box-h{display:flex;align-items:baseline;gap:8px;min-height:40px;padding:12px 16px 8px}
+.k-box-h h2{margin:0}
+.k-box-a{margin-left:auto;display:inline-flex;align-items:baseline;gap:2px;min-height:24px;padding-left:8px;font:600 13px/1.35 var(--f-ui);color:var(--tx);position:relative;white-space:nowrap}
+.k-box-a::after{content:'';position:absolute;inset:-10px 0}
+.k-box-a svg{align-self:center;color:var(--tx2);width:14px;height:14px}
+.k-box-s{margin-left:auto;text-align:right}
+.k-box-h + .k-box-b{border-top:var(--hairline)}
+.k-box-f{display:block;padding:10px 16px 12px;border-top:var(--hairline)}
+/* a padded block inside a box, for content that is not rows */
+.k-box-p{padding:12px 16px}
+/* the row: the identity takes the room, the figure a column of its own on the name's baseline, the lead and the context
+   centred. One line, one baseline: the name and the figure share the first baseline */
+.k-row{--mc:transparent;display:grid;grid-template-columns:auto minmax(0,1fr) minmax(var(--k-fw,0px),auto) auto;align-items:first baseline;column-gap:10px;min-height:52px;padding:10px 16px;color:var(--tx);text-align:left}
+.k-row + .k-row{border-top:var(--hairline)}
+a.k-row:active,.k-row[data-open]:active{background:color-mix(in srgb,var(--tx) 4%,transparent)}
+.k-row-l{grid-column:1;align-self:center;display:flex;align-items:center;gap:8px}
+.k-row-i{grid-column:2;display:flex;flex-direction:column;gap:2px;min-width:0}
+.k-row-i > b{overflow-wrap:normal;word-break:keep-all}
+.k-row-f{grid-column:3;text-align:right;white-space:nowrap}
+.k-row-c{grid-column:4;align-self:center;display:flex;align-items:center;justify-content:flex-end;gap:6px}
+.k-row.you{background:color-mix(in srgb,var(--tx) 4%,transparent)}
+/* the crest lane (kit.js tab): a 3 px tab in the manager's colour at the row's left edge; you are white */
+.k-lane{position:relative}
+.k-lane::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--mc);pointer-events:none}
+
 /* ---------- Section: the one section header style (.t-sec on a 32 px line), no container ---------- */
 .k-sec{display:flex;align-items:baseline;gap:8px;padding:18px 16px 4px;min-height:32px}
 .k-sec h2{margin:0;line-height:32px}
@@ -23,17 +55,20 @@
 .k-back{display:flex;align-items:center;justify-content:center;width:32px;height:36px;margin-left:-10px;color:var(--tx);position:relative}
 .k-back::after{content:'';position:absolute;inset:-4px}
 .k-back svg{width:20px;height:20px}
-.k-sp{margin-left:auto;display:flex;min-width:0}
+.k-sp{margin-left:auto;display:flex;justify-content:flex-end;min-width:0;flex:0 1 auto}
 .k-pill{gap:5px}
-.k-pill em{font-style:normal;color:var(--tx3)}
+.k-pill em{display:none;font-style:normal;color:var(--tx3)}
 .k-pill u{text-decoration:none;color:var(--tx3)}
-.k-pill .k-lock{display:none;color:var(--tx3);margin-top:-1px}
-.k-pill.dl .k-lock{display:none}
-.k-pill:not(.dl) .k-lock{display:block}
-/* a pushed page, or a narrow phone, has no room for the word: the lock stands for it (the label keeps it) */
-.k-pushed .k-pill.dl em{display:none}
-.k-pushed .k-pill.dl .k-lock{display:block}
-@media (max-width:384px){.k-pill.dl em{display:none}.k-pill.dl .k-lock{display:block}}
+.k-pill .k-lock{display:block;color:var(--tx3);margin-top:-1px}
+/* the compact pill everywhere but Home (wave 11): the lock stands for the word, the label keeps it. Home's (full) says
+   DEADLINE in words, unless the row has no room (cp, UI.fitBar; and on a narrow phone before the script runs) */
+.k-pill.dl.full em{display:inline}
+.k-pill.dl.full .k-lock{display:none}
+.k-pill.dl.full.cp em{display:none}
+.k-pill.dl.full.cp .k-lock{display:block}
+@media (max-width:384px){.k-pill.dl.full em{display:none}.k-pill.dl.full .k-lock{display:block}}
+/* still no room: the countdown goes, the day and the time stay */
+.k-pill.s1 u,.k-pill.s1 .k-pl{display:none}
 
 /* ---------- FormStrip: position and the last five results ---------- */
 /* the position is a small figure; the strip's baseline is the position's (the circles are centred) */
@@ -72,7 +107,7 @@
 /* a win bar between two managers: each one's colour (kit.js lane(); design D: "the different colors") */
 .k-mr .k-wb i:first-child,.k-mh .k-wb i:first-child{background:var(--mcL)} .k-mr .k-wb i:last-child,.k-mh .k-wb i:last-child{background:var(--mcR)}
 /* a result: the losing score regular weight, both white (Parker's change 6) */
-.k-mr-s b .lost,.k-mh-s b .lost,.k-pin-s .lost{font-weight:500}
+.k-mr-s b .lost,.k-mh-s b .lost,.k-pin-s .lost{font-weight:400}
 /* once the week is over, the projections frozen at the deadline under the score (Parker's change 4) */
 .k-mh-s .k-fz,.k-mr-s .k-fz{display:grid;grid-template-columns:1fr auto 1fr;align-items:baseline;column-gap:6px;margin-top:4px;white-space:nowrap}
 
@@ -209,7 +244,7 @@ header.k-mh .k-mh-n{font-size:18px;line-height:1.15}
 .k-mc .k-sc{display:inline-grid;grid-template-columns:1fr auto 1fr;align-items:baseline;white-space:nowrap;color:var(--tx);font-family:var(--f-num);font-variant-numeric:tabular-nums}
 .k-mc .k-sc span:first-child{text-align:right}
 .k-mc .k-sc i{font-style:normal;color:var(--tx4);padding:0 .1em}   /* the separator in its figures' own font */
-.k-mc .k-sc .lost{font-weight:500}
+.k-mc .k-sc .lost{font-weight:400}
 .k-mc.hero .k-sc{font-size:52px;line-height:.9;font-weight:700}
 .k-mc.hero .k-sc.pj{font-size:28px;line-height:1;color:var(--tx2)}
 .k-mc .k-mh-s,.k-mc .k-mr-s{display:flex;flex-direction:column;align-items:center}
@@ -246,7 +281,7 @@ header.k-mh .k-mh-n{font-size:18px;line-height:1.15}
 .k-ft-w{display:grid;grid-template-columns:36px minmax(0,1fr) 36px;align-items:baseline;column-gap:8px}
 /* its label between the two figures on their baseline, the bar hanging under the label (one line, one baseline) */
 .k-ft-w .k-wl{gap:5px}
-.k-ft-w b{font:600 13px/16px var(--f-ui);color:var(--tx)}
+.k-ft-w b{line-height:1.1;color:var(--tx)}   /* a small figure, Barlow 17/600, as the hero's (wave 11: one card) */
 .k-ft-w b.lo{color:var(--tx2)}
 .k-ft-w b:last-child{text-align:right}
 .k-ft-w .k-wb{height:4px;border-radius:2px}
@@ -260,14 +295,49 @@ header.k-mh .k-mh-n{font-size:18px;line-height:1.15}
 .k-mc.cp.open .k-mc-ft{display:none}
 .k-xk{display:block;padding:2px 0 6px;font:700 11px/16px var(--f-ui);letter-spacing:.1em;text-transform:uppercase;color:var(--tx2);text-align:center}
 .k-xr{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:baseline;column-gap:12px;min-height:26px}
-.k-xr b{font:600 17px/26px var(--f-num);letter-spacing:.005em;color:var(--tx)}
-.k-xr b.lo{color:var(--tx2)}
-.k-xr b:last-child{text-align:right}
+.k-xr > b{font:600 17px/26px var(--f-num);letter-spacing:.005em;color:var(--tx)}
+.k-xr > b.lo{color:var(--tx2)}
+.k-xr > b:last-child{text-align:right}
 .k-xr em{font:700 11px/26px var(--f-ui);font-style:normal;letter-spacing:.1em;text-transform:uppercase;color:var(--tx2);text-align:center}
 .k-xr + .k-xr,.k-xm > .k-xr:first-child{border-top:1px solid rgba(255,255,255,.05)}
 .k-xb{display:flex;margin-top:6px}
 .k-xb .k-wb{height:6px}
 .k-xt.nb .k-xm > .k-xr:first-child{border-top:0}
+/* the More panel's rows (wave 11, kit.js MORE_ORDER; .ln a More line): no crest-lane tabs down the well's sides since
+   8 Dec 2026 (Parker: "instead of having it be the white and orange bars for each ... probably their club"); the
+   crests above say whose side is whose, and each player carries his club's badge */
+/* players a side: the label on a line of its own over the two sides (a name, its figure or its role chip need the
+   half width: "Calvert-Lewin 33" in the centre lane's company ran into the label at 390, the Matchday pass), then one
+   line each, the name and its figure on one baseline; a chip or a figure that has no room goes under the name, never
+   cut. Each side takes what it needs up to half the well, and a side that needs less (None) leaves the rest to the
+   other (8 Dec 2026: the badge took 24 px of each line, and "Semenyo RETURNING" opposite None stacked at 402) */
+.k-xr.pl{grid-template-columns:minmax(0,max-content) minmax(0,max-content);justify-content:space-between;grid-template-areas:"e e" "l r";align-items:start;row-gap:1px;padding:4px 0 6px}
+.k-xr.pl > em{grid-area:e;line-height:20px}
+.k-xr.pl > .k-xs{grid-area:l} .k-xr.pl > .k-xs.r{grid-area:r}
+.k-xs{display:flex;flex-direction:column;gap:2px;min-width:0}
+.k-xs.r{align-items:flex-end}
+.k-xp{display:flex;flex-wrap:wrap;align-items:baseline;column-gap:6px;min-width:0;max-width:100%;line-height:22px}
+.k-xs.r .k-xp{flex-wrap:wrap-reverse;justify-content:flex-end}
+.k-xp .t-lab{overflow-wrap:normal;word-break:keep-all;white-space:nowrap}
+.k-xp .t-sfig{color:var(--tx)}
+/* his club's badge and his name hold together on the name's baseline, the badge centred on the 22 px line at the card's
+   edge (left of the name on the left, right of it on the right), as the fixture bands carry theirs (kit.js MORE_BADGE) */
+.k-xpn{display:inline-flex;align-items:baseline;gap:6px;min-width:0}
+.k-xpn .sk-cb{align-self:center}
+.k-xn{line-height:22px}   /* a side with nobody: None, quiet */
+/* a side whose chips (or figures) have no room beside their names puts every one under its name (UI.fitMore, wave 11
+   review) */
+.k-xs.stk .k-xp{flex-direction:column;align-items:flex-start;row-gap:2px}
+.k-xs.r.stk .k-xp{flex-direction:column-reverse;align-items:flex-end}
+.k-xs.stk .k-xp + .k-xp{margin-top:4px}
+/* a chip or a figure under its name starts where the name does, past the badge (18 px and the 6 px gap) */
+.k-xs.stk .k-xp > :not(.k-xpn){margin-left:24px} .k-xs.r.stk .k-xp > :not(.k-xpn){margin-left:0;margin-right:24px}
+/* one line across the well: the label, then the line (the series) */
+.k-xr.one{grid-template-columns:minmax(0,1fr) auto minmax(0,1fr)}
+.k-xr.one em{grid-column:1;text-align:left}
+.k-xr.one > b{grid-column:2 / 4;justify-self:end;font:400 13px/26px var(--f-ui);color:var(--tx)}
+/* a card with nothing to open (opt.more false): no well, no More */
+.k-mc.nm .k-mc-top{padding-bottom:12px}
 .k-pjl{display:block;margin-top:4px;font-style:normal;line-height:16px}
 .k-xm{display:none}
 .k-mc.open .k-xm{display:block}

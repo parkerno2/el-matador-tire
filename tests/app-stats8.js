@@ -13,7 +13,8 @@
 //      results the bench cost);
 //   G  the League tab agrees: Luck, the all-play share and your record are the League table's;
 //   N  the arrows, the arrow keys and a sideways swipe move to the next stat of the group, in place;
-//   M  the manager sheet's Stats row.
+//   M  the manager sheet's Stats row;
+//   B  the open rows (wave 11b): every row opens in place to what his figure is made of, and the lines add up to it.
 //   node tests/app-stats8.js
 const fs = require('fs'), vm = require('vm'), path = require('path');
 let fails = 0;
@@ -93,7 +94,7 @@ async function boot(state, me) {
     return mods[file];
   };
   const M = {};
-  ['ui.js', 'kit.js', 'context.js', 'data/insights.js', 'pages/stats/board.js', 'pages/stats/views.js', 'pages/stats.js', 'sheets/stat.js', 'sheets/manager.js', 'pages/league/overview.js', 'pages/league/moves.js'].forEach(f => { M[f.replace(/\.js$/, '')] = load(f); });
+  ['ui.js', 'kit.js', 'context.js', 'data/insights.js', 'pages/stats/board.js', 'pages/stats/views.js', 'pages/stats.js', 'sheets/stat.js', 'sheets/manager.js', 'pages/league/overview.js', 'pages/league/moves.js', 'data/form.js'].forEach(f => { M[f.replace(/\.js$/, '')] = load(f); });
   return { M, ctx, store, g: x => vm.runInContext(x, ctx) };
 }
 
@@ -127,19 +128,22 @@ async function boot(state, me) {
   /* a card's line for you: your place and number; Luck in words beside the figure; a Decisions card the other end of the
      league first ("Most: Callum 97 pts · You 5th, 40 pts"), recomputed here (the first-impression pass, 7 Dec 2026) */
   const luckW = v => (Math.round(v * 10) / 10 > 0 ? 'lucky' : Math.round(v * 10) / 10 < 0 ? 'unlucky' : 'neither lucky nor unlucky');
-  const END = { bench: 'Most', noshow: 'Most', moves: 'Lowest' };
+  /* wave 11 (7 Dec 2026, the audit's item 10): a Decisions stat has two ends, each labelled on its card, and no leader;
+     your line says where you sit from the good end ("You 5th fewest, 40 pts", "You have the most") */
+  const END = { bench: ['Fewest', 'Most'], noshow: ['Fewest', 'Most'], moves: ['Highest', 'Lowest'] };
+  const farOf = id => { const worst = Math.max(...TEAMS.map(u => rankOf(id, u))); return I.leaders().stats[id].order.filter(u => rankOf(id, u) === worst && rankOf(id, u) !== 1); };
   const youWant = (id, t) => {
     const r = rankOf(id, t), lead = leadOf(id);
     if (id === 'luck') return 'You ' + ORD(r) + ', ' + SHOW.luck(t) + ' , ' + luckW(VAL.luck(t));
-    const plain = r === 1 ? (lead.length > 1 ? 'You share the lead' : 'You lead') : 'You ' + ORD(r) + ', ' + SHOW[id](t);
-    if (!END[id]) return plain;
-    const worst = Math.max(...TEAMS.map(u => rankOf(id, u))), ends = TEAMS.filter(u => rankOf(id, u) === worst).sort((a, b) => TEAMS.indexOf(a) - TEAMS.indexOf(b));
-    const order = I.leaders().stats[id].order.filter(u => ends.includes(u));
-    const me = r === 1 ? (lead.length > 1 ? 'You share the ' + (LOW[id] ? 'fewest' : 'lead') : 'You ' + (LOW[id] ? 'have the fewest' : 'lead')) : ends.includes(t) ? 'You ' + (LOW[id] ? 'have the most' : 'have the least') : 'You ' + ORD(r) + ', ' + SHOW[id](t);
-    return END[id] + ': ' + (order.length > 3 ? order.length + ' tied' : fnames(order)) + ' ' + SHOW[id](order[order.length - 1]) + ' · ' + me;
+    if (!END[id]) return r === 1 ? (lead.length > 1 ? 'You share the lead' : 'You lead') : 'You ' + ORD(r) + ', ' + SHOW[id](t);
+    const w0 = END[id][0].toLowerCase(), w1 = END[id][1].toLowerCase(), far = farOf(id);
+    if (r === 1) return lead.length > 1 ? 'You share the ' + w0 : 'You have the ' + w0;
+    if (far.includes(t)) return far.length > 1 ? 'You share the ' + w1 : 'You have the ' + w1;
+    return 'You ' + ORD(r) + (LOW[id] ? ' ' + w0 : '') + ', ' + SHOW[id](t);
   };
 
-  const rowsOf = h => [...h.matchAll(/<div class="sx-r( you)?" role="listitem"(?: style="--mc:#[0-9A-Fa-f]{6}")? aria-label="[^"]*"><span class="t-sfig sx-i">(\d+)<\/span>[\s\S]*?<b class="t-lab sx-n">([^<]*)<\/b><span class="sx-b" aria-hidden="true">([\s\S]*?)<\/span><b class="t-sfig sx-v">([^<]*)<\/b><\/div>/g)].map(m => ({ you: !!m[1], rank: +m[2], name: un(m[3]), bar: m[4], v: m[5] }));
+  /* wave 11b: each row is a list item holding the row's button (aria-expanded) and the lines it opens to */
+  const rowsOf = h => [...h.matchAll(/<div class="sx-li(?: open)?" role="listitem"(?: style="--mc:[^"]*")?><button type="button" class="sx-r( you)?" data-sx-row="[^"]*" aria-expanded="(?:true|false)" aria-controls="[^"]*" aria-label="[^"]*"><span class="t-sfig sx-i">(\d+)<\/span>[\s\S]*?<b class="t-lab sx-n">([^<]*)<\/b><span class="sx-b" aria-hidden="true">([\s\S]*?)<\/span><b class="t-sfig sx-v">([^<]*)<\/b><span class="sx-x"/g)].map(m => ({ you: !!m[1], rank: +m[2], name: un(m[3]), bar: m[4], v: m[5] }));
   /* ---------- L the landing ---------- */
   console.log('--- L the landing');
   const page = P.render(), land = page;
@@ -149,26 +153,34 @@ async function boot(state, me) {
   const panel = id => (page.match(new RegExp('<section class="sx-grp" id="sx-g-' + id + '"[\\s\\S]*?</section>')) || [''])[0];
   let cardBad = [], youBad = [];
   GROUPS.forEach(([gid, , ids]) => {
-    const cards = [...panel(gid).matchAll(/<button type="button" class="sx-card" data-open="stat:(\w+)"[^>]*>([\s\S]*?)<\/button>/g)];
+    const cards = [...panel(gid).matchAll(/<button type="button" class="sx-card(?: sx-ends)?" data-open="stat:(\w+)"[^>]*>([\s\S]*?)<\/button>/g)];
     if (cards.map(c => c[1]).join() !== ids.join()) cardBad.push(gid + ': ' + cards.map(c => c[1]).join());
     cards.forEach(([, id, inner]) => {
       const lead = leadOf(id), who = lead.length > 3 ? lead.length + ' tied' : fnames(lead);
-      const head = text((inner.match(/<span class="sx-c2">[\s\S]*?<\/b><\/span>/) || [''])[0]);
-      if (head !== who + ' ' + SHOW[id](lead[0])) cardBad.push(id + ': "' + head + '" v "' + who + ' ' + SHOW[id](lead[0]) + '"');
+      if (END[id]) {
+        /* a Decisions card: the stat's own name, then each end on a line with its word: the good end, then the other */
+        const ends = [...inner.matchAll(/<span class="sx-c2 sx-e">[\s\S]*?<\/b><\/span>/g)].map(m => text(m[0])), far = farOf(id);
+        const want = [END[id][0] + ' ' + who + ' ' + SHOW[id](lead[0])].concat(far.length ? [END[id][1] + ' ' + (far.length > 3 ? far.length + ' tied' : fnames(far)) + ' ' + SHOW[id](far[0])] : []);
+        if (ends.join(' | ') !== want.join(' | ') || !inner.includes('<span class="t-sec">' + B.STATS[id].name + '</span>')) cardBad.push(id + ': "' + ends.join(' | ') + '" v "' + want.join(' | ') + '"');
+      } else {
+        const head = text((inner.match(/<span class="sx-c2">[\s\S]*?<\/b><\/span>/) || [''])[0]);
+        if (head !== who + ' ' + SHOW[id](lead[0])) cardBad.push(id + ': "' + head + '" v "' + who + ' ' + SHOW[id](lead[0]) + '"');
+      }
       const want = youWant(id, ME);
       const got = text((inner.match(/<span class="t-meta sx-cy">[\s\S]*$/) || [''])[0]);
       if (got !== want) youBad.push(id + ': "' + got + '" v "' + want + '"');
     });
   });
   check('L3 each group\'s cards in order, each card\'s leader (crest, first name, the number) the best by insights\' own tables, recomputed here', cardBad.length === 0, cardBad.slice(0, 4).join(' | '));
-  check('L4 each card\'s one line for you: your place and your number with its unit, or "You lead"; Luck says lucky or unlucky in words; a Decisions card names the other end of the league first', youBad.length === 0, youBad.slice(0, 4).join(' | '));
-  check('L5 a card is one tap target and says nothing else: the stat, the leader, your line; a stat where the fewest is best says so', (page.match(/class="sx-card"/g) || []).length === IDS.length && /<span class="t-sec">Fewest left on the bench<\/span>/.test(page) && /<span class="t-sec">Fewest no-shows<\/span>/.test(page));
+  check('L4 each card\'s one line for you: your place and your number with its unit, or "You lead"; Luck says lucky or unlucky in words; a Decisions card says where you sit from its good end', youBad.length === 0, youBad.slice(0, 4).join(' | '));
+  check('L5 a card is one tap target and says nothing else: the stat, the leader (a Decisions card: its two ends, each labelled), your line; no Decisions card is named for one end', (page.match(/class="sx-card[" ]/g) || []).length === IDS.length && (page.match(/class="sx-card sx-ends"/g) || []).length === 3
+    && /<span class="t-sec">Points left on the bench<\/span>/.test(page) && /<span class="t-sec">No-shows<\/span>/.test(page) && !/Fewest left on the bench|Fewest no-shows/.test(page) && /<span class="t-meta sx-ew">Fewest<\/span>[\s\S]*?<span class="t-meta sx-ew">Most<\/span>/.test(panel('decisions')));
   {
     /* the first-impression pass (7 Dec 2026): "Goals 137" read as 137 goals; the matchup's Match stats count goals */
     const want = { GKP: 'Points from goalkeepers', DEF: 'Points from defenders', MID: 'Points from midfielders', FWD: 'Points from forwards', goals: 'Points from goals', assists: 'Points from assists', cs: 'Points from clean sheets', bonus: 'Bonus points', defcon: 'Points from defensive contributions', cards: 'Points lost to cards' };
     const labs = Object.keys(want).filter(id => !page.includes('<span class="t-sec">' + want[id] + '</span>') || B.STATS[id].name !== want[id]);
     const units = [...page.matchAll(/<b class="t-fig sx-cv">([^<]*)<\/b>/g)].map(m => m[1]).filter(v => !/^[+\u2212]?\d+ pts?$|^\d+%$|^[+\u2212]?\d+\.\d$|^\d+-\d+-\d+$|^\d+$/.test(v));
-    check('L9 a stat says what it counts ("Points from goals", never "Goals") and every points figure on a card carries its unit ("137 pts")', !labs.length && !units.length && !/<span class="t-sec">(Goals|Assists|Clean sheets|Bonus|Cards|Goalkeepers)<\/span>/.test(page) && [...page.matchAll(/<b class="t-fig sx-cv">([^<]*)<\/b>/g)].filter(m => / pts?$/.test(m[1])).length === 13, labs.concat(units).join(' | '));
+    check('L9 a stat says what it counts ("Points from goals", never "Goals") and every points figure on a card carries its unit ("137 pts")', !labs.length && !units.length && !/<span class="t-sec">(Goals|Assists|Clean sheets|Bonus|Cards|Goalkeepers)<\/span>/.test(page) && [...page.matchAll(/<b class="t-fig sx-cv">([^<]*)<\/b>/g)].filter(m => / pts?$/.test(m[1])).length === 13 + (farOf('bench').length ? 1 : 0) + (farOf('moves').length ? 1 : 0), labs.concat(units).join(' | '));
   }
   check('L6 the cut: no crest picker, Lineup %, xP luck, all-play table, bonus list, free agents, Running hot or per-manager hub', !/Lineup %|xP luck|Running hot|Due: free agents|Scored for|ix-pk|All-play and luck|Pick quality/.test(text(page)) && (text(page).match(/\bLuck\b/g) || []).length === 1);
   {
@@ -292,7 +304,7 @@ check('K15 the league\'s average: its label and notch above the bars, no line th
   check('G1 Luck on the stat sheet is the League table\'s Luck, manager by manager, the same number and the same name', lg.length === 8 && lg.every(r => lk[r.name] === r.luck) && /<span class="t-sec">Luck<\/span>/.test(land), lg.map(r => r.name + ' ' + r.luck + ' v ' + lk[r.name]).join(', '));
   check('G2 the all-play share is the League\'s, in the League\'s order', lg.every(r => apv[r.name] === r.pc) && rowsOf(sheets.ap).map(r => r.name).join() === lg.map(r => r.name).join(), lg.map(r => r.name + ' ' + r.pc + ' v ' + apv[r.name]).join(', '));
   const tb = M['pages/league/overview'].tableBlock(), myRow = (tb.split('<div class="lg-tr').find(x => x.includes('>' + un(ME).replace(/&/g, '&amp;') + '<') || x.includes('>' + ME + '<')) || '');
-  check('G3 your record and place on Stats are the League table\'s', /<b class="t-sfig">(\d+)<\/b>/.test(myRow) && text(line).endsWith(ORD(+/<b class="t-sfig">(\d+)<\/b>/.exec(myRow)[1]) + ' · ' + (/<span class="rec t-sfig">([^<]+)<\/span>/.exec(myRow) || [])[1]));
+  check('G3 your record and place on Stats are the League table\'s', /<b class="pos t-sfig">(\d+)<\/b>/.test(myRow) && text(line).endsWith(ORD(+/<b class="pos t-sfig">(\d+)<\/b>/.exec(myRow)[1]) + ' · ' + (/<span class="rec t-sfig">([^<]+)<\/span>/.exec(myRow) || [])[1]));
   {
     /* League > Moves opens with the league's Transfers net as Stats has it, leader then you (the first-impression pass) */
     const nr = M['pages/league/moves'].netRow(), lead = leadOf('moves'), r = rankOf('moves', ME);
@@ -330,27 +342,217 @@ check('K15 the league\'s average: its label and notch above the bars, no line th
     check('N7 the sheet slides up and a swipe down closes it as every sheet does; a drag that starts sideways is never a close', /swipeToClose\(sh\);/.test(MAIN) && /Math\.abs\(e\.touches\[0\]\.clientX - x0\) > Math\.max\(6, dy\)/.test(MAIN));
   }
 
-  /* ---------- M the manager sheet's Stats row ---------- */
+  /* ---------- M the manager sheet's Overview (wave 11: the player sheet's shape) ---------- */
   console.log('--- M the manager sheet');
   {
-    const other = TEAMS.find(t => t !== ME), row = M['sheets/manager'].statsRow(other);
-    check('M1 the manager sheet\'s Stats row opens #/stats with his Luck (lucky or unlucky in words) and all-play share as Stats and League show them; no manager is picked', row === '<a class="ms-stats" href="#/stats"><b class="t-lab">Stats</b><span class="t-meta">Luck <span class="n">' + SHOW.luck(other) + '</span>, ' + luckW(VAL.luck(other)) + ' · all-play <span class="n">' + SHOW.ap(other) + '</span></span>' + M.ui.icon('chev', 14, 'currentColor', 2.2) + '</a>', row);
+    const MS = M['sheets/manager'], other = TEAMS.find(t => t !== ME), sb = MS.seasonBox(other), rec = g('mpxRecord')(other);
+    const st = g('D.st').find(r => r.Team === other);
+    check('M1 the Season box (the hero box): his place, W-D-L, points for and against as the table has them; his form; his Luck with lucky or unlucky in words and his all-play share as Stats shows them; a link to Stats',
+      /^<section class="k-box hero"/.test(sb) && text(sb).includes(ORD(rec.pos) + ' Place ' + rec.w + '-' + rec.d + '-' + rec.l + ' W-D-L ' + (+st['Pts For']) + ' For ' + (+st['Pts Against']) + ' Against')
+      && /<a class="k-box-a" href="#\/stats">Stats/.test(sb) && sb.includes('class="k-fs') && text(sb).includes('Luck ' + (luckW(VAL.luck(other)) === 'lucky' ? 'Lucky' : luckW(VAL.luck(other)) === 'unlucky' ? 'Unlucky' : 'Neither'))
+      && sb.includes('<b class="t-sfig">' + SHOW.luck(other) + '</b>') && sb.includes('<b class="t-sfig">' + SHOW.ap(other) + '</b>'), text(sb));
     check('M2 the manager sheet no longer picks a Stats manager', !/data-ix-pick|pickStats/.test(MANAGER));
-    /* head to head in one line from your side (the first-impression pass, 7 Dec 2026: it lived in three places) */
+    /* you v him from your side: the two of you line by line, then the head to head (this season's record and points, all-time
+       when earlier seasons add to it), the next meeting */
     const fx = g('D.fx'), bad3 = [];
     TEAMS.filter(t => t !== ME).forEach(t => {
       const met = fx.filter(f => g('fin')(f.Finished) && ((f.Home === ME && f.Away === t) || (f.Home === t && f.Away === ME)));
       let w = 0, d = 0, l = 0, pf = 0, pa = 0;
       met.forEach(f => { const my = +(f.Home === ME ? f['Home pts'] : f['Away pts']), his = +(f.Home === ME ? f['Away pts'] : f['Home pts']); pf += my; pa += his; if (my > his) w++; else if (my < his) l++; else d++; });
-      const want = 'You v ' + first(t) + ' ' + (met.length ? w + '-' + d + '-' + l + ' this season ( ' + pf + '-' + pa + ' )' : '');
-      const got = text(M['sheets/manager'].youVs(t));
-      if (!got.startsWith(want.trim()) || !/^<div class="ms-stats ms-vs">/.test(M['sheets/manager'].youVs(t))) bad3.push(first(t) + ': "' + got + '" v "' + want + '"');
-      const ov = M['sheets/manager'].default.render(t);
-      if (!ov.includes(M['sheets/manager'].youVs(t)) || ov.indexOf('ms-vs') < ov.indexOf('class="ms-stats" href="#/stats"')) bad3.push(first(t) + ': not on the Overview under the Stats row');
+      const yb = MS.youBox(t), tx = text(yb), ra = g('mpxRecord')(ME), rb = g('mpxRecord')(t);
+      if (!/^<section class="k-box ms-vs"/.test(yb) || !tx.startsWith('You v ' + first(t) + ' You ' + first(t) + ' ' + ORD(ra.pos) + ' Place ' + ORD(rb.pos) + ' ' + ra.w + '-' + ra.d + '-' + ra.l + ' W-D-L ' + rb.w + '-' + rb.d + '-' + rb.l)) bad3.push(first(t) + ': "' + tx.slice(0, 90) + '"');
+      if (met.length && !tx.includes('Head to head ' + w + '-' + d + '-' + l + ' This season ' + pf + '-' + pa + ' Points')) bad3.push(first(t) + ': head to head "' + tx + '"');
+      if (!met.length && /This season/.test(tx)) bad3.push(first(t) + ': a season record before a meeting');
+      const ov = MS.default.render(t);
+      if (!ov.includes(yb) || ov.indexOf('ms-vs') < ov.indexOf('<h2 class="t-sec">Season</h2>')) bad3.push(first(t) + ': not on the Overview under Season');
     });
-    check('M3 the manager sheet\'s Overview carries one line of you v him from your side: this season\'s record and points, then all-time when earlier seasons add to it', bad3.length === 0, bad3.slice(0, 3).join(' | '));
-    const own = M['sheets/manager'].default.render(ME);
-    check('M4 your own sheet has no line of you v you', M['sheets/manager'].youVs(ME) === '' && !/ms-vs/.test(own));
+    check('M3 the Overview\'s You v him: the two of you side by side (place, record, points, Luck, all-play), then the head to head from your side: this season\'s record and points, all-time when earlier seasons add to it', bad3.length === 0, bad3.slice(0, 3).join(' | '));
+    const own = MS.default.render(ME);
+    check('M4 your own sheet has no You v you', MS.youBox(ME) === '' && !/ms-vs/.test(own) && MS.h2hOf(ME) === null);
+    /* the Squad tab (wave 11; Parker: "Sort by ICT index, highest form from 5 games average, minutes played last 5 games,
+       season start % etc."): one row a rostered player, every figure recomputed here from the tabs */
+    const PF = M['data/form'].playerForm;
+    const sq = g('squadOf')(other), plr = g('D.plr'), gws = g('D.gwsByGw');
+    const rowsOfSq = h => [...h.matchAll(/<div class="msq-r" role="row" data-open="player:(\d+)"[^>]*>[\s\S]*?<\/span>((?:<b class="t-cell[^"]*" role="cell">[^<]*<\/b>){5})/g)].map(m => ({ code: m[1], cells: [...m[2].matchAll(/<b class="t-cell( q)?" role="cell">([^<]*)<\/b>/g)].map(c => ({ on: !c[1], v: c[2] })) }));
+    MS.SQ.key = 'ict'; MS.SQ.dir = -1;
+    let tbl = MS.squadTable(other), rs = rowsOfSq(tbl);
+    const want = code => {
+      const P = plr.find(x => String(x.Code) === code), f5 = PF(code, 5), all = PF(code, 38);
+      const ict = P && P.ICT !== '' && P.ICT != null ? (+P.ICT).toFixed(1) : null;
+      const m = all.gws.reduce((t, x) => t + x.matches, 0), st = all.gws.reduce((t, x) => t + Math.min(x.starts, x.matches), 0);
+      return [ict || '-', f5.gws.length ? (f5.gws.reduce((t, x) => t + x.pts, 0) / f5.gws.length).toFixed(1) : '-', f5.gws.length ? String(f5.gws.reduce((t, x) => t + x.mins, 0)) : '-', m ? Math.round(st / m * 100) + '%' : '-', String(g('seasonTot')(sq.find(p => String(p.Code) === code)))];
+    };
+    const badSq = rs.filter(r => r.cells.map(c => c.v).join('|') !== want(r.code).join('|')).map(r => r.code + ': ' + r.cells.map(c => c.v).join('|') + ' v ' + want(r.code).join('|'));
+    const ictV = rs.map(r => r.cells[0].v === '-' ? -1 : +r.cells[0].v);
+    check('M5 the Squad table: every rostered player once, ICT index, form (points a gameweek over his last five), minutes over the last five, the share of his club\'s matches he started, season points, as the tabs have them; ICT most first by default, its column white and the rest grey',
+      !!PF && rs.length === sq.length && new Set(rs.map(r => r.code)).size === sq.length && badSq.length === 0 && ictV.every((v, i) => !i || v <= ictV[i - 1]) && rs.every(r => r.cells[0].on && r.cells.slice(1).every(c => !c.on)) && /aria-sort="descending"><button type="button" class="t-th msq-s on" data-ms-sort="ict"/.test(tbl), badSq.slice(0, 2).join(' | '));
+    MS.SQ.key = 'form'; MS.SQ.dir = -1; tbl = MS.squadTable(other); rs = rowsOfSq(tbl);
+    const fv = rs.map(r => r.cells[1].v === '-' ? -Infinity : +r.cells[1].v);
+    MS.SQ.dir = 1; const up = rowsOfSq(MS.squadTable(other)), fu = up.map(r => r.cells[1].v).filter(v => v !== '-').map(Number);
+    check('M6 a column\'s head sorts by it, most first, and again the other way; a player without the figure last either way; every head a button with what it sorts by',
+      fv.every((v, i) => !i || v <= fv[i - 1]) && rs.every(r => r.cells[1].on && !r.cells[0].on) && fu.every((v, i) => !i || v >= fu[i - 1]) && (up.length && (up[up.length - 1].cells[1].v !== '-' || up.slice(-1).every(r => r.cells[1].v === '-')))
+      && ['ict', 'form', 'min', 'start', 'pts'].every(k => tbl.includes('data-ms-sort="' + k + '" aria-label="Sort by ')), fv.join(','));
+    MS.SQ.key = 'ict'; MS.SQ.dir = -1;
+  }
+
+  /* ---------- D the details that list each manager's top player: sorted, and named for what they are (wave 11) ---------- */
+  {
+    const bad = [];
+    ['GKP', 'DEF', 'MID', 'FWD', 'goals', 'assists', 'cs', 'bonus', 'defcon', 'cards'].forEach(id => {
+      const h = V.detail(id), figs = [...h.matchAll(/<b class="t-sfig sx-df">([^<]*)<\/b>/g)].map(m => Math.abs(+m[1].replace(/\u2212/, '-').replace(/ pts?$/, '')));
+      if (figs.some((v, i) => i && v > figs[i - 1])) bad.push(id + ': ' + figs.join(','));
+      if (!/^<div class="k-sec"><h2 class="t-sec">Each manager\u2019s /.test(h)) bad.push(id + ': ' + (h.match(/<h2 class="t-sec">([^<]*)/) || [])[1]);
+      if ((h.match(/<div class="sx-d[ "]/g) || []).length !== 8) bad.push(id + ': not eight rows');
+    });
+    check('D1 each manager\'s top player, sorted by his figure (most first, points lost by size), under a title that says so ("Each manager\u2019s top scorer from goals"; it read "Most points from goals" in league order)', bad.length === 0, bad.slice(0, 3).join(' | '));
+    const lk = V.chart('luck'), neg = [...lk.matchAll(/<i class="neg[^"]*" style="([^"]*)"/g)].map(m => m[1]);
+    check('D2 a bar below zero is anchored at the axis, so its least length grows away from it; every bar at least 8 px (the +0.2 sliver)', neg.length > 0 && neg.every(x => /^right:calc\(/.test(x)) && /\.sx-b i\{min-width:8px\}/.test(rd('src/css/65-stats.css')));
+  }
+
+  /* ---------- B the open rows: what each manager's figure is made of (wave 11b, 8 Dec 2026) ----------
+     Parker: "it would be interesting to be able to see a dropdown, like who has scored the most goals for CJ, the points
+     breakdown ... for everything on the stats page." Every row of every stat sheet opens in place to its lines, and the
+     lines add up to the row's figure, checked here for every stat and every manager against the numbers recomputed from
+     the tabs and from insights' own tables (never one snapshot's values). */
+  console.log('--- B the open rows');
+  {
+    const gl = g('D.gl'), fx = g('D.fx'), gwsBy = g('D.gwsByGw'), fset = new Set(gws), cm = I.closeMargin();
+    const code = c => String(c == null ? '' : c).replace(/\.0$/, '');
+    const fig = s => +String(s).replace(/\u2212/g, '-').replace(/ pts?$/, '').replace(/^\+/, '');
+    const recOf = s => { const m = /^(\d+)-(\d+)-(\d+)$/.exec(String(s)); return m ? { w: +m[1], d: +m[2], l: +m[3] } : null; };
+    /* a tray's lines: { lab, wide, meta (text), fig (text), lost, tone, open } */
+    const tx = h => un(String(h).replace(/<[^>]+>/g, '')).replace(/&#160;/g, ' ').replace(/\s+/g, ' ').trim();
+    const linesOf = h => [...h.matchAll(/<div class="sx-bi"([^>]*)>([\s\S]*?)<\/div>/g)].map(m => {
+      const inner = m[2], f = /<b class="t-sfig sx-bf([^"]*)">([^<]*)<\/b>$/.exec(inner), body = f ? inner.slice(0, f.index) : inner;
+      const wide = /^<span class="t-meta sx-bw">/.test(body), lab = (/^<b class="t-(?:lab sx-bn|sfig sx-bk)">([^<]*)<\/b>/.exec(body) || [])[1];
+      return { lab: lab != null ? un(lab) : null, gw: /sx-bk/.test(body.slice(0, 40)), wide: wide ? tx(body) : null, meta: wide ? '' : tx(body.replace(/^<b[^>]*>[^<]*<\/b>/, '')), fig: f ? un(f[2]) : null, lost: !!f && / lost/.test(f[1]), tone: f ? (/ up/.test(f[1]) ? 'up' : / dn/.test(f[1]) ? 'dn' : '') : '', open: (/data-open="player:(\d+)"/.exec(m[1]) || [])[1] || null };
+    });
+    /* from the tabs: each finished week's scores, and his XI rows */
+    const sc = {}; fx.filter(f => g('fin')(f.Finished) && fset.has(+f.GW)).forEach(f => { (sc[+f.GW] = sc[+f.GW] || {})[f.Home] = +f['Home pts']; sc[+f.GW][f.Away] = +f['Away pts']; });
+    const oppOf = (t, gw) => { const f = fx.find(x => +x.GW === gw && (x.Home === t || x.Away === t)); return f ? (f.Home === t ? f.Away : f.Home) : null; };
+    const week = (t, gw) => { const s = sc[gw], me = s[t], others = Object.keys(s).filter(u => u !== t); const w = others.filter(u => me > s[u]).length, d = others.filter(u => me === s[u]).length; const op = s[oppOf(t, gw)]; return { me, op, w, d, l: others.length - w - d, res: me > op ? 'W' : me < op ? 'L' : 'D', share: (w + d / 2) / others.length, luck: (me > op ? 3 : me === op ? 1 : 0) - 3 * (w + d / 2) / others.length }; };
+    const xi = t => gl.filter(r => r.Team === t && r.Started === 'XI' && fset.has(+r.GW));
+    const RESW = { W: 'won', D: 'drew', L: 'lost' };
+    const bad = { sum: [], cap: [], rows: [], lines: [], counts: [] };
+    IDS.forEach(id => {
+      const h = V.chart(id);
+      TEAMS.forEach((t, i) => {
+        const L = linesOf(V.tray(id, t)), items = L.filter(x => x.wide == null), more = L.filter(x => x.wide != null && /^and \d+ (more|earlier)/.test(x.wide));
+        const tag = id + ' ' + first(t);
+        if (items.length > 9 || (more.length && items.length !== 8) || more.length > 1 || L.some(x => /\u2026|\.\.\./.test((x.wide || '') + x.meta))) bad.cap.push(tag + ': ' + items.length + ' lines, ' + more.length + ' more');
+        const moreN = more.length ? +/^and (\d+)/.exec(more[0].wide)[1] : 0;
+        /* the sum, in the row's own unit */
+        if (id === 'ap') {
+          const r = L.filter(x => x.fig).map(x => recOf(x.fig)), s = r.reduce((a, x) => ({ w: a.w + x.w, d: a.d + x.d, l: a.l + x.l }), { w: 0, d: 0, l: 0 }), A = TB.teams[t].ap;
+          if (s.w !== A.w || s.d !== A.d || s.l !== A.l || Math.round((s.w + s.d / 2) / (s.w + s.d + s.l) * 100) + '%' !== SHOW.ap(t)) bad.sum.push(tag + ': ' + JSON.stringify(s) + ' v ' + SHOW.ap(t));
+          items.forEach(x => { const W = week(t, +x.lab.slice(2)); if (x.fig !== W.w + '-' + W.d + '-' + W.l || x.meta !== W.me + (W.me === 1 ? ' pt' : ' pts')) bad.lines.push(tag + ' ' + x.lab + ': ' + x.meta + ' ' + x.fig); });
+          if (items.map(x => +x.lab.slice(2)).join() !== gws.slice().reverse().slice(0, items.length).join()) bad.lines.push(tag + ': not newest first');
+        } else if (id === 'luck') {
+          const tenth = L.filter(x => x.fig).reduce((a, x) => a + Math.round(fig(x.fig) * 10), 0);
+          if (tenth !== Math.round(VAL.luck(t) * 10)) bad.sum.push(tag + ': ' + tenth / 10 + ' v ' + SHOW.luck(t));
+          const odd = gws.filter(gw => { const W = week(t, gw); return (W.res === 'W' && W.share < 0.5) || (W.res === 'L' && W.share > 0.5); });
+          const shown = items.map(x => +x.lab.slice(2));
+          if (shown.join() !== odd.slice().reverse().slice(0, shown.length).join() || (odd.length <= 9 && shown.length !== odd.length)) bad.lines.push(tag + ': weeks ' + shown.join() + ' v ' + odd.join());
+          items.forEach(x => { const W = week(t, +x.lab.slice(2)); if (Math.abs(fig(x.fig) - W.luck) > 0.1 + 1e-9 || x.meta !== RESW[W.res] + ' ' + W.me + '-' + W.op + ', all-play ' + W.w + '-' + W.d + '-' + W.l || x.lost !== false) bad.lines.push(tag + ' ' + x.lab + ': ' + x.meta + ' ' + x.fig + ' v ' + W.luck.toFixed(2)); });
+          const rest = gws.filter(gw => !shown.includes(gw)), tail = L[L.length - 1];
+          if (rest.length && (!tail.wide || tail.wide !== (shown.length ? 'The other ' : 'All ') + rest.length + (rest.length === 1 ? ' week' : ' weeks') || Math.abs(fig(tail.fig) - rest.reduce((a, gw) => a + week(t, gw).luck, 0)) > 0.1 + 1e-9)) bad.lines.push(tag + ': the rest "' + tail.wide + ' ' + tail.fig + '"');
+          if (!odd.length && !L.some(x => x.wide === 'No week stands out')) bad.lines.push(tag + ': no week stands out, unsaid');
+        } else if (id === 'close') {
+          const res = { W: 0, D: 0, L: 0 };
+          items.forEach(x => { const r = /^(won|drew|lost) v /.exec(x.meta); if (r) res[{ won: 'W', drew: 'D', lost: 'L' }[r[1]]]++; const W = week(t, +x.lab.slice(2)); if (x.fig !== W.me + '-' + W.op || Math.abs(W.me - W.op) > cm || x.meta !== RESW[W.res] + ' v ' + first(oppOf(t, +x.lab.slice(2))) || x.lost !== (W.res === 'L')) bad.lines.push(tag + ' ' + x.lab + ': ' + x.meta + ' ' + x.fig); });
+          more.forEach(x => { const r = recOf(x.fig); res.W += r.w; res.D += r.d; res.L += r.l; });
+          if (res.W + '-' + res.D + '-' + res.L !== SHOW.close(t) || res.W * 3 + res.D !== VAL.close(t)) bad.sum.push(tag + ': ' + JSON.stringify(res) + ' v ' + SHOW.close(t));
+          if (!items.length && !L.some(x => x.wide === 'No close games')) bad.lines.push(tag + ': none, unsaid');
+        } else if (id === 'noshow') {
+          if (items.length + moreN !== VAL.noshow(t) || (!VAL.noshow(t) && !L.some(x => x.wide === 'None'))) bad.sum.push(tag + ': ' + items.length + ' + ' + moreN + ' v ' + VAL.noshow(t));
+          items.forEach(x => { const gw = +x.lab.slice(2), r = gl.find(r => r.Team === t && +r.GW === gw && r.Started === 'XI' && r.Player === x.meta); if (!r || +r['GW mins'] !== 0 || code(r.Code) !== x.open) bad.lines.push(tag + ' ' + x.lab + ' ' + x.meta); });
+        } else {
+          /* points, every other stat: the lines' figures add up to the row's points */
+          const s = L.filter(x => x.fig != null).reduce((a, x) => a + fig(x.fig), 0);
+          if (s !== VAL[id](t)) bad.sum.push(tag + ': ' + s + ' v ' + VAL[id](t));
+        }
+        /* the row opens to these lines: a button with aria-expanded, its lines hidden in the same list item */
+        const li = (h.match(new RegExp('<div class="sx-li" role="listitem"[^>]*><button type="button" class="sx-r(?: you)?" data-sx-row="' + t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&').replace(/&/g, '&amp;').replace(/'/g, '&#39;') + '" aria-expanded="false" aria-controls="(sx-o-' + id + '-\\d+)"[\\s\\S]*?<span class="sx-x" aria-hidden="true"><svg[\\s\\S]*?</svg></span></button><div class="sx-bd" id="([^"]+)" hidden>')) || []);
+        if (!li[0] || li[1] !== li[2]) bad.rows.push(tag);
+      });
+    });
+    /* the counts behind the points, recomputed from the tabs: GW Stats' own breakdown (Explain) of each XI row */
+    const CK = { goals: 'goals_scored', assists: 'assists', cs: 'clean_sheets' }, PER = { bonus: 'bonus', defcon: 'defensive_contribution' };
+    TEAMS.forEach(t => {
+      const rows = xi(t);
+      ['goals', 'assists', 'cs', 'bonus', 'defcon', 'cards'].forEach(id => {
+        linesOf(V.tray(id, t)).filter(x => x.open).forEach(x => {
+          let n = 0, y = 0, r = 0;
+          rows.filter(rw => code(rw.Code) === x.open).forEach(rw => {
+            const st = (gwsBy[+rw.GW] || {})[x.open]; if (!st || !st.Explain) return;
+            const parts = String(st.Explain).split(',').map(p => p.trim().split(':')), sum = parts.reduce((a, p) => a + (+p[p.length - 1] || 0), 0);
+            if (sum !== +rw['GW pts']) return;   /* a breakdown that does not add up: its points are "other" (insights' rule) */
+            parts.forEach(p => { if (CK[id] === p[0]) n += +p[1]; if (PER[id] === p[0] && +p[2]) n++; if (p[0] === 'yellow_cards') y += +p[1]; if (p[0] === 'red_cards') r += +p[1]; });
+          });
+          const pl = (k, a, b) => k + ' ' + (k === 1 ? a : b);
+          const want = { goals: pl(n, 'goal', 'goals'), assists: pl(n, 'assist', 'assists'), cs: pl(n, 'clean sheet', 'clean sheets'), bonus: 'in ' + pl(n, 'game', 'games'), defcon: 'in ' + pl(n, 'game', 'games'), cards: [y ? pl(y, 'yellow', 'yellows') : '', r ? pl(r, 'red', 'reds') : ''].filter(Boolean).join(', ') }[id];
+          if (x.meta !== want) bad.counts.push(id + ' ' + first(t) + ' ' + x.lab + ': "' + x.meta + '" v "' + want + '"');
+        });
+        /* each player's points from the source are his, in his XI */
+      });
+      /* Points scored and the positions: each player's points in his XI and the weeks he was in it, from GW Log */
+      ['pf', 'GKP', 'DEF', 'MID', 'FWD'].forEach(id => linesOf(V.tray(id, t)).filter(x => x.open).forEach(x => {
+        const mine = rows.filter(rw => code(rw.Code) === x.open), p = mine.reduce((a, rw) => a + (+rw['GW pts'] || 0), 0);
+        if (fig(x.fig) !== p || x.meta !== mine.length + (mine.length === 1 ? ' week' : ' weeks') || (id !== 'pf' && mine.some(rw => rw.Pos !== id))) bad.counts.push(id + ' ' + first(t) + ' ' + x.lab + ': ' + x.meta + ' ' + x.fig + ' v ' + mine.length + ' weeks ' + p);
+      }));
+      /* the positions list every player he fielded there; Points scored every one who scored */
+      ['GKP', 'DEF', 'MID', 'FWD'].forEach(id => { const k = new Set(rows.filter(rw => rw.Pos === id).map(rw => code(rw.Code))).size, L = linesOf(V.tray(id, t)), sh = L.filter(x => x.open).length, mr = L.find(x => x.wide && /^and \d+ more/.test(x.wide)); if (sh + (mr ? +/\d+/.exec(mr.wide)[0] : 0) !== k) bad.counts.push(id + ' ' + first(t) + ': ' + sh + ' shown of ' + k); });
+    });
+    check('B1 every row of every stat sheet is a button with aria-expanded="false" that controls its lines, drawn hidden in the same list item, with a chevron', bad.rows.length === 0, bad.rows.slice(0, 4).join(' | '));
+    check('B2 THE SUM: for every stat and every manager the open row\'s figures add up to the row\'s figure (points; the all-play records to the season\'s and its share; Luck\'s tenths to the tenth shown; close games\' results to the record; one line a no-show)', bad.sum.length === 0, bad.sum.slice(0, 4).join(' | '));
+    check('B3 the first eight and "and N more" (or "earlier") with the rest summed, nine shown whole; never an ellipsis', bad.cap.length === 0, bad.cap.slice(0, 4).join(' | '));
+    check('B4 the week lines are the tabs\' own: All-play his score and record each week, newest first; Luck the wins that would have lost most of the time and the losses that would have won most, each within a tenth, the rest summed; close games by ' + cm + ' or fewer with the result and the score (a loss regular); each no-show his XI row with no minute', bad.lines.length === 0, bad.lines.slice(0, 4).join(' | '));
+    check('B5 a player\'s line: his points in your XI and the weeks he was in it (Points scored, positions, every player you fielded there), and the count behind a source\'s points from FPL\'s own breakdown (goals, assists, clean sheets, the games with bonus or DefCon, yellows and reds)', bad.counts.length === 0, bad.counts.slice(0, 4).join(' | '));
+    /* the lines in words, on the shapes Parker gave ("Haaland 48 pts, 12 goals"; "GW14 6-0-1, 52 pts") */
+    {
+      const top = TEAMS.map(t => linesOf(V.tray('goals', t)).find(x => x.open)).filter(Boolean)[0], ap = linesOf(V.tray('ap', ME))[0];
+      const bn = TEAMS.map(t => [t, linesOf(V.tray('bench', t)).find(x => x.lab)]).find(x => x[1]), mv = TEAMS.map(t => [t, linesOf(V.tray('moves', t)).find(x => x.lab && x.fig)]).find(x => x[1]);
+      const bw = bn && LU[bn[0]].weeks.find(w => 'GW' + w.gw === bn[1].lab), mm = mv && I.moves().list.find(m => m.team === mv[0] && !m.pending && mv[1].meta === m.ins.map(p => p.name).join(', ') + ' ' + m.inPts + ' for ' + m.outs.map(p => p.name).join(', ') + ' ' + m.outPts);
+      check('B6 the lines in words: a player, his count and his points ("12 goals 48 pts"), a week, his score and his record ("GW14 52 pts 6-0-1"), the bench\'s week with who was left out for whom and the points it cost, a move\'s in for out with both sides\' points and its net (a loss red)',
+        !!top && /^\d+ goals?$/.test(top.meta) && / pts?$/.test(top.fig) && !!ap && /^GW\d+$/.test(ap.lab) && /^\d+ pts?$/.test(ap.meta) && /^\d+-\d+-\d+$/.test(ap.fig)
+        && !!bw && bn[1].meta === bw.benched.map(p => p.name + ' ' + nm(p.pts)).join(', ') + ' for ' + bw.started.map(p => p.name + ' ' + nm(p.pts)).join(', ') && fig(bn[1].fig) === bw.left
+        && !!mm && fig(mv[1].fig) === mm.net && mv[1].lab === (mm.window.length > 1 ? 'GW' + mm.window[0] + '-' + mm.window[mm.window.length - 1] : 'GW' + mm.window[0]) && mv[1].tone === (mm.net > 0 ? 'up' : mm.net < 0 ? 'dn' : ''), JSON.stringify([top, ap, bn && bn[1], mv && mv[1]]).slice(0, 300));
+    }
+    /* opening and closing in place: the sheet's own handler, nothing redrawn */
+    {
+      const ST = M['sheets/stat'], SH = ST.default, on = {}, el = { scrollTop: 0, __sx: false, addEventListener(t, f) { (on[t] = on[t] || []).push(f); }, querySelector: s => (s === '.sx-sheet' ? { replaceWith() { } } : null), contains: () => false };
+      const row = t => { const box = { hidden: true }, cls = new Set(), at = { 'data-sx-row': t, 'aria-expanded': 'false' };
+        const btn = { getAttribute: k => at[k], setAttribute: (k, v) => { at[k] = v; }, parentElement: { querySelector: s => (s === '.sx-bd' ? box : null), classList: { toggle: (c, v) => (v ? cls.add(c) : cls.delete(c)) } } };
+        return { btn, box, cls, at }; };
+      const tap = r => on.click.forEach(f => f({ target: { closest: s => (s === '[data-sx-row]' ? r.btn : null) } }));
+      SH.render('goals'); SH.mount(el, 'goals');
+      const a = row(TEAMS[0]), b = row(TEAMS[3]);
+      tap(a); const one = a.at['aria-expanded'] === 'true' && a.box.hidden === false && a.cls.has('open');
+      tap(b); const two = ST.opened().length === 2 && b.box.hidden === false && a.box.hidden === false;
+      const redraw = SH.render('goals'), both = [TEAMS[0], TEAMS[3]].every(t => redraw.includes('data-sx-row="' + t.replace(/&/g, '&amp;').replace(/'/g, '&#39;') + '" aria-expanded="true"')) && (redraw.match(/aria-expanded="true"/g) || []).length === 2 && (redraw.match(/<div class="sx-bd" id="[^"]+">/g) || []).length === 2;
+      tap(a); const shut = a.at['aria-expanded'] === 'false' && a.box.hidden === true && !a.cls.has('open') && ST.opened().join() === TEAMS[3];
+      check('B7 a tap opens a row in place and a second tap closes it; more than one open at once; a refresh draws the open rows open again; the sheet is never redrawn by a tap', one && two && both && shut && el.scrollTop === 0, [one, two, both, shut].join());
+      on.click.forEach(f => f({ target: { closest: s => (s === '[data-sx-go]' ? { disabled: false, getAttribute: () => 'next' } : null) } }));
+      check('B8 moving to the next stat starts with every row closed, and closing the sheet forgets them', ST.showing() === 'assists' && ST.opened().length === 0 && !/aria-expanded="true"/.test(SH.render('goals')) && (SH.unmount(el), ST.opened().length === 0));
+    }
+    const CSS2 = bare(rd('src/css/23-stats.css'));
+    check('B9 the lines sit under the row inside the same box, in his crest lane, their figures in the row\'s figure column; hidden takes no room; the row a button with a focus ring and the chevron turning when open',
+      /\.sx-li\{grid-column:1 \/ -1;display:grid;[^}]*grid-template-columns:subgrid\}/.test(CSS2) && /\.sx-bd\{grid-column:1 \/ -1;[^}]*grid-template-columns:subgrid;[^}]*box-shadow:inset 3px 0 0 var\(--mc\)\}/.test(CSS2) && /\.sx-bd\[hidden\]\{display:none\}/.test(CSS2)
+      && /\.sx-bs\{grid-column:3 \/ 6;/.test(CSS2) && /button\.sx-r:focus-visible\{outline:/.test(CSS2) && /\.sx-r\[aria-expanded="true"\] \.sx-x\{transform:rotate\(180deg\)\}/.test(CSS2) && /\.sx-ch\{display:grid;grid-template-columns:max-content 22px max-content minmax\(0,1fr\) max-content max-content;/.test(CSS2));
+    {
+      const T1 = B.tenths([0.15, 0.15, 0.15], 0.4), T2 = B.tenths([1 / 3, 1 / 3, 1 / 3], 1), T3 = B.tenths([2.14, -1.71, 0.21], 0.6);
+      const ok = (T, parts, total) => Math.round(T.reduce((a, x) => a + x, 0) * 10) === Math.round(total * 10) && T.every((x, i) => Math.abs(x - parts[i]) <= 0.1 + 1e-9);
+      check('B11 Luck\'s tenths add up to the tenth the row shows, each within a tenth of its own value (three equal parts of 0.4; thirds of 1)', ok(T1, [0.15, 0.15, 0.15], 0.4) && ok(T2, [1 / 3, 1 / 3, 1 / 3], 1) && ok(T3, [2.14, -1.71, 0.21], 0.6), [T1, T2, T3].join(' | '));
+    }
+    {
+      /* a week whose GW Log XI does not add up to the score (none on the demo): taken 3 points off one XI row here */
+      const orig = g('D.gl'), t = TEAMS[2], gw = gws[gws.length - 1], idx = orig.findIndex(r => r.Team === t && +r.GW === gw && r.Started === 'XI');
+      A.ctx.__gl = orig.map((r, i) => (i === idx ? Object.assign({}, r, { 'GW pts': String(+r['GW pts'] - 3) }) : r)); g('D.gl = __gl');
+      const L = linesOf(V.tray('pf', t)), s = L.filter(x => x.fig != null).reduce((a, x) => a + fig(x.fig), 0), gapL = L.find(x => x.lab === 'GW' + gw);
+      A.ctx.__gl = orig; g('D.gl = __gl');
+      check('B12 Points scored says exactly why when a week\'s GW Log XI falls short of the score ("GW' + gw + ' the score N, the GW Log XI N minus 3, +3 pts"), and the lines still add up', !!gapL && gapL.fig === '+3 pts' && /^the score \d+, the GW Log XI \d+$/.test(gapL.meta) && s === VAL.pf(t) && linesOf(V.tray('pf', t)).every(x => !/GW Log/.test(x.meta)), JSON.stringify(gapL) + ' ' + s + ' v ' + VAL.pf(t));
+    }
+    check('B10 the gallery and the contrast audit open a row on every stat sheet', [G, AUD].every(s => /\[data-sx-row\]/.test(s) && /a row open/.test(s)));
   }
 
   console.log(fails ? '\n' + fails + ' FAILED' : '\nALL PASS');

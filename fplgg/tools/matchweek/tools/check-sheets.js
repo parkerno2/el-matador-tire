@@ -72,12 +72,11 @@ function serve() {
   const probes = []; for (let y = open.sheet.top + 20; y < open.vh - 10; y += 60) probes.push([200, y]);
   const painted = []; for (const [x, y] of probes) painted.push(await under(x, y));
   check('the sheet covers its whole box (elementFromPoint down the middle is the sheet everywhere)', painted.every(p => p === 'sheet'), painted.join(','));
-  /* the page cannot be scrolled while the sheet is open: a wheel over the scrim and a programmatic scroll change nothing */
+  /* the page cannot be scrolled while the sheet is open: a wheel over the scrim changes nothing. Since wave 11 the lock
+     is a class (html.sheet-open{overflow:hidden}) and nothing else, so a script may still place the page; a finger may not */
   await page.mouse.move(200, 10); await page.mouse.wheel(0, 300); await page.waitForTimeout(200);
-  await page.evaluate(() => { scrollTo(0, 0); window.scrollBy(0, 500); });
-  await page.waitForTimeout(200);
   const held = await state();
-  check('the page is locked while the sheet is open (scrollTo and wheel over the scrim move nothing)', held.y === open.y && held.bodyTop === open.bodyTop, 'y ' + held.y + ' body.scrollTop ' + held.bodyTop);
+  check('the page is locked while the sheet is open (a wheel over the scrim moves nothing; the root carries sheet-open, the body no style)', held.y === open.y && await page.evaluate(() => document.documentElement.classList.contains('sheet-open') && !document.body.getAttribute('style')), 'y ' + held.y);
   /* scroll inside the sheet to its end: no chaining into the page */
   await page.evaluate(() => { const sh = document.querySelector('.sheet'); sh.scrollTop = sh.scrollHeight; });
   await page.mouse.move(200, open.vh - 100); await page.mouse.wheel(0, 800); await page.waitForTimeout(250);

@@ -42,8 +42,8 @@ darkest and the lightest part behind it, and the lower ratio counts.
 
 - Purple (`--p900` to `--p100`) is for tabs, buttons and active states only: the active pill, the primary button, the
   active nav icon, a focus ring.
-- Never the background behind a number, and never the colour of a number. Stats sit on dark neutral cards
-  (`--card`, `--raised`, `--top`, the stats scope's `--st-*` in `65-stats.css`). The Feed's match bubbles, the article
+- Never the background behind a number, and never the colour of a number. Stats sit on the palette's dark cards
+  (`--card`, `--raised`, `--top`; the charcoal stats scope of `65-stats.css` went in wave 11, section 7). The Feed's match bubbles, the article
   kicker, the Week grid's heat and the League hero use the dark tints or the brand blue (`--b700`, `--b500`) instead.
 - A count on an active tab sits on a white badge with dark figures (`.pills .on .ct`).
 - The Plate tiers' own art (gold, silver, blue, cyan, purple) is the look to keep; the audit measures the Plate's text
@@ -121,6 +121,55 @@ the module's header), and the other tabs follow.
   and nothing else (`tests/app-matchday-dedupe.js`, N5).
 - Sections are a caps label with no container; a card is for a block that is one tap target (a matchup row).
 - You are on the left whenever you are in the matchup; a compact component uses the short team name.
+
+## 7. The system (wave 11, 7 Dec 2026)
+
+Parker: "make each page feel like it pops and has depth, drop shadows, and clarity: when reviewing it you know exactly
+which page you're on and what it's saying. Clear swim lanes for information, bounded boxes." The foundation every screen
+builds on. A screen agent uses these pieces and adds no colour of its own: tokens only (light mode comes next).
+
+- **Midnight** is the app's palette (`03-palettes.css`, the attribute keeps its old name `matchnight`): base #060912,
+  card #10172A, raised #172036, top #202A44, line #2A3550; white text; one grey #B9C1D0 for every secondary text and
+  quiet number (`--tx2`, `--tx3`, `--num2`); the separator #8C97B0 (`--tx4`, separators only); win #42DB80, loss
+  #FF9C9B, doubt #FFC24D; the trailing bar #5D6D96 (`--bar-trail`, `--bar-them`). No purple fill anywhere.
+- **The elevation scale** (`01-tokens.css`): page (`--base`, no shadow), card (`--card`, `--el-card`), raised
+  (`--raised`, `--el-raised`), hero (`--raised` with `--lit`, `--el-hero`, the one hero a screen lifts most), sheet
+  (`--bar`, `--el-sheet`), and the recessed well (`--well`, `--el-in`). Soft navy shadows and a faint lit top edge; a
+  hairline (`--hairline`) splits the rows inside a box. `--e1`, `--e2` and `--e3` are the old names of card, hero, sheet.
+- **Each tab's hue**, chrome only: Matchday azure `--hue-md`, My team blue-violet `--hue-tm`, League indigo `--hue-lg`,
+  Stats cyan `--hue-sx`. The body's `data-page` sets `--hue`; it fills the active nav pill (the icon `--base`), washes
+  the top of the page behind the title row (15% fading out by 150 px) and underlines the sub-tab you are on (the section
+  switch is text tabs on one hairline). The hue never touches a number, a bar or a chip: green, amber and red stay
+  status, a crest colour stays a manager, white stays you. A sheet is no tab: its underline is white.
+- **The bounded box** (`kit.js box`, `15-kit.css .k-box`): a screen is a stack of boxes, each an E1 card with a header
+  that says what it is (`.t-sec`), its rows split by hairlines, an optional foot. One per screen may be the hero (E2).
+  ```js
+  K.box({ title: 'Results', aside: '6-0-7', body: rows.map(r => K.boxRow({ team: r.opp, lead: UI.crest(r.opp, 24),
+    name: FIRSTOF(r.opp), sub: 'GW' + r.gw, fig: r.score, ctx: K.resultDot(r.res), href: r.href })).join('') })
+  ```
+- **The row zones** (`kit.js boxRow`, `.k-row`): [lane tab][lead][identity][figure][context], the same zones in the same
+  places on every screen. The identity is a label with an optional meta line; the figure is a `.t-fig` (or `.t-sfig`)
+  on the name's baseline in a right-aligned column of its own; the lead and the context are centred (a crest, a face, a
+  rank; form, a chip, a result). A losing score passes `lost` (regular weight).
+- **The crest lane**: a 3 px tab in the manager's colour on every manager row app-wide (`kit.js tab(team)` with class
+  `k-lane`; `boxRow` does it from `o.team`). You are white; another manager's colour is his crest's lane (`lane()`).
+- **The one matchup card** (`kit.js matchupCard`): Home's hero (`hero`), Home's other matchups and the Gameweek screen's
+  rows (compact; `rec` puts the record on the name line, `more: false` for a week with nothing to open). Barlow for every
+  figure. Its More panel follows the week's state (`MORE_ORDER`): before the deadline In form, Biggest projection,
+  Doubts, the series; live Playing now, Still to come, Top scorer so far, Bench points; after it Top scorer, Score v
+  projection, Bench points, the series. Each row is two-sided, with no crest-lane bars down its sides; every player
+  carries his club's badge beside his name, at the card's outer edge (8 Dec 2026, Parker: "probably their club");
+  `d.more.rows` carries the content (`{ l, r }` figures, `{ l: [players], r: [players] }` with each player's `club`, or
+  `{ text }`), and a row left out is not drawn. `src/matchcard.js` draws the same card on My team and the manager sheet.
+- **The header**: the title never shrinks and is never covered. The state pill is compact on every page but Home (the
+  lock for the word: "SAT 1:30PM · 5D"; within 24 hours "1:30PM · 19H"); Home's says DEADLINE. `UI.fitBar()` drops
+  the word, then the countdown, when a row has no room (checked at 360, 390, 402 and 440). No shield before League.
+- **The week's state**: `UI.weekState()` alone decides it (none, pre, locked, live, prov, final; every matchup marked
+  finished is final even while FPL's gameweek is open). The pill, `UI.week()`, Matchday's `phase()` and League read it.
+- **Sheets**: the page behind is locked by a class (`html.sheet-open{overflow:hidden}`, the scrim takes no gesture), no
+  body style, nothing scrolled on close; `src/sheets/lock.js healViewport` heals a home-screen app whose viewport comes
+  back short, and Menu > Data shows the viewport's figures in one line. The close sits in the sheet's head strip, which
+  sticks to the top and turns solid once the sheet scrolls: always in reach, never over a figure.
 
 ## Checking a change
 

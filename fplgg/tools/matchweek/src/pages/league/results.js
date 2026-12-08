@@ -1,8 +1,10 @@
 /* League › Results: scores by gameweek, every gameweek's four results with that week's recap and past Gameweek Show on
-   its card where they exist (wave 6, 5 Dec 2026: the Feed went; the articles and the shows stay, on their gameweek),
-   season records. Managers by first name (one name per person). */
+   its card where they exist (wave 6, 5 Dec 2026: the Feed went; the articles and the shows stay, on their gameweek).
+   The season records moved to the top of Derbies (8 Dec 2026, derbies.js seasonRecords); each gameweek keeps its own
+   "Top score" line. Managers by first name (one name per person). */
 import * as UI from '../../ui.js';
-import { table, grid, resultGws, scoreOf, records } from './data.js';
+import * as K from '../../kit.js';   /* the bounded box and the crest lane (wave 11) */
+import { table, grid, resultGws, scoreOf } from './data.js';
 import { tap } from './overview.js';
 import { allArticles } from '../../feed/articles.js';   /* the recaps (the sheet's and the built-in pages) */
 import { shows, showsWanted } from '../../feed/facts.js';   /* the voiced Gameweek Shows */
@@ -31,26 +33,29 @@ function gridCard() {
       const lab = 'GW' + g + ': ' + c.p + ' against ' + c.opp + ' ' + c.op + (showRes ? ', ' + RES[c.r].toLowerCase() : ', live') + (hi ? ', top score of the week' : lo ? ', lowest score of the week' : '');
       return '<td aria-label="' + esc(lab) + '"><span class="c ' + (showRes ? c.r : 'lv') + (hi ? ' hi' : '') + (lo ? ' lo' : '') + '"><b class="n">' + c.p + '</b>' + (showRes ? '<i>' + c.r.toUpperCase() + '</i>' : '') + '</span></td>';
     }).join('');
-    return '<tr class="' + (t === me ? 'you' : '') + '"><th scope="row" class="tm"' + tap(t, t + ', open the team') + '>' + UI.crest(t, 18) + '<span>' + esc(UI.first(t)) + '</span></th>' + tds + '<td class="pf n">' + r.pf + '</td><td class="pf pa n">' + r.pa + '</td></tr>';
+    /* the crest lane on the sticky name cell (a shadow, so the cell stays sticky) */
+    return '<tr class="' + (t === me ? 'you' : '') + '"><th scope="row" class="tm"' + (K.lane(t) ? ' style="--mc:' + K.lane(t) + '"' : '') + tap(t, t + ', open the team') + '>' + UI.crest(t, 18) + '<span>' + esc(UI.first(t)) + '</span></th>' + tds + '<td class="pf n">' + r.pf + '</td><td class="pf pa n">' + r.pa + '</td></tr>';
   }).join('');
-  return UI.sh('Scores by gameweek', { aside: G.gws.filter(x => !x.live).length + ' played' })
-    + '<div class="card lg-grid"><div class="sc" tabindex="0" role="region" aria-label="Scores by gameweek, scrolls sideways"><table><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>'
-    + '<div class="lg-legend"><span><i class="fm w">W</i>won</span><span><i class="fm d">D</i>drew</span><span><i class="fm l">L</i>lost</span><span><i class="rg hi"></i>week’s top</span><span><i class="rg lo"></i>week’s lowest</span></div>'
-    + '</div>';
+  return K.box({ title: 'Scores by gameweek', aside: '<span class="n">' + G.gws.filter(x => !x.live).length + '</span> played', cls: 'lg-grid', id: 'lg-grid',
+    body: '<div class="sc" tabindex="0" role="region" aria-label="Scores by gameweek, scrolls sideways"><table><thead>' + head + '</thead><tbody>' + body + '</tbody></table></div>',
+    foot: '<span class="lg-legend"><span><i class="fm w">W</i>won</span><span><i class="fm d">D</i>drew</span><span><i class="fm l">L</i>lost</span><span><i class="rg hi"></i>week’s top</span><span><i class="rg lo"></i>week’s lowest</span></span>' });
 }
 
+/* every gameweek's results (wave 11: one bounded box, a row a gameweek, the latest open): the four results of a week,
+   each side in its crest lane at the row's edge, the winner's score bold and the loser's regular, a derby's name under
+   its result */
 function gwCards() {
   const gws = resultGws().slice().reverse(), me = UI.you(), G = grid();
   if (!gws.length) return '';
   if (!TOUCHED) { OPEN.clear(); OPEN.add(gws[0].g); }
   const curRows = D.fx.filter(f => num(f.GW) === D.gw);
-  return UI.sh('Gameweek by gameweek') + gws.map(({ g, live, prov }) => {
+  const body = gws.map(({ g, live, prov }) => {
     const fs = D.fx.filter(f => num(f.GW) === g);
     const dl = gwDeadline(g);
     let top = '';
     if (!live && G.top[g] != null) {
       const who = Object.keys(TEAMS).filter(t => (G.cell[t + '|' + g] || {}).p === G.top[g]);
-      top = 'Top score ' + G.top[g] + ' · ' + who.map(UI.first).join(', ');
+      top = 'Top score <span class="n">' + G.top[g] + '</span> · ' + esc(who.map(UI.first).join(', '));
     } else top = prov ? 'Full time, provisional' : 'Live now';
     const rows = fs.map(f => {
       const s = scoreOf(f), hw = s.h > s.a, aw = s.a > s.h, nm = derbyName(f.Home, f.Away);
@@ -61,12 +66,14 @@ function gwCards() {
       const sc = '<span class="sc' + (live && !prov ? ' lv' : '') + '"' + (idx >= 0 ? ' data-go="#/matchday/matchup/' + idx + '" role="button" tabindex="0" aria-label="Open the matchup"' : '') + '>'
         + '<b class="n' + (done && aw ? ' dim' : '') + '">' + s.h + '</b><i>-</i><b class="n' + (done && hw ? ' dim' : '') + '">' + s.a + '</b>'
         + '</span>';
-      return '<div class="lg-res">' + side(f.Home, hw, 'h') + sc + side(f.Away, aw, 'a') + '</div>' + (nm ? '<div class="lg-dn">' + esc(nm) + '</div>' : '');
+      const ln = [K.lane(f.Home), K.lane(f.Away)];
+      return '<div class="lg-rp' + (nm ? ' dby' : '') + '"' + (ln[0] || ln[1] ? ' style="' + (ln[0] ? '--mcL:' + ln[0] + ';' : '') + (ln[1] ? '--mcR:' + ln[1] + ';' : '') + '"' : '') + '><div class="lg-res">' + side(f.Home, hw, 'h') + sc + side(f.Away, aw, 'a') + '</div>' + (nm ? '<div class="lg-dn">' + esc(nm) + '</div>' : '') + '</div>';
     }).join('') + extras(g, live);
-    return '<details class="card lg-gw" data-gw="' + g + '"' + (OPEN.has(g) ? ' open' : '') + '><summary><span class="g"><b>Gameweek ' + g + '</b><span>' + (dl ? esc(UI.day(dl)) + ' · ' : '') + esc(top) + '</span></span>'
+    return '<details class="lg-gw" data-gw="' + g + '"' + (OPEN.has(g) ? ' open' : '') + '><summary><span class="g"><b class="t-lab">Gameweek ' + g + '</b><span class="t-meta">' + (dl ? esc(UI.day(dl)) + ' · ' : '') + top + '</span></span>'
       + (live ? '<span class="chip lg-tag ' + (prov ? 'prov' : 'live') + '">' + (prov ? 'Provisional' : '<i></i>Live') + '</span>' : '') + UI.icon('chev', 16, 'var(--tx3)', 2.4) + '</summary>'
       + '<div class="body">' + rows + '</div></details>';
   }).join('');
+  return K.box({ title: 'Results', aside: '<span class="n">' + gws.filter(x => !x.live).length + '</span> played', body, cls: 'lg-gws', id: 'lg-gws' });
 }
 
 /* a gameweek's recap and its past Show, where they exist: one row each under the four results */
@@ -79,26 +86,9 @@ function extras(g, live) {
   return rows.length ? '<div class="lg-exs">' + rows.join('') + '</div>' : '';
 }
 
-function recordTiles() {
-  const R = records();
-  if (!R.hi) return '';
-  const who = (list, fmt) => {
-    const by = {}; list.forEach(x => { (by[x.t] = by[x.t] || []).push(x); });
-    const ks = Object.keys(by);
-    return ks.slice(0, 3).map(t => '<span class="w">' + UI.crest(t, 16) + '<span>' + esc(UI.first(t)) + ' · ' + by[t].map(fmt).join(', ') + '</span></span>').join('') + (ks.length > 3 ? '<span class="w more">and ' + (ks.length - 3) + ' more</span>' : '');
-  };
-  const tile = (lab, v, body) => '<div class="tile lg-rec"><span class="lb">' + lab + '</span><b class="n">' + v + '</b>' + body + '</div>';
-  return UI.sh('Season records') + '<div class="tiles lg-recs">'
-    + tile('Highest score', R.hi.v, who(R.hi.who, x => 'GW' + x.g))
-    + tile('Lowest score', R.lo.v, who(R.lo.who, x => 'GW' + x.g))
-    + (R.big ? tile('Biggest win', 'by ' + R.big.v, who(R.big.who, x => x.s + '-' + x.os + ' v ' + esc(UI.first(x.o)) + ', GW' + x.g)) : '')
-    + (R.close ? tile('Closest win', 'by ' + R.close.v, who(R.close.who, x => x.s + '-' + x.os + ' v ' + esc(UI.first(x.o)) + ', GW' + x.g)) : '')
-    + '</div><p class="lg-cap">Finished gameweeks only.</p>';
-}
-
 export function results() {
-  if (!resultGws().length) return '<div style="height:12px"></div>' + UI.empty('No results yet', 'Scores land here once gameweek 1 kicks off.');
-  return gwCards() + recordTiles();
+  if (!resultGws().length) return K.box({ title: 'Results', body: UI.empty('No results yet', 'Scores land here once gameweek 1 kicks off.') });
+  return gwCards();
 }
 /* every manager's score each gameweek: on the MOTM tab since 6 Dec 2026 */
 export function scoresGrid() { return resultGws().length ? gridCard() : ''; }

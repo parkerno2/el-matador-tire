@@ -11,7 +11,7 @@ import { maybeSendFacts, maybeSendRecapFacts, computeFacts, computeRecapFacts } 
 import { articlesWanted, artHref } from './feed/articles.js';   /* new articles reach Home and their gameweek without opening one */
 import { installErrorReporting, flushErrors } from './errors.js';   /* phones report script errors to the backend (A4) */
 import { installReadTab, readMeta, staleInfo, matchOn, dataSource, dataReport, DEMO, PREVIEW } from './data/tabs.js';   /* the sheet reader with a header guard, the stale banner (A5), the data source behind a flag (B3), the demo (Q2) */
-import { lockPage, unlockPage, pageY, setPageY, locked } from './sheets/lock.js';
+import { lockPage, unlockPage, pageY, setPageY, locked, vpNote, healViewport } from './sheets/lock.js';
 import { swapHTML } from './swap.js';   /* a redraw keeps the pictures that had loaded (Parker, 11 Oct 2026: photos disappearing on live refreshes) */
 import { showIntro } from './intro.js';   /* the one-time intro on a device that has never used the app (P1, 11 Oct 2026) */   /* the page behind a sheet: locked in place, back exactly where it was */
 import { countOpen } from './usage.js';   /* one anonymous hit per app open, per gameweek (4 Dec 2026) */
@@ -55,7 +55,9 @@ export function parse(h = location.hash) {
   const subs = (mod.subs || []).map(s => s.id);
   /* a page with no sub-pages (Stats since wave 8, 6 Dec 2026) is one address: #/stats/results, or any old view, lands on #/stats */
   if (!subs.length) return { page, sub: '', args: [], moved: !!to };
-  if (!sub || !subs.includes(sub)) sub = (!parts[1] && LAST[page] && subs.includes(LAST[page])) ? LAST[page] : subs[0];
+  /* the remembered sub-page goes through the alias too (wave 11b: a phone that last left League on Moves opens Transfers) */
+  const last = LAST[page] && ((mod.alias && mod.alias[LAST[page]]) || LAST[page]);
+  if (!sub || !subs.includes(sub)) sub = (!parts[1] && last && subs.includes(last)) ? last : subs[0];
   return { page, sub, args: parts.slice(2), moved: !!to };
 }
 
@@ -93,6 +95,7 @@ export function render(opt = {}) {
   document.body.dataset.page = r.page; document.body.dataset.sub = r.sub;
   document.title = (mod.title || 'Matchweek') + (DEMO ? ' · Matchweek demo' : PREVIEW ? ' · El Matador Tire · preview' : ' · El Matador Tire');
   try { mod.mount && mod.mount(app, r.sub, r.args); } catch (e) { console.error(e); }
+  UI.fitBar(app);   /* the top row's pill fits beside the title (wave 11) */
   RENDERING = false;
   a11y(app);
   const back = VIA_POP && !same && SCROLLS[location.hash] != null; VIA_POP = false;
@@ -102,7 +105,9 @@ export function render(opt = {}) {
 
 /* ---------- sheets ---------- */
 const STACK = [];
-const CHROME = () => '<div class="grab"><i></i></div><button class="sheet-x" data-close aria-label="Close">' + UI.icon('close', 15, '#fff', 2.6) + '</button>';
+/* the sheet's head (wave 11): the grab bar and the close button in one strip that stays at the sheet's top, clear over
+   the sheet's own top and solid once it scrolls (.sc), so the close is always in reach and never floats over a figure */
+const CHROME = () => '<div class="sheet-hd"><div class="grab"><i></i></div><button class="sheet-x" data-close aria-label="Close">' + UI.icon('close', 15, '#fff', 2.6) + '</button></div>';
 export function openSheet(kind, arg, opt = {}) {
   const S = SHEETS[kind]; if (!S) return;
   let body;
@@ -125,6 +130,7 @@ export function openSheet(kind, arg, opt = {}) {
   sh.getBoundingClientRect();   /* lay the whole sheet out off screen first, so the slide-in paints a finished sheet, never a half one */
   requestAnimationFrame(() => { scrim.classList.add('in'); sh.classList.add('in'); });
   swipeToClose(sh);
+  sh.addEventListener('scroll', () => { const on = sh.scrollTop > 4; if (on !== sh.classList.contains('sc')) sh.classList.toggle('sc', on); }, { passive: true });
   requestAnimationFrame(() => { if (sh.contains(document.activeElement)) return; const x = sh.querySelector('.sheet-x'); x && x.focus({ preventScroll: true }); });
   return sh;
 }
@@ -132,7 +138,7 @@ function dropTop() {
   const e = STACK.pop(); if (!e) return;
   e.scrim.classList.remove('in'); e.sh.classList.remove('in');
   setTimeout(() => { e.scrim.remove(); e.sh.remove(); }, 240);
-  if (!STACK.length) { unlockPage(); app.inert = false; } else STACK[STACK.length - 1].sh.inert = false;
+  if (!STACK.length) { unlockPage(); app.inert = false; setTimeout(() => healViewport(app, 'sheet'), 260); } else STACK[STACK.length - 1].sh.inert = false;
   try { e.opener && e.opener.isConnected && e.opener.focus({ preventScroll: true }); } catch (er) { }
   const S = SHEETS[e.kind]; S && S.unmount && S.unmount(e.sh);
 }
@@ -224,6 +230,12 @@ document.addEventListener('click', e => {
   if (a && STACK.length) { e.preventDefault(); closeAllThen(a.getAttribute('href')); }
 });
 addEventListener('hashchange', () => render());
+addEventListener('resize', () => { vpNote(); UI.fitBar(app); UI.fitMore(app); });
+/* the viewport heal (wave 11, src/sheets/lock.js): the tallest height seen, and a short one healed when the app comes back */
+vpNote();
+addEventListener('pageshow', () => healViewport(app, 'pageshow'));
+document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible') setTimeout(() => healViewport(app, 'visible'), 60); });
+try { document.fonts && document.fonts.ready.then(() => UI.fitBar(app)); } catch (e) { }
 
 /* ---------- data ---------- */
 let BUSY = false;
@@ -267,7 +279,7 @@ function demoTag() { return DEMO ? '<div class="demo-tag" role="note"><b>Demo le
 function cadence() { return D && D.liveNow ? 60e3 : 300e3; }
 setInterval(() => { if (document.visibilityState === 'visible' && Date.now() - (LOADED_AT || 0) > cadence()) reload(true); }, 10e3);
 document.addEventListener('visibilitychange', () => { if (document.visibilityState === 'visible' && Date.now() - (LOADED_AT || 0) > 60e3) reload(true); });
-setInterval(() => { const p = document.querySelector('.abar .sp'); if (p && D && D.ro && D.ro.length) p.innerHTML = UI.statePill(); const b = document.querySelector('#app > .stale'), want = staleBanner(); if (!!b !== !!want && D && D.ro && D.ro.length && !RENDERING) render({ keepScroll: true }); }, 30e3);
+setInterval(() => { if (D && D.ro && D.ro.length) { document.querySelectorAll('#app [data-k-pill]').forEach(p => { p.outerHTML = UI.statePill({ full: p.getAttribute('data-k-pill') === 'full' }); }); UI.fitBar(app); } const b = document.querySelector('#app > .stale'), want = staleBanner(); if (!!b !== !!want && D && D.ro && D.ro.length && !RENDERING) render({ keepScroll: true }); }, 30e3);
 
 function boot() {
   app.innerHTML = '<div class="boot">' + UI.leagueCrest(44) + UI.mwMark(30) + '<div class="bar"><i></i></div><span>' + (DEMO ? 'Loading the demo league' : 'Loading El Matador Tire') + '</span></div>';

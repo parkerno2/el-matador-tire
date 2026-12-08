@@ -81,11 +81,21 @@ function prov(src) {
   const lastKo = cf.map(x => x['Kickoff (UTC)']).sort().pop();
   return { tabs, gw, now: new Date(new Date(lastKo).getTime() + 3 * 3600e3) };
 }
-/* final: the provisional state once FPL has closed the matchups (the H2H rows carry the scores and are finished) */
+/* final: the provisional state once FPL has closed the matchups (the H2H rows carry the scores and are finished). FPL's
+   league details carry the matches and the standings together, so the Standings tab takes the week's results in the same
+   refresh (wave 11: without it the final state showed a record one game short of the provisional one, 7-0-7 v 7-0-8) */
 function final(src) {
   const P = prov(src), tabs = P.tabs, score = {};
   tabs.rosters.rows.forEach(r => { if (r['GW XI'] === 'XI') score[r.Team] = (score[r.Team] || 0) + num(r['GW pts']); });
-  tabs['h2h-fixtures'].rows.forEach(f => { if (num(f.GW) === P.gw) { f['Home pts'] = String(score[f.Home] || 0); f['Away pts'] = String(score[f.Away] || 0); f.Finished = 'TRUE'; } });
+  const st = {}; (tabs.standings ? tabs.standings.rows : []).forEach(r => { st[r.Team] = r; });
+  const add = (r, k, v) => { if (r) r[k] = String(num(r[k]) + v); };
+  tabs['h2h-fixtures'].rows.forEach(f => {
+    if (num(f.GW) !== P.gw) return;
+    const h = score[f.Home] || 0, a = score[f.Away] || 0, H = st[f.Home], A = st[f.Away];
+    f['Home pts'] = String(h); f['Away pts'] = String(a); f.Finished = 'TRUE';
+    add(H, 'Pts For', h); add(H, 'Pts Against', a); add(A, 'Pts For', a); add(A, 'Pts Against', h);
+    if (h > a) { add(H, 'W', 1); add(H, 'League Pts', 3); add(A, 'L', 1); } else if (a > h) { add(A, 'W', 1); add(A, 'League Pts', 3); add(H, 'L', 1); } else { add(H, 'D', 1); add(A, 'D', 1); add(H, 'League Pts', 1); add(A, 'League Pts', 1); }
+  });
   return { tabs, gw: P.gw, now: new Date(P.now.getTime() + 6 * 3600e3) };
 }
 module.exports = { pre, live, locked, prov, final, read, current };

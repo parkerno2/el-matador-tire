@@ -1,15 +1,16 @@
 /* My team: your squad and the decisions you make with it, and your own season.
    Wave 8 (6 Dec 2026; Parker: "Players should not be in My team. I just tried to find my own results so far this season
-   and I couldn't find it"): Overview (the context strip, this gameweek as one row that opens the Matchup, your XI's
-   faces, To do: the claim window and Jive's jobs), Lineup, Squad (squad health, your fifteen, then the Transfer scout: the
-   free agents trending up), Season (your record, results, highs and lows, each manager, your points v the league, who
+   and I couldn't find it"): Overview (wave 11b: your own manager sheet, its Season, This gameweek and Top scorer boxes
+   with your in-form and fading players, To do first before the deadline), Lineup (wave 11: the To do
+   strip of your XI's doubts first, before the deadline), Squad (before the deadline the Transfer scout first: the free
+   agents trending up; then squad health and your fifteen), Season (your record, results, highs and lows, each manager, your points v the league, who
    scored for you, your transfers) and Fixtures (your clubs' next five and your next four matchups). The Players tab and
    its table went (League > Players before wave 6); #/team/players and #/league/players land on Season, and
    #/team/transfers on Squad's Transfer scout (src/main.js, MOVED). */
 import * as UI from '../ui.js';
 import { frame, plateDefs } from './team/bits.js';
 import { compactHead, strip } from './team/head.js';
-import { todoBlock, gwBlock, switchLine } from './team/overview.js';
+import { overviewPage } from './team/overview.js';
 import { lineupPage, VIEW } from './team/lineup.js';
 import { squadPage, SORT } from './team/squad.js';
 import { worthBlock, toggle as scoutToggle, OPEN as scoutOpen } from './team/worth.js';
@@ -18,9 +19,11 @@ import { fixturesPage, FIX } from './team/fixtures.js';
 import { pickerPage } from './team/picker.js';
 
 const SUBS = [{ id: 'overview', label: 'Overview' }, { id: 'lineup', label: 'Lineup' }, { id: 'squad', label: 'Squad' }, { id: 'season', label: 'Season' }, { id: 'fixtures', label: 'Fixtures' }];
+/* Squad (wave 11): before the deadline the Transfer scout leads, the hero, labelled free agents (the audit: it sat 2,200
+   pt down); once the deadline has passed your fifteen lead and the scout follows them */
 const PAGES = {
-  overview: t => strip(t) + gwBlock(t) + todoBlock(t) + switchLine(t),
-  lineup: lineupPage, squad: t => squadPage(t) + worthBlock(t), season: seasonPage, fixtures: fixturesPage,
+  overview: t => strip(t) + overviewPage(t),
+  lineup: lineupPage, squad: t => (D.dlPassed ? squadPage(t) + worthBlock(t) : worthBlock(t, { hero: true }) + squadPage(t)), season: seasonPage, fixtures: fixturesPage,
 };
 const save = (k, v) => { try { localStorage.setItem(k, v); } catch (e) { } };
 const rerender = () => window.MW && window.MW.render({ keepScroll: true });

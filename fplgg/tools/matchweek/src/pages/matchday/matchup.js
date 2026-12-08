@@ -1,8 +1,12 @@
-/* matchday/matchup.js: one matchup on one page (the redesign of 4 Dec 2026). The header is the one home of the
+/* matchday/matchup.js: one matchup on one page (the redesign of 4 Dec 2026; wave 11). The header is the one home of the
    projected score, the live score, the win chance (with the draw) and the players to play; it stays pinned as a 56 px
-   bar while the page scrolls, with the Head to head / Pitch switch stuck under it. Under it: Head to head (both XIs on a position spine, card against card, the default)
-   or Pitch (one XI at a time, yours first), the benches with the auto-subs, what is still to come, who is in form,
-   the series, and the numbers behind the projection or the score. Every component is the kit's (src/kit.js); every number is the engine's (./model.js). */
+   bar while the page scrolls, with the Head to head / Pitch switch stuck under it. Under it, a stack of bounded boxes
+   (kit.js box): Head to head (both XIs on a position spine, card against card, the default) or Pitch (one XI at a time,
+   yours first), the benches with the auto-subs, what is still to come, who is in form, the series, and the numbers
+   behind the projection or the score. The arrows walk the matchups in the one order, yours first (model.js order).
+   One colour rule for every bar between the two sides (the header's win bar, the pinned bar's, the series, still to
+   come, the numbers): each manager's crest lane, you white (kit.js lane), set once on the page (md-mu). Every component
+   is the kit's (src/kit.js); every number is the engine's (./model.js). */
 import * as UI from '../../ui.js';
 import * as K from '../../kit.js';
 import * as M from './model.js';
@@ -61,10 +65,12 @@ function pitch(m, T) {
     const g = T.players.filter(x => x.pos === pos), cs = g.map(chip), ev = cs.some(c => c.marks);
     return '<div class="md-row n' + Math.max(1, g.length) + '">' + g.map((x, k) => token(x, T, cs[k], ev)).join('') + '</div>';
   }).join('');
-  /* before the deadline the XI is the likely one (the engine leaves out players FPL has flagged) */
-  const likely = m.ph === 'pre' && !lineupsLocked();
+  /* before the deadline the XI is the likely one (the engine leaves out players FPL has flagged). The bubbles on the pitch
+     wear no stamp (wave 11: "PROJ" read 4.9 px; the figure is now 13 px), so while every one of them is a projection the
+     pitch's corner says so */
+  const likely = m.ph === 'pre' && !lineupsLocked(), allPj = T.players.every(x => !x.started);
   return '<div class="md-pw"><div class="md-pitch"><div class="md-lines" aria-hidden="true"><i class="cc"></i><i class="hl"></i><i class="bx b"></i><i class="sx b"></i><i class="ar b"></i></div>'
-    + '<div class="md-pk"><span class="n">' + esc(T.form) + '</span>' + (likely ? '<span>Likely XI</span>' : '') + '</div>'
+    + '<div class="md-pk"><span class="n">' + esc(T.form) + '</span>' + (likely ? '<span>Likely XI</span>' : '') + (allPj && M.hasProj() ? '<span class="md-pkp">Projected points</span>' : '') + '</div>'
     + '<div class="md-half">' + rows + '</div></div></div>';
 }
 
@@ -148,7 +154,7 @@ function inFormBlock(m) {
   const tot = o => (o ? '<span class="md-ift"><b class="t-sfig">' + o.pts + '</b><em class="t-meta">pts</em></span>' : '');
   const rows = [];
   for (let i = 0; i < n; i++) rows.push(K.pairRow(c(a[i]), [tot(a[i]), tot(b[i])], c(b[i], 'r')));
-  return K.section('In form') + '<div class="md-if">' + rows.join('') + '</div>';
+  return K.box({ title: 'In form', aside: 'Last ' + K.FORM_N + ' gameweeks', cls: 'md-bx', body: '<div class="md-if">' + rows.join('') + '</div>' });
 }
 
 /* ---------- still to come (live): banked and to come a side (the players still to play are the Head to head rows above) ---------- */
@@ -156,11 +162,11 @@ function toCome(m) {
   if (m.ph !== 'live') return '';
   const A = m.tl.split, B = m.tr.split, max = Math.max(A.banked + A.rem, B.banked + B.rem, 1);
   const bar = (S, k) => '<span class="md-sb ' + k + '"><i style="width:' + (100 * Math.max(0, S.banked) / max).toFixed(1) + '%"></i><i class="h" style="width:' + (100 * Math.max(0, S.rem) / max).toFixed(1) + '%"></i></span>';
-  /* a quiet chart: you (or the side with more in hand) white, the other #6F82B5; each label and its figure on one baseline */
-  const aLead = A.banked + A.rem >= B.banked + B.rem, kL = m.mine ? 'you' : aLead ? 'lead' : 'trail', kR = m.mine ? 'them' : aLead ? 'trail' : 'lead';
-  let h = '<div class="md-sbg"><span class="t-meta">' + esc(FIRSTOF(m.L)) + '</span>' + bar(A, kL) + '<b class="t-sfig">+' + M.f1(Math.max(0, A.rem)) + '</b>'
-    + '<span class="t-meta">' + esc(FIRSTOF(m.R)) + '</span>' + bar(B, kR) + '<b class="t-sfig">+' + M.f1(Math.max(0, B.rem)) + '</b></div>';
-  return K.section('Still to come') + '<div class="md-tc">' + h + '</div>';
+  /* each side in its manager's lane (the page's one colour rule, md-mu), the banked part solid and what is to come
+     hatched; each label and its figure on one baseline */
+  let h = '<div class="md-sbg"><span class="t-meta">' + esc(FIRSTOF(m.L)) + '</span>' + bar(A, 'l') + '<b class="t-sfig">+' + M.f1(Math.max(0, A.rem)) + '</b>'
+    + '<span class="t-meta">' + esc(FIRSTOF(m.R)) + '</span>' + bar(B, 'r') + '<b class="t-sfig">+' + M.f1(Math.max(0, B.rem)) + '</b></div>';
+  return K.box({ title: 'Still to come', cls: 'md-bx', body: '<div class="md-tc">' + h + '</div>' });
 }
 
 /* ---------- benches and auto-subs ---------- */
@@ -202,7 +208,7 @@ function h2h(m) {
   const t = rec.n || 1, pc = v => Math.round(100 * v / t);
   /* the series on one baseline: the line a label, the tally a figure, the draws a meta line */
   let h = '<div class="md-ser"><b class="t-lab">' + esc(head) + '</b>' + (rec.n ? (rec.d ? '<span class="t-meta"><b>' + rec.d + '</b> drawn</span>' : '') + '<span class="t-fig md-ser-n">' + Math.max(rec.a, rec.b) + '-' + Math.min(rec.a, rec.b) + '</span>' : '') + '</div>'
-    + (rec.n ? '<div class="md-ser-b">' + K.winBar({ l: pc(rec.a), d: pc(rec.d), r: 100 - pc(rec.a) - pc(rec.d) }, { mine: m.mine }) + '</div>' : '');
+    + (rec.n ? '<div class="md-ser-b">' + K.winBar({ l: pc(rec.a), d: pc(rec.d), r: 100 - pc(rec.a) - pc(rec.d) }, { mine: m.mine }) + '</div>' : '');   /* in the two lanes, as the header's (md-mu) */
   const rows = mt.slice(-3).reverse().map(f => {
     const l = num(f.Home === a ? f['Home pts'] : f['Away pts']), r = num(f.Home === a ? f['Away pts'] : f['Home pts']);
     const res = l > r ? 'w' : l < r ? 'l' : 'd';
@@ -211,7 +217,9 @@ function h2h(m) {
   }).join('');
   const next = (D.fx || []).filter(f => num(f.GW) > D.gw && ((f.Home === a && f.Away === b) || (f.Home === b && f.Away === a))).sort((x, y) => num(x.GW) - num(y.GW))[0];
   h += rows + (next ? '<div class="md-mt"><span class="t-sfig md-gw">GW' + num(next.GW) + '</span><span class="md-mtx"><span class="t-meta">Next meeting</span></span></div>' : '');
-  return K.section('Head to head', { aside: m.derby ? esc(m.derby) : '' }) + '<div class="md-h2h">' + h + '</div>';
+  /* the derby's name is the header's eyebrow, never repeated here (wave 11, the audit's item 9); the box is the Series,
+     as on Home's More (the switch above is Head to head) */
+  return K.box({ title: 'Series', cls: 'md-bx', body: '<div class="md-h2h">' + h + '</div>' });
 }
 
 /* ---------- the numbers behind it, folded: the projection before kick-off, the match after ---------- */
@@ -256,8 +264,9 @@ function why(m) {
   }
   const title = pre ? (m.win ? 'Why ' + Math.max(m.win.l, m.win.r) + '%' : 'Behind the projection') : 'Match stats';
   const open = ST.open.has('why');
-  return '<button type="button" class="md-fold' + (open ? ' open' : '') + '" data-md-fold="why" aria-expanded="' + open + '"><h2 class="t-sec">' + esc(title) + '</h2>' + UI.icon('chev', 16, 'currentColor', 2.2) + '</button>'
-    + (open ? '<div class="md-stats' + (mine ? ' md-mine' : '') + '"><div class="md-shd"><span class="t-lab">' + esc(FIRSTOF(m.L)) + '</span><span class="t-lab">' + esc(FIRSTOF(m.R)) + '</span></div>' + body + '</div>' : '');
+  /* a bounded box whose header is the fold; its bars in the two lanes, as the header's (md-mu) */
+  return '<section class="k-box md-bx md-why' + (open ? ' open' : '') + '"><button type="button" class="md-fold' + (open ? ' open' : '') + '" data-md-fold="why" aria-expanded="' + open + '"><h2 class="t-sec">' + esc(title) + '</h2>' + UI.icon('chev', 16, 'currentColor', 2.2) + '</button>'
+    + (open ? '<div class="md-stats' + (mine ? ' md-mine' : '') + '"><div class="md-shd"><span class="t-lab">' + esc(FIRSTOF(m.L)) + '</span><span class="t-lab">' + esc(FIRSTOF(m.R)) + '</span></div>' + body + '</div>' : '') + '</section>';
 }
 
 /* ---------- the page body ---------- */
@@ -275,14 +284,18 @@ export function render(args) {
   /* the eyebrow is a derby's name only (the second review, 5 Dec 2026: "Ravi leads 5-4" right above "16-17" read as a
      second score); the series lives in the Head to head block at the foot */
   d.kicker = m.derby || '';
-  const href = k => '#/matchday/matchup/' + ((k + n) % n);
-  const head = K.matchupHeader(d, { id: 'md-mh', nav: n > 1 ? { i, n, prev: href(i - 1), next: href(i + 1) } : null }) + K.pinBar(d);
+  /* the arrows walk the one order, yours first ("1 of 4"; the audit: yours was "4 of 4"), the address the fixture's */
+  const ord = M.order(), at = Math.max(0, ord.indexOf(i)), href = k => '#/matchday/matchup/' + ord[(k + n) % n];
+  const head = K.matchupHeader(d, { id: 'md-mh', nav: n > 1 ? { i: at, n, prev: href(at - 1), next: href(at + 1) } : null }) + K.pinBar(d);
   const T = ST.side === 'R' ? m.tr : m.tl;
   const pitchOn = ST.view === 'pitch', sc = !(m.ph === 'pre' || m.ph === 'locked');
   const controls = '<div class="md-ctl">' + K.seg([{ id: 'h2h', label: 'Head to head', on: !pitchOn }, { id: 'pitch', label: 'Pitch', on: pitchOn }], { attr: 'md-view', label: 'View' })
     /* the side switch carries each side's score once a ball is kicked ("Dec 16", "Ravi 17"; the second review) */
     + (!pitchOn ? '' : K.seg([{ id: 'L', label: FIRSTOF(m.L) + (sc ? ' ' + m.sl : ''), lead: UI.crest(m.L, 16), on: ST.side !== 'R' }, { id: 'R', label: FIRSTOF(m.R) + (sc ? ' ' + m.sr : ''), lead: UI.crest(m.R, 16), on: ST.side === 'R' }], { attr: 'md-side', label: 'Team', cls: 'md-sides' })) + '</div>';
-  return head + controls
-    + (pitchOn ? pitch(m, T) : headToHead(m)) + benches(m)
-    + toCome(m) + inFormBlock(m) + h2h(m) + why(m);
+  /* the one colour rule: the two lanes on the page, so every bar between the sides reads them (20-matchday.css) */
+  const ln = [['--mcL', K.lane(m.L)], ['--mcR', K.lane(m.R)]].filter(x => x[1]).map(x => x[0] + ':' + x[1] + ';').join('');
+  return '<div class="md-mu"' + (ln ? ' style="' + ln + '"' : '') + '>' + head + controls
+    + (pitchOn ? pitch(m, T) : K.box({ cls: 'md-bx md-xi', label: 'Head to head', body: headToHead(m) }))
+    + K.box({ cls: 'md-bx md-bn', label: 'Bench', body: benches(m) })
+    + toCome(m) + inFormBlock(m) + h2h(m) + why(m) + '</div>';
 }

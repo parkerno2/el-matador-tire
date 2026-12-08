@@ -2,26 +2,26 @@
    "underrated, trending up, a valuable add to your team"; then "you don't need to have every single fact fit into one
    line ... a summary, then read more, and then actually have some substantive stuff"; "suggest suitable replacements";
    "we don't want to overclaim things, because then you don't trust it".
-   On Squad, after your fifteen: squad health says who is fading, your fifteen who you would let go, and this who to
-   bring in and for whom, so the decision is made on one page. At most five free agents from src/data/claims.js (the
-   rules, the score and the replacement are in its header), each one a summary (who he replaces and why: out long term
-   in FPL's words, out of the side in his role's line, else the points of both over the last four gameweeks and the
+   On Squad, its first box before the deadline and its last after it (wave 11): squad health says who is fading, your
+   fifteen who you would let go, and this who to bring in and for whom, so the decision is made on one page. At most
+   five free agents from src/data/claims.js (the rules, the score and the replacement are in its header), each one a
+   summary (who he replaces and why: out long term in FPL's words, out of the side in his role's line, else the points of both over the last four gameweeks and the
    season that does not hold yours; 7 Dec: "it should take into account who the player is") with Read more for the
    case: his last five gameweeks, points a game against his season, starts against the rest of his season, xG plus xA
    per 90, the next three fixtures, the standing of both (FPL Draft's rank, the season's points a game) and your
    player's own numbers with FPL's news when he is flagged. One row a pair, one to one (7 Dec: each free agent and each
    player of yours named once at most; a row is keyed by its pair). "Fills your gap" marks a player at the position
-   where your points are furthest below the league's average; when all of them do, the header says it once. The name
+   where your points are furthest below the league's average; when all of them do, the box's foot says it once. The name
    opens the player sheet; claims are made in FPL Draft (a link out). */
 import * as UI from '../../ui.js';
 import * as K from '../../kit.js';
 import { claims, CLAIM, startsWords } from '../../data/claims.js';
-import { esc, pc, lastN } from './bits.js';
+import { esc, lastFive } from './bits.js';
+import { fdrChip } from '../../sheets/player-parity.js';   /* the player sheet's own difficulty chip (wave 11b: one scheme) */
 
 const POSL = { GKP: 'GK', DEF: 'DEF', MID: 'MID', FWD: 'FWD' };
 const POSW = { GKP: 'goalkeeper', DEF: 'defender', MID: 'midfielder', FWD: 'forward' };
 const AREA = { GKP: 'goal', DEF: 'defence', MID: 'midfield', FWD: 'attack' };
-const FDRW = { 1: 'easy', 2: 'easy', 3: 'medium', 4: 'hard', 5: 'very hard' };
 /* the rows a viewer opened stay open across re-renders (a live refresh), by pairKey */
 export const OPEN = new Set();
 /* a row's key: the free agent and the player of yours in it */
@@ -60,16 +60,15 @@ const fact = (k, v) => '<div class="tm-cxr"><span class="t-meta tm-cxk">' + k + 
 const line = s => '<span class="t-meta tm-cxl">' + s + '</span>';
 
 function detail(c) {
-  const p = UI.player(c.code) || { Code: c.code, Club: c.club };
-  const form = '<span class="tm-pcs">' + lastN(p, 5).map(x => pc(x, 1)).join('') + '</span>'
+  const form = lastFive(c.code)
     + line(n(f1(c.ppg)) + ' a game over his last ' + n(c.n) + ' games, ' + n(f1(c.seasonPpg)) + ' this season');
-  /* the player sheet's Upcoming: the solid difficulty chip with its number, then the opponent */
-  const fx = c.next.length ? '<span class="tm-cxf">' + c.next.map(x => '<span class="tm-cxx"><span class="ps-fdr f' + x.fdr + '" title="Difficulty ' + x.fdr + ' of 5, ' + (FDRW[x.fdr] || '') + '"><b class="n">' + x.fdr + '</b></span>'
+  /* the player sheet's Upcoming: its solid difficulty chip with the number (fdrChip itself), then the opponent */
+  const fx = c.next.length ? '<span class="tm-cxf">' + c.next.map(x => '<span class="tm-cxx">' + fdrChip(x.fdr)
     + '<span class="t-meta">' + esc(UI.club(x.opp)) + (x.home ? ' (H)' : ' (A)') + ', GW' + x.gw + '</span></span>').join('') + '</span>' : line('None left');
-  const o = c.out, op = UI.player(o.code) || { Code: o.code, Club: o.club };
+  const o = c.out;
   /* FPL's own news for one of yours who is not available (the reason's source when he is out long term) */
   const news = o.status !== 'a' && o.news ? line(numbers(o.news)) : '';
-  const outv = '<span class="tm-pcs">' + lastN(op, 5).map(x => pc(x, 1)).join('') + '</span>'
+  const outv = lastFive(o.code)
     + line(pts(o.pts4) + ' in the last ' + n(o.m4) + ' gameweeks, started ' + (o.starts === o.matches ? 'the last ' + n(o.matches) : n(o.starts) + ' of the last ' + n(o.matches)) + ', ' + pts(o.season) + ' this season') + news;
   /* standing, both players: FPL Draft's rank and the season's points a game (the free agent first, as in the summary) */
   const stand = line('Draft rank ' + rankW(c.rank) + ' to ' + rankW(o.rank) + ', ' + n(f1(c.seasonPpg)) + ' a game this season to ' + n(f1(o.ppg)));
@@ -79,7 +78,7 @@ function detail(c) {
     + fact('Next ' + c.next.length, fx)
     + fact('Standing', stand)
     + fact(esc(o.name), outv)
-    + '<a class="tm-cxa t-lab" href="https://draft.premierleague.com/" target="_blank" rel="noopener">Claim in FPL Draft' + UI.icon('chev', 13, 'currentColor', 2.4) + '</a>';
+    + '<a class="tm-cxa t-lab" href="https://draft.premierleague.com/" target="_blank" rel="noopener">Opens FPL Draft' + UI.icon('chev', 13, 'currentColor', 2.4) + '</a>';
 }
 
 /* tag: the gap chip on this row (off when every row fills the gap: the header says it once) */
@@ -96,13 +95,17 @@ function row(c, tag) {
     + '<div class="tm-cx" id="' + id + '"' + (open ? '' : ' hidden') + '>' + detail(c) + '</div></div>';
 }
 
-export function worthBlock(team) {
+/* the box (wave 11): before the deadline the hero of Squad and its first box (team.js; the audit: the scout sat 2,200 pt
+   down), after it the last; its head names what it lists, free agents, with how many ("5 free agents": the audit, the
+   scout "never says free agent"); when every row fills your gap the foot says it once */
+export function worthBlock(team, opt = {}) {
   const C = claims(team);
-  /* when all of them fill your gap, a chip on every row says nothing: the header says it once */
+  /* when all of them fill your gap, a chip on every row says nothing: the foot says it once */
   const all = !!C.gap && C.list.length > 1 && C.list.every(c => c.gap);
-  const head = K.section('Transfer scout', all ? { id: 'tm-claims', aside: 'Your gap: ' + AREA[C.gap.pos] } : { id: 'tm-claims' });
-  if (!C.list.length) return head + UI.empty('No upgrade on the market', 'A free agent shows here once he is starting, scoring above his season and outscoring one of your players at his position.');
-  return head + '<div class="card tm-cls">' + C.list.map(c => row(c, !all)).join('') + '</div>';
+  const n = C.list.length;
+  const box = (body, foot) => K.box({ title: 'Transfer scout', aside: n ? n + ' free agent' + (n === 1 ? '' : 's') : 'free agents', id: 'tm-claims', cls: 'tm-cls', hero: !!opt.hero, body, foot });
+  if (!n) return box('<div class="k-box-p">' + UI.empty('No upgrade on the market', 'A free agent shows here once he is starting, scoring above his season and outscoring one of your players at his position.') + '</div>');
+  return box(C.list.map(c => row(c, !all)).join(''), all ? 'Every one fills your gap: ' + AREA[C.gap.pos] : '');
 }
 
 /* Read more, in place: no re-render, so the page does not jump */

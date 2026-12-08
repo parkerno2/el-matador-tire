@@ -1,10 +1,18 @@
 /* 62-words.css: the layout the first-impression pass needed (7 Dec 2026). Placement only, no colour and no shadow: the
    look is the other files'. */
 
-/* the sheet's close button stays at the sheet's top and scrolls away with it, so it never sits over a figure further
-   down (a new member found it covering a stat sheet's "137"); the grab bar, a swipe down and Back still close */
-.sheet .sheet-x{position:relative;top:0}
-.sheet.sk-search .sheet-x{top:0}
+/* the sheet's close button (wave 11): it sits in the sheet's head strip (02-components.css .sheet-hd), which sticks to
+   the sheet's top and turns solid once the sheet scrolls, so it is always in reach and never covers a figure (the
+   first-impression pass of 7 Dec had let it scroll away with the top: a new member found it over a stat sheet's "137").
+   Placement only. The search sheet's own bar is its solid head: its strip stays clear, the close on the bar's right */
+html .sheet .sheet-hd .sheet-x{position:absolute;top:6px;right:16px;margin:0;pointer-events:auto}
+html .sheet.sk-search .sheet-hd{margin-bottom:-44px}
+html .sheet.sk-search .sr-bar{padding-top:25px}
+html .sheet.sk-search .sheet-hd .sheet-x{top:31px}
+html .sheet .sk-tabs{top:44px}
+
+/* Menu > Data: the viewport's figures, one quiet line under the refresh (wave 11) */
+.mn-vp{margin:10px 0 0;padding:0}
 
 /* League > All-time: "Pts a game" wraps inside its column instead of running into Avg */
 .at-th button{white-space:normal;line-height:1.15}

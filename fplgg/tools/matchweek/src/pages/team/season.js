@@ -45,14 +45,12 @@ function cell(k, fig, rank, meta, cls) {
 }
 function summary(team) {
   const R = I.results().teams[team], X = I.tables().teams[team];
-  return '<section class="card tm-ssum" aria-label="Your season">'
-    + '<div class="tm-scg">'
+  return '<div class="tm-scg">'
     + cell('Record', rec(R), X.real.rank, n(X.real.pts) + ' league points')
     + cell('Points for', String(R.pf), R.pfRank, n(R.avg.toFixed(1)) + ' a gameweek')
     + cell('All-play', rec(X.ap), X.ap.rank, 'Against all seven')
     + cell('Luck', luckTxt(X.luck.sched), 0, 'Table ' + n(ord(X.real.rank)) + ' · all-play ' + n(ord(X.ap.rank)), 'lk' + (X.luck.sched >= 0.05 ? ' up' : X.luck.sched <= -0.05 ? ' dn' : ''))
-    + '</div>'
-    + '</section>';
+    + '</div>';
 }
 
 /* ---------- results ---------- */
@@ -78,15 +76,17 @@ function resultRow(team, w) {
   const v = homeAt(team, w.gw) ? 'v' : 'at', top = topScorer(team, w.gw);
   const label = 'Gameweek ' + w.gw + ', ' + v + ' ' + first(w.opp) + ', ' + RESW[w.res] + ' ' + w.me + ' to ' + w.op + (top ? ', your top scorer ' + top.names.join(' and ') + ' ' + top.pts : '');
   const o = openOf(team, w), mc = K.lane(w.opp);
-  /* the winning score bold, the losing one regular, both white; a draw bold both sides (Parker's change 6) */
-  return '<' + o.tag + ' class="tm-rw" ' + o.attrs + (mc ? ' style="--mc:' + mc + '"' : '') + ' aria-label="' + esc(label) + '"><span class="t-sfig tm-rwg">GW' + w.gw + '</span><span class="t-meta tm-rwv">' + v + '</span>'
+  /* the winning score bold, the losing one regular, both white; a draw bold both sides (Parker's change 6). Wave 11: a
+     52 px row (design D's height) of two lines, the name over your top scorer; the gameweek, the crest, the score and the
+     result centre on the row, the gameweek and its v or at on one baseline */
+  return '<' + o.tag + ' class="tm-rw" ' + o.attrs + (mc ? ' style="--mc:' + mc + '"' : '') + ' aria-label="' + esc(label) + '"><span class="tm-rwl"><span class="t-sfig tm-rwg">GW' + w.gw + '</span><span class="t-meta tm-rwv">' + v + '</span></span>'
     + UI.crest(w.opp, 24) + '<b class="t-lab tm-rwn">' + esc(first(w.opp)) + '</b>'
     + '<span class="tm-rwf"><b class="t-fig' + (w.res === 'L' ? ' lost' : '') + '">' + w.me + '</b><b class="t-fig tm-rwd">-</b><b class="t-fig' + (w.res === 'W' ? ' lost' : '') + '">' + w.op + '</b></span>' + K.resultDot(w.res)
     + (top ? '<span class="t-meta tm-rwt">Top scorer ' + esc(top.names.join(', ')) + ' <b>' + minus(top.pts) + '</b></span>' : '') + '</' + o.tag + '>';
 }
 function results(team, RS) {
   const R = RS.teams[team];
-  return K.section('Results', { aside: rec(R) }) + '<div class="card tm-rws">' + R.weeks.slice().reverse().map(w => resultRow(team, w)).join('') + '</div>';
+  return K.box({ title: 'Results', aside: rec(R), cls: 'tm-rws', body: R.weeks.slice().reverse().map(w => resultRow(team, w)).join('') });
 }
 
 /* ---------- highs and lows ---------- */
@@ -102,7 +102,7 @@ function highs(team, RS) {
     R.bigLoss ? hrow('Heaviest defeat', minus(R.bigLoss.margin), when(R.bigLoss) + ', ' + n(R.bigLoss.me + '-' + R.bigLoss.op)) : '',
     hrow('Close games', rec(R.close), 'Decided by ' + n(RS.close) + ' or fewer · ' + n(R.close.n) + ' game' + (R.close.n === 1 ? '' : 's')),
   ].join('');
-  return K.section('Highs and lows') + '<div class="card tm-hls">' + rows + '</div>';
+  return K.box({ title: 'Highs and lows', cls: 'tm-hls', body: rows });
 }
 
 /* ---------- against each manager ---------- */
@@ -111,12 +111,12 @@ function against(team, RS) {
   if (!order.length) return '';
   /* the opponent's colour tab on each row (Parker, 7 Dec 2026: the stat sheets' tab, "you can probably use that in
      screenshot 4 also"); column heads over the figures */
-  return K.section('Against each manager') + '<div class="card tm-vss"><div class="tm-vsh t-th" aria-hidden="true"><span>Manager</span><span>Points</span><span>W-D-L</span></div>' + order.map(t => {
+  return K.box({ title: 'Against each manager', cls: 'tm-vss', body: '<div class="tm-vsh t-th" aria-hidden="true"><span>Manager</span><span>Points</span><span>W-D-L</span></div>' + order.map(t => {
     const H = R.h2h[t], label = first(t) + ': ' + rec(H) + ', ' + H.pf + ' for, ' + H.pa + ' against';
     const mc = K.lane(t);
     return '<button type="button" class="tm-vs" data-open="manager:' + esc(t) + '"' + (mc ? ' style="--mc:' + mc + '"' : '') + ' aria-label="' + esc(label) + '">' + UI.crest(t, 24) + '<b class="t-lab tm-vsn">' + esc(first(t)) + '</b>'
       + '<span class="t-meta tm-vsp">' + n(H.pf + '-' + H.pa) + '</span><b class="t-sfig tm-vsr">' + rec(H) + '</b></button>';
-  }).join('') + '</div>';
+  }).join('') });
 }
 
 /* ---------- your points v the league ---------- */
@@ -140,9 +140,12 @@ function versus(team) {
   const lab = {}; S.cats.forEach(([k, l]) => { lab[k] = l; });
   const src = SRC_SHOWN.filter(k => k in T.v).map(k => pvRow(lab[k], T.v[k], S.avg[k], T.rank[k], Math.max(...all.map(t => Math.abs(S.teams[t].v[k])), Math.abs(S.avg[k])))).join('');
   const key = '<span class="t-meta tm-pvk" aria-hidden="true"><i class="me"></i>You<i class="av"></i>League average</span>';
-  return K.section('Your points v the league', { link: { label: 'See the league', href: '#/stats' } })
-    + '<div class="card tm-pvs"><div class="tm-pvh"><h3 class="t-sec">By position</h3>' + key + '</div>' + pos + '</div>'
-    + '<div class="card tm-pvs"><div class="tm-pvh"><h3 class="t-sec">Where they came from</h3></div>' + src + '</div>';
+  /* one box, two lanes under their own heads (wave 11) */
+  return K.box({
+    title: 'Your points v the league', link: { label: 'See the league', href: '#/stats' }, cls: 'tm-pvs',
+    body: '<div class="tm-pvh"><h3 class="t-sec">By position</h3>' + key + '</div>' + pos
+      + '<div class="tm-pvh"><h3 class="t-sec">Where they came from</h3></div>' + src,
+  });
 }
 
 /* ---------- who scored for you ---------- */
@@ -150,13 +153,15 @@ function who(team) {
   const mine = I.players().teams[team] || [];
   if (!mine.length) return '';
   const shown = SEASON.who ? mine : mine.slice(0, WHO_N);
-  return K.section('Who scored for you') + '<div class="card tm-whos">' + shown.map(p => {
+  /* his points in your XI (insights.players: the gameweeks he started for you), which is why a player's figure here can be
+     under his season's on Squad (Vuskovic 77 here, 85 there): the head names it (wave 11; the audit: "unexplained") */
+  return K.box({ title: 'Who scored for you', aside: 'points in your XI', cls: 'tm-whos', body: shown.map(p => {
     const pl = UI.player(p.code) || { Code: p.code, Player: p.name };
     return '<div class="tm-who" data-open="player:' + esc(p.code) + '" role="button" tabindex="0" aria-label="' + esc(p.name + ', ' + p.pts + ' points in ' + p.starts + ' starts') + '">' + UI.face(pl, 36)
       + '<span class="tm-whot"><b class="t-lab">' + esc(p.name) + '</b><span class="t-meta">' + esc(POSL[p.pos] || p.pos) + ' · ' + n(p.starts) + ' start' + (p.starts === 1 ? '' : 's') + (p.best && p.starts > 1 ? ' · best ' + n(p.best.pts) + ' in GW' + p.best.gw : '') + '</span></span>'
       + '<b class="t-fig">' + minus(p.pts) + '</b></div>';
   }).join('')
-    + (mine.length > WHO_N ? '<button type="button" class="tm-more2 t-lab" data-tm-more="who">' + (SEASON.who ? 'Fewer' : 'All ' + mine.length) + '</button>' : '') + '</div>';
+    + (mine.length > WHO_N ? '<button type="button" class="tm-more2 t-lab" data-tm-more="who">' + (SEASON.who ? 'Fewer' : 'All ' + mine.length) + '</button>' : '') });
 }
 
 /* ---------- your transfers ---------- */
@@ -171,18 +176,20 @@ function moveRow(m) {
 }
 function transfers(team) {
   const MV = I.moves(), T = MV.teams[team], mine = MV.list.filter(m => m.team === team);
-  if (!mine.length) return K.section('Your transfers') + UI.empty('No transfers yet', '');
+  if (!mine.length) return K.box({ title: 'Your transfers', body: '<div class="k-box-p">' + UI.empty('No transfers yet', '') + '</div>' });
   const done = mine.filter(m => !m.pending).sort((a, b) => b.net - a.net || b.gw - a.gw), pend = mine.filter(m => m.pending);
   const list = done.concat(pend), shown = SEASON.moves ? list : list.slice(0, MOVE_N);
   const head = '<div class="tm-mvh"><span class="tm-scf"><b class="t-fig tm-mvn' + (T.net > 0 ? ' up' : T.net < 0 ? ' dn' : '') + '">' + signed(T.net) + '</b><span class="t-meta">pts net</span>' + (T.done ? '<span class="t-sfig">' + ord(T.rank) + '</span>' : '') + '</span>'
     + '<span class="t-meta">' + n(T.n) + ' move' + (T.n === 1 ? '' : 's') + ' · ' + n(minus(T.started)) + ' of those points came in your XI</span>'
     + '<p class="t-meta tm-sdef">' + NET_DEF + '</p></div>';
-  return K.section('Your transfers', { aside: span(MV.gws) }) + '<div class="card tm-mvs">' + head + shown.map(moveRow).join('')
-    + (list.length > MOVE_N ? '<button type="button" class="tm-more2 t-lab" data-tm-more="moves">' + (SEASON.moves ? 'Fewer' : 'All ' + list.length) + '</button>' : '') + '</div>';
+  return K.box({ title: 'Your transfers', aside: span(MV.gws), cls: 'tm-mvs', body: head + shown.map(moveRow).join('')
+    + (list.length > MOVE_N ? '<button type="button" class="tm-more2 t-lab" data-tm-more="moves">' + (SEASON.moves ? 'Fewer' : 'All ' + list.length) + '</button>' : '') });
 }
 
 export function seasonPage(team) {
   const RS = I.results();
-  if (!RS.gws.length || !RS.teams[team]) return K.section('Season') + UI.empty('No finished gameweek yet', 'Your season starts at full time of gameweek 1.');
-  return K.section('Season', { aside: span(RS.gws) }) + summary(team) + results(team, RS) + highs(team, RS) + against(team, RS) + versus(team) + who(team) + transfers(team);
+  if (!RS.gws.length || !RS.teams[team]) return K.box({ title: 'Season', body: '<div class="k-box-p">' + UI.empty('No finished gameweek yet', 'Your season starts at full time of gameweek 1.') + '</div>' });
+  /* a stack of bounded boxes (wave 11), the summary the screen's one hero */
+  return K.box({ title: 'Season', aside: span(RS.gws), hero: true, cls: 'tm-ssum', label: 'Your season', body: summary(team) })
+    + results(team, RS) + highs(team, RS) + against(team, RS) + versus(team) + who(team) + transfers(team);
 }

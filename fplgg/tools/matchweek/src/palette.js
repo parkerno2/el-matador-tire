@@ -27,7 +27,7 @@ export const SLOTS = {
      steel, and Violet's a cool silver-blue (Parker: "makes sense"), a different colour from that steel. A slot without
      a fourth colour uses its mark */
   matchnight: {
-    light: '#C2C9D6',
+    light: '#B9C1D0',
     red: ['Red', '#F8033E', '#621C20', '#EE4B5F'], orange: ['Orange', '#FF903C', '#592900', '#F0904A'], gold: ['Volt', '#BDFD19', '#2C3F00', '#B3DD4F'], teal: ['Mint', '#6BCCB4', '#004336', '#5CC6AE'],
     brown: ['White', '#F2F5FA', '#323843', '#9AA6BC'], steel: ['Cornflower', '#6F85FF', '#28316B', '#7B8FF5'], orchid: ['Violet', '#E3ACF8', '#4C245A', '#B8C8F2'], magenta: ['Pink', '#F826AE', '#5B1D41', '#EE5FA0'],
   },
