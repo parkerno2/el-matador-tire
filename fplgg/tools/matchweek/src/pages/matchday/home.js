@@ -81,7 +81,7 @@ export function render() {
   /* your card: the derby's name alone over it (the series moved to the Matchup page's header, Parker, 5 Dec 2026); the
      other matchups as compact rows that keep each side's form (Parker: form on most screens), the detail on Gameweek */
   const ien = ifEndedLink(hm);
-  return (featured ? '<button class="md-pick" data-open="menu">' + UI.icon('team', 16, 'currentColor') + '<span><b>Pick your team</b> to make this page yours</span>' + UI.icon('chev', 14, 'currentColor', 2.2) + '</button>' : '')
+  return (featured ? '<button class="md-pick" ' + (UI.PRODUCT ? 'data-pickteam' : 'data-open="menu"') + '>' + UI.icon('team', 16, 'currentColor') + '<span><b>Pick your team</b> to make this page yours</span>' + UI.icon('chev', 14, 'currentColor', 2.2) + '</button>' : '')
     + '<div class="md-you' + (ien ? ' ft' : '') + '">' + K.matchupCard(Object.assign(d, { kicker: hm.derby || '' }), { hero: true, id: 'md-hero', open: OPEN.has(hm.i) }) + ien + '</div>'
     + K.section(featured ? 'Matchups' : 'Other matchups', { link: { label: 'Gameweek ' + D.gw, href: '#/matchday/gameweek' } })
     + '<div class="md-rows">' + others.map(m => K.matchupCard(M.rowData(m), { open: OPEN.has(m.i) })).join('') + '</div>'
