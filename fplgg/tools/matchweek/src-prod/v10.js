@@ -1,78 +1,9 @@
 
 /* v12-clean copy pass (patch_v12_clean.py) */
 /* ===== v10 — Matchday frame. Overrides declared after the app script; everything else untouched. ===== */
-const CREST = {
-  PN:{c1:'#3D6BFF',c2:'#1E3FBF',name:'Cold Palmers',emblem:`
-    <!-- frozen palm: trunk + 5 fronds + snowflake -->
-    <g stroke="#fff" stroke-width="4.6" stroke-linecap="round" fill="none">
-      <path d="M50 74 L50 46"/>
-      <path d="M50 46 C 42 38, 32 36, 24 40"/>
-      <path d="M50 46 C 44 34, 36 28, 26 28"/>
-      <path d="M50 46 C 50 32, 46 24, 40 20"/>
-      <path d="M50 46 C 56 32, 64 26, 74 26"/>
-      <path d="M50 46 C 58 38, 68 36, 76 41"/>
-    </g>
-    <g stroke="#BFE0FF" stroke-width="3" stroke-linecap="round">
-      <path d="M63 60 v12 M57 66 h12 M58.8 61.8 l8.4 8.4 M67.2 61.8 l-8.4 8.4"/>
-    </g>`},
-  BS:{c1:'#9B59C9',c2:'#5B1A66',name:'Trophy Hunters',emblem:`
-    <!-- trophy in a crosshair -->
-    <circle cx="50" cy="47" r="26" fill="none" stroke="#fff" stroke-width="3" opacity=".55"/>
-    <g stroke="#fff" stroke-width="3" stroke-linecap="round" opacity=".55">
-      <path d="M50 15 v9 M50 70 v9 M18 47 h9 M73 47 h9"/>
-    </g>
-    <g fill="#fff">
-      <path d="M40 34 h20 v8 a10 10 0 0 1 -20 0 z"/>
-      <path d="M38 36 a6 6 0 0 1 -6 6 M62 36 a6 6 0 0 0 6 6" stroke="#fff" stroke-width="3.4" fill="none" stroke-linecap="round"/>
-      <rect x="47" y="50" width="6" height="7" rx="1"/>
-      <rect x="42" y="57" width="16" height="4.5" rx="2"/>
-    </g>`},
-  CT:{c1:'#12BFA0',c2:'#03705F',name:'The Soaring Gulls',emblem:`
-    <!-- gull over waves -->
-    <g stroke="#fff" stroke-width="5" stroke-linecap="round" fill="none">
-      <path d="M26 40 C 34 30, 44 30, 50 38 C 56 30, 66 30, 74 40"/>
-    </g>
-    <g stroke="#CFF6EE" stroke-width="3.6" stroke-linecap="round" fill="none">
-      <path d="M28 60 q6 -6 12 0 t12 0 t12 0 t12 0" opacity=".9"/>
-      <path d="M33 69 q6 -6 12 0 t12 0 t12 0" opacity=".55"/>
-    </g>`},
-  PJ:{c1:'#EF3B4A',c2:'#9E0716',name:'Devils U21s',emblem:`
-    <!-- trident + horns -->
-    <g stroke="#fff" stroke-width="4.4" stroke-linecap="round" fill="none">
-      <path d="M50 76 V38"/>
-      <path d="M38 34 v8 a12 12 0 0 0 24 0 v-8"/>
-      <path d="M38 34 l-3 -7 M62 34 l3 -7"/>
-      <path d="M50 38 l-6 -9 M50 38 l6 -9"/>
-    </g>
-    <path d="M44 29 l6 -11 6 11" stroke="#fff" stroke-width="4.4" stroke-linejoin="round" fill="none"/>`},
-  EG:{c1:'#FFCB47',c2:'#C98A0A',name:'I Am a Baleba',emblem:`
-    <!-- bolt through a ring — the engine-room badge -->
-    <circle cx="50" cy="47" r="24" fill="none" stroke="#3B2A05" stroke-width="4" opacity=".85"/>
-    <path d="M55 20 L38 50 h10 L45 74 L64 42 h-11 z" fill="#3B2A05"/>`},
-  BK:{c1:'#FF8A2A',c2:'#C24E00',name:'Kobbie Mainoo Fan',emblem:`
-    <!-- devotion flame + star -->
-    <path d="M50 22 C 60 32, 64 40, 64 50 a14 14 0 0 1 -28 0 c0 -7 3 -11 7 -16 c0 6 2 9 6 11 c-1 -8 0 -16 11 -23z" fill="#fff" opacity=".95"/>
-    <path d="M50 56 l2.7 5.6 6.2.8 -4.5 4.3 1.1 6.1 -5.5 -2.9 -5.5 2.9 1.1 -6.1 -4.5 -4.3 6.2 -.8z" fill="#FFE2B8"/>`},
-  JS:{c1:'#A97B63',c2:'#5E4033',name:'Team Jacob',emblem:`
-    <!-- Jacob's ladder to a star -->
-    <g stroke="#fff" stroke-width="4.4" stroke-linecap="round">
-      <path d="M38 78 L46 26 M62 78 L54 26"/>
-      <path d="M40.5 66 h19 M43 52 h16.5 M45.5 38 h13"/>
-    </g>
-    <path d="M50 14 l2.4 5 5.6.7 -4 3.9 1 5.5 -5 -2.6 -5 2.6 1 -5.5 -4 -3.9 5.6 -.7z" fill="#FFD98F"/>`},
-  NG:{c1:'#D643C0',c2:'#8A1279',name:'In It to McGinn It',emblem:`
-    <!-- thistle (the McGinn) -->
-    <g fill="#fff">
-      <path d="M50 30 c9 0 14 6 14 13 c0 8 -6 13 -14 13 c-8 0 -14 -5 -14 -13 c0 -7 5 -13 14 -13z" opacity=".95"/>
-      <path d="M50 24 l3 7 h-6z"/>
-    </g>
-    <g stroke="#F7CFF2" stroke-width="2.6" stroke-linecap="round">
-      <path d="M42 38 v14 M50 36 v18 M58 38 v14"/>
-    </g>
-    <g stroke="#fff" stroke-width="4" stroke-linecap="round" fill="none">
-      <path d="M50 56 V76 M50 66 C 44 64, 40 60, 39 56 M50 70 C 56 68, 60 64, 61 60"/>
-    </g>`},
-};
+/* each team's crest (league.json teams[t].crest { c1, c2, emblem }, wave 12): a team with no emblem of its own wears its
+   initials (useIni), in its own colour when it names none */
+const CREST={};Object.keys(LEAGUE.teams).forEach(t=>{const x=LEAGUE.teams[t],c=x.crest||{};CREST[x.ini]={c1:c.c1||x.col,c2:c.c2||c.c1||x.col,name:t,emblem:c.emblem||'',useIni:!c.emblem}});
 /* ---- customisation: 12 colourways + 5 crest shapes (each team keeps its own emblem) ---- */
 const PALETTE=[
   {id:'royal',name:'Royal',c1:'#3D6BFF',c2:'#1E3FBF',col:'#2E5BFF'},
@@ -205,7 +136,10 @@ function v10clock(){
 setInterval(v10clock,30000);
 
 /* ---- form: this season's results, padded with last season's tail (2025/26 sheet) ---- */
-const LAST_TAIL={'Cold Palmers':'LWL','The Soaring Gulls':'LWL','Devils U21s':'LWW','I Am a Baleba':'WLL','Trophy Hunters':'WLW','Kobbie Mainoo Fan':'WLW'};
+/* last season's last three results per team, from the latest HISTORY season by manager code (wave 12; was a table of
+   the league's own); a manager new this season has none */
+const LAST_TAIL=(()=>{const o={},H=(typeof HISTORY!=='undefined'&&Array.isArray(HISTORY)?HISTORY:[]).slice().sort((a,b)=>String(a.season).localeCompare(String(b.season))),h=H[H.length-1];if(!h)return o;
+  Object.keys(TEAMS).forEach(t=>{const c=TEAMS[t].ini,r=(h.fixtures||[]).filter(f=>f[1]===c||f[4]===c).sort((a,b)=>a[0]-b[0]).map(f=>{const me=f[1]===c?f[2]:f[3],op=f[1]===c?f[3]:f[2];return me>op?'W':me<op?'L':'D'});if(r.length)o[t]=r.slice(-3).join('');});return o;})();
 function formOf(team){
   /* the provisional result counts too (Parker, 3 Dec 2026): at full time, before FPL confirms the gameweek, the table
      already carries it (D.st, provOver), so the form dots carry it the same way, scored as the table scores it */
@@ -1406,9 +1340,9 @@ function posAfter(g){
   const t={};Object.keys(TEAMS).forEach(n=>t[n]={lp:0,pf:0});
   D.fx.forEach(f=>{const gw=num(f.GW);if(gw>g)return;
     if(!fin(f.Finished)&&!(gw===D.gw&&(D.dlPassed||effPtsOf(f,f.Home)+effPtsOf(f,f.Away)>0)))return;
-    const h=effPtsOf(f,f.Home),a=effPtsOf(f,f.Away);if(!t[f.Home]||!t[f.Away])return;
-    t[f.Home].pf+=h;t[f.Away].pf+=a;
-    if(h>a)t[f.Home].lp+=3;else if(a>h)t[f.Away].lp+=3;else{t[f.Home].lp++;t[f.Away].lp++;}});
+    const h=effPtsOf(f,f.Home),a=effPtsOf(f,f.Away);if(!t[f.Home]&&!t[f.Away])return;const H=t[f.Home]||{lp:0,pf:0},A=t[f.Away]||{lp:0,pf:0};
+    H.pf+=h;A.pf+=a;
+    if(h>a)H.lp+=3;else if(a>h)A.lp+=3;else{H.lp++;A.lp++;}});
   const order=Object.keys(t).sort((p,q)=>t[q].lp-t[p].lp||t[q].pf-t[p].pf);
   const pos={};order.forEach((n,i)=>pos[n]=i+1);return pos;
 }

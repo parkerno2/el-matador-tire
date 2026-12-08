@@ -1,6 +1,6 @@
 
 /* ================= config ================= */
-const SHEET='1rIj4A3-lkSfg1rTuAh3yJL-K7LP4EOYkwWZiItZaoHk';
+const SHEET=(typeof LEAGUE!=='undefined'&&LEAGUE.sheet)||'';   /* the league's Google Sheet (league.json sheet, wave 12): gviz reads its tabs */
 /* FPL allows mid-season team renames (Ethan, 25 Aug: Maize 'n' Mount -> I Am a Baleba).
    Canonicalize every sheet cell to the CURRENT name so static config, GW Log history, series
    and standings all agree. One line per rename, old -> current. */
@@ -9,6 +9,16 @@ if(typeof LEAGUE==='undefined')throw new Error('core.js needs LEAGUE (league.jso
 const TEAM_ALIAS=Object.assign({},LEAGUE.aliases||{});
 const canonTeam=v=>(typeof v==='string'&&TEAM_ALIAS[v])?TEAM_ALIAS[v]:v;
 const TEAMS={};Object.keys(LEAGUE.teams).forEach(t=>{const x=LEAGUE.teams[t];TEAMS[t]={mgr:x.mgr,ini:x.ini,col:x.col,xi:x.xi,lo:x.lo,hi:x.hi}});
+/* the league's size (wave 12, any league of 4 to 16): a gameweek has LG_FX matchups and 2*LG_FX scores; an odd league gives one team a bye */
+const LG_N=Object.keys(LEAGUE.teams).length,LG_FX=Math.floor(LG_N/2);
+/* an odd league (FPL Draft's help, "What is the difference between Classic and Head-to-Head scoring in Draft?": "If a
+   Head-to-Head league has an odd number of teams, an average team is added so every manager has a fixture. It scores the
+   average Gameweek score for that league"; wave 12): each gameweek one manager plays it. In H2H Fixtures its side is a
+   name that is no team of the league (its entry is not among FPL's league_entries, so Code.gs writes the entry's id, 0 or
+   a blank: the API's exact shape is not in the repo, so any of them is taken); avgFixtures names that side AVG, which is
+   never a team: no table row, crest, all-play rival, series or record of its own */
+const AVG=Object.prototype.hasOwnProperty.call(LEAGUE.teams,'Average')?'League average':'Average';
+const isAvg=t=>t===AVG;
 const MATCH=Object.assign({},LEAGUE.derbies||{});
 const SEED=Object.assign({},LEAGUE.seeded||{});
 const FIRST={};Object.keys(LEAGUE.teams).forEach(t=>{FIRST[LEAGUE.teams[t].ini]=LEAGUE.teams[t].first});
@@ -25,7 +35,7 @@ BHA:'brightonandhovealbion.com',BUR:'burnleyfootballclub.com',CHE:'chelseafc.com
 CRY:'cpfc.co.uk',EVE:'evertonfc.com',FUL:'fulhamfc.com',LEE:'leedsunited.com',LIV:'liverpoolfc.com',
 MCI:'mancity.com',MUN:'manutd.com',NEW:'newcastleunited.com',NFO:'nottinghamforest.co.uk',
 SUN:'safc.com',TOT:'tottenhamhotspur.com',WHU:'whufc.com',WOL:'wolves.co.uk'};
-const PERIODS=LEAGUE.periods.map(p=>p.slice());
+const PERIODS=(LEAGUE.periods||[]).map(p=>p.slice());   /* none: no Manager of the Month (wave 12) */
 
 /* ================= data layer ================= */
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
@@ -86,11 +96,49 @@ function readTab(name){
 let D={ro:[],st:[],fx:[],mw:[],cf:[],clubs:{},potm:'',gw:1,started:false,gwsDone:0};
 
 const badgeImg=(club,px)=>{
+  if(!club)return'';
+  const mark=()=>typeof clubMark==='function'?clubMark(club,px):'';
+  if(typeof OWN_IMG!=='undefined'&&OWN_IMG)return mark();   /* brand.images 'own': our own mark, no image from anywhere */
   const code=D.clubs[club];
   const src=code?('https://resources.premierleague.com/premierleague/badges/50/t'+code+'.png')
     :(CLUBDOM[club]?('https://www.google.com/s2/favicons?domain='+CLUBDOM[club]+'&sz=64'):'');
-  return src?'<img class="crest"'+(px?' style="height:'+px+'px"':'')+' decoding="async" src="'+src+'" alt="'+esc(club)+'" onerror="this.style.display=\'none\'">':'';
+  /* the official badge; our club mark where there is none, where it failed this session (BADGEBAD), and when it fails
+     to load (CMFAIL), so a missing badge always looks designed */
+  return src&&!(typeof BADGEBAD!=='undefined'&&BADGEBAD.has(src))?'<img class="crest"'+(px?' style="height:'+px+'px"':'')+' decoding="async" src="'+src+'" alt="'+esc(club)+'" onerror="CMFAIL(this)">':mark();
 };
+/* Club marks (wave 12, 8 Dec 2026): our own mark for a club, its three-letter code on its colours, from this table of
+   ours (CLUBMARK: [fill, letters, ring]; the letters read 4.5:1 or better on the fill, tests/app-clean.js). The fallback
+   for a badge that is missing or fails to load (badgeImg, CMFAIL), and every club's badge under brand.images 'own'. A
+   code the table does not know wears the neutral mark (class cm-x, on the tokens). An inline SVG, so it costs no request
+   and sits wherever the crest image sat; the type and the outer hairline are the stylesheet's (16-marks.css). */
+const CLUBMARK={ARS:['#DB0007','#FFFFFF','#FFFFFF'],AVL:['#670E36','#A9D1F2','#A9D1F2'],BOU:['#B50E12','#FFFFFF','#141414'],BRE:['#C8102E','#FFFFFF','#FFFFFF'],
+BHA:['#0057B8','#FFFFFF','#FFFFFF'],BUR:['#6C1D45','#A9DCEE','#A9DCEE'],CHE:['#034694','#FFFFFF','#DBA111'],COV:['#62C5E8','#0B1F3A','#FFFFFF'],
+CRY:['#1B458F','#FFFFFF','#C4122E'],EVE:['#003399','#FFFFFF','#FFFFFF'],FUL:['#F2F2F2','#111111','#CC0000'],HUL:['#F5A12D','#111111','#111111'],
+IPS:['#3A64A3','#FFFFFF','#DE2C37'],LEE:['#F2F2F2','#1D428A','#FFCD00'],LEI:['#003090','#FFFFFF','#FDBE11'],LIV:['#C8102E','#FFFFFF','#00B2A9'],
+LUT:['#F78F1E','#002D62','#FFFFFF'],MCI:['#6CABDD','#0B1F3F','#FFFFFF'],MUN:['#DA291C','#FFFFFF','#FBE122'],NEW:['#241F20','#FFFFFF','#FFFFFF'],
+NFO:['#DD0000','#FFFFFF','#FFFFFF'],NOR:['#FFF200','#00512A','#00A650'],SHU:['#D21F2F','#FFFFFF','#141414'],SOU:['#D71920','#FFFFFF','#141414'],
+SUN:['#D0182B','#FFFFFF','#FFFFFF'],TOT:['#F2F2F2','#132257','#132257'],WAT:['#FBEE23','#111111','#ED2127'],WHU:['#7A263A','#9FDCF3','#9FDCF3'],
+WOL:['#FDB913','#231F20','#231F20']};
+const clubMark=(club,px)=>{
+  const c=String(club==null?'':club).trim().toUpperCase().slice(0,3),m=CLUBMARK[c];
+  return '<svg class="crest cm'+(m?'':' cm-x')+'" viewBox="0 0 40 40"'+(px?' width="'+px+'" height="'+px+'"':'')+' role="img" aria-label="'+esc(clubName(c))+'">'
+   +'<circle class="cm-f" cx="20" cy="20" r="19.25"'+(m?' fill="'+m[0]+'"':'')+'/>'
+   +'<circle class="cm-r" cx="20" cy="20" r="16.2" fill="none" stroke-width="1.4"'+(m?' stroke="'+m[2]+'"':'')+'/>'
+   +'<text class="cm-t" x="20" y="24.7" text-anchor="middle"'+(m?' fill="'+m[1]+'"':'')+(c.length>2?' textLength="24" lengthAdjust="spacingAndGlyphs"':'')+'>'+esc(c)+'</text></svg>';
+};
+/* a badge that failed to load this session: drawn as our mark at once on the next redraw, so a live refresh never
+   blinks; emptied with FACEBAD (main.js retryFaces: every ten minutes and back online), so a failure is never pinned */
+const BADGEBAD=new Set();
+/* a badge's onerror: our club mark in its place, at its height; in a club circle (sk-cb) the mark fills the circle */
+function CMFAIL(img){
+  try{
+    const c=img.getAttribute('alt')||'',px=parseInt(img.style.height,10)||0,src=img.getAttribute('src'),box=img.parentNode;
+    if(src)BADGEBAD.add(src);
+    if(!box)return;
+    if(box.classList&&box.classList.contains('sk-cb')){box.classList.remove('im');box.classList.add('cmk');box.innerHTML=clubMark(c,0);return}
+    img.outerHTML=clubMark(c,px);
+  }catch(e){img.style.display='none'}
+}
 /* Player photos (Parker, 8 Oct 2026): the FC cutouts already in faces/ (FC_FACES, frozen: no new ones are fetched),
    otherwise FPL's own photo, otherwise initials. FPL's site reads premierleague25/.../110x140/{code}.png; the old
    premierleague/.../p{code}.png path stopped updating (last season's kits, nothing for new signings), so it is never used. */
@@ -98,15 +146,15 @@ const FPL_PHOTO='https://resources.premierleague.com/premierleague25/photos/play
 const face=c=>FPL_PHOTO+c+'.png';
 const FC_FACES=new Set('17761 50175 60307 60689 78916 80201 85633 97032 98747 98980 106611 108416 109745 111234 114283 116535 141746 153682 154561 154566 169432 169528 171314 172649 172780 176297 177815 178301 184029 195546 198869 200720 200834 201658 204480 204936 205533 208706 209036 209244 212319 215059 215136 215379 215413 216051 216094 216646 219168 219847 221466 221820 222531 223094 223340 223827 224117 225796 226597 227444 231416 231747 232185 232413 243298 244723 244850 244851 247348 247632 248857 248875 424876 427623 430871 432720 432830 433969 435997 437499 437730 438234 439509 440993 441164 441264 444102 445087 445122 446008 448047 448104 449434 460842 462424 463067 463726 465247 465351 465642 466052 466075 466525 469142 470313 472769 473284 475168 477424 480455 482616 482973 484420 485055 485711 486385 487838 491279 492777 493105 494521 494595 498016 499604 500040 502500 503139 513418 513545 516895 517052 522047 533463 538207 543968 544877 551210 560262 575476 577725 606702 607464 610799 611695 638987 647850'.split(' '));
 /* the image chain for one player code: [FC cutout,] FPL photo. Empty for no code */
-const faceUrls=c=>{c=String(c==null?'':c).replace(/\.0$/,'');return c?(FC_FACES.has(c)?['faces/'+c+'.png']:[]).concat([face(c)]):[]};
+const faceUrls=c=>{if(typeof OWN_IMG!=='undefined'&&OWN_IMG)return[];c=String(c==null?'':c).replace(/\.0$/,'');return c?(FC_FACES.has(c)?['faces/'+c+'.png']:[]).concat([face(c)]):[]};
 /* an FPL photo (220x280, half body, the head in the top part) is framed by the head (class fpl); an FC cutout is head and shoulders already */
 const isFplPhoto=u=>String(u==null?'':u).indexOf(FPL_PHOTO)===0;
 /* Flags (Parker, 4 Dec 2026: "the flags and nations still take too long to load"): the app's own SVGs in icons/flags/
    (country-flag-icons, MIT; served with the app and kept by the service worker), flagcdn.com only when a file is missing */
 const FLAG_DIR='icons/flags/',FLAG_CDN='https://flagcdn.com/w80/';
 const flagCode=n=>{n=String(n==null?'':n).trim().toLowerCase();return /^[a-z]{2}(-[a-z]{2,3})?$/.test(n)?n:''};
-const flagUrls=n=>{const c=flagCode(n);return c?[FLAG_DIR+c+'.svg',FLAG_CDN+c+'.png']:[]};
-const flagImg=(n,px)=>{const u=flagUrls(n);return u.length?'<img decoding="async" class="flag" style="'+(px?'height:'+px+'px;':'')+'border-radius:2px" src="'+u[0]+'" data-alt="'+u[1]+'" alt="'+esc(NAT[n]||n)+'" onerror="var a=this.dataset.alt;if(a){this.dataset.alt=\'\';this.src=a}else{this.style.display=\'none\'}">':''};
+const flagUrls=n=>{const c=flagCode(n);return c?(typeof OWN_IMG!=='undefined'&&OWN_IMG?[FLAG_DIR+c+'.svg']:[FLAG_DIR+c+'.svg',FLAG_CDN+c+'.png']):[]};   /* brand.images 'own': the app's own flags alone, nothing from flagcdn.com */
+const flagImg=(n,px)=>{const u=flagUrls(n);return u.length?'<img decoding="async" class="flag" style="'+(px?'height:'+px+'px;':'')+'border-radius:2px" src="'+u[0]+'" data-alt="'+(u[1]||'')+'" alt="'+esc(NAT[n]||n)+'" onerror="var a=this.dataset.alt;if(a){this.dataset.alt=\'\';this.src=a}else{this.style.display=\'none\'}">':''};
 let mg=(name,sm)=>{const t=TEAMS[name];return t?'<span class="mg'+(sm?' sm':'')+'" style="background:'+t.col+'">'+t.ini+'</span>':''};
 const initials=n=>String(n).split(/\s+/).map(w=>w[0]).join('').slice(0,2).toUpperCase();
 const dt=s=>{const d=s?new Date(String(s).replace(/^'/,'')):null;return(d&&!isNaN(d))?d:null};
@@ -281,7 +329,17 @@ function teamEP(team,epMap){return xiOf(team).reduce((s,p)=>{const e=epMap[Strin
    the top tenth 85 and over (elite), the top half 78 and over (gold), the last of the pool 65, anyone past it 62
    (HOUSE_CURVE, straight lines between the anchors). LEAGUE.ratings 'house' makes it the rating everywhere (the demo);
    'ea', the default, keeps the FC27 overall where there is one and rates the rest this way. */
-const HOUSE=(LEAGUE.ratings||'ea')==='house';
+/* the rights-clean mode (wave 12, 8 Dec 2026; the commercial review's blockers): league.json's brand.clean. On, the
+   card rating is the clean rating below (and no EA tab is read) and the UI's words name nobody else's product as ours
+   (src/ui.js say). Off: today's ratings and words. The pictures are a setting of their own, brand.images (OWN_IMG). */
+const CLEAN=!!(LEAGUE.brand&&LEAGUE.brand.clean===true);
+/* the pictures (wave 12, Parker: "I'd prefer to use the API photos and badges and favicons and nationalities wherever
+   possible for the actual product"): league.json's brand.images, 'official' (the default, the demo too) or 'own'.
+   Official: FPL's photos, the Premier League's badges (a club's favicon where the Clubs tab has no code), the app's own
+   flags with flagcdn.com behind them; our designs only where one fails or is missing (clubMark, CMFAIL, faceIni). Own:
+   no picture from another site at all, our club marks and initials everywhere (faceUrls, badgeImg, flagUrls). */
+const OWN_IMG=!!(LEAGUE.brand&&LEAGUE.brand.images==='own');
+const HOUSE=(LEAGUE.ratings||'ea')==='house'||CLEAN;
 const HOUSE_POOL={GKP:20,DEF:80,MID:80,FWD:40};
 const HOUSE_CURVE=[[0,94],[0.1,85],[0.5,78],[1,65],[1.125,62]];
 let HOUSE_RANKS=null,HOUSE_SRC=null;
@@ -299,7 +357,7 @@ function houseOvr(p){
   for(let i=1;i<C.length;i++)if(r<=C[i][0]){const x0=C[i-1][0],y0=C[i-1][1],x1=C[i][0],y1=C[i][1];return Math.round(y0+(y1-y0)*(r-x0)/(x1-x0))}
   return 62;
 }
-function baseOvr(p){ // the rating before ICT: the FC27-based OVR (Rosters, Code.gs) where the league keeps it ('ea'), else the house rating
+function baseOvr(p){if(CLEAN)return cleanOvr(p); // the rating before ICT: the FC27-based OVR (Rosters, Code.gs) where the league keeps it ('ea'), else the house rating
   if(!HOUSE&&p.OVR!==''&&p.OVR!==undefined&&p.OVR!==null&&p.OVR!=0)return Math.round(num(p.OVR));
   return houseOvr(p);
 }
@@ -335,12 +393,72 @@ function ictTable(){ // {code: {r: the ICT rating, s: the ICT share's scale, 0 t
   ICT_TAB=t;ICT_KEY=[D.plr,D.ro,D.fc27];return t;
 }
 function ovrParts(p){ // what the card rating is made of: {base, ict: his ICT rating or null when it does not count, w: the base's share}
+  if(CLEAN)return{base:baseOvr(p),ict:null,w:1,clean:true};   /* the clean rating has his ICT in it already */
   const b=baseOvr(p),e=p&&p.Code!==undefined&&p.Code!==null&&p.Code!==''?ictTable()[String(p.Code)]:null;
   return e?{base:b,ict:e.r,w:1-(1-ICT_W)*e.s}:{base:b,ict:null,w:1};
 }
 function ovrOf(p){
   const o=ovrParts(p);
   return o.ict===null?o.base:Math.round(o.w*o.base+(1-o.w)*o.ict);
+}
+/* the clean rating (wave 12, 8 Dec 2026, LEAGUE.brand.clean): the card from FPL's own public numbers alone, position by
+   position, with nobody's rating underneath. For each player of a position in the Players tab (D.plr):
+     - three numbers, each placed among the position's regulars (ICT_MIN minutes or more; early in a season, when fewer
+       than ten have that many, everyone who has played) as a share from 0, the lowest, to 1, the highest, ties at their
+       middle: his season ICT index, his points per 90 (shrunk towards the regulars' average by CLEAN_M0 minutes, so a
+       few good games cannot top the list) and his minutes;
+     - his form is CLEAN_W of the three (ICT, points per 90, minutes): 45, 35 and 20 in a hundred; a keeper's ICT does not
+       count (it is mostly saves), so a keeper is 60 points per 90 and 40 minutes;
+     - the form counts in full from ICT_FULL minutes; below that the rest is his place in FPL Draft's own ranking (the
+       Draft rank column) among the same regulars, so a new signing or a star back from injury starts where the game
+       itself ranks him; a player FPL marks unavailable ('u', gone from the league) gets no such start;
+     - the position is ranked by that score (ties share a place) and the place is read off the house ladder
+       (HOUSE_POOL, CLEAN_CURVE: the house curve carried on past the pool to 40): the best 94, the top tenth of a club
+       XI's worth 85 and over (elite), the top half 78 and over (gold), the end of the pool 65, twice the pool 55, four
+       times 40; so the Plates' tiers mean what they did, on the same 40 to 99 scale (formDelta adds -3 to +5).
+   One table per Players tab (CLEAN_KEY); a player the tab does not have takes the house rating. */
+const CLEAN_W={GKP:[0,.6,.4],OUT:[.45,.35,.2]};
+const CLEAN_M0=270;
+const CLEAN_CURVE=[[0,94],[0.1,85],[0.5,78],[1,65],[1.125,62],[2,55],[4,40]];
+let CLEAN_TAB=null,CLEAN_KEY=null;
+function curveAt(C,r){for(let i=1;i<C.length;i++)if(r<=C[i][0]){const x0=C[i-1][0],y0=C[i-1][1],x1=C[i][0],y1=C[i][1];return Math.round(y0+(y1-y0)*(r-x0)/(x1-x0))}return C[C.length-1][1]}
+function shareIn(vals){ // v -> its share among vals, 0 the lowest, 1 the highest, ties at their middle, clamped
+  const s=vals.slice().sort((a,b)=>a-b),n=s.length;
+  return v=>{if(n<2)return .5;let lo=0;while(lo<n&&s[lo]<v)lo++;let hi=lo;while(hi<n&&s[hi]===v)hi++;return Math.max(0,Math.min(1,(lo+hi-1)/2/(n-1)))};
+}
+function cleanTable(){ // {code: {r: the rating, s: the score 0 to 1, rank, pool}}
+  if(CLEAN_TAB&&CLEAN_KEY===D.plr)return CLEAN_TAB;
+  const t={},by={};
+  (D.plr||[]).forEach(q=>{if(q&&q.Code!==undefined&&q.Code!==null&&q.Code!=='')(by[q.Pos]=by[q.Pos]||[]).push(q)});
+  Object.keys(by).forEach(pos=>{
+    const a=by[pos],w=CLEAN_W[pos==='GKP'?'GKP':'OUT'],pool=HOUSE_POOL[pos]||80;
+    const reg0=a.filter(q=>num(q.Mins)>=ICT_MIN),played=a.filter(q=>num(q.Mins)>0),reg=reg0.length>=10?reg0:played.length>=10?played:a;
+    const on=reg.filter(q=>num(q.Mins)>0),mu=on.length?on.reduce((s,q)=>s+90*num(q['Season pts'])/num(q.Mins),0)/on.length:0;
+    const p90=q=>90*(num(q['Season pts'])+CLEAN_M0*mu/90)/(num(q.Mins)+CLEAN_M0),dr=q=>-(num(q['Draft rank'])||999);
+    const sI=shareIn(reg.map(q=>num(q.ICT))),sP=shareIn(reg.map(p90)),sM=shareIn(reg.map(q=>num(q.Mins))),sR=shareIn(reg.map(dr));
+    const sc=a.map(q=>{const m=num(q.Mins),f=Math.min(1,m/ICT_FULL),form=w[0]*sI(num(q.ICT))+w[1]*sP(p90(q))+w[2]*sM(m);
+      return{q,s:f*form+(1-f)*(q.Status==='u'?0:sR(dr(q)))}}).sort((x,y)=>y.s-x.s);
+    let rank=0;
+    sc.forEach((x,i)=>{if(!i||x.s<sc[i-1].s)rank=i+1;t[String(x.q.Code)]={r:curveAt(CLEAN_CURVE,(rank-1)/pool),s:x.s,rank,pool}});
+  });
+  CLEAN_TAB=t;CLEAN_KEY=D.plr;return t;
+}
+function cleanOvr(p){
+  const e=p&&p.Code!==undefined&&p.Code!==null&&p.Code!==''?cleanTable()[String(p.Code).replace(/\.0$/,'')]:null;
+  return e?e.r:houseOvr(p);
+}
+/* the initials a face wears in the clean mode (no photo of anyone): a name he plays under that is already short for
+   two (J.Timber, Bruno G.) gives its own two; otherwise the first and last word of his full name (the Players tab:
+   Alexander Isak, AI); a "Jr" or "Junior" on the end does not count; one word is one letter. One lookup per Players tab. */
+let FULLN=null,FULLN_KEY=null;
+function faceIni(p){
+  if(FULLN_KEY!==D.plr){FULLN={};(D.plr||[]).forEach(q=>{if(q&&q.Code!==undefined)FULLN[String(q.Code)]=String(q['Full name']||'')});FULLN_KEY=D.plr}
+  const part=s=>{const w=String(s||'').split(/[\s.]+/).filter(Boolean);while(w.length>1&&/^(jr|junior|sr)$/i.test(w[w.length-1]))w.pop();return w};
+  const web=String((p&&p.Player)||''),ab=web.indexOf('.')>-1?part(web):[],full=part(p&&FULLN[String(p.Code)]);
+  const w=ab.length>1?ab:full.length>1?full:part(web).length?part(web):full;
+  if(!w.length)return'';
+  const f=x=>Array.from(x)[0].toUpperCase();
+  return w.length>1?f(w[0])+f(w[w.length-1]):f(w[0]);
 }
 function tierOf(p){
   if(D.potm&&normN(p.Player)===D.potm)return'potm';
@@ -392,17 +510,19 @@ function cardBg(t){
   +'<path d="'+PLATE+'" fill="none" stroke="rgba(255,255,255,.35)" stroke-width=".7" transform="translate(75 105) scale(.965) translate(-75 -105)"/>'
   +'<path d="'+PLATE+'" fill="none" stroke="'+EDGE[t]+'" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>';
 }
-const FACE_SWAP={'444102':{src:'hasbulla.png',until:'2026-08-30T16:30:00Z'}};
+const FACE_SWAP=Object.assign({},LEAGUE.faceSwap||{});   /* time-boxed gag faces (league.json faceSwap, wave 12) */
 const FACEBAD=new Set(); /* face URLs that already failed this session: later cards skip straight past them (no repeat 404s) */
 function faceImgHTML(p){
  /* Cards need TRANSPARENT images: the keyed FC cutouts in faces/ and FPL's photos both are. */
  const urls=[];
  /* FACE_SWAP: time-boxed gag faces — {code:{src,until}}; expired entries are ignored, the real cascade follows. Parker, 29 Aug: Hasbulla on Evanilson for 24h. */
- const fs=FACE_SWAP[String(p.Code)];if(fs&&Date.now()<Date.parse(fs.until))urls.push('faces/'+fs.src);
+ const own=typeof OWN_IMG!=='undefined'&&OWN_IMG,fs=own?null:FACE_SWAP[String(p.Code)];if(fs&&Date.now()<Date.parse(fs.until))urls.push('faces/'+fs.src);
  urls.push(...faceUrls(p.Code));
  const ok=urls.filter(u=>!FACEBAD.has(u));
- if(!ok.length)return'<span class="noface">'+initials(p.Player)+'</span>';
- return '<img decoding="async"'+(isFplPhoto(ok[0])?' class="fpl"':'')+' src="'+ok[0]+'" data-alt="'+ok.slice(1).join('|')+'" alt="" onerror="FACEBAD.add(this.getAttribute(\'src\'));var a=(this.dataset.alt||\'\').split(\'|\').filter(Boolean);if(a.length){this.src=a.shift();this.dataset.alt=a.join(\'|\');this.classList.toggle(\'fpl\',this.src.indexOf(\'premierleague25/photos\')>-1)}else{this.outerHTML=\'<span class=noface>'+initials(p.Player)+'</span>\'}">';
+ /* no photo, or every one failed: his two initials on the designed medallion (faceIni, 16-marks.css) */
+ const ini=typeof faceIni==='function'?faceIni(p):initials(p.Player);   /* letters only, as initials() always was */
+ if(!ok.length)return'<span class="noface">'+ini+'</span>';
+ return '<img decoding="async"'+(isFplPhoto(ok[0])?' class="fpl"':'')+' src="'+ok[0]+'" data-alt="'+ok.slice(1).join('|')+'" alt="" onerror="FACEBAD.add(this.getAttribute(\'src\'));var a=(this.dataset.alt||\'\').split(\'|\').filter(Boolean);if(a.length){this.src=a.shift();this.dataset.alt=a.join(\'|\');this.classList.toggle(\'fpl\',this.src.indexOf(\'premierleague25/photos\')>-1)}else{this.outerHTML=\'<span class=noface>'+ini+'</span>\'}">';
 }
 function projBubble(p){ // pre-match bubble text: the prediction if one exists, otherwise a dash (never a fake 0.0)
   const e=D.hasEP?epOf(p.Code):null;return e===null?'-':fmt1(e);
@@ -623,22 +743,8 @@ let BENCHOPEN=false,XPMODE=false,SUBMARK={};
    is over (provisional included) until RECAP_HIDE_H hours before the NEXT GW's deadline — by
    then the league's attention belongs to the coming week. Next deadline comes from D.mw; if the
    sheet doesn't have it yet, the card simply stays up. */
-const RECAPS=[
-  {gw:1,href:'recap-gw1.html',title:'El Clásico flips on Monday night, a 66 lands, and a penalty hits the post',
-   sub:'Four matches, the numbers behind them, and the first waiver watch'},
-  {gw:2,href:'recap-gw2.html',title:'Bruno drops 23 in the Hasbulla Derby, Watkins starts from Saudi Arabia, and Baha matches the 66',
-   sub:'Four matches, the numbers behind them, and the waiver watch'},
-  {gw:3,href:'recap-gw3.html',title:'The league’s first draw lands at 51 apiece, Richarlison starts from exile, and Thiaw scores at the wrong end',
-   sub:'Four matches, the numbers behind them, and the waiver watch'}
-];
-const PREVIEWS=[
-  {gw:2,href:'preview-gw2.html',title:'The Mr. Marks Bowl, seven City players in the Hasbulla Derby, and Isak at Anfield',
-   sub:'Who owns whom in every real game, predicted scores, and the transfer clock'},
-  {gw:3,href:'preview-gw3.html',title:'El Jl\u00e1sico\u2019s 26-point gap, 22 starters in Arsenal-Chelsea, and the Fortnite Derby\u2019s first meeting',
-   sub:'Who owns whom in every real game, predicted scores, and the last transfer clock of the window'},
-  {gw:4,href:'preview-gw4.html',title:'A 17-shirt Manchester derby, Gakpo\u2019s 9.3 as the whole margin, and Hull\u2019s zero',
-   sub:'Who owns whom in every real game, predicted scores, and the injury clock, now with Malcolm Tyre in the booth'}
-];
+const RECAPS=(LEAGUE.recaps||[]).map(x=>Object.assign({},x));   /* the league's own hand-built pages (league.json recaps, wave 12) */
+const PREVIEWS=(LEAGUE.previews||[]).map(x=>Object.assign({},x));   /* the league's own hand-built pages (league.json previews, wave 12) */
 const RECAP_HIDE_H=30;
 function gwDeadline(g){const w=D.mw.find(x=>num(x.GW)===g);return w?dt(w['Deadline (UTC)']):null}
 function contentCardsHTML(){
@@ -827,19 +933,19 @@ function schedLuck(){
   const out={},byGw={};
   D.fx.forEach(f=>{const g=num(f.GW);(byGw[g]=byGw[g]||[]).push(f)});
   Object.keys(byGw).forEach(g=>{
-    const fs=byGw[g];if(fs.length<4)return;
+    const fs=byGw[g];if(fs.length<LG_FX)return;
     const sc={};let ready=true;
     fs.forEach(f=>{const s2=mscore(f);if(!(s2.done||s2.liveNow)){ready=false;return}
       sc[f.Home]=s2.hs;sc[f.Away]=s2.as2;});
-    if(!ready||Object.keys(sc).length<8)return;
-    fs.forEach(f=>{[f.Home,f.Away].forEach(t=>{
+    if(!ready||Object.keys(sc).length<2*LG_FX)return;
+    fs.forEach(f=>{[f.Home,f.Away].filter(t=>!isAvg(t)).forEach(t=>{
       const opp=f.Home===t?f.Away:f.Home;
       const mine=sc[t],theirs=sc[opp];
       const act=mine>theirs?3:mine===theirs?1:0;
       let beat=0,tie=0;
-      Object.keys(sc).forEach(o=>{if(o===t)return;if(mine>sc[o])beat++;else if(mine===sc[o])tie++;});
+      Object.keys(sc).forEach(o=>{if(o===t||isAvg(o))return;if(mine>sc[o])beat++;else if(mine===sc[o])tie++;});
       const o2=out[t]=out[t]||{pts:0,ap:0,beat:0,opp:0,cw:0,cl:0,cd:0,gws:0};
-      o2.pts+=act;o2.ap+=(beat+tie*0.5)/7*3;o2.beat+=beat+tie*0.5;o2.opp+=7;o2.gws++;
+      const rv=Object.keys(sc).filter(x=>!isAvg(x)).length-1;o2.pts+=act;o2.ap+=(beat+tie*0.5)/rv*3;o2.beat+=beat+tie*0.5;o2.opp+=rv;o2.gws++;
       if(Math.abs(mine-theirs)<=CLOSE_MARGIN){if(act===3)o2.cw++;else if(act===0)o2.cl++;else o2.cd++;}
     });});
   });
@@ -1382,7 +1488,7 @@ function simulate(){
       if(hs>as_)p[h]+=3;else if(as_>hs)p[a]+=3;else{p[h]++;p[a]++;}
     }
     const order=names.slice().sort((x,y)=>(p[y]-p[x])||(q[y]-q[x]));
-    title[order[0]]++;last[order[7]]++;
+    title[order[0]]++;last[order[order.length-1]]++;
   }
   names.forEach(n=>{title[n]/=N/100;last[n]/=N/100});
   return{title,last};
@@ -1922,6 +2028,7 @@ function loadAll(quiet){
         xG:num(r.xG),xA:num(r.xA),xGC:num(r.xGC),Starts:num(r.Starts),Final:fin(r.Final),
         I:nn(r.I),C:nn(r.C),T:nn(r.T),ICT:nn(r.ICT),Explain:String(r.Explain==null?'':r.Explain).trim()};});
     D.plr=plr||[];
+    fx=avgFixtures(fx);
     D.ro=ro;D.st=st;D.fx=fx;D.mw=mw;D.cf=cf;D.clubs={};
     clubs.forEach(c=>{if(c.Short&&c['Badge code'])D.clubs[c.Short]=c['Badge code']});
     /* Clubs: FPL's 1 to 5 difficulty per club from Str H and Str A (Code.gs v3.22); strengthOf falls back to the built-in table */
@@ -1964,7 +2071,7 @@ function loadAll(quiet){
       const eff={};st.forEach(s=>{eff[s.Team]={...s}});
       fx.filter(f=>num(f.GW)===D.gw&&!fin(f.Finished)).forEach(f=>{
         const hs=Math.max(num(f['Home pts']),liveScoreOf(f.Home)),as2=Math.max(num(f['Away pts']),liveScoreOf(f.Away));
-        const H=eff[f.Home],A=eff[f.Away];if(!H||!A)return;
+        if(!eff[f.Home]&&!eff[f.Away])return;const H=eff[f.Home]||{},A=eff[f.Away]||{};   /* the average's side counts for nobody */
         H['Pts For']=num(H['Pts For'])+hs;H['Pts Against']=num(H['Pts Against'])+as2;
         A['Pts For']=num(A['Pts For'])+as2;A['Pts Against']=num(A['Pts Against'])+hs;
         if(hs>as2){H.W=num(H.W)+1;H['League Pts']=num(H['League Pts'])+3;A.L=num(A.L)+1;}
