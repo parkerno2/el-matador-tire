@@ -154,7 +154,7 @@ export function draftBoard() {
   draftWanted();
   if (DB.rows === null) return K.section('Draft') + '<p class="lg-cap">Loading the draft board…</p>';
   const rows = DB.rows, me = UI.you();
-  if (!rows.length) return K.box({ title: 'Draft', body: UI.empty('No draft board yet', 'Every round and pick shows here once FPL Draft’s board is in.') });
+  if (!rows.length) return K.box({ title: 'Draft', body: UI.empty('No draft board yet', UI.say('Every round and pick shows here once FPL Draft’s board is in.', 'Every round and pick shows here once the draft board is in.')) });
   const rounds = [...new Set(rows.map(r => r.round))].sort((a, b) => a - b);
   const POS = { GKP: 'GK', DEF: 'DEF', MID: 'MID', FWD: 'FWD' };
   return K.section('Draft', { aside: '<span class="n">' + rounds.length + '</span> round' + (rounds.length === 1 ? '' : 's') + ', <span class="n">' + rows.length + '</span> pick' + (rows.length === 1 ? '' : 's') }) + rounds.map(rd => K.box({ title: 'Round ' + rd, cls: 'lg-dr', body: rows.filter(r => r.round === rd).map(r => {

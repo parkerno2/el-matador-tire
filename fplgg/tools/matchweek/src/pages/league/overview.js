@@ -5,11 +5,12 @@
 import * as UI from '../../ui.js';
 import * as K from '../../kit.js';   /* the one form indicator, the kit's FormStrip (the consistency pass, 5 Dec 2026) */
 import { motmHistory, market, pot } from './money.js';   /* the old Money tab's sections, now under the table */
-import { table, movement, tableSummary, odds, oddsReady, pctTxt, motm, payouts, halfway, wk, ord, money, perName, PAY, FINAL, POT, dayWord, dayMonth, koOf, begun } from './data.js';
+import { table, movement, tableSummary, odds, oddsReady, pctTxt, motm, payouts, halfway, wk, ord, money, perName, PAY, FINAL, POT, HAS_POT, HAS_MOTM, words, dayWord, dayMonth, koOf, begun } from './data.js';
 import { tables as apTables } from '../../data/insights.js';   /* the all-play table under the table (6 Dec 2026) */
 
 const esc = UI.esc;
-export const tap = (team, label) => ' data-open="manager:' + esc(team) + '" role="button" tabindex="0" aria-label="' + esc(label) + '"';
+/* a team opens its sheet; an odd league's average team (wave 12) is nobody's, so it opens nothing */
+export const tap = (team, label) => (TEAMS[team] ? ' data-open="manager:' + esc(team) + '" role="button" tabindex="0" aria-label="' + esc(label) + '"' : '');
 /* "the Gulls" reads right; "the Palmers" doesn't: the article only for clubs whose full name has one */
 export const theShort = t => UI.first(t);   /* one name per person: the manager's first name (never the last word of a team name) */
 
@@ -38,6 +39,7 @@ export function tableBlock() {
   const rows = table(), mv = movement(), sum = tableSummary(), w = wk(), me = UI.you();
   const ready = oddsReady(), od = ready ? odds() : null;
   const tag = w.prov ? '<span class="chip lg-tag prov">Provisional</span>' : '';   /* live: the pill at the top says it, once (11 Oct 2026) */
+  const np = HAS_POT ? PAY.places.length : 0;
   let body = '<div class="lg-tsum k-box-p"><b class="t-lab">' + esc(sum.big) + '</b><span class="t-meta">' + esc(sum.sub) + '</span></div>' + TH;
   rows.forEach((r, i) => {
     const you = r.team === me;
@@ -51,14 +53,16 @@ export function tableBlock() {
       + '<span class="pf t-sfig">' + r.pf + '</span>'
       + '<b class="pts t-fig">' + r.pts + '</b>'
       + (od ? '<span class="tc t-sfig">' + pctTxt(v) + '</span>' : '<span class="tc t-sfig wait">' + UI.waitN() + '</span>')
-      + '<span class="l2"><span class="tn t-meta">' + esc(r.team) + '</span>' + formDots(r.team) + '</span>'
+      /* a team name longer than FPL's 20 letters (a league's own long name, wave 12) goes by its short name, so the row stays two lines */
+      + '<span class="l2"><span class="tn t-meta">' + esc(r.team.length > 20 ? UI.short(r.team) : r.team) + '</span>' + formDots(r.team) + '</span>'
       + '</div>';
-    /* the prize places end here (wave 11: the line labelled, the audit's "gold line under 3rd unlabelled") */
-    if (i === 2) body += '<div class="lg-zone" role="separator" aria-label="Prize places: 1st to 3rd"><span class="t-sec">Prize places</span></div>';
+    /* the prize places end here (wave 11: the line labelled, the audit's "gold line under 3rd unlabelled"); as many places
+       as the league's pot pays (wave 12), none without a pot */
+    if (np && i === np - 1 && i < rows.length - 1) body += '<div class="lg-zone" role="separator" aria-label="Prize places: ' + (np === 1 ? '1st' : '1st to ' + ord(np)) + '"><span class="t-sec">' + (np === 1 ? 'Prize place' : 'Prize places') + '</span></div>';
   });
   const notes = [];
   if (w.live) notes.push('The table moves when GW' + D.gw + ' is over.');
-  if (w.prov) notes.push('GW' + D.gw + ' is in at full time and provisional until FPL confirms it.');
+  if (w.prov) notes.push('GW' + D.gw + ' is in at full time and provisional until ' + UI.say('FPL confirms it.', 'it is confirmed.'));
   const asideTxt = w.basis ? 'After <span class="n">GW' + w.basis + '</span> of <span class="n">38</span>' : 'Before <span class="n">GW1</span>';
   return K.box({ title: 'The table', aside: asideTxt + tag, body, foot: notes.length ? notes.join(' ') : '', hero: true, cls: 'lg-tbl', id: 'lg-tbl' });
 }
@@ -98,6 +102,7 @@ export function allPlayBlock() {
    The month before lives in the months box under it, once. */
 export function motmBlock() {
   const m = motm(), me = UI.you(), w = wk();
+  if (!m) return '';   /* no Manager of the Month in this league */
   const range = 'GW' + m.a + '-' + m.b, pn = p => String(p[0]);   /* the period as the sheet names it (Aug & Sep) */
   const byPts = m.anyBanked || m.st.complete;                /* the main number: points, else the projection */
   const leader = m.rows.slice().sort((p, q) => q.banked - p.banked || q.proj - p.proj)[0];
@@ -144,9 +149,13 @@ export function motmBlock() {
   return K.box({ title: pn(m.per) + ' race', aside: '<span class="n">' + range + '</span> · ' + esc(when), body, foot: key, hero: true, cls: 'lg-motm', id: 'lg-motm' });
 }
 
-/* ---------- block 3: the prize pool ---------- */
+/* ---------- block 3: the prize pool ----------
+   Any league (wave 12): the podium has a step for each of the first three prize places the pot pays (one, two or
+   three), a place beyond the third is a tile beside the halfway and monthly ones; the halfway tile, the monthly tile and
+   their marks on the season's track only where the pot pays them; no pot, no box */
 export function poolBlock() {
-  const P = payouts(), rows = table(), hw = halfway(), m = motm(), done = D.gwsDone, over = done >= 38;
+  if (!HAS_POT) return '';
+  const P = payouts(), rows = table(), hw = halfway(), m = motm(), done = D.gwsDone, over = done >= 38, np = PAY.places.length, hg = PAY.halfGw;
   const holder = i => rows[i] ? rows[i].team : null;
   const on = begun();
   const step = (i, cls, amt, lab) => {
@@ -157,19 +166,25 @@ export function poolBlock() {
   const pos = g => (g / 38 * 100).toFixed(2);
   const track = '<div class="lg-track" role="img" aria-label="' + P.stops.length + ' payouts across 38 gameweeks, ' + P.stops.filter(s => s.paid).length + ' paid">'
     + '<div class="ln"></div><div class="fill" style="width:' + pos(done) + '%"></div>'
-    + P.stops.map(s => '<span class="st' + (s.paid ? ' paid' : '') + (s.gw === 19 ? ' half' : '') + (s.gw === 38 ? ' end' : '') + '" style="left:' + pos(s.gw) + '%"></span>').join('')
+    + P.stops.map(s => '<span class="st' + (s.paid ? ' paid' : '') + (PAY.half && s.gw === hg ? ' half' : '') + (s.gw === 38 ? ' end' : '') + '" style="left:' + pos(s.gw) + '%"></span>').join('')
     + (done > 0 && done < 38 ? '<span class="now" style="left:' + pos(done) + '%"></span>' : '')
     + '</div>';
   const nowAlign = done < 4 ? 'l' : done > 34 ? 'r' : 'c';
   const startTxt = done ? 'GW' + done + ' <b>now</b>' : 'Starts <b>' + esc(dayMonth(koOf(1, 'first'))) + '</b>';
   const labels = '<div class="lg-tlab top"><span class="' + nowAlign + '" style="left:' + pos(done) + '%">' + startTxt + '</span></div>'
     + track
-    + '<div class="lg-tlab"><span class="c" style="left:' + pos(19) + '%">GW19<br><b>' + money(PAY.half) + ' halfway</b></span><span class="r" style="left:100%">GW38<br><b>' + money(FINAL + PAY.motm) + ' final day</b></span></div>';
+    + '<div class="lg-tlab">' + (PAY.half ? '<span class="c" style="left:' + pos(hg) + '%">GW' + hg + '<br><b>' + money(PAY.half) + ' <br class="hwb">halfway</b></span>' : '') + '<span class="r" style="left:100%">GW38<br><b>' + money(FINAL + (m && PERIODS[PERIODS.length - 1][2] === 38 ? PAY.motm : 0)) + ' final day</b></span></div>';
   /* halfway tile */
-  const hwTxt = hw.decided ? UI.first(hw.team) + ' took it' : on ? UI.first(hw.team) + ', for now' : 'Top of the table after GW19';
+  const hwTxt = hw.decided ? UI.first(hw.team) + ' took it' : on ? UI.first(hw.team) + ', for now' : 'Top of the table after GW' + hg;
   /* Manager of the Month tile: this month's leader once points are banked, else the favourite */
-  const fav = m.anyBanked ? m.rows.slice().sort((p, q) => q.banked - p.banked)[0].t : m.rows.slice().sort((p, q) => q.win - p.win)[0].t;
-  const mTxt = m.st.complete ? UI.first(fav) + ' took ' + perName(m.per) : m.anyBanked ? UI.first(fav) + ' leads ' + perName(m.per) : UI.first(fav) + ' the favourite for ' + perName(m.per);
+  const fav = !m || !PAY.motm ? null : m.anyBanked ? m.rows.slice().sort((p, q) => q.banked - p.banked)[0].t : m.rows.slice().sort((p, q) => q.win - p.win)[0].t;
+  const mTxt = !fav ? '' : m.st.complete ? UI.first(fav) + ' took ' + perName(m.per) : m.anyBanked ? UI.first(fav) + ' leads ' + perName(m.per) : UI.first(fav) + ' the favourite for ' + perName(m.per);
+  /* a prize place beyond the podium's three: its own tile, the place's holder for now */
+  const extra = PAY.places.slice(3).map((amt, j) => { const i = j + 3, t = on ? holder(i) : null;
+    return '<div class="lg-pt"><span class="k">' + ord(i + 1) + ' place</span><b class="n">' + money(amt) + '</b><span class="h">' + (t ? UI.crest(t, 18) : '') + '<span>' + esc(t ? UI.first(t) + (over ? '' : ', for now') : 'At GW38') + '</span></span></div>'; });
+  const tiles = (PAY.half ? ['<div class="lg-pt"><span class="k">Halfway · GW' + hg + '</span><b class="n">' + money(PAY.half) + '</b><span class="h">' + (on ? UI.crest(hw.team, 18) : '') + '<span>' + esc(hwTxt) + '</span></span></div>'] : [])
+    .concat(fav ? ['<div class="lg-pt"><span class="k">Manager of the Month</span><b class="n">' + money(PAY.motm) + ' <small>× ' + PERIODS.length + '</small></b><span class="h">' + UI.crest(fav, 18) + '<span>' + esc(mTxt) + '</span></span></div>'] : [])
+    .concat(extra);
   /* next payout */
   let next = '';
   if (P.next) {
@@ -177,7 +192,7 @@ export function poolBlock() {
     s.items.forEach(x => {
       if (x.kind === 'motm') parts.push(esc(perName(x.per)) + '’s Manager of the Month');
       if (x.kind === 'half') parts.push('the halfway leader’s ' + money(PAY.half));
-      if (x.kind === 'final') parts.push('the final ' + money(FINAL) + ' for the top three');
+      if (x.kind === 'final') parts.push('the final ' + money(FINAL) + (np === 1 ? ' for the winner' : ' for the top ' + words(np)));
     });
     const cur = s.items.find(x => x.kind === 'motm');
     const starts = cur && !periodStarted(cur.per) ? ' Starts ' + dayWord(koOf(cur.per[1], 'first')) + '.' : '';
@@ -187,12 +202,9 @@ export function poolBlock() {
   return K.box({ title: 'Prize pool', aside: '<span class="n">38</span> gameweeks', cls: 'lg-pool', id: 'lg-pool', foot: next,
     body: '<div class="lg-pool-top"><b class="big n">' + money(POT) + '</b>'
       + '<div class="lg-pool-sub"><b>' + money(P.left) + '</b> still to win · ' + money(P.paid) + ' paid so far</div></div>'
-      + '<div class="lg-podium">' + step(1, 's2', PAY.second, '2nd') + step(0, 's1', PAY.first, '1st') + step(2, 's3', PAY.third, '3rd') + '</div>'
+      + '<div class="lg-podium">' + (np > 1 ? step(1, 's2', PAY.places[1], '2nd') : '') + (np ? step(0, 's1', PAY.places[0], '1st') : '') + (np > 2 ? step(2, 's3', PAY.places[2], '3rd') : '') + '</div>'
       + '<div class="lg-season"><div class="hd"><span class="t-sec">The season so far</span><span class="sub">' + P.stops.filter(s => s.paid).length + ' of ' + P.stops.length + ' payouts made</span></div>' + labels + '</div>'
-      + '<div class="lg-ptiles">'
-      + '<div class="lg-pt"><span class="k">Halfway · GW19</span><b class="n">' + money(PAY.half) + '</b><span class="h">' + (on ? UI.crest(hw.team, 18) : '') + '<span>' + esc(hwTxt) + '</span></span></div>'
-      + '<div class="lg-pt"><span class="k">Manager of the Month</span><b class="n">' + money(PAY.motm) + ' <small>× 9</small></b><span class="h">' + UI.crest(fav, 18) + '<span>' + esc(mTxt) + '</span></span></div>'
-      + '</div>' });
+      + (tiles.length ? '<div class="lg-ptiles">' + tiles.join('') + '</div>' : '') });
 }
 function periodStarted(p) { return D.gw > p[1] || (D.gw === p[1] && D.dlPassed) || D.gwsDone >= p[1]; }
 
@@ -200,7 +212,7 @@ function periodStarted(p) { return D.gw > p[1] || (D.gw === p[1] && D.dlPassed) 
    the prizes (Parker, 6 Dec 2026; the season records went to the top of Derbies on 8 Dec 2026); the Manager of the
    Month has its own tab with the scores grid */
 export function overview(resultsHtml) {
-  return tableBlock() + allPlayBlock() + (resultsHtml || '') + poolBlock() + market() + pot();
+  return tableBlock() + allPlayBlock() + (resultsHtml || '') + poolBlock() + market() + (HAS_POT ? pot() : '');
 }
 /* the MOTM tab: the month's race, the months so far, and every manager's score each gameweek under them (the race is
    those scores added up; Parker, 6 Dec 2026: the grid was too far down the Table tab) */
