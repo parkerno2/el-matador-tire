@@ -108,7 +108,7 @@
   --safe-b-nav:max(calc(var(--safe-b) - 12px),6px);
   --safe-b:env(safe-area-inset-bottom,0px);
   --safe-t:calc(env(safe-area-inset-top,0px) + var(--ios-top,0px));
-  --ios-edge:40px;
+  --ios-edge:28px;
 
   --ink:255,255,255; --glint:255,255,255; --shade:1,3,10; --shade-2:1,4,14; --shade-k:0,0,0;
   --pal-scrim:14,10,19; --live-rgb:25,210,122; --you-rgb:122,149,255;
@@ -131,7 +131,7 @@
 
 @supports (-webkit-touch-callout: none) {
   @media (display-mode: standalone) {
-    html{--ios-top:var(--ios-edge)}
+    html{--ios-top:var(--ios-edge);--ios-tail:16px;--ios-s2:0%;--ios-end:0;--ios-wash:0%;--ios-wash2:0%}
   }
 }
 *{box-sizing:border-box}
@@ -414,7 +414,7 @@ html.sheet-open{overflow:hidden}
   .lg-tr .tn,.md-mt span,.md-hs b,.lg-res .side .t,.lg-hold .who b,.lg-mrow .tx b,.lg-mt .tx b,.id-tm b,.tm-pkn,.tm-nmm b,.lg-derby .sd b,.fsb-t b,.at-sr .tm{text-wrap-style:balance}
 }
 
-body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--safe-t);background:rgba(var(--pal-scrim),.92);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);z-index:35;pointer-events:none}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:calc(var(--safe-t) + var(--ios-tail,0px));background:rgba(var(--pal-scrim),.92);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);z-index:35;pointer-events:none}
 
 [role=button][data-open]{cursor:pointer}
 .tm-tdf:active,.tm-tds [data-open]:active,.lg-step[data-open]:active,.md-gt[data-open]:active,.md-nx .md-mt:active,.tm-tx[data-open]:active{opacity:.7}
@@ -563,7 +563,7 @@ html[data-pal] .pills{background:rgba(var(--pal-scrim),.86)}
 html[data-pal] .pb.pj{background:rgba(var(--pal-scrim),.85)}
 html[data-pal] .nav{background:rgba(var(--pal-scrim),.94)}
 html[data-pal] .sheet .sheet-x{background:rgba(var(--pal-scrim),.72)}
-html[data-pal] body::before{background:color-mix(in srgb,var(--hue) var(--wash-s),rgba(var(--pal-scrim),var(--glass-strip)))}
+html[data-pal] body::before{background:linear-gradient(180deg,color-mix(in srgb,var(--hue) var(--wash-s),rgba(var(--pal-scrim),var(--glass-strip))) 0,color-mix(in srgb,var(--hue) var(--ios-s2,var(--wash-s)),rgba(var(--pal-scrim),var(--glass-strip))) calc(100% - var(--ios-tail,0px)),color-mix(in srgb,var(--hue) var(--ios-s2,var(--wash-s)),rgba(var(--pal-scrim),var(--ios-end,var(--glass-strip)))) 100%)}
 html[data-pal] .id-save{background:linear-gradient(180deg,rgba(var(--pal-scrim),0) 0%,rgba(var(--pal-scrim),.94) 22%)}
 html[data-pal] .intro{background:rgba(var(--pal-scrim),.74)}
 html[data-pal] .ps-own{background:rgba(var(--pal-scrim),.68)}
@@ -678,7 +678,7 @@ html[data-pal] .pills .on::before{inset:auto 8px 0;height:3px;border-radius:3px 
 
 html[data-pal] .sx-tabs .on span::after{background:var(--hue)}
 
-html[data-pal] #app{background:linear-gradient(180deg,color-mix(in srgb,var(--hue) var(--wash),var(--base)) 0,color-mix(in srgb,var(--hue) var(--wash2),var(--base)) calc(var(--safe-t) + 64px),var(--base) calc(var(--safe-t) + 150px))}
+html[data-pal] #app{background:linear-gradient(180deg,color-mix(in srgb,var(--hue) var(--ios-wash,var(--wash)),var(--base)) 0,color-mix(in srgb,var(--hue) var(--ios-wash2,var(--wash2)),var(--base)) calc(var(--safe-t) + 64px),var(--base) calc(var(--safe-t) + 150px))}
 
 html[data-pal] .nav{background:rgba(var(--pal-scrim),var(--glass-nav));border-top:0;box-shadow:inset 0 1px 0 rgba(var(--ink),var(--chrome-hair))}
 html[data-pal] .nav .on em{background:var(--hue);box-shadow:inset 0 1px 0 rgba(var(--glint),.22),0 1px 2px rgba(var(--shade),.5),0 4px 10px -2px rgba(var(--shade),.5)}
