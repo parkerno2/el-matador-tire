@@ -192,7 +192,7 @@ html[data-pal] .pills{background:rgba(var(--pal-scrim),.86)}
 html[data-pal] .pb.pj{background:rgba(var(--pal-scrim),.85)}
 html[data-pal] .nav{background:rgba(var(--pal-scrim),.94)}
 html[data-pal] .sheet .sheet-x{background:rgba(var(--pal-scrim),.72)}
-html[data-pal] body::before{background:color-mix(in srgb,var(--hue) var(--wash-s),rgba(var(--pal-scrim),var(--glass-strip)))}   /* the status strip carries the wash's tint */
+html[data-pal] body::before{background:linear-gradient(180deg,color-mix(in srgb,var(--hue) var(--wash-s),rgba(var(--pal-scrim),var(--glass-strip))) 0,color-mix(in srgb,var(--hue) var(--ios-s2,var(--wash-s)),rgba(var(--pal-scrim),var(--glass-strip))) calc(100% - var(--ios-tail,0px)),color-mix(in srgb,var(--hue) var(--ios-s2,var(--wash-s)),rgba(var(--pal-scrim),var(--ios-end,var(--glass-strip)))) 100%)}   /* the status strip carries the wash's tint; on an iPhone's Home Screen app a glow that fades to the base, then to nothing (01-tokens.css) */
 html[data-pal] .id-save{background:linear-gradient(180deg,rgba(var(--pal-scrim),0) 0%,rgba(var(--pal-scrim),.94) 22%)}
 html[data-pal] .intro{background:rgba(var(--pal-scrim),.74)}
 html[data-pal] .ps-own{background:rgba(var(--pal-scrim),.68)}
@@ -328,7 +328,7 @@ html[data-pal] .pills .on::before{inset:auto 8px 0;height:3px;border-radius:3px 
 /* the Stats tab's groups are its sub-tabs: the same underline in its hue */
 html[data-pal] .sx-tabs .on span::after{background:var(--hue)}
 /* the tab's wash (wave 11): a soft light of its hue behind the title row, gone by the first box */
-html[data-pal] #app{background:linear-gradient(180deg,color-mix(in srgb,var(--hue) var(--wash),var(--base)) 0,color-mix(in srgb,var(--hue) var(--wash2),var(--base)) calc(var(--safe-t) + 64px),var(--base) calc(var(--safe-t) + 150px))}
+html[data-pal] #app{background:linear-gradient(180deg,color-mix(in srgb,var(--hue) var(--ios-wash,var(--wash)),var(--base)) 0,color-mix(in srgb,var(--hue) var(--ios-wash2,var(--wash2)),var(--base)) calc(var(--safe-t) + 64px),var(--base) calc(var(--safe-t) + 150px))}
 /* the bottom bar: the overlay level, frosted, a lit top edge; the tab you are on a white plate. No shadow cast up over
    the page (it dimmed a live bubble or a card's name scrolled just above the bar below 7:1 and 4.5:1: the contrast
    audit, 7 Dec 2026); the glass and the lit edge lift it */
