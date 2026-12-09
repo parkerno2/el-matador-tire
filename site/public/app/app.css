@@ -107,7 +107,8 @@
 
   --safe-b-nav:max(calc(var(--safe-b) - 12px),6px);
   --safe-b:env(safe-area-inset-bottom,0px);
-  --safe-t:env(safe-area-inset-top,0px);
+  --safe-t:calc(env(safe-area-inset-top,0px) + var(--ios-top,0px));
+  --ios-edge:40px;
 
   --ink:255,255,255; --glint:255,255,255; --shade:1,3,10; --shade-2:1,4,14; --shade-k:0,0,0;
   --pal-scrim:14,10,19; --live-rgb:25,210,122; --you-rgb:122,149,255;
@@ -126,6 +127,12 @@
   --pitch-a:#1A4029; --pitch-b:#1D472D;
   --phead-top:#2A0B33; --nav-glass:rgba(18,13,24,.92); --scrim:rgba(5,3,8,.6);
   color-scheme:dark;
+}
+
+@supports (-webkit-touch-callout: none) {
+  @media (display-mode: standalone) {
+    html{--ios-top:var(--ios-edge)}
+  }
 }
 *{box-sizing:border-box}
 
