@@ -337,7 +337,7 @@ html.sheet-open{overflow:hidden}
 }
 
 /* installed on an iPhone the page runs under the status bar: keep a base-coloured strip behind it */
-body::before{content:"";position:fixed;top:0;left:0;right:0;height:var(--safe-t);background:rgba(var(--pal-scrim),.92);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);z-index:35;pointer-events:none}
+body::before{content:"";position:fixed;top:0;left:0;right:0;height:calc(var(--safe-t) + var(--ios-tail,0px));background:rgba(var(--pal-scrim),.92);-webkit-backdrop-filter:var(--glass-blur);backdrop-filter:var(--glass-blur);z-index:35;pointer-events:none}
 /* things that open a sheet without looking like a button still answer the finger */
 [role=button][data-open]{cursor:pointer}
 .tm-tdf:active,.tm-tds [data-open]:active,.lg-step[data-open]:active,.md-gt[data-open]:active,.md-nx .md-mt:active,.tm-tx[data-open]:active{opacity:.7}
