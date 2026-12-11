@@ -1,0 +1,24 @@
+{
+  "_note": "Shape verified against the live API on 10 Dec 2026 (through the owner's browser, on a real team of a real league): GET https://draft.premierleague.com/api/entry/<team id>/public answers 200 with exactly these fourteen keys under entry; entry.id is the id asked for, entry.name a string, entry.league_set an array holding the one league id; the number in a team's link is the league details' entry_id, not id; an id that is no team answers 404 with the text \"No such entry\". The values here are made up (tests/fixtures/fpl-league.js, team 3): no real team, manager or league. supabase/functions/_shared/lookup.js entryLeague reads entry.id, entry.name and entry.league_set and nothing else.",
+  "verified": true,
+  "body": {
+    "entry": {
+      "event_points": 41,
+      "favourite_team": null,
+      "id": 5003,
+      "league_set": [
+        700009
+      ],
+      "name": "Paper Planes",
+      "overall_points": 612,
+      "player_first_name": "Dmitri",
+      "player_last_name": "Okafor",
+      "region_name": "England",
+      "region_code_short": "EN",
+      "region_code_long": "ENG",
+      "started_event": 1,
+      "transactions_event": 0,
+      "transactions_total": 7
+    }
+  }
+}
