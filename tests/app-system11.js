@@ -62,7 +62,7 @@ async function boot(state) {
   const M = {};
   ['palette.js', 'ui.js', 'data/form.js', 'kit.js', 'pages/matchday/model.js'].forEach(f => { M[f.replace(/\.js$/, '').replace(/^.*\//, '')] = load(f); });
   M.ui.setPalette(M.palette);
-  return { M, D: vm.runInContext('D', ctx) };
+  return { M, D: vm.runInContext('D', ctx), g: x => vm.runInContext(x, ctx) };
 }
 
 (async () => {
@@ -72,7 +72,10 @@ async function boot(state) {
   const PILL = { pre: /DEADLINE|k-pa/, locked: />LOCKED</, live: />LIVE</, prov: />PROVISIONAL</, final: />FINAL</ };
   const B = {};
   for (const st of Object.keys(WANT)) {
-    const b = B[st] = await boot(S[st](TABS)), { ui: UI, model: Md } = b.M;
+    /* final settles the week at the scores the provisional state showed (the engine's mscore: the H2H points or the live
+       score after FPL's automatic subs, whichever is higher), as FPL does when nothing changes after full time */
+    const provScores = p => { const out = {}; p.D.fx.filter(f => +f.GW === p.D.gw).forEach(f => { const m = p.g('mscore')(f); out[f.Home] = m.hs; out[f.Away] = m.as2; }); return out; };
+    const b = B[st] = await boot(st === 'final' ? S.final(TABS, provScores(B.prov)) : S[st](TABS)), { ui: UI, model: Md } = b.M;
     const ws = UI.weekState(), ph = Md.phase(), pill = UI.statePill();
     check(st + ' W1 UI.weekState() says ' + WANT[st] + '; UI.week().mode and Matchday\'s phase() read it (final is Matchday\'s ft)', ws === WANT[st] && UI.week().mode === WANT[st] && ph === (ws === 'final' ? 'ft' : ws), ws + ' / ' + UI.week().mode + ' / ' + ph);
     check(st + ' W2 the pill says the same state', PILL[st].test(pill), text(pill));

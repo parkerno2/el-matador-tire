@@ -440,7 +440,7 @@ check('K15 the league\'s average: its label and notch above the bars, no line th
     IDS.forEach(id => {
       const h = V.chart(id);
       TEAMS.forEach((t, i) => {
-        const L = linesOf(V.tray(id, t)), items = L.filter(x => x.wide == null), more = L.filter(x => x.wide != null && /^and \d+ (more|earlier)/.test(x.wide));
+        const L = linesOf(V.tray(id, t)), items = L.filter(x => x.wide == null && !/, not played yet$/.test(x.meta || '')), more = L.filter(x => x.wide != null && /^and \d+ (more|earlier)/.test(x.wide));
         const tag = id + ' ' + first(t);
         if (items.length > 9 || (more.length && items.length !== 8) || more.length > 1 || L.some(x => /\u2026|\.\.\./.test((x.wide || '') + x.meta))) bad.cap.push(tag + ': ' + items.length + ' lines, ' + more.length + ' more');
         const moreN = more.length ? +/^and (\d+)/.exec(more[0].wide)[1] : 0;

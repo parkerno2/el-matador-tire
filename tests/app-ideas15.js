@@ -193,6 +193,7 @@ const same = (a, b) => a.length === b.length && a.every((s, i) => String(s.inn.C
   console.log('--- L before the deadline, the demo as it is: ' + teams.length + ' managers');
   const bad = { list: [], rows: [], figs: [], count: [], foot: [], holes: [] };
   let seen = 0, craft = null;
+  const cands = [];
   for (const t of teams) {
     const A = await boot(PRE, t), LU = A.M['pages/team/lineup'], page = A.M['pages/team'].default;
     if (A.M.ui.weekState() !== 'pre') { bad.list.push(t + ': the state is ' + A.M.ui.weekState()); continue; }
@@ -221,7 +222,7 @@ const same = (a, b) => a.length === b.length && a.every((s, i) => String(s.inn.C
     if (foot !== (got.length > 0)) bad.foot.push(t + ': the foot ' + foot + ' with ' + got.length + ' rows');
     if (/\bNaN\b|\bundefined\b|\bnull\b/.test(text(box)) || DASH.test(text(box))) bad.holes.push(t);
     /* a team to build the cases on: a fit bench outfielder with a fixture and a projection on his card, not coming on */
-    if (!craft) { const b = R.bench.find(p => p.Pos !== 'GKP' && R.as.xi.filter(x => x.Pos === p.Pos && A.M['pages/team/bits'].shownProj(x) !== null).length >= 2); if (b) craft = { team: t, code: String(b.Code) }; }
+    R.bench.filter(p => p.Pos !== 'GKP' && R.as.xi.filter(x => x.Pos === p.Pos && A.M['pages/team/bits'].shownProj(x) !== null).length >= 2).forEach(b => cands.push({ team: t, code: String(b.Code) }));
   }
   check('L6 every manager\'s rows are the finder\'s answer worked out a second way (every pair tried, the biggest gap first, each player once); every row keeps the rules', bad.list.length === 0, bad.list.join(' | '));
   check('L7 each row: the bench player and BENCH, the starter and where he starts, both projections, the link out and what a screen reader hears', bad.rows.length === 0, bad.rows.join(' | '));
@@ -231,19 +232,34 @@ const same = (a, b) => a.length === b.length && a.every((s, i) => String(s.inn.C
   console.log('   (' + seen + ' bench ' + (seen === 1 ? 'call' : 'calls') + ' in this snapshot before the deadline)');
 
   /* ---------- L: the cases, made on the engine ---------- */
-  console.log('--- L the cases, made on ' + (craft ? craft.team : 'no team'));
-  check('L11 the demo has a manager with a fit bench outfielder to build the cases on', !!craft);
+  /* the engine's own reader, with two figures handed to it: the cards and the row both read it */
+  const mk = async (engine, opt) => {
+    const A = await boot(PRE, craft.team, Object.assign({ engine }, opt || {})), LU = A.M['pages/team/lineup'], page = A.M['pages/team'].default;
+    const R = reference(A, craft.team), b = R.bench.find(p => String(p.Code) === craft.code);
+    /* the starter: the weakest at his position among those whose card shows a projection (a starter with none, a
+       blank or a match already under way, is never quoted, L19), so the case does not hang on one day's squads */
+    const x = R.as.xi.filter(p => p.Pos === b.Pos && A.M['pages/team/bits'].shownProj(p) !== null).sort((p, q) => A.g('epOf')(p.Code) - A.g('epOf')(q.Code))[0];
+    A.ctx.__fix = {}; A.g('(() => { const ep0 = epOf; epOf = c => (String(c) in __fix ? __fix[String(c)] : ep0(c)); })()');
+    const set = (p, v) => { A.ctx.__fix[String(p.Code)] = v; };
+    return { A, LU, page, b, x, set, draw: () => { LU.VIEW.lineup = 'pitch'; return page.render('lineup', []); } };
+  };
+  const level = K => { K.A.g('autoSubs')(craft.team, true).xi.forEach(p => K.set(p, 5.0)); K.A.g('benchOf')(craft.team).forEach(p => K.set(p, 1.0)); };
+  check('L11 the demo has a manager with a fit bench outfielder to build the cases on', cands.length > 0);
+  if (cands.length) {
+    /* before the deadline the eleven is the likely one, and where last week's eleven has left the squad the app fills
+       it by projection, so the figures handed below can move a man between the bench and the eleven. The cases are
+       built on the first candidate the figures leave as he is: the bench player still on the bench, the starter still
+       in the eleven (a squad changed by this week's waivers is skipped, not failed) */
+    for (const c of cands.slice(0, 16)) {
+      craft = c;
+      const K = await mk(ENGINE);
+      if (K.b && K.x) { level(K); K.set(K.b, 4.1); K.set(K.x, 3.2); if (K.A.g('benchOf')(c.team).includes(K.b) && K.A.g('autoSubs')(c.team, true).xi.includes(K.x)) break; }
+      craft = null;
+    }
+    console.log('--- L the cases, made on ' + (craft ? craft.team : 'no team'));
+    check('L11b one of them keeps his place under the handed figures (the bench player on the bench, the starter in the eleven)', !!craft, cands.length + ' candidates');
+  }
   if (craft) {
-    /* the engine's own reader, with two figures handed to it: the cards and the row both read it */
-    const mk = async (engine, opt) => {
-      const A = await boot(PRE, craft.team, Object.assign({ engine }, opt || {})), LU = A.M['pages/team/lineup'], page = A.M['pages/team'].default;
-      const R = reference(A, craft.team), b = R.bench.find(p => String(p.Code) === craft.code);
-      const x = R.as.xi.filter(p => p.Pos === b.Pos).sort((p, q) => A.g('epOf')(p.Code) - A.g('epOf')(q.Code))[0];
-      A.ctx.__fix = {}; A.g('(() => { const ep0 = epOf; epOf = c => (String(c) in __fix ? __fix[String(c)] : ep0(c)); })()');
-      const set = (p, v) => { A.ctx.__fix[String(p.Code)] = v; };
-      return { A, LU, page, b, x, set, draw: () => { LU.VIEW.lineup = 'pitch'; return page.render('lineup', []); } };
-    };
-    const level = K => { K.A.g('autoSubs')(craft.team, true).xi.forEach(p => K.set(p, 5.0)); K.A.g('benchOf')(craft.team).forEach(p => K.set(p, 1.0)); };
     {
       const K = await mk(ENGINE);
       /* the eleven at 5.0 and the bench at 1.0, then the bench man 4.1 and one starter 3.2: the review's own figures */
