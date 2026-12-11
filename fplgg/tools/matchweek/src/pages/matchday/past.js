@@ -9,10 +9,16 @@
                      (yours first); pinned as a 56 px bar on scroll, as the live page's
      Top scorer      each side's best points that week (a tie: the higher BPS), on one Head to head row
      Head to head    both XIs on the position spine (kit.js h2hRow, as matchup.js draws them): the card, his points, the
-                     opponent and the event marks; within a line the best first; each line's points over its column
+                     opponent and the event marks; within a line the best first; each line's points over its column;
+                     a man FPL brought on wears a small neutral SUB chip
+     Auto subs       FPL's automatic substitutions that week (wave 15, 10 Dec 2026; the GW Log's Sub column, Code.gs
+                     v3.40): one row a sub on the kit's crest-lane row (kit.js boxRow: the manager's lane and crest,
+                     "<In> on for <Out>", what the man who came on scored), yours first. Drawn only for a team whose
+                     week the log has checked (model.js subsKnown) and only when there is one: a week without the
+                     column shows nothing and claims nothing
      Bench           each bench, its points over its column, every man with what he scored; under it, an XI man who
                      did not play with nobody FPL could bring on (the log is the lineup after FPL's auto subs, so a
-                     sub who came on is in the XI and the man he replaced on the bench; the log does not pair them)
+                     sub who came on is in the XI and the man he replaced on the bench)
    Every number is model.js pastMx's (the GW Log, GW Stats, Club Fixtures, H2H Fixtures). A gameweek older than the
    league's log says so in words. */
 import * as UI from '../../ui.js';
@@ -36,13 +42,16 @@ export function wanted(args) {
 export const hrefOf = (g, i) => '#/matchday/matchup/' + g + '/' + i;
 
 /* one side of a Head to head row: the card (no bubble: the figure sits beside it), his points as a final figure, the
-   opponent with his badge, the event marks; a man without minutes the red "!" and DID NOT PLAY, as the live page's */
-export function side(x) {
+   opponent with his badge, the event marks; a man without minutes the red "!" and DID NOT PLAY, as the live page's; a
+   man FPL brought on (model.js onFor) a neutral SUB chip that names who he came on for (opt.sub false leaves it out:
+   the Top scorer row) */
+export function side(x, opt = {}) {
   if (!x) return null;
-  const dnp = !x.blank && !(x.mins > 0), opp = x.blank ? '' : M.pastOpp(x);
-  const label = x.p.Player + ', ' + x.pts + (x.pts === 1 ? ' point' : ' points') + (dnp ? ', did not play' : '') + (opp ? ', ' + opp : ', no match');
+  const dnp = !x.blank && !(x.mins > 0), opp = x.blank ? '' : M.pastOpp(x), on = opt.sub !== false && x.onFor ? x.onFor.p.Player : '';
+  const label = x.p.Player + ', ' + x.pts + (x.pts === 1 ? ' point' : ' points') + (dnp ? ', did not play' : '') + (on ? ', came on for ' + on : '') + (opp ? ', ' + opp : ', no match');
   return { code: x.code, label, fig: { txt: String(x.pts), kind: 'bk' }, opp: opp ? { club: x.fx && (x.club === x.fx.Home ? x.fx.Away : x.fx.Home), text: opp } : null,
-    none: x.blank ? 'No match' : '', when: null, marks: K.eventMarks(M.pastEvents(x)), tag: dnp ? '<span class="chip out">DID NOT PLAY</span>' : '',
+    none: x.blank ? 'No match' : '', when: null, marks: K.eventMarks(M.pastEvents(x)),
+    tag: dnp ? '<span class="chip out">DID NOT PLAY</span>' : on ? '<span class="chip md-subc" title="' + esc('On for ' + on) + '">SUB</span>' : '',
     card: UI.plateMini(x.p, HH_W, { noOpen: true, noBubble: true, mark: '', flag: false, dnp }) };
 }
 /* a position's two columns paired best with best: [{ l, r }] */
@@ -78,10 +87,22 @@ function benches(m) {
   return '<div class="md-bench">' + K.h2hHead('Bench', m.tl.logged ? String(m.tl.benchPts) : null, m.tr.logged ? String(m.tr.benchPts) : null)
     + (rows.length ? rows.join('') : '<div class="md-none t-meta">No bench</div>') + (notes ? '<div class="md-asl">' + notes + '</div>' : '') + '</div>';
 }
+/* FPL's automatic substitutions that week: one crest-lane row a sub, the left side's first (yours when you are in it).
+   The two names are the row's label and "on for" between them is meta, on the one baseline (two of the five roles, no
+   style of its own). The figure is what the man who came on scored (his GW pts in the log); the row opens his sheet */
+export function subRows(m) {
+  return [m.tl, m.tr].flatMap(T => T.subs.map(s => ({ t: T.t, inn: s.inn, out: s.out })));
+}
+function autoSubs(m) {
+  const rows = subRows(m).map(s => K.boxRow({ team: s.t, you: s.t === m.me, cls: 'md-sub', lead: UI.crest(s.t, 24),
+    nameHTML: esc(s.inn.p.Player) + ' <span class="t-meta">on for</span> ' + esc(s.out.p.Player), fig: String(s.inn.pts), open: 'player:' + s.inn.code,
+    label: s.inn.p.Player + ' on for ' + s.out.p.Player + ', ' + s.inn.pts + (s.inn.pts === 1 ? ' point' : ' points') })).join('');
+  return rows ? K.box({ title: 'Auto subs', cls: 'md-bx md-subs', body: rows }) : '';
+}
 /* each side's top scorer that week, one Head to head row (the figure his points) */
 function topScorers(m) {
   if (!m.tl.top && !m.tr.top) return '';
-  return K.box({ title: 'Top scorer', cls: 'md-bx md-top', body: '<div class="md-tsc">' + K.h2hRow({ l: side(m.tl.top), r: side(m.tr.top) }) + '</div>' });
+  return K.box({ title: 'Top scorer', cls: 'md-bx md-top', body: '<div class="md-tsc">' + K.h2hRow({ l: side(m.tl.top, { sub: false }), r: side(m.tr.top, { sub: false }) }) + '</div>' });
 }
 
 /* the header's data (the kit's MatchupHeader and pinned bar read it): the final score, you (or the home side) on the left */
@@ -103,5 +124,6 @@ export function render(g, i) {
     m.logFrom ? 'The league’s log starts at Gameweek ' + m.logFrom + '.' : 'The league’s log starts with the next gameweek to finish.') }) + '</div>';
   return open + head + topScorers(m)
     + K.box({ cls: 'md-bx md-xi', label: 'Head to head', body: headToHead(m) })
+    + autoSubs(m)
     + K.box({ cls: 'md-bx md-bn', label: 'Bench', body: benches(m) }) + '</div>';
 }

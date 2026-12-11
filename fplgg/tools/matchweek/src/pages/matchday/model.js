@@ -364,8 +364,13 @@ export function seriesLine(m) {
      the score     the H2H Fixtures row (Home pts, Away pts), as the Gameweek screen shows it
      each XI       the GW Log's rows for that gameweek and team (Started XI), each man with his GW pts and GW mins. FPL
                    writes the lineup after its auto subs (Code.gs logGwHistory reads the picks once the gameweek is over),
-                   so the XI's points are the score; the log keeps no record of who came on for whom
+                   so the XI's points are the score
      the bench     the rows marked BEN, each with what he scored
+     auto subs     the GW Log's Sub column (wave 15, Code.gs v3.40: FPL's own list of that week's substitutions): on
+                   an XI row the Code of the man he came on for, on a BEN row the Code of the man who replaced him, a
+                   hyphen for a man in no substitution, blank where FPL's list was never read. A team's subs are
+                   known only when every one of its lineup rows that week carries the cell (subsKnown); until then
+                   nothing is shown and nothing is claimed
      no cover      an XI man with no minutes: FPL had nobody on the bench it could bring on for him
      event marks   that gameweek's GW Stats row (D.gwsByGw): goals, assists, the clean sheet, bonus, cards
      the opponent  that gameweek's Club Fixtures for the club the log names
@@ -379,21 +384,42 @@ function pastPl(r, g) {
   const p = !cur ? { Code: code, Player: r.Player, Club: club, Pos: r.Pos } : cur.Club === club ? cur : Object.assign({}, cur, { Club: club });
   const fxs = gwCf(g).filter(x => x.Home === club || x.Away === club);
   return { p, code, pos: r.Pos || p.Pos, club, fxs, fx: fxs[0] || null, blank: !fxs.length, mins: num(r['GW mins']), pts: num(r['GW pts']),
-    row: ((D.gwsByGw || {})[g] || {})[code] || null, xi: r.Started === 'XI', g };
+    row: ((D.gwsByGw || {})[g] || {})[code] || null, xi: r.Started === 'XI', g, sub: subCell(r), onFor: null };
+}
+/* the Sub cell of a logged row as text: '' (FPL's list not read for it), '-' (in no substitution) or the other man's Code */
+const subCell = r => String(r.Sub === undefined || r.Sub === null ? '' : r.Sub).trim();
+/* a team's automatic substitutions that week: [{ inn, out }], the man who came on (an XI row whose Sub names a man) and
+   the man he replaced (that man's bench row, which names him back), goalkeeper first. null while FPL's list is not
+   known for the team (a lineup row without its cell). A pair the log does not hold up is left out, never guessed at:
+   the two rows must name each other; a replaced man with no row that week (he left the squad before the log was
+   written) is named from the Players tab, or the pair is left out */
+const LINE = { GKP: 0, DEF: 1, MID: 2, FWD: 3 };
+function pastSubs(xi, bench, all) {
+  if (!all.length || all.some(x => x.sub === '')) return null;
+  const out = [];
+  xi.forEach(x => {
+    if (!/^\d+$/.test(x.sub)) return;
+    let o = bench.find(b => b.code === x.sub);
+    if (o ? o.sub !== x.code : all.some(y => y.code === x.sub)) return;
+    if (!o) { const cur = UI.player(x.sub); if (!cur) return; o = { p: cur, code: x.sub, gone: true }; }
+    x.onFor = o; out.push({ inn: x, out: o });
+  });
+  return out.sort((a, b) => (LINE[a.inn.pos] || 0) - (LINE[b.inn.pos] || 0) || String(a.inn.p.Player).localeCompare(String(b.inn.p.Player)));
 }
 /* best first: the points, then FPL's own order for the bonus (BPS), then the name */
 const pastRank = (a, b) => b.pts - a.pts || num(b.row && b.row.BPS) - num(a.row && a.row.BPS) || String(a.p.Player).localeCompare(String(b.p.Player));
 export function pastTeam(t, g) {
   return memo('pastT|' + g + '|' + t, () => {
-    if (UI.isAvgT(t)) return { t, avg: true, logged: false, xi: [], bench: [], top: null, benchPts: 0, noCover: [] };
+    if (UI.isAvgT(t)) return { t, avg: true, logged: false, xi: [], bench: [], top: null, benchPts: 0, noCover: [], subs: [], subsKnown: false };
     /* one row a man (a repeated row keeps the last, as the engine's own reader of the log does) */
     const seen = new Map();
     (D.gl || []).forEach(r => { if (num(r.GW) === g && r.Team === t && (r.Started === 'XI' || r.Started === 'BEN')) seen.set(String(r.Code), r); });
     const all = [...seen.values()].map(r => pastPl(r, g));
     const xi = all.filter(x => x.xi), bench = all.filter(x => !x.xi);
-    const scored = xi.filter(x => x.pts > 0).sort(pastRank);
+    const scored = xi.filter(x => x.pts > 0).sort(pastRank), subs = pastSubs(xi, bench, all);
     return { t, avg: false, logged: all.length > 0, xi, bench, top: scored[0] || null,
-      benchPts: bench.reduce((s, x) => s + x.pts, 0), noCover: xi.filter(x => !x.blank && !(x.mins > 0)) };
+      benchPts: bench.reduce((s, x) => s + x.pts, 0), noCover: xi.filter(x => !x.blank && !(x.mins > 0)),
+      subs: subs || [], subsKnown: subs !== null };
   });
 }
 /* the event marks of a logged man, from that gameweek's GW Stats row (kit.js eventMarks); none without minutes */
