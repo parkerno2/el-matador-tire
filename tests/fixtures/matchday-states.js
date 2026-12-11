@@ -83,10 +83,15 @@ function prov(src) {
 }
 /* final: the provisional state once FPL has closed the matchups (the H2H rows carry the scores and are finished). FPL's
    league details carry the matches and the standings together, so the Standings tab takes the week's results in the same
-   refresh (wave 11: without it the final state showed a record one game short of the provisional one, 7-0-7 v 7-0-8) */
-function final(src) {
+   refresh (wave 11: without it the final state showed a record one game short of the provisional one, 7-0-7 v 7-0-8).
+   scores (optional, 11 Dec 2026): { team: points } as the provisional state scored them (the engine's own, after FPL's
+   automatic subs), which is what FPL settles when nothing changes after full time. Without them each side is its XI's
+   points as the rosters list it, no subs: a week where a starter did not play then scores lower here than it did at
+   provisional, and the two records part (a squad changed by the week's waivers did exactly that). */
+function final(src, scores) {
   const P = prov(src), tabs = P.tabs, score = {};
-  tabs.rosters.rows.forEach(r => { if (r['GW XI'] === 'XI') score[r.Team] = (score[r.Team] || 0) + num(r['GW pts']); });
+  if (scores) Object.assign(score, scores);
+  else tabs.rosters.rows.forEach(r => { if (r['GW XI'] === 'XI') score[r.Team] = (score[r.Team] || 0) + num(r['GW pts']); });
   const st = {}; (tabs.standings ? tabs.standings.rows : []).forEach(r => { st[r.Team] = r; });
   const add = (r, k, v) => { if (r) r[k] = String(num(r[k]) + v); };
   tabs['h2h-fixtures'].rows.forEach(f => {
