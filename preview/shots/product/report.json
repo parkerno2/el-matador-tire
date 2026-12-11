@@ -1,13 +1,13 @@
 {
- "at": "2026-12-08T22:50:33.223Z",
- "snapshot": "2026-12-08T18:59:09.928Z",
+ "at": "2026-12-11T23:11:22.045Z",
+ "snapshot": "2026-12-10T23:26:42.930Z",
  "width": 390,
  "browsers": [
   "chromium"
  ],
  "states": {
   "pre": "Before kick-off (2 h before the deadline of 2026-12-05 11:00 UTC), GW15",
-  "snap": "At the snapshot (2026-12-08 18:59 UTC), GW15"
+  "snap": "At the snapshot (2026-12-10 23:26 UTC), GW15"
  },
  "screens": [
   "matchday home",
@@ -25,10 +25,12 @@
   "matchday gameweek, players shown",
   "matchday gameweek, the one before",
   "matchup, a finished one of an earlier gameweek",
+  "matchup, a finished one with an automatic substitution",
   "matchday gameweek, the next",
   "team overview",
   "team lineup pitch",
   "team lineup list",
+  "team lineup, a bench call",
   "team squad",
   "team season",
   "team fixtures",
@@ -97,8 +99,8 @@
   "team picker, first open",
   "setting up"
  ],
- "shots": 172,
- "texts": 32096,
+ "shots": 176,
+ "texts": 32122,
  "findings": [],
  "noted": [],
  "typeScope": [
@@ -309,6 +311,19 @@
    }
   },
   {
+   "screen": "matchup, a finished one with an automatic substitution",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
    "screen": "matchday gameweek, the next",
    "browser": "chromium",
    "state": "pre",
@@ -349,6 +364,19 @@
   },
   {
    "screen": "team lineup list",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "team lineup, a bench call",
    "browser": "chromium",
    "state": "pre",
    "baseline": 0,
@@ -1427,6 +1455,19 @@
    }
   },
   {
+   "screen": "matchup, a finished one with an automatic substitution",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
    "screen": "matchday gameweek, the next",
    "browser": "chromium",
    "state": "snap",
@@ -1467,6 +1508,19 @@
   },
   {
    "screen": "team lineup list",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "team lineup, a bench call",
    "browser": "chromium",
    "state": "snap",
    "baseline": 0,

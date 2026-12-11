@@ -1,6 +1,6 @@
 {
- "at": "2026-12-08T22:38:32.145Z",
- "snapshot": "2026-12-08T18:59:09.928Z",
+ "at": "2026-12-11T22:59:03.964Z",
+ "snapshot": "2026-12-10T23:26:42.930Z",
  "width": 390,
  "browsers": [
   "chromium",
@@ -8,7 +8,7 @@
  ],
  "states": {
   "pre": "Before kick-off (2 h before the deadline of 2026-12-05 11:00 UTC), GW15",
-  "snap": "At the snapshot (2026-12-08 18:59 UTC), GW15"
+  "snap": "At the snapshot (2026-12-10 23:26 UTC), GW15"
  },
  "screens": [
   "matchday home",
@@ -29,6 +29,7 @@
   "team overview",
   "team lineup pitch",
   "team lineup list",
+  "team lineup, a bench call",
   "team squad",
   "team season",
   "team fixtures",
@@ -95,8 +96,8 @@
   "search",
   "club identity"
  ],
- "shots": 332,
- "texts": 55056,
+ "shots": 336,
+ "texts": 55332,
  "findings": [],
  "noted": [],
  "typeScope": [
@@ -346,6 +347,19 @@
    }
   },
   {
+   "screen": "team lineup, a bench call",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
    "screen": "team squad",
    "browser": "chromium",
    "state": "pre",
@@ -1425,6 +1439,19 @@
    }
   },
   {
+   "screen": "team lineup, a bench call",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
    "screen": "team squad",
    "browser": "chromium",
    "state": "snap",
@@ -2504,6 +2531,19 @@
    }
   },
   {
+   "screen": "team lineup, a bench call",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
    "screen": "team squad",
    "browser": "webkit",
    "state": "pre",
@@ -3571,6 +3611,19 @@
   },
   {
    "screen": "team lineup list",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "team lineup, a bench call",
    "browser": "webkit",
    "state": "snap",
    "baseline": 0,
