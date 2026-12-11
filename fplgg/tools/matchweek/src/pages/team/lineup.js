@@ -1,4 +1,5 @@
-/* My team · Lineup: before the deadline, To do (your XI's starters who are not plain starters, Home's list until wave 11);
+/* My team · Lineup: before the deadline, To do (your XI's starters who are not plain starters, Home's list until wave 11;
+   since wave 15 a benched player who out-projects a starter at his position, src/data/bench.js);
    then small Plate cards on a pitch in your colours (or a list with the numbers alone), the bench in auto-sub order,
    Jive's selection call. Wave 11: the Plates and the pitch keep their character; their small figures read (the
    projection bubble's figure from 10.7 to 15 px, its 4.9 px PROJ stamp gone: the dashed bubble is the projection, the
@@ -8,7 +9,8 @@ import * as K from '../../kit.js';
 import { jiveCall } from '../../feed/index.js';
 import { playerRole } from '../../data/form.js';
 import { mediaHTML } from '../../feed/render.js';
-import { esc, safe, frame, f1, words, list, plateMarked, subMarks, gwFix, oppChip, curFx, chanceOf, chanceTxt, POSN, asOf, projOfTeam } from './bits.js';
+import { benchSwaps } from '../../data/bench.js';   /* the bench call (wave 15) */
+import { esc, safe, frame, f1, words, list, plateMarked, subMarks, gwFix, oppChip, curFx, chanceOf, chanceTxt, POSN, asOf, projOfTeam, shownProj } from './bits.js';
 import { gwState } from './overview.js';
 
 export const VIEW = { lineup: 'pitch' };
@@ -51,17 +53,50 @@ export function todoList(team) {
     .filter(o => o.role && o.role.key !== 'starter')
     .sort((a, b) => RANK[a.role.key] - RANK[b.role.key] || (b.e || 0) - (a.e || 0));
 }
+/* ---------- the bench call (wave 15, 10 Dec 2026; the hands-on review: "Raya 4.1 on the bench, Petrović 3.2 in goal") ----------
+   Before the deadline, To do gains a row when a bench player's projection beats a starter's at the same position
+   (src/data/bench.js: the rules and the half point it asks). The eleven and the bench are the ones this page draws
+   (asOf(team, true): a bench player the page already shows coming on is a starter here), and both figures are the
+   cards' own (shownProj: UI.plateNum, the bubble on each Plate and the list's number), so the row quotes two numbers
+   the manager can see below it. Matchweek does not set lineups: the row is a link out to FPL Draft's own lineup page,
+   and the box's foot, right under these rows (they come last), says so in the words My team's other link out uses.
+   The row is a To do row like the others (the face, the name and a chip, one line, his projection in the figures'
+   column), so it carries no chevron of its own: one would push its figure out of the column. Gone from the deadline,
+   like the rest of To do. */
+export const DRAFT_TEAM = 'https://draft.premierleague.com/team/my';
+const SPOT = { GKP: 'in goal', DEF: 'in defence', MID: 'in midfield', FWD: 'up front' };
+const CHEV = UI.icon('chev', 14, 'currentColor', 2.2);
+const outWords = () => UI.say('Opens FPL Draft', 'Opens the Draft game');
+export function swapList(team) {
+  if (UI.weekState() !== 'pre') return [];
+  const as = asOf(team, true), on = new Set(as.subs.map(s => String(s.inn.Code)));
+  return benchSwaps({
+    xi: as.xi, bench: benchOf(team).filter(p => !on.has(String(p.Code))), proj: shownProj,
+    flagged: p => String(p.Status || 'a') !== 'a', blank: p => !!gwFix(p).blank,
+  });
+}
+function swapRow(s) {
+  return K.boxRow({
+    cls: 'tm-tdr tm-tdb', href: DRAFT_TEAM, lead: UI.face(s.inn, 32),
+    nameHTML: esc(s.inn.Player) + '<span class="chip">BENCH</span>',
+    /* the word and its figure never part at the line's end (a no-break space) */
+    sub: esc(s.out.Player) + ' starts ' + SPOT[s.pos] + ', proj&#160;<b class="n">' + f1(s.b) + '</b>',
+    figHTML: '<span class="t-meta tm-tdpj">proj</span><b class="t-sfig">' + f1(s.a) + '</b>',
+    label: s.inn.Player + ' is on the bench, projected ' + f1(s.a) + '. ' + s.out.Player + ' starts ' + SPOT[s.pos] + ', projected ' + f1(s.b) + '. ' + outWords(),
+  }).replace('<a class="k-row', '<a target="_blank" rel="noopener" class="k-row');
+}
 function todoStrip(team) {
-  const list = todoList(team);
-  if (!list.length) return '';
+  const list = todoList(team), swaps = safe(() => swapList(team), []);
+  if (!list.length && !swaps.length) return '';
   return K.box({
-    title: 'To do', count: list.length, cls: 'tm-todo-s',
+    title: 'To do', count: list.length + swaps.length, cls: 'tm-todo-s',
     body: list.map(o => K.boxRow({
       cls: 'tm-tdr', open: 'player:' + o.p.Code, lead: UI.face(o.p, 32, o.role.key === 'doubt' ? { ring: 'var(--doubt)' } : RANK[o.role.key] === 0 ? { ring: 'var(--loss)' } : {}),
       nameHTML: esc(o.p.Player) + K.roleTag(o.role), sub: esc(o.role.why),
       figHTML: o.e === null || o.e === undefined ? '' : '<span class="t-meta tm-tdpj">proj</span><b class="t-sfig">' + f1(o.e) + '</b>',
       label: o.p.Player + ', ' + o.role.label + ': ' + o.role.why + (o.e === null || o.e === undefined ? '' : ', projected ' + f1(o.e)),
-    })).join(''),
+    })).join('') + swaps.map(swapRow).join(''),
+    foot: swaps.length ? '<a class="tm-ext t-lab" href="' + DRAFT_TEAM + '" target="_blank" rel="noopener">' + outWords() + CHEV + '</a>' : '',
   });
 }
 
