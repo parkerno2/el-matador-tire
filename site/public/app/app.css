@@ -1910,6 +1910,8 @@ button.sx-r:focus-visible{outline:2px solid var(--tx);outline-offset:-2px}
 
 .tm-tdr .k-row-i > b .k-rt{margin-left:8px;vertical-align:1px}
 .tm-tdpj{margin-right:5px}
+
+.tm-tdb .k-row-i > b .chip{margin-left:8px;vertical-align:1px}
 .tm-pitch{box-shadow:var(--el-card)}
 
 .tm-pitch .fc.mini .pts i,.tm-bench .fc.mini .pts i{display:none}

@@ -24,7 +24,7 @@
 (function(){var d=document.documentElement,D='matchnight';try{var R=/^(royal|graphite|matchnight)$/,k='emt-pal',m=/[?&]pal=([^&#]*)/.exec(location.search),v='';if(m){try{v=decodeURIComponent(m[1]).toLowerCase()}catch(e){}if(!R.test(v)&&v!=='off')v='';try{if(v)localStorage.setItem(k,v);else localStorage.removeItem(k)}catch(e){}}else{try{v=localStorage.getItem(k)||''}catch(e){}}if(v!=='off'&&!R.test(v))v=D;if(R.test(v))d.setAttribute('data-pal',v)}catch(e){d.setAttribute('data-pal',D)}})();</script>
 <script>/* the theme (Daylight, 8 Dec 2026): Menu > Appearance keeps auto, light or dark in emt-theme on this phone (?theme= sets it and keeps it, for a review); auto follows the phone, nothing kept is dark. Set here, with the browser's bar and the status bar's style, so the first paint is already in the theme (src/palette.js themeOf: the same rules) */
 (function(){var d=document.documentElement,R=/^(auto|light|dark)$/,v='',t;try{var k='emt-theme',m=/[?&]theme=([^&#]*)/.exec(location.search);if(m){try{v=decodeURIComponent(m[1]).toLowerCase()}catch(e){}try{if(R.test(v))localStorage.setItem(k,v);else localStorage.removeItem(k)}catch(e){}}else{try{v=localStorage.getItem(k)||''}catch(e){}}}catch(e){}if(!R.test(v))v='auto';try{t=v==='light'||(v==='auto'&&window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches)?'light':'dark'}catch(e){t=v==='light'?'light':'dark'}d.setAttribute('data-theme',t);d.setAttribute('data-theme-pick',v);try{var c=document.querySelector('meta[name="theme-color"]'),b=document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]');if(c)c.setAttribute('content',t==='light'?'#F3F4F7':'#060912');if(b)b.setAttribute('content',t==='light'?'default':'black-translucent')}catch(e){}})();</script>
-<link rel="stylesheet" href="app.css?v=20261211221515">
+<link rel="stylesheet" href="app.css?v=20261211231314">
 </head>
 <body>
 <div id="app"></div>
@@ -36,7 +36,7 @@
   <linearGradient id="gTotw" x1="0" y1="0" x2="0.28" y2="1"><stop offset="0" stop-color="#3E3E4A"/><stop offset=".5" stop-color="#141419"/><stop offset="1" stop-color="#2B2416"/></linearGradient>
   <linearGradient id="gPotm" x1="0" y1="0" x2="0.28" y2="1"><stop offset="0" stop-color="#8E2C55"/><stop offset=".5" stop-color="#6E1239"/><stop offset="1" stop-color="#B03A6A"/></linearGradient>
 </defs></svg>
-<script src="core.js?v=20261211221515"></script>
-<script src="app.js?v=20261211221515"></script>
+<script src="core.js?v=20261211231314"></script>
+<script src="app.js?v=20261211231314"></script>
 </body>
 </html>
