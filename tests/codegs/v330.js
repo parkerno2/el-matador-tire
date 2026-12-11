@@ -52,7 +52,12 @@ let repoFile = null; try { repoFile = JSON.parse(raw); } catch (e) { }
 check('F1 it parses to one object (the newest month only, never a list)', !!repoFile && typeof repoFile === 'object' && !Array.isArray(repoFile));
 check('F2 month is "<Month> <YYYY>", code a positive integer, player and club set', !!repoFile && /^(January|February|March|April|May|June|July|August|September|October|November|December) 20\d\d$/.test(repoFile.month) && Number.isInteger(repoFile.code) && repoFile.code > 0 && typeof repoFile.player === 'string' && repoFile.player.trim().length > 0 && /^[A-Z]{3}$/.test(repoFile.club || ''));
 check('F3 at least two https sources confirm it', !!repoFile && Array.isArray(repoFile.sources) && repoFile.sources.length >= 2 && repoFile.sources.every(s => /^https:\/\//.test(s)));
-check('F4 September 2026 is Groß, 60307, BHA, with the ß intact in UTF-8', !!repoFile && repoFile.month === 'September 2026' && repoFile.code === 60307 && repoFile.player === 'Groß' && repoFile.club === 'BHA' && Buffer.from(repoFile.player, 'utf8').toString('hex') === '47726fc39f');
+/* F4 (10 Dec 2026): the file changes every month, so the check is that it agrees with itself and with the Players tab
+   the demo carries (codes are FPL's own and stable), not one month's values: pinning September is why October never
+   reached the file */
+const demoPlayers = (() => { try { return JSON.parse(fs.readFileSync(__dirname + '/../../site/public/demo/data/players.json', 'utf8')).rows; } catch (e) { return null; } })();
+const potmRow = repoFile && demoPlayers ? demoPlayers.find(p => String(p.Code) === String(repoFile.code)) : null;
+check('F4 the code is that player in the Players tab (the name as the tab spells it), with the name intact in UTF-8', !!potmRow && potmRow.Player === repoFile.player && !/\uFFFD|\u00C3/.test(raw), potmRow ? potmRow.Player + ' ' + potmRow.Club : 'code ' + (repoFile && repoFile.code) + ' not in the Players tab');
 check('F5 one line, no dash the house style forbids', raw.trim().split('\n').length === 1 && !/[\u2013\u2014]/.test(raw));
 
 console.log('--- W writes');
