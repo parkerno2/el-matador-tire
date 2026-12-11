@@ -13,7 +13,14 @@
      played or an owner: src/data/tabs.js QUERIES, the same trim the app applies). The shared tabs with nothing of any
      league in them (Clubs, Club Fixtures, Predictions, Fixture BPS) are written to the global scope by every run.
    Every league also keeps LITE_TAB: the slim copy of FPL's league details (leaguecfg.js liteOf) the tabs function makes
-   the league's config from (team names as FPL has them now). It is never served as a tab (not on TAB_ALLOW). */
+   the league's config from (team names as FPL has them now). It is never served as a tab (not on TAB_ALLOW).
+
+   The GW Log's Sub column (10 Dec 2026, Code.gs v3.40; the cells are transform.esm.js's): a gameweek's block is written
+   once, with the column, and its meta says whether every lineup row has its Sub ({ subs: 'done' | 'open' }). A block
+   stored before the column, or left open, is filled in place by a later run, one gameweek a run (the transform's
+   subsNext picks it, fetchPlan asks for its lineups and says so, subsFill makes the block): the same rows with the Sub
+   cell, still final, its meta { subs, tries }. A run's FPL requests stay 5 and one a team a league; a backfill run adds
+   one a team for that one gameweek, never on a live call and never while a match is in its window (liveWindow). */
 
 export const LEAGUE_TABS = ['Grades', 'Draft Board', 'Rosters', 'H2H Fixtures', 'Transactions', 'Standings', 'MOTM', 'Meta'];
 export const OWN_TABS = ['Players', 'GW Stats', 'Matchweeks'];
@@ -33,7 +40,10 @@ export function writesFor(T, league, opts) {
   const put = (scope, tab, block, header, rows, extra) => out.push({ league: scope, tab, block, header, rows, extra: extra || {} });
   LEAGUE_TABS.forEach(tab => put(league, tab, 'all', T[tab].header, T[tab].rows));
   put(league, 'Ratings', 'all', T.Ratings.header, T.Ratings.rows, { meta: { version: T.Ratings.version } });
-  if (T['GW Log'].rows) put(league, 'GW Log', String(T['GW Log'].gw), T['GW Log'].header, T['GW Log'].rows, { final: true });
+  if (T['GW Log'].rows) put(league, 'GW Log', String(T['GW Log'].gw), T['GW Log'].header, T['GW Log'].rows, { final: true, meta: { subs: T['GW Log'].subs || 'open' } });
+  /* one stored gameweek with its Sub column filled (the block's other cells are the ones it had) */
+  const fill = T['GW Log'].fill;
+  if (fill) put(league, 'GW Log', String(fill.gw), fill.header, fill.rows, { final: true, meta: { subs: fill.state, tries: fill.tries } });
   const mine = own ? league : null;
   put(null, 'Clubs', 'all', T.Clubs.header, T.Clubs.rows);
   put(null, 'Club Fixtures', 'all', T['Club Fixtures'].header, T['Club Fixtures'].rows);
@@ -44,6 +54,20 @@ export function writesFor(T, league, opts) {
   if (T['Fixture BPS'].rows) put(null, 'Fixture BPS', 'all', T['Fixture BPS'].header, T['Fixture BPS'].rows);
   if (o.lite) put(league, LITE_TAB, 'all', null, [], { meta: o.lite });
   return out;
+}
+
+/* the stored GW Log blocks as the transform's subsNext reads them: { gw: { sub: the header has Sub, subs: the meta's
+   'done' or 'open' (null before the column), tries } } from rows of { block, header, meta } */
+export function logBlocks(rows) {
+  const out = {};
+  (rows || []).forEach(b => { if (!b || !/^\d+$/.test(String(b.block))) return; const m = b.meta && typeof b.meta === 'object' ? b.meta : {};
+    out[String(b.block)] = { sub: Array.isArray(b.header) && b.header.includes('Sub'), subs: m.subs === 'done' || m.subs === 'open' ? m.subs : null, tries: Number(m.tries) || 0 }; });
+  return out;
+}
+/* a Premier League match is in its live window now (kick-off less 15 minutes to kick-off plus 2 h 45, not finished):
+   the rule of the ingest's live gate, from the classic fixtures feed. The Sub backfill waits while one is. */
+export function liveWindow(fixtures, now) {
+  return (Array.isArray(fixtures) ? fixtures : []).some(f => f && f.kickoff_time && !f.finished && now >= Date.parse(f.kickoff_time) - 15 * 60e3 && now <= Date.parse(f.kickoff_time) + 165 * 60e3);
 }
 
 /* a cron call names no league: with more than one active league it fans out, one call per league to this function

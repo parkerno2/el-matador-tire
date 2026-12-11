@@ -68,7 +68,8 @@ export function parse(h = location.hash) {
   /* a sub-page folded into another keeps its old address (#/team/fixtures is now part of Season) */
   let sub = parts[1] ? (mod.alias && mod.alias[parts[1]]) || parts[1] : '';
   const subs = (mod.subs || []).map(s => s.id);
-  /* a page with no sub-pages (Stats since wave 8, 6 Dec 2026) is one address: #/stats/results, or any old view, lands on #/stats */
+  /* a page with no sub-pages is one address (Stats from wave 8 to wave 15, when its four groups took addresses of their
+     own, #/stats/<group>: src/pages/stats.js; its old views land on a group through its alias) */
   if (!subs.length) return { page, sub: '', args: [], moved: !!to };
   /* the remembered sub-page goes through the alias too (wave 11b: a phone that last left League on Moves opens Transfers) */
   const last = LAST[page] && ((mod.alias && mod.alias[LAST[page]]) || LAST[page]);
@@ -100,7 +101,11 @@ export function render(opt = {}) {
   /* a bad or partial address settles on the page it shows, without adding history */
   { const canon = '#/' + r.page + (r.sub ? '/' + r.sub : '') + (r.args.length ? '/' + r.args.map(encodeURIComponent).join('/') : '');
     const raw = (location.hash || '').replace(/^#\/?/, '').split('/').filter(Boolean);
-    if (location.hash !== canon && (r.moved || !raw.length || !PAGES[raw[0]] || (raw[1] && !(mod.subs || []).some(s => s.id === raw[1])))) history.replaceState(history.state, '', canon); }
+    if (location.hash !== canon && (r.moved || !raw.length || !PAGES[raw[0]] || (raw[1] && !(mod.subs || []).some(s => s.id === raw[1])))) history.replaceState(history.state, '', canon);
+    /* Stats (wave 15; a page that asks, settle): its plain address settles on the tab it shows, in place, so the
+       address always names the lit tab and Back from the next tab returns to this one (the remembered tab would have
+       kept the new one on show under the plain address) */
+    else if (mod.settle && raw.length === 1 && location.hash !== canon) history.replaceState(history.state, '', canon); }
   LAST[r.page] = r.sub; try { localStorage.setItem(UI.lsKey('emt-subs'), JSON.stringify(LAST)); } catch (e) { }
   const same = CUR && CUR.page === r.page && CUR.sub === r.sub && CUR.args.join('/') === r.args.join('/');
   const y = same ? pageY() : 0;

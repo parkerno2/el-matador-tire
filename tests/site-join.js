@@ -1,7 +1,9 @@
 // matchweek.gg's pages a stranger meets (wave 13, the Matchweek beta, 8 Dec 2026): Add your league (site/public/join/,
 // join.js), the one reader of a league's id (site/public/league-id.js) on every form of link, the page's states run in
 // a vm against a small fake document with register-league stubbed (no network: the contract is { inviteCode, leagueId }
-// in, { ok, url, name, teams } or { ok: false, error } out), the landing page's two ways in, the retired wizard, Privacy
+// in, { ok, url, name, teams } or { ok: false, error } out), a team's link (wave 15, 10 Dec 2026: parse hands back the
+// team's number, resolve finds its league through league-lookup with the lookup faked, and the whole join flow with a
+// team's link and each refusal), the landing page's two ways in, the retired wizard, Privacy
 // and Terms for any league, the look (site.css: the app's Midnight and Daylight tokens, the contrast pairs, the theme
 // script before the first paint) and every page's copy: no em or en dash, no emoji, no El Matador name, FPL and the
 // Premier League never presented as ours. Plain Node.
@@ -41,6 +43,17 @@ const NO = [
 ];
 NO.forEach(([s, why]) => { const r = L.parse(s); check('refuses ' + JSON.stringify(s) + ' as ' + why, r.ok === false && r.why === why, JSON.stringify(r)); });
 check('every refusal has the page\'s words, and the address is /l/<id>/', ['empty', 'classic', 'team', 'unclear', 'none', 'range'].every(w => typeof L.WORDS[w] === 'string' && L.WORDS[w].length > 10) && L.leagueHref(12345) === '/l/12345/');
+/* wave 15: a team's link is still no league, and parse hands back the team's number with the refusal */
+const TEAMS_LINKS = [
+  ['https://draft.premierleague.com/entry/7781/event/14', 7781], ['https://draft.premierleague.com/api/entry/7781/public', 7781], ['draft.premierleague.com/entry/7781', 7781],
+  ['https://draft.premierleague.com/entry/7781/transactions', 7781], ['https://example.com/x?entry=7781', 7781], ['https://example.com/x?a=1&entry_id=7781', 7781],
+  ['my team https://draft.premierleague.com/entry/7781/event/3 see you Friday', 7781],
+  ['https://draft.premierleague.com/entry/0/event/1', null], ['https://draft.premierleague.com/entry/123456789/event/1', null], ['https://draft.premierleague.com/entry/12345678901234567890/event/1', null],
+];
+TEAMS_LINKS.forEach(([s, entry]) => { const r = L.parse(s); check('a team\'s link ' + JSON.stringify(s) + ': refused as a league, with ' + (entry ? 'the team\'s number ' + entry : 'no number that can be a team'), JSON.stringify(r) === JSON.stringify({ ok: false, why: 'team', entry }), JSON.stringify(r)); });
+check('only a team\'s link carries a team: a league, a classic link and every other refusal have no entry', OK.every(([s]) => !('entry' in L.parse(s))) && NO.filter(([, why]) => why !== 'team').every(([s]) => !('entry' in L.parse(s))) && L.parse('https://fantasy.premierleague.com/entry/12/event/3').why === 'classic');
+check('a link with the league and a team in it is the league', L.parse('https://draft.premierleague.com/league/12345?entry=7781').id === 12345);
+check('WORDS has a line for each of resolve\'s refusals, and a team\'s link is welcome: its words promise the league and ask for nothing else', ['team-none', 'fpl', 'offline', 'timeout'].every(w => typeof L.WORDS[w] === 'string' && L.WORDS[w].length > 10) && /will find its league/.test(L.WORDS.team) && !/Paste|instead|only/i.test(L.WORDS.team) && /team/.test(L.WORDS.empty) && /team/.test(L.WORDS.none) && /league.s link or type its id/.test(L.WORDS['team-none']) && /league.s id/.test(L.WORDS.fpl));
 
 /* ---------- 2. register-league's answers in the page's words ---------- */
 console.log('--- the answers (join.js)');
@@ -85,7 +98,7 @@ check('the base is the contract\'s, and join.js keeps nothing on the phone (no s
 /* ---------- 3. the page's states, in a fake document ---------- */
 const html = read('site/public/join/index.html');
 const res = (status, body, raw) => Promise.resolve({ ok: status >= 200 && status < 300, status, text: () => Promise.resolve(raw != null ? raw : JSON.stringify(body)) });
-function page(search, nav, fetchImpl) {
+function page(search, nav, fetchImpl, league) {
   const els = {};
   for (const m of html.matchAll(/<(\w+)\b([^>]*)\bid="([^"]+)"([^>]*)>([^<]*)/g)) {
     const attrs = m[2] + ' ' + m[4];
@@ -95,7 +108,7 @@ function page(search, nav, fetchImpl) {
   }
   const doc = { getElementById: id => els[id] || null, execCommand: () => false, active: '' };
   const calls = [];
-  const win = { document: doc, location: { search, pathname: '/join/', origin: 'https://matchweek.gg' }, navigator: nav || {}, history: { replaceState: (a, b, u) => { win.replaced = u; } }, scrollTo() { }, MWLeague: L };
+  const win = { document: doc, location: { search, pathname: '/join/', origin: 'https://matchweek.gg' }, navigator: nav || {}, history: { replaceState: (a, b, u) => { win.replaced = u; } }, scrollTo() { }, MWLeague: league || L };
   const f = (url, opt) => { calls.push({ url, opt }); return fetchImpl(url, opt); };
   const st = J.init(win, { fetch: f });
   const submit = () => els['jn-form'].on.submit({ preventDefault() { } });
@@ -116,11 +129,13 @@ const text = s => String(s).replace(/<[^>]+>/g, '').replace(/&#39;/g, "'").repla
   p.type('jn-league', 'https://draft.premierleague.com/api/league/987/details');
   check('S4 typing a link reads back the league it holds', text(p.els['jn-read'].innerHTML) === 'League 987' && /ok/.test(p.els['jn-read'].className));
   p.type('jn-league', 'https://draft.premierleague.com/entry/7781/event/14');
-  check('S5 a team\'s link is named as one while typing', text(p.els['jn-read'].innerHTML) === L.WORDS.team && /warn/.test(p.els['jn-read'].className));
+  check('S5 a team\'s link is named as one while typing, with no warning: Matchweek will find its league (wave 15)', text(p.els['jn-read'].innerHTML) === L.WORDS.team && !p.els['jn-read'].hidden && /\bteam\b/.test(p.els['jn-read'].className) && !/warn|\bok\b/.test(p.els['jn-read'].className) && p.calls.length === 0);
   await p.submit();
-  check('S6 submit with no code: the code is asked for and marked, nothing is posted', !p.els['jn-err'].hidden && text(p.els['jn-err'].innerHTML) === J.ERRORS.nocode.text && p.els['jn-code'].attrs['aria-invalid'] === 'true' && !('aria-invalid' in p.els['jn-league'].attrs) && p.calls.length === 0);
+  check('S6 submit with no code: the code is asked for and marked, nothing is posted or looked up', !p.els['jn-err'].hidden && text(p.els['jn-err'].innerHTML) === J.ERRORS.nocode.text && p.els['jn-code'].attrs['aria-invalid'] === 'true' && !('aria-invalid' in p.els['jn-league'].attrs) && p.calls.length === 0);
+  p.type('jn-league', 'https://fantasy.premierleague.com/entry/7781/event/14');
+  check('S7a a classic link is still refused by name while typing, as a warning', text(p.els['jn-read'].innerHTML) === L.WORDS.classic && /warn/.test(p.els['jn-read'].className));
   p.type('jn-code', 'spring-five'); await p.submit();
-  check('S7 submit with a team\'s link: the league field is marked with the words for it, nothing is posted', text(p.els['jn-err'].innerHTML) === L.WORDS.team && p.els['jn-league'].attrs['aria-invalid'] === 'true' && !('aria-invalid' in p.els['jn-code'].attrs) && p.calls.length === 0);
+  check('S7 submit with a classic link: the league field is marked with the words for it, nothing is posted or looked up', text(p.els['jn-err'].innerHTML) === L.WORDS.classic && p.els['jn-err'].attrs['data-kind'] === 'league' && p.els['jn-league'].attrs['aria-invalid'] === 'true' && !('aria-invalid' in p.els['jn-code'].attrs) && p.calls.length === 0);
   p.type('jn-league', '');
   check('S8 changing the league clears its error', p.els['jn-err'].hidden && !('aria-invalid' in p.els['jn-league'].attrs));
 
@@ -174,6 +189,147 @@ const text = s => String(s).replace(/<[^>]+>/g, '').replace(/&#39;/g, "'").repla
   p.type('jn-code', 'a'); p.type('jn-league', '9'); await p.submit();
   check('S21 the server\'s own text never reaches the page', !/<img|onerror/.test(p.els['jn-err'].innerHTML));
 
+  /* ---------- 3b. resolve(): a league with no network call, a team's link through the lookup (wave 15) ---------- */
+  console.log('--- resolve (league-id.js)');
+  const TEAM = 'https://draft.premierleague.com/entry/7781/event/14';
+  const LOOKUP_OK = { ok: true, league: { id: 700009, name: 'Thursday Night Draft', draftStatus: 'post', scoring: 'h', size: 9, transactionMode: 'wav', average: true }, teams: [], warnings: [], via: { entryId: 7781, team: 'Paper Planes' } };
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const spy = () => { const calls = []; return { calls, lookup: e => { calls.push(e); return { ok: true, id: 1, name: 'x', team: 'y' }; }, fetch: (u, o) => { calls.push(u); return res(200, LOOKUP_OK); } }; };
+  let sp = spy(); const leagues = [];
+  for (const [s, id] of OK) leagues.push(same(await L.resolve(s, sp), { ok: true, id, via: 'league' }));
+  check('resolve: every league link or id answers { ok: true, id, via: \'league\' } and nothing else, with no lookup and no fetch (' + OK.length + ' forms)', leagues.every(Boolean) && sp.calls.length === 0);
+  sp = spy(); const refs = [];
+  for (const [s, why] of NO.filter(([, w]) => w !== 'team')) refs.push(same(await L.resolve(s, sp), { ok: false, why }));
+  check('resolve: parse\'s own refusals come back as they are (empty, classic, none, unclear, range), with no lookup', refs.every(Boolean) && refs.length >= 9 && sp.calls.length === 0);
+  check('resolve: always a Promise, never rejected', [L.resolve('1'), L.resolve(''), L.resolve(TEAM, { lookup: () => { throw new Error('x'); } }), L.resolve(TEAM, { fetch: () => { throw new Error('x'); } })].every(x => x && typeof x.then === 'function') && (await Promise.all([L.resolve(TEAM, { lookup: () => { throw new Error('x'); } }), L.resolve(TEAM, { lookup: () => Promise.reject(new Error('x')) }), L.resolve(TEAM, { fetch: () => { throw new Error('x'); } }), L.resolve(TEAM, { fetch: () => Promise.reject(new Error('x')) })])).every(r => r.ok === false));
+  const seen = [];
+  let r = await L.resolve(TEAM, { lookup: e => { seen.push(e); return Promise.resolve({ ok: true, id: 700009, name: ' Thursday Night Draft ', team: 'Paper Planes', extra: 1 }); } });
+  check('resolve: a team\'s link asks the lookup for that team and answers exactly { ok: true, id, name, team, via: \'team\' }', same(r, { ok: true, id: 700009, name: 'Thursday Night Draft', team: 'Paper Planes', via: 'team' }) && same(seen, [7781]), JSON.stringify(r));
+  r = await L.resolve(TEAM, { lookup: () => ({ ok: true, id: 700009 }) });
+  check('resolve: a lookup may answer at once (no Promise), and a league or team FPL gave no name for is \'\'', same(r, { ok: true, id: 700009, name: '', team: '', via: 'team' }));
+  const whys = [];
+  for (const why of ['team-none', 'fpl', 'offline', 'timeout']) whys.push(same(await L.resolve(TEAM, { lookup: () => Promise.resolve({ ok: false, why }) }), { ok: false, why }));
+  check('resolve: the lookup\'s refusals come back as { ok: false, why }: team-none, fpl, offline, timeout', whys.every(Boolean));
+  const odd = [null, undefined, 7, 'x', {}, { ok: true }, { ok: true, id: '700009' }, { ok: true, id: 0 }, { ok: true, id: 1.5 }, { ok: true, id: L.MAX + 1 }, { ok: false }, { ok: false, why: 'team' }, { ok: false, why: 'constructor' }, { ok: false, why: 'something-new' }];
+  const odds = []; for (const o of odd) odds.push(same(await L.resolve(TEAM, { lookup: () => o }), { ok: false, why: 'fpl' }));
+  check('resolve: an answer it cannot read is fpl, never a league: nothing, no id, an id that is not a whole number in range, a why outside the list (' + odd.length + ' answers)', odds.every(Boolean), odds.map((x, i) => x ? '' : i).join(' '));
+  check('resolve: a lookup that throws is fpl; one that rejects is offline, or timeout when it was aborted', same(await L.resolve(TEAM, { lookup: () => { throw new Error('x'); } }), { ok: false, why: 'fpl' }) && same(await L.resolve(TEAM, { lookup: () => Promise.reject(new TypeError('Failed to fetch')) }), { ok: false, why: 'offline' }) && same(await L.resolve(TEAM, { lookup: () => Promise.reject(Object.assign(new Error('a'), { name: 'AbortError' })) }), { ok: false, why: 'timeout' }));
+  sp = spy();
+  check('resolve: a team\'s link whose number cannot be a team is team-none, with no lookup', same(await L.resolve('https://draft.premierleague.com/entry/0/event/1', sp), { ok: false, why: 'team-none' }) && same(await L.resolve('https://draft.premierleague.com/entry/123456789/event/1', sp), { ok: false, why: 'team-none' }) && sp.calls.length === 0);
+  /* the default lookup: one GET to league-lookup?entry=<id> */
+  const got = [];
+  r = await L.resolve(TEAM, { fetch: (u, o) => { got.push({ u, o }); return res(200, LOOKUP_OK); } });
+  check('resolve: by default one GET to <the Supabase functions base>/league-lookup?entry=<team id>, with no body and no header of ours', same(r, { ok: true, id: 700009, name: 'Thursday Night Draft', team: 'Paper Planes', via: 'team' }) && got.length === 1 && got[0].u === BASE + '/league-lookup?entry=7781' && L.BASE === BASE && !got[0].o.method && !got[0].o.body && !got[0].o.headers, JSON.stringify(got.map(g => g.u)));
+  const got2 = [];
+  await L.resolve(TEAM, { base: 'http://127.0.0.1:9/fn/', fetch: u => { got2.push(u); return res(200, LOOKUP_OK); } });
+  check('resolve: opt.base moves the lookup (a trailing slash dropped)', got2[0] === 'http://127.0.0.1:9/fn/league-lookup?entry=7781');
+  const viaFetch = async (status, body, raw) => L.resolve(TEAM, { fetch: () => res(status, body, raw) });
+  const NOT_DRAFTED = { ok: false, error: 'x', code: 'not-drafted', league: { id: 700009, name: 'Thursday Night Draft' }, via: { entryId: 7781, team: 'Paper Planes' } };
+  check('resolve: a league found but not one Matchweek takes yet (not drafted, the size) is still the answer: the next step says what is wrong with it', same(await viaFetch(422, NOT_DRAFTED), { ok: true, id: 700009, name: 'Thursday Night Draft', team: 'Paper Planes', via: 'team' }) && (await viaFetch(422, Object.assign({}, NOT_DRAFTED, { code: 'size' }))).id === 700009);
+  check('resolve: no such team, a team in no league and a team in two are team-none', same(await viaFetch(404, { ok: false, error: 'x', code: 'team-none' }), { ok: false, why: 'team-none' }) && same(await viaFetch(422, { ok: false, error: 'x', code: 'team-many' }), { ok: false, why: 'team-none' }));
+  const NOVIA = Object.assign({}, LOOKUP_OK); delete NOVIA.via;
+  const fpls = [[502, { ok: false, error: 'x', code: 'fpl' }], [502, null, '<html>Bad gateway</html>'], [500, { ok: false, code: 'server' }], [400, { ok: false, error: 'id must be a whole number: the number in your league\'s Draft link.' }], [429, { ok: false }], [404, { ok: false, error: 'x' }],
+    [200, NOVIA], [200, Object.assign({}, LOOKUP_OK, { via: { entryId: 9, team: 'Somebody Else' } })], [200, Object.assign({}, LOOKUP_OK, { league: { id: '700009', name: 'x' } })], [200, Object.assign({}, LOOKUP_OK, { league: { id: 0 } })], [200, { ok: true, via: { entryId: 7781 } }], [200, []], [200, null, 'not json']];
+  const fplOut = []; for (const [st, b, raw] of fpls) fplOut.push(same(await viaFetch(st, b, raw), { ok: false, why: 'fpl' }));
+  check('resolve: anything else the lookup answers is fpl and names no league: FPL down, a page that is not JSON, our own failure, the function before wave 15 (a 400), an answer that does not say it came through this team (no via, another team\'s via), a league id that is no id (' + fpls.length + ' answers)', fplOut.every(Boolean), fplOut.map((x, i) => x ? '' : i).join(' '));
+  check('resolve: no connection is offline; an aborted request is timeout; no fetch at all (outside a page, with none given) is offline and nothing is fetched', same(await L.resolve(TEAM, { fetch: () => Promise.reject(new TypeError('Failed to fetch')) }), { ok: false, why: 'offline' }) && same(await L.resolve(TEAM, { fetch: () => { throw new TypeError('x'); } }), { ok: false, why: 'offline' }) && same(await L.resolve(TEAM, { fetch: () => Promise.reject(Object.assign(new Error('a'), { name: 'AbortError' })) }), { ok: false, why: 'timeout' }) && same(await L.lookupTeam(7781, {}), { ok: false, why: 'offline' }) && same(await L.resolve(TEAM), { ok: false, why: 'offline' }));
+  let aborted = false; const t0 = Date.now();
+  r = await L.resolve(TEAM, { timeout: 30, fetch: (u, o) => new Promise((ok, no) => { if (o && o.signal) o.signal.addEventListener('abort', () => { aborted = true; no(Object.assign(new Error('a'), { name: 'AbortError' })); }); }) });
+  check('resolve: a lookup that never answers is timeout after opt.timeout (15 s by default), and the request is dropped', same(r, { ok: false, why: 'timeout' }) && aborted && Date.now() - t0 < 2000 && L.TIMEOUT === 15000);
+  /* in a page: window.MWLeague.resolve with the window's own fetch (the landing calls it with no options) */
+  const wcalls = [];
+  const wwin = { fetch: u => { wcalls.push(u); return res(200, LOOKUP_OK); } }; wwin.window = wwin;
+  const wctx = vm.createContext(wwin); vm.runInContext(read('site/public/league-id.js'), wctx);
+  r = await wwin.MWLeague.resolve(TEAM);
+  const bare = { }; bare.window = bare; vm.runInContext(read('site/public/league-id.js'), vm.createContext(bare));
+  check('resolve in a page: MWLeague.resolve(input) uses the window\'s fetch; a window with no fetch and no timers still answers (offline) and a league still needs neither', r.ok === true && r.id === 700009 && r.via === 'team' && wcalls.length === 1 && wcalls[0] === BASE + '/league-lookup?entry=7781' && same(await bare.MWLeague.resolve(TEAM), { ok: false, why: 'offline' }) && same(await bare.MWLeague.resolve('12345'), { ok: true, id: 12345, via: 'league' }));
+  wwin.MW_REG_BASE = 'http://127.0.0.1:9/fn'; await wwin.MWLeague.resolve(TEAM);
+  check('resolve in a page: window.MW_REG_BASE moves the lookup, as it moves register-league', wcalls[1] === 'http://127.0.0.1:9/fn/league-lookup?entry=7781');
+
+  /* ---------- 3c. the whole join flow with a team's link (wave 15) ---------- */
+  console.log('--- the page with a team\'s link');
+  const REG_OK = { ok: true, url: 'https://matchweek.gg/l/700009/', name: 'Thursday Night Draft', teams: ['a', 'b', 'c', 'd', 'e', 'f', 'g', 'h', 'i'] };
+  const isLook = u => /\/league-lookup\?entry=/.test(u), looks = q => q.calls.filter(c => isLook(c.url)), regs = q => q.calls.filter(c => /\/register-league$/.test(c.url));
+  const flow = (look, reg) => page('', {}, (u, o) => (isLook(u) ? look(u, o) : reg(u, o)));
+  check('T0 the field says a team\'s link works: its label and its placeholder', /<span class="t-sec">League or team link<\/span>/.test(html) && /placeholder="Either link, or the league id"/.test(html) && /your league's link or your team's/.test(html));
+  let letLook, letReg;
+  p = flow(() => new Promise(ok => { letLook = () => ok(res(200, LOOKUP_OK)); }), () => new Promise(ok => { letReg = () => ok(res(200, REG_OK)); }));
+  p.type('jn-code', 'spring-five'); p.type('jn-league', TEAM);
+  check('T1 typing a team\'s link: the line says so and that Matchweek will find its league, nothing is asked yet', text(p.els['jn-read'].innerHTML) === L.WORDS.team && /\bteam\b/.test(p.els['jn-read'].className) && !/warn/.test(p.els['jn-read'].className) && p.calls.length === 0);
+  const tp = p.submit();
+  check('T2 submit: the league is found first and the button says so: Finding your league, off, the form busy, no error', p.els['jn-go'].textContent === 'Finding your league' && p.els['jn-go'].disabled === true && p.els['jn-form'].attrs['aria-busy'] === 'true' && p.els['jn-err'].hidden && !('aria-invalid' in p.els['jn-league'].attrs));
+  await p.submit();
+  check('T3 one GET to <base>/league-lookup?entry=<the team>; nothing posted yet; a second tap asks nothing more', p.calls.length === 1 && p.calls[0].url === BASE + '/league-lookup?entry=7781' && !p.calls[0].opt.method && regs(p).length === 0);
+  letLook(); await new Promise(ok => setTimeout(ok, 0)); await new Promise(ok => setTimeout(ok, 0));
+  check('T4 found: the line shows League <id> and its name, and the button moves on to Adding your league', text(p.els['jn-read'].innerHTML) === 'League 700009·Thursday Night Draft' && /\bok\b/.test(p.els['jn-read'].className) && p.els['jn-go'].textContent === 'Adding your league' && p.els['jn-go'].disabled === true, text(p.els['jn-read'].innerHTML) + ' / ' + p.els['jn-go'].textContent);
+  check('T5 then register-league as before, with the league\'s id, never the team\'s: exactly { inviteCode, leagueId }', regs(p).length === 1 && regs(p)[0].opt.method === 'POST' && regs(p)[0].opt.body === JSON.stringify({ inviteCode: 'spring-five', leagueId: 700009 }), JSON.stringify(regs(p).map(c => c.opt.body)));
+  letReg(); await tp;
+  check('T6 success: League added, the league\'s name, 9 teams and its id, the link to send and Open your league to /l/<league id>/', p.els['jn-title'].textContent === 'League added' && !p.els['jn-done'].hidden && p.els['jn-ask'].hidden && p.els['jn-name'].textContent === 'Thursday Night Draft' && text(p.els['jn-teams'].innerHTML) === '9 teams·League 700009' && p.els['jn-url'].value === 'matchweek.gg/l/700009/' && p.els['jn-open'].attrs.href === 'https://matchweek.gg/l/700009/' && p.calls.length === 2);
+
+  /* each refusal of the lookup, in the page's words, on the right field, and nothing registered */
+  const FIND = [
+    ['team-none', () => res(404, { ok: false, error: 'There is no FPL Draft team with the id 7781.', code: 'team-none' }), 'league', 'no such team'],
+    ['team-none', () => res(404, { ok: false, error: 'That team is not in a Draft league.', code: 'team-none' }), 'league', 'a team in no league'],
+    ['team-none', () => res(422, { ok: false, error: 'x', code: 'team-many' }), 'league', 'a team in two leagues'],
+    ['fpl', () => res(502, { ok: false, error: 'FPL is not answering right now.', code: 'fpl' }), '', 'FPL not answering'],
+    ['fpl', () => res(502, null, '<html>Bad gateway</html>'), '', 'an HTML answer'],
+    ['fpl', () => res(400, { ok: false, error: 'id must be a whole number: the number in your league\'s Draft link.' }), '', 'the function before wave 15'],
+    ['offline', () => Promise.reject(new TypeError('Failed to fetch')), '', 'no connection'],
+    ['timeout', () => Promise.reject(Object.assign(new Error('aborted'), { name: 'AbortError' })), '', 'too slow'],
+  ];
+  for (const [why, look, field, label] of FIND) {
+    p = flow(look, () => res(200, REG_OK));
+    p.type('jn-code', 'spring-five'); p.type('jn-league', TEAM); await p.submit();
+    check('T7 ' + label + ': "' + L.WORDS[why] + '", ' + (field ? 'the league field marked' : 'no field marked') + ', nothing registered, the form kept and ready again',
+      !p.els['jn-err'].hidden && p.els['jn-err'].attrs['data-kind'] === 'find-' + why && text(p.els['jn-err'].innerHTML) === L.WORDS[why] && (field ? p.els['jn-league'].attrs['aria-invalid'] === 'true' : !('aria-invalid' in p.els['jn-league'].attrs)) && !('aria-invalid' in p.els['jn-code'].attrs) &&
+      regs(p).length === 0 && looks(p).length === 1 && p.els['jn-done'].hidden && p.els['jn-league'].value === TEAM && p.els['jn-go'].disabled === false && p.els['jn-go'].textContent === 'Add league' && !('aria-busy' in p.els['jn-form'].attrs) && J.FIND_FIELD[why] === field, text(p.els['jn-err'].innerHTML) + ' ' + p.els['jn-err'].attrs['data-kind']);
+    if (why === 'team-none') check('T7 ' + label + ': the line under the field no longer promises to find a league', p.els['jn-read'].hidden === true && p.win.document.active === 'jn-league');
+    else check('T7 ' + label + ': the line still names the team\'s link, and a second try asks again', text(p.els['jn-read'].innerHTML) === L.WORDS.team && (await p.submit(), looks(p).length === 2));
+  }
+  check('T8 every refusal of resolve has a field here, and the words are league-id.js\'s own (the landing says the same ones)', ['team-none', 'fpl', 'offline', 'timeout'].every(w => Object.prototype.hasOwnProperty.call(J.FIND_FIELD, w) && ['league', ''].includes(J.FIND_FIELD[w])) && J.FIND_FIELD['team-none'] === 'league');
+  p = flow(() => res(502, { ok: false, code: 'fpl' }), () => res(200, REG_OK));
+  p.type('jn-code', 'spring-five'); p.type('jn-league', TEAM); await p.submit();
+  p.type('jn-league', '700009');
+  check('T9 typing in the league field clears a refusal from the search, and the id typed is read back', p.els['jn-err'].hidden && text(p.els['jn-read'].innerHTML) === 'League 700009');
+  await p.submit();
+  check('T10 the league\'s id typed after a failed search registers with no search', looks(p).length === 1 && regs(p).length === 1 && regs(p)[0].opt.body === JSON.stringify({ inviteCode: 'spring-five', leagueId: 700009 }) && !p.els['jn-done'].hidden);
+
+  /* found, then register-league refuses: the league stays found */
+  let nth = 0;
+  p = flow(() => res(200, LOOKUP_OK), () => (++nth === 1 ? res(403, { ok: false, error: 'x', code: 'invite' }) : res(200, REG_OK)));
+  p.type('jn-code', 'sprung-five'); p.type('jn-league', TEAM); await p.submit();
+  check('T11 the league found, the invite code refused: the code\'s words on the code field, and the line still shows the league', p.els['jn-err'].attrs['data-kind'] === 'code' && text(p.els['jn-err'].innerHTML) === J.ERRORS.code.text && p.els['jn-code'].attrs['aria-invalid'] === 'true' && text(p.els['jn-read'].innerHTML) === 'League 700009·Thursday Night Draft' && p.els['jn-done'].hidden);
+  p.type('jn-code', 'spring-five'); await p.submit();
+  check('T12 a second try with the code fixed does not look the team up again', looks(p).length === 1 && regs(p).length === 2 && regs(p)[1].opt.body === JSON.stringify({ inviteCode: 'spring-five', leagueId: 700009 }) && !p.els['jn-done'].hidden);
+  p = flow(u => res(200, /entry=7781$/.test(u) ? LOOKUP_OK : Object.assign({}, LOOKUP_OK, { league: Object.assign({}, LOOKUP_OK.league, { id: 700010, name: 'Other League' }), via: { entryId: 42, team: 'Low Tide' } })), () => res(403, { ok: false, code: 'invite' }));
+  p.type('jn-code', 'x'); p.type('jn-league', TEAM); await p.submit();
+  p.type('jn-league', 'https://draft.premierleague.com/entry/42/event/14');
+  check('T13 another team\'s link is another search: the line goes back to naming a team\'s link', text(p.els['jn-read'].innerHTML) === L.WORDS.team);
+  await p.submit();
+  check('T14 and its league is the one registered', looks(p).length === 2 && regs(p)[1].opt.body === JSON.stringify({ inviteCode: 'x', leagueId: 700010 }) && text(p.els['jn-read'].innerHTML) === 'League 700010·Other League');
+  p.type('jn-league', TEAM);
+  check('T15 back to the first team: the line shows what the field holds now, never the other team\'s league', text(p.els['jn-read'].innerHTML) === L.WORDS.team);
+
+  /* found, but a league Matchweek does not take: register-league's own words */
+  p = flow(() => res(422, { ok: false, error: 'x', code: 'not-drafted', league: { id: 700009, name: 'Thursday Night Draft' }, via: { entryId: 7781, team: 'Paper Planes' } }), () => res(422, { ok: false, error: 'This league has not drafted yet.', code: 'not-drafted' }));
+  p.type('jn-code', 'spring-five'); p.type('jn-league', TEAM); await p.submit();
+  check('T16 a team whose league has not drafted: the league is shown, registered, and refused in the page\'s words for that, on the league field', text(p.els['jn-read'].innerHTML) === 'League 700009·Thursday Night Draft' && regs(p).length === 1 && p.els['jn-err'].attrs['data-kind'] === 'drafted' && text(p.els['jn-err'].innerHTML) === J.ERRORS.drafted.text && p.els['jn-league'].attrs['aria-invalid'] === 'true');
+  p = flow(() => res(200, Object.assign({}, LOOKUP_OK, { league: Object.assign({}, LOOKUP_OK.league, { name: '<img src=x onerror=alert(1)>' }) })), () => res(403, { ok: false, code: 'invite' }));
+  p.type('jn-code', 'x'); p.type('jn-league', TEAM); await p.submit();
+  check('T17 a league\'s name is shown as text, never as markup', !/<img/.test(p.els['jn-read'].innerHTML) && /&lt;img/.test(p.els['jn-read'].innerHTML));
+  p = flow(() => res(200, Object.assign({}, LOOKUP_OK, { league: { id: 700009 } })), () => res(403, { ok: false, code: 'invite' }));
+  p.type('jn-code', 'x'); p.type('jn-league', TEAM); await p.submit();
+  check('T18 a league FPL gave no name for shows its id alone', text(p.els['jn-read'].innerHTML) === 'League 700009');
+  p = flow(() => res(200, LOOKUP_OK), () => res(200, REG_OK));
+  p.type('jn-code', 'spring-five'); p.type('jn-league', 'https://draft.premierleague.com/entry/0/event/1');
+  check('T19 a team\'s link with no number that can be a team: no promise while typing', p.els['jn-read'].hidden === true);
+  await p.submit();
+  check('T20 and on submit the words for a team with no league, on the league field, with nothing asked of anyone', text(p.els['jn-err'].innerHTML) === L.WORDS['team-none'] && p.els['jn-league'].attrs['aria-invalid'] === 'true' && p.calls.length === 0);
+  /* an older league-id.js in the cache (no resolve): the page refuses a team's link as it did, and breaks nothing */
+  p = page('', {}, () => res(200, REG_OK), { parse: L.parse, WORDS: L.WORDS, leagueHref: L.leagueHref });
+  p.type('jn-code', 'spring-five'); p.type('jn-league', TEAM); await p.submit();
+  check('T21 with a league-id.js that has no resolve, a team\'s link is refused on the league field and nothing is asked', !p.els['jn-err'].hidden && p.els['jn-err'].attrs['data-kind'] === 'league' && p.els['jn-league'].attrs['aria-invalid'] === 'true' && p.calls.length === 0);
+
   /* the page boots itself in a browser-like window */
   const els2 = {}; const mk = id => els2[id] || (els2[id] = { id, hidden: false, value: '', textContent: id === 'jn-go' ? 'Add league' : '', innerHTML: '', className: '', attrs: {}, on: {}, setAttribute(k, v) { this.attrs[k] = v; }, removeAttribute(k) { delete this.attrs[k]; }, addEventListener(t, f) { this.on[t] = f; }, focus() { } });
   const win2 = { document: { getElementById: mk }, location: { search: '?l=4242', pathname: '/join/', origin: 'https://matchweek.gg' }, navigator: {}, fetch: () => res(200, {}) };
@@ -190,12 +346,13 @@ const text = s => String(s).replace(/<[^>]+>/g, '').replace(/&#39;/g, "'").repla
   const lels = {}; const lmk = id => lels[id] || (lels[id] = { id, hidden: true, value: '', textContent: '', attrs: {}, on: {}, setAttribute(k, v) { this.attrs[k] = v; }, removeAttribute(k) { delete this.attrs[k]; }, addEventListener(t, f) { this.on[t] = f; }, focus() { } });
   let went = null;
   const lwin = { document: { getElementById: lmk }, location: { assign: u => { went = u; } } }; lwin.window = lwin;
-  const lctx = vm.createContext(lwin); vm.runInContext(read('site/public/league-id.js'), lctx); vm.runInContext(open, lctx);
+  const lctx = vm.createContext(lwin); vm.runInContext(read('site/public/league-id.js'), lctx); delete lwin.MWLeague.resolve;   /* wave 15: these two checks hold the form's fall back to parse (no resolve on the page); with resolve, tests/site.js F1 to F19 */
+  vm.runInContext(open, lctx);
   lmk('lp-id').value = 'https://draft.premierleague.com/league/777'; lmk('lp-open').on.submit({ preventDefault() { } });
   check('Open your league: a pasted FPL Draft link opens /l/<id>/', went === '/l/777/', went);
   went = null; lmk('lp-id').value = 'https://draft.premierleague.com/entry/12/event/3'; lmk('lp-open').on.submit({ preventDefault() { } });
   check('Open your league: a team\'s link says so and goes nowhere; typing again clears it', went === null && lmk('lp-err').hidden === false && lmk('lp-err').textContent === L.WORDS.team && lmk('lp-id').attrs['aria-invalid'] === 'true' && (lmk('lp-id').on.input(), lmk('lp-err').hidden === true));
-  check('the landing\'s player sheet says rating, not OVR', /chip gold\\">RATING '\+p\.ovr/.test(index.replace(/"/g, '\\"')) || /chip gold">RATING '\+p\.ovr/.test(index) || /RATING '\+p\.ovr/.test(index));
+  check('the landing never says OVR (its player sheet left the page in wave 15: tests/site.js)', !/\bOVR\b/i.test(index));
   check('the landing promises nothing a beta league does not get: no pot tracker, no derby names on a marquee, no commissioner customising', !/Pot Tracker|derby names on the marquee|Commissioners customize|money tracking/i.test(index));
 
   /* ---------- 5. Privacy and Terms for any league ---------- */

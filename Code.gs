@@ -1,6 +1,6 @@
 /*******************************************************
  * EL MATADOR TIRE — FPL Draft League 45380 · 2026/27
- * Google Sheet + Apps Script · v3.39 (an odd league's average team) · v3.38 (app opens per team, for the commissioner) · v3.37 (the preview looks back at the week before) · v3.36 (the Feed's writers retired) · v3.35 (the live refresh plans its day; the show's claims checked) · v3.34 (live scores every minute) · v3.33 (FPL parity data: ICT and the points breakdown, trades, past seasons, app opens) · v3.32 (the feed posts checked: complete, counted, true to the facts, no number jokes) · v3.31 (the Player of the Month month written as text) · v3.30 (the Player of the Month card fills itself) · v3.29 (the feed writer's daily floor) · v3.28 (the Gameweek Show in dry British commentary) · v3.27 (the voicing cap counts per script version) · v3.26 (the Gameweek Show on ElevenLabs v4 Turbo, with audio tags for emotion) · v3.25 (ElevenLabs credits guarded: balance, per-gameweek cap, no retries while out) · v3.24 (the Gameweek Show: only current takes, captions in sync) · v3.23 (the research gets its room and says when it ran out) · v3.22 (the Clubs tab mirrors FPL's difficulty ratings) · v3.21 (per-fixture BPS: provisional bonus in a double gameweek) · v3.20 (the writers and the Claude 5.5 models: no more cut-off replies) · v3.19 (waiver times and order in the sheet) · v3.18 (errors reported by phones) · v3.17 (?health=1 data: the last refresh, the live window) · v3.16 (self-update from the tested release branch) · v3.15 (facts without phones: the Facts bot) · v3.14 (articles publish themselves; live rewrites) · v3.13 (articles write themselves; model chains) · v3.12 (the show writes itself; Code.gs updates itself) · v3.11 (the Gameweek Show: voice clips from ElevenLabs) · v3.10 (the rumour mill; fewer, better AI posts) · v3.9 (the AI writer) · v3.8 (social: quotes, reactions, votes)
+ * Google Sheet + Apps Script · v3.40 (FPL's automatic substitutions in the GW Log) · v3.39 (an odd league's average team) · v3.38 (app opens per team, for the commissioner) · v3.37 (the preview looks back at the week before) · v3.36 (the Feed's writers retired) · v3.35 (the live refresh plans its day; the show's claims checked) · v3.34 (live scores every minute) · v3.33 (FPL parity data: ICT and the points breakdown, trades, past seasons, app opens) · v3.32 (the feed posts checked: complete, counted, true to the facts, no number jokes) · v3.31 (the Player of the Month month written as text) · v3.30 (the Player of the Month card fills itself) · v3.29 (the feed writer's daily floor) · v3.28 (the Gameweek Show in dry British commentary) · v3.27 (the voicing cap counts per script version) · v3.26 (the Gameweek Show on ElevenLabs v4 Turbo, with audio tags for emotion) · v3.25 (ElevenLabs credits guarded: balance, per-gameweek cap, no retries while out) · v3.24 (the Gameweek Show: only current takes, captions in sync) · v3.23 (the research gets its room and says when it ran out) · v3.22 (the Clubs tab mirrors FPL's difficulty ratings) · v3.21 (per-fixture BPS: provisional bonus in a double gameweek) · v3.20 (the writers and the Claude 5.5 models: no more cut-off replies) · v3.19 (waiver times and order in the sheet) · v3.18 (errors reported by phones) · v3.17 (?health=1 data: the last refresh, the live window) · v3.16 (self-update from the tested release branch) · v3.15 (facts without phones: the Facts bot) · v3.14 (articles publish themselves; live rewrites) · v3.13 (articles write themselves; model chains) · v3.12 (the show writes itself; Code.gs updates itself) · v3.11 (the Gameweek Show: voice clips from ElevenLabs) · v3.10 (the rumour mill; fewer, better AI posts) · v3.9 (the AI writer) · v3.8 (social: quotes, reactions, votes)
  *
  * SETUP (one time):
  *   1. Extensions → Apps Script → paste into Code.gs
@@ -9,6 +9,36 @@
  *   4. Deploy → New deployment → Web app · Execute as Me · Anyone → paste the URL into Specials as Setting `API URL`
  *
  * CHANGELOG
+ * v3.40 · 10 Dec 2026
+ *   FPL's automatic substitutions in the GW Log (Parker, 10 Dec 2026: a finished matchup should show them). The log
+ *   stores each lineup after FPL's subs (the picks of entry/<entry>/event/<gw>, read once the gameweek is over), so a
+ *   sub who came on reads XI and the man he replaced BEN, and nothing paired them. The same body carries FPL's own
+ *   list, subs: each item { element_in, element_out } in draft element ids.
+ *   1. GW Log gains a twelfth column on the end, Sub (after Logged (UTC); nothing moves, every reader finds a column
+ *      by its name). On a row of that week's lineup (Started XI or BEN) it holds the Code of the other man of FPL's
+ *      substitution: on an XI row the man he came on for, on a BEN row the man who replaced him. A row of a lineup
+ *      FPL's list was read for, with no substitution, holds a hyphen (GWLOG_SUB_NONE). A blank cell says nothing:
+ *      the row was logged before v3.40 and is not checked yet, FPL's list could not be read for that team, or the row
+ *      has no place in that week's lineup (Started blank). Every cell is written as plain text (the '@' format before
+ *      the write, as v3.31's month: a column of words and numbers would have its numbers served as null by gviz).
+ *   2. New gameweeks: the cell is written with the append, from the lineup read the append already makes (getLineups
+ *      hands over each entry's list; no extra request). A team whose lineup read fails is logged as before (Started
+ *      blank) with a blank Sub.
+ *   3. Gameweeks already logged: emtSubsBackfill, from logGwHistory on a refresh that appended nothing. It reads the
+ *      log once, takes the newest EMT_SUBS_PER_RUN (2) gameweeks that still have a blank Sub on a lineup row and reads
+ *      entry/<entry>/event/<gw> for each team (the endpoint stays public for past gameweeks): 16 requests a run for a
+ *      league of eight. It writes the Sub cells of that gameweek's rows and no other cell of the log (rows found by
+ *      their Code among the entry's picks, so a team renamed since is still found; a cell that already holds something
+ *      is never changed, so a second run writes nothing). A team whose read fails, or whose list is not in the shape
+ *      above, gets no cell (never a guess) and is asked again on the next run, alone when its rows can be told by
+ *      name; a gameweek gets EMT_SUBS_TRIES (3) runs. It never runs while a match is in play or within the live
+ *      window (emtFastState: only 'over'), nor when the day's plan has no cadence that fits or under
+ *      EMT_SUBS_ROOM_MIN (5) minutes of room (emtLivePlan), and its own time is counted with the refresh it runs in. Once every logged
+ *      gameweek is checked or out of tries it stops for good: EMT_GWLOG_SUBS (a Script Property the script keeps: the
+ *      gameweeks done, the tries) says so and the log is not read for it again. Deleting that property makes it look
+ *      again; it only ever fills blanks.
+ *   No new setup, no new permission, no secret. Nothing else in the log changes: the first eleven columns of every
+ *   row are written exactly as v3.39 wrote them.
  * v3.39 · 8 Dec 2026
  *   An odd league's average team (FPL Draft's help, read 8 Dec 2026: "If a Head-to-Head league has an odd number of
  *   teams, an average team is added so every manager has a fixture. It scores the average Gameweek score for that
@@ -751,8 +781,10 @@ function getNationMap(codesNeeded) {
   return cache;
 }
 
-/* ---------- actual lineups (visible after each deadline) ---------- */
-function getLineups(teams, curGw) {
+/* ---------- actual lineups (visible after each deadline) ----------
+   v3.40: subs, when given, is filled with each entry's automatic substitutions from the same body (emtSubsOf: a list,
+   or null when the body has none this code can read), for the GW Log's Sub column. */
+function getLineups(teams, curGw, subs) {
   var out = {}; // entryId -> { elementId: slot(1-15) }
   if (!curGw) return out;
   Object.keys(teams).forEach(function (entry) {
@@ -762,6 +794,7 @@ function getLineups(teams, curGw) {
         var m = {};
         r.picks.forEach(function (p) { m[p.element] = p.position; });
         out[entry] = m;
+        if (subs) subs[entry] = emtSubsOf(r, curGw);
       }
     } catch (e) { /* pre-deadline: lineups private */ }
   });
@@ -2350,7 +2383,22 @@ function emtAiWait(now) {
 
 /* ---------- GW Log: append-only per-player history, one block per finished GW ----------
    Runs every refresh but only writes once per GW (checks col A). Cannot be backfilled if
-   missed, so keep this alive. Feeds form strips / sparklines / MOTM evidence in the app. */
+   missed, so keep this alive. Feeds form strips / sparklines / MOTM evidence in the app.
+   v3.40: + Sub on the end, FPL's automatic substitutions (the one column that can be filled later: emtSubsBackfill).
+     Sub, on a row of that week's lineup (Started XI or BEN):
+       a Code   the other man of FPL's substitution: on an XI row the man he came on for, on a BEN row the man who
+                replaced him (the log's lineup is the one after FPL's subs, so the sub reads XI)
+       -        FPL's list was read for that team and gameweek, and he is in no substitution (GWLOG_SUB_NONE)
+       blank    nothing is known: logged before v3.40 and not checked yet, or the list could not be read
+     and blank on a row with no place in that week's lineup (Started blank). Plain text, every cell. */
+var GWLOG_HEAD = ['GW', 'Team', 'Player', 'Code', 'Pos', 'Club', 'GW pts', 'GW mins', 'Started', 'TOTW', 'Logged (UTC)', 'Sub'];
+var GWLOG_SUB = GWLOG_HEAD.indexOf('Sub');     /* found by name; the eleven before it are v3.39's, in v3.39's order */
+var GWLOG_SUB_NONE = '-';
+var EMT_SUBS_KEY = 'EMT_GWLOG_SUBS';           /* { h: the header is in place, d: [gameweeks done], t: { gameweek: tries } } */
+var EMT_SUBS_PER_RUN = 2;                      /* logged gameweeks the backfill fills a run (one lineup read a team each) */
+var EMT_SUBS_TRIES = 3;                        /* runs a gameweek gets before it is left as it is */
+var EMT_SUBS_ROOM_MIN = 5;                     /* the backfill needs this many minutes of room in the day's plan (emtLivePlan) */
+
 /* One-time repair for #19: GW1 was logged with a blank TOTW column. Fills column J for
    GW=1 rows only, from the GW pts already in the row (house rule: 10+). Safe to re-run;
    touches nothing else. Run once from the editor (Run > fixGw1Totw), then forget it. */
@@ -2368,38 +2416,185 @@ function fixGw1Totw() {
   Logger.log('fixGw1Totw: ' + n + ' rows updated');
 }
 
+/* v3.40 · FPL's automatic substitutions of one entry's gameweek, from the body of entry/<entry>/event/<gw>: its subs
+   list, each item { element_in, element_out } in draft element ids (an item that names another event is left out).
+   [[in, out], ...], [] when FPL made none; null when the body has no list in that shape (never a guess). */
+function emtSubsOf(j, gw) {
+  if (!j || !Array.isArray(j.subs)) return null;
+  var out = [];
+  for (var i = 0; i < j.subs.length; i++) {
+    var s = j.subs[i];
+    if (!s || typeof s !== 'object') return null;
+    if (s.event != null && Number(s.event) !== Number(gw)) continue;
+    var a = Number(s.element_in), b = Number(s.element_out);
+    if (!(a > 0) || !(b > 0) || a === b) return null;
+    out.push([a, b]);
+  }
+  return out;
+}
+/* the Sub cells of one entry's lineup: { code: cell } for each of its picks (GWLOG_SUB_NONE, or the other man's code
+   as text). slots: { element: slot 1 to 15 } after FPL's subs (getLineups); subs: emtSubsOf's list; codeOf: { element:
+   code }. null when it cannot be told: no lineup, no list, a substitution that names a man outside the picks, the same
+   man twice, or two men on the same side of the line (one must be in the XI, the other on the bench). */
+function emtSubCells(slots, subs, codeOf) {
+  if (!slots || !subs) return null;
+  var cells = {}, ok = true;
+  Object.keys(slots).forEach(function (el) { var c = codeOf[el]; if (c != null && c !== '') cells[String(c)] = GWLOG_SUB_NONE; });
+  subs.forEach(function (s) {
+    var pa = Number(slots[s[0]]) || 0, pb = Number(slots[s[1]]) || 0, ca = codeOf[s[0]], cb = codeOf[s[1]];
+    if (!pa || !pb || (pa <= 11) === (pb <= 11) || ca == null || ca === '' || cb == null || cb === '' ||
+      cells[String(ca)] !== GWLOG_SUB_NONE || cells[String(cb)] !== GWLOG_SUB_NONE) { ok = false; return; }
+    cells[String(ca)] = String(cb); cells[String(cb)] = String(ca);
+  });
+  return ok ? cells : null;
+}
+function emtSubsState() {
+  var j = null;
+  try { j = JSON.parse(emtProps().getProperty(EMT_SUBS_KEY) || 'null'); } catch (e) { j = null; }
+  j = j && typeof j === 'object' ? j : {};
+  return { h: j.h ? 1 : 0, d: (Array.isArray(j.d) ? j.d : []).map(Number).filter(function (g) { return g > 0; }), t: j.t && typeof j.t === 'object' ? j.t : {} };
+}
+function emtSubsStateSave(st) {
+  st.d = st.d.filter(function (g, i) { return st.d.indexOf(g) === i; }).sort(function (a, b) { return a - b; });
+  emtProps().setProperty(EMT_SUBS_KEY, JSON.stringify(st));
+}
+var emtSubsBlank = function (v) { return v === '' || v === null || v === undefined; };
+var emtSubsInLineup = function (r) { return r[8] === 'XI' || r[8] === 'BEN'; };
+/* the Sub cells are text before they are written (a failure here must never lose the write) */
+function emtSubsText(rng) { try { rng.setNumberFormat('@'); } catch (e) { } return rng; }
+/* the header: a new tab gets the twelve names; a tab from before v3.40 gains Sub in its twelfth cell, its rows untouched */
+function emtGwLogHead(sh) {
+  emtSheetCols(sh, GWLOG_HEAD.length);
+  if (sh.getLastRow() < 1) { sh.getRange(1, 1, 1, GWLOG_HEAD.length).setValues([GWLOG_HEAD]); return 'new'; }
+  if (String(sh.getRange(1, GWLOG_SUB + 1).getValue()) === GWLOG_HEAD[GWLOG_SUB]) return 'ok';
+  sh.getRange(1, GWLOG_SUB + 1).setValue(GWLOG_HEAD[GWLOG_SUB]);
+  Logger.log('GW Log: the header gained ' + GWLOG_HEAD[GWLOG_SUB] + '; the rows are unchanged');
+  return 'migrated';
+}
+
 function logGwHistory(ss, boot, teams, perEntry) {
   var evs = boot.events.data || boot.events, lastDone = null;
   for (var i = 0; i < evs.length; i++) if (evs[i].finished) lastDone = evs[i].id;
   if (!lastDone) return;
 
-  var HEAD = ['GW', 'Team', 'Player', 'Code', 'Pos', 'Club', 'GW pts', 'GW mins', 'Started', 'TOTW', 'Logged (UTC)'];
+  var HEAD = GWLOG_HEAD;
   var sh = ss.getSheetByName('GW Log') || ss.insertSheet('GW Log');
+  /* v3.40: the twelfth name, once. Nothing about the Sub column may cost a gameweek its log (the log cannot be
+     backfilled), so its header, its cells and its state each fail on their own and the append goes on */
+  var S = { h: 0, d: [], t: {} };
+  try { S = emtSubsState(); if (sh.getLastRow() < 1 || !S.h) { emtGwLogHead(sh); S.h = 1; emtSubsStateSave(S); } }
+  catch (e) { Logger.log('GW Log: the Sub header was not checked: ' + e); }
   if (sh.getLastRow() < 1) sh.getRange(1, 1, 1, HEAD.length).setValues([HEAD]);
 
   var logged = {};
   if (sh.getLastRow() > 1)
     sh.getRange(2, 1, sh.getLastRow() - 1, 1).getValues().forEach(function (r) { logged[r[0]] = true; });
-  if (logged[lastDone]) return;
+  if (logged[lastDone]) {
+    /* v3.40: nothing to append, so the Sub column of the gameweeks already logged may be filled, a few a run */
+    try { emtSubsBackfill(sh, boot, teams, logged, S); } catch (e) { Logger.log('GW Log: filling Sub failed: ' + e); }
+    return;
+  }
 
   var live;
   try { live = getJson('event/' + lastDone + '/live'); } catch (e) { return; } // retry next run
-  var lus = getLineups(teams, lastDone); // past-GW lineups stay public
+  var subs = {}, lus = getLineups(teams, lastDone, subs); // past-GW lineups stay public (v3.40: and FPL's subs with them)
   var now = new Date().toISOString();
+  var codeOf = {}; (boot.elements || []).forEach(function (e) { codeOf[e.id] = e.code; });
 
-  var rows = [];
+  var rows = [], open = 0;
   Object.keys(teams).forEach(function (entry) {
+    var cells = null;   /* null: FPL's list could not be read for this team */
+    try { cells = emtSubCells(lus[entry], subs[entry], codeOf); } catch (e) { cells = null; }
     (perEntry[entry] || []).forEach(function (p) {
       var st = (live.elements && live.elements[p.el] && live.elements[p.el].stats) || {};
       var slot = (lus[entry] && lus[entry][p.el]) || 0;
+      var sub = slot && cells ? (cells[String(p.code)] || '') : '';
+      if (slot && sub === '') open++;
       rows.push([lastDone, teams[entry].name, p.player, p.code, p.pos, p.club,
         st.total_points || 0, st.minutes || 0,
         slot ? (slot <= 11 ? 'XI' : 'BEN') : '',
         (st.total_points || 0) >= 10 ? 'TOTW' : '', // #19: house rule (10+ haul) from live data — self-contained, never races the once-only write
-        "'" + now]);
+        "'" + now, sub]);
     });
   });
-  if (rows.length) sh.getRange(sh.getLastRow() + 1, 1, rows.length, HEAD.length).setValues(rows);
+  if (!rows.length) return;
+  var start = sh.getLastRow() + 1;
+  emtSheetCols(sh, HEAD.length);
+  try { emtSubsText(sh.getRange(start, GWLOG_SUB + 1, rows.length, 1)); } catch (e) { }
+  sh.getRange(start, 1, rows.length, HEAD.length).setValues(rows);
+  /* every lineup row has its Sub: this gameweek needs no backfill (else the next run's backfill asks again) */
+  if (!open) { try { S.d.push(Number(lastDone)); emtSubsStateSave(S); } catch (e) { } }
+}
+
+/* v3.40 · the Sub column of gameweeks already logged, filled in place a few a run. sh: the GW Log; logged: { gw: true }
+   (column A, read by logGwHistory); st: emtSubsState. Writes Sub cells only, and only blank ones.
+   { ran, why } or { ran: true, tried: [gw], filled: [gw], cells, asked } */
+function emtSubsBackfill(sh, boot, teams, logged, st) {
+  st = st || emtSubsState();
+  var left = function (g) { return st.d.indexOf(g) < 0 && (Number(st.t[g]) || 0) < EMT_SUBS_TRIES; };
+  var todo = Object.keys(logged).map(Number).filter(function (g) { return g > 0 && left(g); }).sort(function (a, b) { return b - a; });
+  if (!todo.length) return { ran: false, why: 'done' };   /* stopped for good: nothing is read */
+  /* never beside a match: only when no match is in play, about to start or inside the live window */
+  var now = Date.now(), fx = emtPlayFx(now), state = emtFastState({ at: now, fx: fx }, now);
+  if (state !== 'over') return { ran: false, why: state };
+  /* inside the runtime ledger: only with room left in the day's plan (the rest of today's runs already reserved) */
+  var plan = emtLivePlan(now, fx, emtRunToday());
+  if (!plan.cadence || !(plan.room >= EMT_SUBS_ROOM_MIN)) return { ran: false, why: 'trigger time', room: plan.room };
+
+  var last = sh.getLastRow();
+  if (last < 2) return { ran: false, why: 'empty' };
+  var vals = sh.getRange(2, 1, last - 1, GWLOG_HEAD.length).getValues(), by = {};
+  vals.forEach(function (r, i) {
+    var g = Number(r[0]); if (!(g > 0)) return;
+    var b = by[g] || (by[g] = { first: i, last: i, open: 0 });
+    b.last = i;
+    if (emtSubsInLineup(r) && emtSubsBlank(r[GWLOG_SUB])) b.open++;
+  });
+  var out = { ran: true, tried: [], filled: [], cells: 0, asked: 0 }, dirty = false;
+  /* a gameweek with no blank Sub on a lineup row is done (the append wrote it, or an earlier run did) */
+  todo.forEach(function (g) { if (!by[g] || !by[g].open) { st.d.push(g); delete st.t[g]; dirty = true; } });
+  var codeOf = {}; (boot.elements || []).forEach(function (e) { codeOf[e.id] = e.code; });
+  todo.filter(left).slice(0, EMT_SUBS_PER_RUN).forEach(function (g) {
+    var b = by[g], col = [], seen = {}, openT = {}, i, n = 0, failed = 0;
+    for (i = b.first; i <= b.last; i++) {
+      var r = vals[i];
+      col.push([r[GWLOG_SUB]]);
+      if (Number(r[0]) !== g) continue;
+      seen[r[1]] = 1;
+      if (emtSubsInLineup(r) && emtSubsBlank(r[GWLOG_SUB])) openT[r[1]] = 1;
+    }
+    st.t[g] = (Number(st.t[g]) || 0) + 1;
+    emtSubsStateSave(st);   /* counted before the reads, so a run that dies still used its try */
+    out.tried.push(g);
+    Object.keys(teams).forEach(function (entry) {
+      var name = teams[entry] && teams[entry].name;
+      if (seen[name] && !openT[name]) return;   /* this team's rows are all filled (a renamed team is asked: its rows are found by Code) */
+      var cells = null;
+      out.asked++;
+      try {
+        var j = getJson('entry/' + entry + '/event/' + g), slots = null;
+        if (j && j.picks && j.picks.length) { slots = {}; j.picks.forEach(function (p) { slots[p.element] = p.position; }); }
+        cells = emtSubCells(slots, emtSubsOf(j, g), codeOf);
+      } catch (e) { cells = null; }
+      if (!cells) { failed++; return; }   /* no cell for this team: asked again next run */
+      for (var k = b.first; k <= b.last; k++) {
+        var row = vals[k], at = k - b.first;
+        if (Number(row[0]) !== g || !emtSubsInLineup(row) || !emtSubsBlank(col[at][0])) continue;
+        var c = cells[String(row[3])];
+        if (c == null) continue;
+        col[at][0] = c; n++;
+      }
+    });
+    if (n) emtSubsText(sh.getRange(b.first + 2, GWLOG_SUB + 1, col.length, 1)).setValues(col);
+    var still = 0;
+    for (i = b.first; i <= b.last; i++) if (Number(vals[i][0]) === g && emtSubsInLineup(vals[i]) && emtSubsBlank(col[i - b.first][0])) still++;
+    out.cells += n;
+    if (!still) { st.d.push(g); delete st.t[g]; out.filled.push(g); }
+    Logger.log('GW Log GW' + g + ': Sub filled on ' + n + ' rows' + (still ? ', ' + still + ' still blank (' + failed + ' of the teams asked gave no list; try ' + st.t[g] + ' of ' + EMT_SUBS_TRIES + ')' : ''));
+    dirty = true;
+  });
+  if (dirty) emtSubsStateSave(st);
+  return out;
 }
 
 /* ===== v3.3 · manager logins + profiles =====
@@ -4394,7 +4589,7 @@ function emtApiErr(body) {
  *   QUOTA: an idle run reads a few narrow columns. An article takes 2 to 6 batches over an hour or so (one or two
  *   URL fetches a run), about 10 web searches and some 40k tokens at batch prices; v3.13: plus the punch-up batch.
  * ===================================================================================================== */
-var EMT_VERSION = 'v3.39';                  // keep in step with the first CHANGELOG entry (?health reports it)
+var EMT_VERSION = 'v3.40';                  // keep in step with the first CHANGELOG entry (?health reports it)
 var EMT_ART_HEAD = ['Id', 'GW', 'Kind', 'Status', 'Written (UTC)', 'Model', 'Facts received (UTC)', 'Research', 'Article', 'Note', 'Approved (UTC)', 'Log'];
 var EMT_ART_COL = { id: 1, gw: 2, kind: 3, status: 4, written: 5, model: 6, factsAt: 7, research: 8, article: 9, note: 10, approved: 11, log: 12 };
 var EMT_WORK_HEAD = ['Id', 'Key', 'Part', 'Parts', 'Data', 'Saved (UTC)'];

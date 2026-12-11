@@ -358,6 +358,86 @@ export default (function () {
     return { month: month, code: c > 0 ? String(Math.floor(c)) : '', player: player.slice(0, 60) };
   }
 
+  /* ---------- GW Log's Sub column: FPL's automatic substitutions (10 Dec 2026, Code.gs v3.40) ----------
+   * The log stores each lineup after FPL's subs (the picks of entry/<entry>/event/<gw>), so a sub who came on reads XI
+   * and the man he replaced BEN. The same body carries FPL's own list, subs: each item { element_in, element_out } in
+   * draft element ids. Sub is the twelfth column, on the end, and holds on a lineup row (Started XI or BEN):
+   *   a Code   the other man of the substitution (on an XI row the man he came on for, on a BEN row his replacement)
+   *   -        FPL's list was read for that team and gameweek and he is in no substitution (SUB_NONE)
+   *   blank    nothing is known: logged before the column and not checked yet, or the list could not be read
+   * and blank on a row with no place in that week's lineup. Text, every cell. Code.gs writes the same cells
+   * (emtSubsOf, emtSubCells; tests/parity.js runs the two side by side). */
+  var GWLOG_HEAD = ['GW', 'Team', 'Player', 'Code', 'Pos', 'Club', 'GW pts', 'GW mins', 'Started', 'TOTW', 'Logged (UTC)', 'Sub'];
+  var SUB_NONE = '-', SUBS_TRIES = 3;
+  /* FPL's list for one entry's gameweek: [[in, out], ...], [] when FPL made none; null when the body has no list in
+     that shape (never a guess). An item that names another event is left out. */
+  function subsOf(j, gw) {
+    if (!j || !Array.isArray(j.subs)) return null;
+    var out = [];
+    for (var i = 0; i < j.subs.length; i++) {
+      var s = j.subs[i];
+      if (!s || typeof s !== 'object') return null;
+      if (s.event != null && Number(s.event) !== Number(gw)) continue;
+      var a = Number(s.element_in), b = Number(s.element_out);
+      if (!(a > 0) || !(b > 0) || a === b) return null;
+      out.push([a, b]);
+    }
+    return out;
+  }
+  /* the Sub cells of one entry's lineup: { code: cell } for each of its picks. slots: { element: slot 1 to 15 } after
+     FPL's subs; subs: subsOf's list; codeOf: { element: code }. null when it cannot be told: no lineup, no list, a
+     substitution that names a man outside the picks, the same man twice, or two men on the same side of the line. */
+  function subCells(slots, subs, codeOf) {
+    if (!slots || !subs) return null;
+    var cells = {}, ok = true;
+    Object.keys(slots).forEach(function (el) { var c = codeOf[el]; if (c != null && c !== '') cells[String(c)] = SUB_NONE; });
+    subs.forEach(function (s) {
+      var pa = Number(slots[s[0]]) || 0, pb = Number(slots[s[1]]) || 0, ca = codeOf[s[0]], cb = codeOf[s[1]];
+      if (!pa || !pb || (pa <= 11) === (pb <= 11) || ca == null || ca === '' || cb == null || cb === '' ||
+        cells[String(ca)] !== SUB_NONE || cells[String(cb)] !== SUB_NONE) { ok = false; return; }
+      cells[String(ca)] = String(cb); cells[String(cb)] = String(ca);
+    });
+    return ok ? cells : null;
+  }
+  var subBlank = function (v) { return v === '' || v === null || v === undefined; };
+  /* the stored gameweek whose Sub column the next run fills, or null: one a run. blocks (statics.gwLogBlocks):
+     { gw: { sub: its header has Sub, subs: 'done' | 'open' | null, tries } }. A block is left once it is done or has had
+     SUBS_TRIES runs. The lowest stored gameweek goes first while its header lacks Sub (the tabs function serves the
+     first block's header for the whole tab, so the column shows as soon as that block has it), then the newest. */
+  function subsNext(blocks) {
+    var gws = Object.keys(blocks || {}).map(Number).filter(function (g) { return g > 0; }).sort(function (a, b) { return a - b; });
+    var open = gws.filter(function (g) { var b = blocks[String(g)] || {}; return b.subs !== 'done' && (Number(b.tries) || 0) < SUBS_TRIES; });
+    if (!open.length) return null;
+    if (open[0] === gws[0] && !blocks[String(gws[0])].sub) return gws[0];
+    return open[open.length - 1];
+  }
+  /* one stored block with its Sub column filled from this run's reads. block: { gw, header, rows, tries }; reads:
+     { entry: { slots, subs } } (assemble's subsLineups for that gameweek). The header gains Sub when it lacks it and
+     every row its cell; a blank Sub on a lineup row takes its cell from the entry whose picks hold the row's Code (so a
+     team renamed since is still found); no other cell changes and a Sub that holds something is kept. A team whose
+     read failed, or whose list is not in FPL's shape, gets no cell and the block stays open for the next run.
+     { gw, header, rows, cells (written), open (lineup rows still blank), tries, state: 'done' | 'open' } */
+  function subsFill(block, reads, codeOf) {
+    var head = (block.header || []).slice(), si = head.indexOf('Sub');
+    if (si < 0) { si = head.length; head.push('Sub'); }
+    var gi = head.indexOf('GW'), ci = head.indexOf('Code'), ti = head.indexOf('Started'), gw = Number(block.gw);
+    var rows = (block.rows || []).map(function (r) { var o = r.slice(); while (o.length <= si) o.push(''); return o; });
+    var lineup = function (r) { return (gi < 0 || Number(r[gi]) === gw) && (r[ti] === 'XI' || r[ti] === 'BEN'); };
+    var n = 0;
+    Object.keys(reads || {}).forEach(function (entry) {
+      var rd = reads[entry] || {}, cells = subCells(rd.slots, rd.subs, codeOf);
+      if (!cells) return;
+      rows.forEach(function (r) {
+        if (!lineup(r) || !subBlank(r[si])) return;
+        var c = cells[String(r[ci])];
+        if (c == null) return;
+        r[si] = c; n++;
+      });
+    });
+    var open = rows.filter(function (r) { return lineup(r) && subBlank(r[si]); }).length;
+    return { gw: gw, header: head, rows: rows, cells: n, open: open, tries: (Number(block.tries) || 0) + 1, state: open ? 'open' : 'done' };
+  }
+
   /* ---------- the pipeline ----------
    * raw = {
    *   boot         /api/bootstrap-static
@@ -370,9 +450,13 @@ export default (function () {
    *   transactions /api/draft/league/{id}/transactions (may be null)
    *   finishedLive { gw: /api/event/{gw}/live }        for finished GWs needing GW Stats backfill / GW Log
    *   finishedLineups { gw: { entryId: { el: slot } } } for the GW Log's last finished GW
+   *   finishedSubs { gw: { entryId: [[in, out]] | null } } FPL's automatic substitutions from the same bodies (subsOf)
+   *   subsLineups  { gw: { entryId: { slots, subs } } }  the lineups read again for one stored gameweek's Sub column
    *   classic      { boot: classic /bootstrap-static/, fixtures: classic /fixtures/, dream: classic /dream-team/{lastDone}/ } (optional supplement)
    * }
-   * statics = { fc27, fc26, existingRatings, ratingsVersion, natMap, gwStatsFinal:{gw:true}, gwLogLogged:{gw:true} }
+   * statics = { fc27, fc26, existingRatings, ratingsVersion, natMap, gwStatsFinal:{gw:true}, gwLogLogged:{gw:true},
+   *             gwLogBlocks:{gw:{sub,subs,tries}} (the stored GW Log blocks, for the Sub backfill),
+   *             gwLogFill:{gw,header,rows,tries} (the stored block this run fills, when the plan asked for its lineups) }
    * opts    = { now: Date, config: overrides of DEFAULTS }
    */
   function build(raw, statics, opts) {
@@ -606,21 +690,28 @@ export default (function () {
     if (curEv && !finishedMap[curEv] && gwLive) blocks.push({ gw: curEv, final: false, rows: statsBlock(curEv, gwLive, false) });
     T['GW Stats'] = { header: GWSTATS_HEAD, blocks: blocks };
 
-    /* ----- GW Log: one append per finished GW ----- */
-    var logRows = null;
+    /* ----- GW Log: one append per finished GW (10 Dec 2026: with Sub, FPL's automatic substitutions, on the end) ----- */
+    var logRows = null, logOpen = 0, codeOf = {};
+    boot.elements.forEach(function (e) { codeOf[e.id] = e.code; });
     if (lastDone && !(statics.gwLogLogged || {})[String(lastDone)] && raw.finishedLive && raw.finishedLive[lastDone]) {
-      var live = raw.finishedLive[lastDone], lus = (raw.finishedLineups || {})[lastDone] || {};
+      var live = raw.finishedLive[lastDone], lus = (raw.finishedLineups || {})[lastDone] || {}, fsubs = (raw.finishedSubs || {})[lastDone] || {};
       logRows = [];
       Object.keys(teams).forEach(function (entry) {
+        var cells = subCells(lus[entry], fsubs[entry], codeOf);   /* null: FPL's list could not be read for this team */
         (perEntry[entry] || []).forEach(function (p) {
           var st = (live.elements && live.elements[p.el] && live.elements[p.el].stats) || {};
           var slot = (lus[entry] && lus[entry][p.el]) || 0;
+          var sub = slot && cells ? (cells[String(p.code)] || '') : '';
+          if (slot && sub === '') logOpen++;
           logRows.push([lastDone, teams[entry].name, p.player, p.code, p.pos, p.club, st.total_points || 0, st.minutes || 0,
-            slot ? (slot <= 11 ? 'XI' : 'BEN') : '', p.totw, "'" + nowIso]);
+            slot ? (slot <= 11 ? 'XI' : 'BEN') : '', p.totw, "'" + nowIso, sub]);
         });
       });
     }
-    T['GW Log'] = { header: ['GW', 'Team', 'Player', 'Code', 'Pos', 'Club', 'GW pts', 'GW mins', 'Started', 'TOTW', 'Logged (UTC)'], gw: lastDone, rows: logRows };
+    /* subs: 'done' when every lineup row of the append has its Sub, else 'open' (the backfill asks again); fill: one
+       stored gameweek with its Sub column filled from this run's reads (subsFill), or null */
+    T['GW Log'] = { header: GWLOG_HEAD, gw: lastDone, rows: logRows, subs: logRows ? (logOpen ? 'open' : 'done') : null,
+      fill: statics.gwLogFill ? subsFill(statics.gwLogFill, (raw.subsLineups || {})[statics.gwLogFill.gw] || {}, codeOf) : null };
 
     /* ----- Fixture BPS (Code.gs v3.21): the current gameweek's BPS and bonus per fixture, rewritten every run ----- */
     T['Fixture BPS'] = fixtureBps(boot, gwLive, curEv, classicIdToCode, cl.fixtures);
@@ -657,6 +748,14 @@ export default (function () {
       if (isAverageEntry(le)) return;
       plan.push({ key: 'finishedLineup', entry: le.entry_id, gw: lastDone, path: 'entry/' + le.entry_id + '/event/' + lastDone, optional: true });
     });
+    /* the Sub column of one stored gameweek (10 Dec 2026): a run that appends nothing may read one earlier gameweek's
+       lineups again, one request a team, and says so (subsBackfill, the gameweek). opts.subsBackfill false (a live
+       call, or a match in its window) leaves it out. */
+    var fill = (opts && opts.subsBackfill === false) || !lastDone || !logged[String(lastDone)] ? null : subsNext(statics && statics.gwLogBlocks);
+    if (fill != null) details.league_entries.forEach(function (le) {
+      if (isAverageEntry(le)) return;
+      plan.push({ key: 'subsLineup', entry: le.entry_id, gw: fill, path: 'entry/' + le.entry_id + '/event/' + fill, optional: true });
+    });
     // classic supplement (absolute URLs; a browser on the draft origin can't fetch these — a server can)
     var classic = [
       { key: 'classicBoot', url: 'https://fantasy.premierleague.com/api/bootstrap-static/', optional: true },
@@ -664,12 +763,14 @@ export default (function () {
     ];
     if (lastDone) classic.push({ key: 'classicDream', gw: lastDone, url: 'https://fantasy.premierleague.com/api/dream-team/' + lastDone + '/', optional: true });
     if (curEv) classic.push({ key: 'classicLive', gw: curEv, url: 'https://fantasy.premierleague.com/api/event/' + curEv + '/live/', optional: true });
-    return { curEv: curEv, lastDone: lastDone, plan: plan, classic: classic };
+    var out = { curEv: curEv, lastDone: lastDone, plan: plan, classic: classic };
+    if (fill != null) out.subsBackfill = fill;
+    return out;
   }
 
   /* Assemble `raw` from a plan's results: results = [{item, json|null}] */
   function assemble(boot, details, results) {
-    var raw = { boot: boot, details: details, lineups: {}, fixtures: [], finishedLive: {}, finishedLineups: {} };
+    var raw = { boot: boot, details: details, lineups: {}, fixtures: [], finishedLive: {}, finishedLineups: {}, finishedSubs: {}, subsLineups: {} };
     var picksOf = function (j) { var m = {}; ((j && j.picks) || []).forEach(function (p) { m[p.element] = p.position; }); return m; };
     results.forEach(function (r) {
       var it = r.item, j = r.json;
@@ -680,7 +781,9 @@ export default (function () {
       else if (it.key === 'classicFixtures') { raw.classic = raw.classic || {}; raw.classic.fixtures = j; }
       else if (it.key === 'classicDream') { raw.classic = raw.classic || {}; raw.classic.dream = j; }
       else if (it.key === 'classicLive') { raw.classic = raw.classic || {}; raw.classic.live = j; }
-      else if (it.key === 'finishedLineup') { if (j && j.picks && j.picks.length) { raw.finishedLineups[it.gw] = raw.finishedLineups[it.gw] || {}; raw.finishedLineups[it.gw][it.entry] = picksOf(j); } }
+      else if (it.key === 'finishedLineup') { if (j && j.picks && j.picks.length) { raw.finishedLineups[it.gw] = raw.finishedLineups[it.gw] || {}; raw.finishedLineups[it.gw][it.entry] = picksOf(j);
+        raw.finishedSubs[it.gw] = raw.finishedSubs[it.gw] || {}; raw.finishedSubs[it.gw][it.entry] = subsOf(j, it.gw); } }
+      else if (it.key === 'subsLineup') { if (j && j.picks && j.picks.length) { raw.subsLineups[it.gw] = raw.subsLineups[it.gw] || {}; raw.subsLineups[it.gw][it.entry] = { slots: picksOf(j), subs: subsOf(j, it.gw) }; } }
       else raw[it.key] = j;
     });
     return raw;
@@ -690,5 +793,6 @@ export default (function () {
     gradeTeams: gradeTeams, bestXI: bestXI, computeRatings: computeRatings, normName: normName, DEFAULTS: DEFAULTS, POS: POS, NATFALLBACK: NATFALLBACK,
     TX_RESULT: TX_RESULT, txResultLabel: txResultLabel, clubStrengthRow: clubStrengthRow, fixtureBps: fixtureBps, FIXBPS_HEAD: FIXBPS_HEAD,
     pulsePlayersUrl: pulsePlayersUrl, pulseNations: pulseNations, specialsRows: specialsRows, potmFile: potmFile,
-    isAverageEntry: isAverageEntry, shortManager: shortManager, potLine: potLine };
+    isAverageEntry: isAverageEntry, shortManager: shortManager, potLine: potLine,
+    GWLOG_HEAD: GWLOG_HEAD, SUB_NONE: SUB_NONE, SUBS_TRIES: SUBS_TRIES, subsOf: subsOf, subCells: subCells, subsNext: subsNext, subsFill: subsFill };
 })();

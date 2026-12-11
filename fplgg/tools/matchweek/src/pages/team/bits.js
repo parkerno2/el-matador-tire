@@ -124,6 +124,17 @@ export function gwFix(p) {
   return { f, fs, home, opp, started, done, sc: started ? (home ? hg + '-' + ag : ag + '-' + hg) : '', min: num(f.Mins), dbl: fs.length > 1 };
 }
 
+/* ---------- To do ---------- */
+/* the projection a player's card shows right now, as a number (wave 15): UI.plateNum, the figure in the Plate's bubble
+   and on the list's row, so a To do row that quotes a projection quotes the card's own. null when his card shows none
+   (a dash), or shows points instead (his match has started) */
+export function shownProj(p) {
+  const n = UI.plateNum(p);
+  if (!n || n.st !== 'proj') return null;
+  const v = parseFloat(n.txt);
+  return isFinite(v) ? v : null;
+}
+
 /* ---------- league ---------- */
 export function record(team) { return mpxRecord(team) || { w: 0, d: 0, l: 0, pos: 0, played: 0 }; }
 export const stRow = team => (D.st || []).find(s => s.Team === team) || {};

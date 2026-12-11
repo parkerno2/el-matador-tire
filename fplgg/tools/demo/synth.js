@@ -10,9 +10,13 @@
        each gameweek one manager plays it, its side written as Code.gs writes an entry that is no team (opt.avgAs: a
        blank by default, or "0", or an entry id), its score the gameweek's mean of every manager's score, whole as FPL's
        scores are (opt.avgScore false leaves it blank, for the app to work out);
-     - every finished gameweek's score is the sum of the XI's real points that gameweek (GW Stats Pts), the XI the
-       squad's best 4-4-2 by Draft rank, the same eleven all season; the standings, the GW Log and every Owner column
-       follow from that;
+     - every finished gameweek's score is the sum of the XI's real points that gameweek (GW Stats Pts). The XI is the
+       squad's best 4-4-2 by Draft rank, picked the same every week, after FPL's automatic substitutions for that
+       gameweek (autoSubs: a starter without minutes gives way to the first man on the bench who played, the keeper
+       for the keeper, the formation kept legal), as a real log is the lineup after FPL's subs; the standings, the GW
+       Log and every Owner column follow from that. The GW Log carries the substitutions in its Sub column (Code.gs
+       v3.40: the other man's Code on both rows, a hyphen for a man in none); opt.subs false leaves the column out,
+       a log from before it;
      - transactions are optional (none by default), and so are the league's own settings: the pot (any number of prize
        places), the Manager of the Month periods and named derbies are switched on per league (VARIANTS).
    Plain Node, no dependencies; the snapshot is read from a folder of the demo's data/*.json ({ cols, rows } each).
@@ -105,8 +109,25 @@ function xiOf(squad) {
   return xi;
 }
 
+/* FPL's automatic substitutions for one squad's gameweek: [[code in, code out], ...]. squad: the codes in the order
+   the bench is in (the draft's); xi: the Set picked; posOf: code to position; played: code to true for a man with
+   minutes. The second keeper comes on for a keeper who did not play; each outfield man on the bench who played, in
+   order, comes on for the first outfield starter who did not, as long as the XI keeps three defenders, two
+   midfielders and a forward (FPL's own rule). */
+function autoSubs(squad, xi, posOf, played) {
+  const MIN = { DEF: 3, MID: 2, FWD: 1 }, on = new Set(xi), out = [];
+  const count = pos => [...on].filter(c => posOf[c] === pos).length;
+  squad.filter(c => !xi.has(c) && played(c)).forEach(b => {
+    const gk = posOf[b] === 'GKP';
+    const off = squad.find(c => on.has(c) && xi.has(c) && !played(c) && (posOf[c] === 'GKP') === gk && (posOf[c] === posOf[b] || count(posOf[c]) - 1 >= (MIN[posOf[c]] || 0)));
+    if (!off) return;
+    on.delete(off); on.add(b); out.push([b, off]);
+  });
+  return out;
+}
+
 /* the league: { cfg, tabs, index } for n managers. opt: { data (the snapshot folder), pot (prize places, 0 for none),
-   motm (periods or none), derbies (how many named), name, transactions } */
+   motm (periods or none), derbies (how many named), name, transactions, subs (false: a GW Log without its Sub column) } */
 function build(n, opt = {}) {
   if (!(n >= 2 && n <= FAKE.length)) throw new Error('synth: 2 to ' + FAKE.length + ' teams, not ' + n);
   const dir = opt.data || DATA;
@@ -138,9 +159,18 @@ function build(n, opt = {}) {
   /* the draft and the XI */
   const squads = snakeDraft(players.rows, n), xis = squads.map(xiOf);
   const owner = {}; squads.forEach((sq, t) => sq.forEach(s => { owner[S(s.p.Code)] = fake[t].team; }));
+  /* each finished gameweek's lineup after FPL's automatic substitutions: { xi (the Set that scored), subs: [[in, out]] } */
+  const posOf = {}; squads.forEach(sq => sq.forEach(s => { posOf[S(s.p.Code)] = s.p.Pos; }));
+  const lineups = {};
+  const lineup = (t, g) => {
+    const k = g + '|' + t; if (lineups[k]) return lineups[k];
+    const subs = autoSubs(squads[t].map(s => S(s.p.Code)), xis[t], posOf, c => (((ptsOf[g] || {})[c] || {}).mins || 0) > 0), xi = new Set(xis[t]);
+    subs.forEach(([a, b]) => { xi.delete(b); xi.add(a); });
+    return (lineups[k] = { xi, subs });
+  };
   /* the fixtures and the scores */
   const rounds = roundRobin(n), fx = [], score = {}, avgAs = opt.avgAs == null ? '' : String(opt.avgAs);
-  const sc = (t, g) => { if (!done.has(g)) return 0; let s = 0; xis[t].forEach(c => { s += ((ptsOf[g] || {})[c] || {}).pts || 0; }); return s; };
+  const sc = (t, g) => { if (!done.has(g)) return 0; let s = 0; lineup(t, g).xi.forEach(c => { s += ((ptsOf[g] || {})[c] || {}).pts || 0; }); return s; };
   /* the average team's score: the mean of every manager's score that gameweek, whole */
   const avgOf = g => (done.has(g) ? Math.round(fake.reduce((s, f, t) => s + sc(t, g), 0) / n) : 0);
   for (let g = 1; g <= 38; g++) {
@@ -177,13 +207,21 @@ function build(n, opt = {}) {
     rosters.rows.push({ Team: fake[t].team, Manager: fake[t].mgr, Player: p.Player, Pos: p.Pos, Club: p.Club, 'FPL rank': S(p['Draft rank']), 'Proj pts': S(p.Proj), 'Best XI': xis[t].has(c) ? 'XI' : 'Bench',
       Status: S(p.Status), News: S(p.News), Drafted: 'R' + s.r + '.' + s.k, 'Season pts': S(p['Season pts']), 'GW pts': '0', 'GW mins': '0', Code: c, Nation: S(p.Nation), OVR: '', TOTW: '', 'GW XI': '', Slot: '0' });
   }));
-  /* the GW Log: every finished gameweek, every squad player, XI or BEN */
+  /* the GW Log: every finished gameweek, every squad player, XI or BEN after FPL's subs, and the subs themselves in the
+     Sub column (the other man's Code on both rows, a hyphen for a man in none) */
   const logged = {}; log0.rows.forEach(r => { if (!logged[num(r.GW)]) logged[num(r.GW)] = r['Logged (UTC)']; });
-  const glog = { cols: ['GW', 'Team', 'Player', 'Code', 'Pos', 'Club', 'GW pts', 'GW mins', 'Started', 'TOTW', 'Logged (UTC)'], rows: [] };
-  [...done].sort((a, b) => a - b).forEach(g => squads.forEach((sq, t) => sq.forEach(s => {
-    const c = S(s.p.Code), x = (ptsOf[g] || {})[c] || { pts: 0, mins: 0 };
-    glog.rows.push({ GW: String(g), Team: fake[t].team, Player: s.p.Player, Code: c, Pos: s.p.Pos, Club: s.p.Club, 'GW pts': String(x.pts), 'GW mins': String(x.mins), Started: xis[t].has(c) ? 'XI' : 'BEN', TOTW: '', 'Logged (UTC)': logged[g] || '' });
-  })));
+  const withSub = opt.subs !== false, subN = { n: 0 };
+  const glog = { cols: ['GW', 'Team', 'Player', 'Code', 'Pos', 'Club', 'GW pts', 'GW mins', 'Started', 'TOTW', 'Logged (UTC)'].concat(withSub ? ['Sub'] : []), rows: [] };
+  [...done].sort((a, b) => a - b).forEach(g => squads.forEach((sq, t) => {
+    const L = lineup(t, g), other = {};
+    L.subs.forEach(([a, b]) => { other[a] = b; other[b] = a; subN.n++; });
+    sq.forEach(s => {
+      const c = S(s.p.Code), x = (ptsOf[g] || {})[c] || { pts: 0, mins: 0 };
+      const row = { GW: String(g), Team: fake[t].team, Player: s.p.Player, Code: c, Pos: s.p.Pos, Club: s.p.Club, 'GW pts': String(x.pts), 'GW mins': String(x.mins), Started: L.xi.has(c) ? 'XI' : 'BEN', TOTW: '', 'Logged (UTC)': logged[g] || '' };
+      if (withSub) row.Sub = other[c] || '-';
+      glog.rows.push(row);
+    });
+  }));
   /* every Owner column follows the synthetic squads */
   const own = tab => ({ cols: tab.cols, rows: tab.rows.map(r => Object.assign({}, r, { Owner: owner[S(r.Code)] || '' })) });
   const empty = cols => ({ cols, rows: [] });
@@ -202,7 +240,7 @@ function build(n, opt = {}) {
   let snapIndex = {}; try { snapIndex = JSON.parse(fs.readFileSync(path.join(dir, 'index.json'), 'utf8')); } catch (e) { }
   const counts = {}; Object.keys(tabs).forEach(k => { counts[k] = tabs[k].rows.length; });
   const index = { taken: snapIndex.taken || '', build: 'synthetic', synthetic: n, tabs: counts, skipped: {}, teams: n };
-  return { cfg, tabs, index, squads: squads.map(sq => sq.map(s => S(s.p.Code))), avgGames: rounds.map(r => r.filter(p => p.includes(n)).length), avgOf, avgAs: n % 2 ? avgAs : null, avgScore: opt.avgScore !== false };
+  return { cfg, tabs, index, subs: subN.n, squads: squads.map(sq => sq.map(s => S(s.p.Code))), avgGames: rounds.map(r => r.filter(p => p.includes(n)).length), avgOf, avgAs: n % 2 ? avgAs : null, avgScore: opt.avgScore !== false };
 }
 const slug = name => String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.json';
 /* writes out/data/<tab>.json, out/data/index.json and out/league.json; returns the built league */
@@ -214,7 +252,7 @@ function write(out, n, opt = {}) {
   fs.writeFileSync(path.join(out, 'league.json'), JSON.stringify(L.cfg, null, 1));
   return L;
 }
-module.exports = { FAKE, VARIANTS, PERIODS, roundRobin, snakeDraft, xiOf, build, write, slug };
+module.exports = { FAKE, VARIANTS, PERIODS, roundRobin, snakeDraft, xiOf, autoSubs, build, write, slug };
 if (require.main === module) {
   const a = process.argv.slice(2), arg = (k, d) => { const i = a.indexOf(k); return i > -1 ? a[i + 1] : d; };
   const v = arg('--variant'), n = +(v || arg('--teams', 8)), out = path.resolve(arg('--out', 'synth-' + n));
@@ -222,5 +260,5 @@ if (require.main === module) {
   opt.data = path.resolve(arg('--data', DATA));
   const L = write(out, n, opt);
   console.log('[synth] ' + L.cfg.name + ': ' + n + ' teams, ' + L.tabs['H2H Fixtures'].rows.length + ' fixtures, ' + L.tabs.Rosters.rows.length + ' rostered, '
-    + (L.cfg.pot ? L.cfg.pot.places.length + ' prize places' : 'no pot') + ', ' + (L.cfg.periods ? 'MOTM' : 'no MOTM') + ', ' + Object.keys(L.cfg.derbies || {}).length + ' named derbies → ' + out);
+    + (L.cfg.pot ? L.cfg.pot.places.length + ' prize places' : 'no pot') + ', ' + (L.cfg.periods ? 'MOTM' : 'no MOTM') + ', ' + Object.keys(L.cfg.derbies || {}).length + ' named derbies, ' + L.subs + ' automatic substitutions → ' + out);
 }

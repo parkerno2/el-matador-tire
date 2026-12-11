@@ -4,8 +4,8 @@
 // ... It just needs to be defined a little bit more". Plain Node, no network: the engine (core.gen.js under the demo's
 // LEAGUE header) and the real modules (ui, kit, context, data/insights, pages/stats/*, sheets/stat, sheets/manager,
 // pages/league/overview) in a vm on the demo's frozen tabs, before the deadline and live (tests/fixtures/matchday-states.js).
-//   W  the wiring: one address (#/stats; every old view lands there), no picker and nothing saved, the sheet registered,
-//      the stylesheet tokens only, the walkers;
+//   W  the wiring: the four groups' addresses (#/stats/<group> since wave 15, tests/app-ideas15.js; every old view lands
+//      on a group), no picker and nothing saved by the page, the sheet registered, the stylesheet tokens only, the walkers;
 //   L  the landing: your line, four groups under underline tabs, a card per stat whose leader and "you" line equal the
 //      numbers recomputed here from insights' own tables (not from leaders());
 //   K  every stat sheet: its one line definition, your figure with your place and the gaps, all eight ranked with you
@@ -42,7 +42,8 @@ const IDS = [].concat(...GROUPS.map(g => g[2]));
 console.log('--- W the wiring');
 const bare = s => s.replace(/\/\*[\s\S]*?\*\//g, '');
 check('W1 no manager picker and nothing saved: no emt-ix, no localStorage, no picked manager in the page, the views, the catalogue or the sheet', ![PAGE, VIEWS, BOARD, SHEET].some(s => /emt-ix|localStorage|data-ix-team|picked\(|export function pick\b/.test(bare(s))));
-check('W2 Stats is one address: no sub-pages, so #/stats/results and every old view land on #/stats; League > Stats moved there too', /subs: \[\],/.test(PAGE) && /if \(!subs\.length\) return \{ page, sub: '', args: \[\], moved: !!to \};/.test(MAIN) && /'league\/stats': \['stats'\]/.test(MAIN) && /const canon = '#\/' \+ r\.page \+ \(r\.sub \? '\/' \+ r\.sub : ''\)/.test(MAIN));
+/* wave 15 (10 Dec 2026): the four groups have addresses of their own, #/stats/<group>; it was one address with no sub-pages (tests/app-ideas15.js runs the router) */
+check('W2 Stats\' sub-pages are the catalogue\'s four groups, each at #/stats/<group>; every old view lands on a group through the alias; League > Stats moved there too', /const SUBS = GROUPS\.map\(g => \(\{ id: g\.id, label: g\.label \}\)\);/.test(PAGE) && /subs: SUBS,/.test(PAGE) && /alias: ALIAS,/.test(PAGE) && ['overview', 'home', 'luck', 'points', 'finishing', 'lineups', 'moves'].every(k => new RegExp('\\b' + k + ": '(results|scoring|decisions)'").test(PAGE)) && /'league\/stats': \['stats'\]/.test(MAIN) && /const canon = '#\/' \+ r\.page \+ \(r\.sub \? '\/' \+ r\.sub : ''\)/.test(MAIN));
 check('W3 the stat sheet is registered like the others', /import stat from '\.\/stat\.js';/.test(rd('src/sheets/index.js')) && /export const SHEETS = \{[^}]*\bstat\b[^}]*\};/.test(rd('src/sheets/index.js')));
 const cssBare = bare(CSS);
 check('W4 23-stats.css is tokens only (no hex, no rgb), no purple token, nothing under 11 px, and sorts before 65-stats.css', !/#[0-9a-fA-F]{3,8}\b|rgba?\(/.test(cssBare) && !/--p[0-9]{3}\b|--acc\b/.test(cssBare) && !/font(?:-size)?:[^;}]*?\b(?:[0-9]|10)(?:\.\d+)?px/.test(cssBare) && (() => { const f = fs.readdirSync(path.join(MW, 'src/css')).filter(x => x.endsWith('.css')).sort(); return f.indexOf('23-stats.css') > -1 && f[f.length - 1] === '65-stats.css'; })());
@@ -184,13 +185,14 @@ async function boot(state, me) {
   }
   check('L6 the cut: no crest picker, Lineup %, xP luck, all-play table, bonus list, free agents, Running hot or per-manager hub', !/Lineup %|xP luck|Running hot|Due: free agents|Scored for|ix-pk|All-play and luck|Pick quality/.test(text(page)) && (text(page).match(/\bLuck\b/g) || []).length === 1);
   {
-    const root = { q: [], querySelectorAll(sel) { return sel === '[data-sx-tab]' ? GROUPS.map(([id]) => ({ id, cls: new Set(), attrs: {}, getAttribute: () => id, classList: { toggle(c, on) { this.o = on; } }, setAttribute(k, v) { this.attrs[k] = v; } })) : GROUPS.map(([id]) => ({ id, hidden: false, getAttribute: () => id })); } };
-    const tabs = root.querySelectorAll('[data-sx-tab]'), panels = root.querySelectorAll('[data-sx-grp]');
-    root.querySelectorAll = sel => (sel === '[data-sx-tab]' ? tabs : panels);
-    M['pages/stats'].show(root, 'scoring');
-    const again = P.render();
-    check('L7 a tab shows its group and hides the others; the group is held for a redraw and never stored', panels.filter(p => !p.hidden).map(p => p.id).join() === 'scoring' && tabs.find(t => t.id === 'scoring').attrs['aria-selected'] === 'true' && M['pages/stats'].group() === 'scoring' && /data-sx-tab="scoring" aria-controls="sx-g-scoring" aria-selected="true" class="on"/.test(again) && !Object.keys(A.store).some(k => /stat|ix|grp/i.test(k)));
-    M['pages/stats'].show(root, 'results');
+    /* wave 15: the address names the group (the router hands render() the sub-page); the page keeps none of its own, so
+       the next draw without one is Results again. It was: a tap showed the group in place and module memory held it */
+    const sc = P.render('scoring'), again = P.render();
+    const on = h => (h.match(/data-sx-tab="(\w+)" aria-controls="sx-g-\w+" aria-selected="true" class="on"/g) || []).map(x => /data-sx-tab="(\w+)"/.exec(x)[1]).join();
+    const open = h => GROUPS.map(([id]) => id).filter(id => !new RegExp('data-sx-grp="' + id + '" role="tabpanel" aria-labelledby="sx-t-' + id + '" hidden>').test(h)).join();
+    A.ctx.location.hash = '#/stats/results';
+    const went = M['pages/stats'].openGroup('scoring'), at = A.ctx.location.hash, none = M['pages/stats'].openGroup('nonsense');
+    check('L7 a tab shows its group and hides the others: the group is the address\'s (render\'s sub-page), a tap sets the address, and the page keeps and stores nothing', on(sc) === 'scoring' && open(sc) === 'scoring' && on(again) === 'results' && open(again) === 'results' && went === true && at === '#/stats/scoring' && none === false && A.ctx.location.hash === '#/stats/scoring' && !Object.keys(A.store).some(k => /stat|ix|grp/i.test(k)), [on(sc), open(sc), on(again), at].join(' | '));
   }
 
   {

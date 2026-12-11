@@ -238,6 +238,8 @@ const ADDR = /(?:src|data-alt|srcset|href)="([^"]*)"|url\(([^)]*)\)/g;
   console.log('   (' + off.screens + ' screens read: ' + off.badges + ' official badges, ' + off.photos + ' FPL photos in the chains)');
 
   console.log('--- A the whole app, the clean mode with our own pictures ("own"), five states');
+  /* the links out to the Draft game: its home, and since wave 15 its own lineup page (Lineup's bench call, src/pages/team/lineup.js DRAFT_TEAM) */
+  const DRAFT_OUT = /^https:\/\/draft\.premierleague\.com\/(?:team\/my)?$/;
   const seen = { screens: 0, marks: 0, faces: 0, medallions: 0 };
   for (const st of STATES) {
     const b = await boot(S[st](TABS), OWN_CFG), list = screens(b);
@@ -248,14 +250,14 @@ const ADDR = /(?:src|data-alt|srcset|href)="([^"]*)"|url\(([^)]*)\)/g;
     list.forEach(([n, h]) => {
       for (const m of String(h).matchAll(ADDR)) {
         const u = (m[1] !== undefined ? m[1] : m[2] || '').trim().replace(/^['"]|['"]$/g, ''), isHref = /^href=/.test(m[0]);
-        if (/premierleague/i.test(u) && !(isHref && u === 'https://draft.premierleague.com/')) pl.push(n + ': ' + u);
+        if (/premierleague/i.test(u) && !(isHref && DRAFT_OUT.test(u))) pl.push(n + ': ' + u);
         if (!isHref && /^(https?:)?\/\//i.test(u)) offsite.push(n + ': ' + u.slice(0, 80));
         if (!isHref) u.split('|').forEach(x => { if (/^(https?:)?\/\//i.test(x)) offsite.push(n + ': ' + x.slice(0, 80)); });
       }
-      if (/premierleague/i.test(String(h).replace(/href="https:\/\/draft\.premierleague\.com\/"/g, '').replace(/(?:src|data-alt)="[^"]*"/g, ''))) pl.push(n + ': in the markup');
+      if (/premierleague/i.test(String(h).replace(/href="https:\/\/draft\.premierleague\.com\/(?:team\/my)?"/g, '').replace(/(?:src|data-alt)="[^"]*"/g, ''))) pl.push(n + ': in the markup');
     });
     check(st + ' A2 no picture from another site: no address of another site in any src, data-alt (the fallback chain) or url()', offsite.length === 0, [...new Set(offsite)].slice(0, 6).join(' | '));
-    check(st + ' A3 nothing from the Premier League\'s hosts but the one link out to the Draft game (an address in a link, never a request)', pl.length === 0, [...new Set(pl)].slice(0, 6).join(' | '));
+    check(st + ' A3 nothing from the Premier League\'s hosts but the links out to the Draft game, its home and its lineup page (an address in a link, never a request)', pl.length === 0, [...new Set(pl)].slice(0, 6).join(' | '));
     const all = list.map(([, h]) => h).join('\n');
     check(st + ' A4 no club crest image and no photo: no img.crest, no FPL photo class, every club circle is our mark (sk-cb cmk), never the badge circle (sk-cb im)', !/<img class="crest"/.test(all) && !/<img[^>]*class="fpl/.test(all) && !/class="sk-cb im"/.test(all) && !/class="sk-cb"/.test(all));
     const marks = (all.match(/<svg class="crest cm/g) || []).length, faces = (all.match(/class="fc-i[^"]*"[^>]*><span class="ini">/g) || []).length, med = (all.match(/class="noface"/g) || []).length;

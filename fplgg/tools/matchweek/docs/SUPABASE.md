@@ -90,6 +90,10 @@ bundles it into each function that imports it and never deploys it as a function
   and the first ingest, kicked with the shared secret.
 - **`league-lookup`**: the same rules (2 to 16, the average team for an odd league, no bye), managers as first name and
   last initial, no dash in its words.
+  Since wave 15 it also takes a team: `?entry=<id>` reads FPL Draft's public team body (`/api/entry/<id>/public`,
+  its shape verified against the live API on 10 Dec 2026), finds the team's one league and answers what `?id=` answers
+  for it plus `via: { entryId, team }`; refusals carry a `code` (`_shared/lookup.js`). Add your league and the landing's
+  Open your league use it, so a manager can paste the link to his own team.
 - **The ingest**: a league's prizes, Manager of the Month periods and names come from its row (`ingestOptions`); the
   transform's `DEFAULTS` are neutral (no pot, no months, no league id), so a league that sets none gets no Pot line in
   Meta, no MOTM rows and blank MOTM period and Notes in Matchweeks. El Matador's row sets all of them: with it, the new
@@ -109,6 +113,9 @@ bundles it into each function that imports it and never deploys it as a function
   18 for a league of 8, 20 for 10, 26 for 16. Before wave 13 it was 38 more (every gameweek's draft fixtures, which
   `build()` reads only when the classic fixtures feed failed, so they are now asked for only then): 56 for 8. Once a
   gameweek the GW Log adds 1 and one a team; a product league's first run adds every finished gameweek (14 at GW15).
+  Since wave 15 (the GW Log's Sub column) a quiet run may also fill one stored gameweek's substitutions: one more
+  request a team, named `subsBackfill` in the plan and the reply, never on a live call, in a match window or on a run
+  that appends, and it ends once every stored gameweek is checked.
 - **Ten leagues in one run?** Not inline: El Matador alone took 3 to 5 s a run (4.8 s on 11 Oct), the cron's
   `net.http_post` waits 8 s, and a function call has 2 s of CPU (150 s of wall clock on the free plan). So a cron call
   with more than one active league fans out (`ingestplan.js fanout`): one call per league to `ingest?league=<id>`, with

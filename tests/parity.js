@@ -162,6 +162,72 @@ function world(opts) {
   w = world({ sheetDown: true }); lines = [];
   res = await P.main({ fetchText: w.fetchText, now: () => now, log: m => lines.push(m) });
   check('the Sheet down: every tab is an error naming the Sheet, exit 1', res.code === 1 && res.report.tabs.every(t => t.status === 'error' && /the Sheet: ENOTFOUND/.test(t.error)));
+  await subs();
   console.log(fails ? fails + ' FAILED' : 'ALL PASS');
   process.exit(fails ? 1 : 0);
 })();
+
+/* ---------- Code.gs v3.40: the GW Log's Sub column (FPL's automatic substitutions), the same cells from both pipelines ----------
+   Code.gs (emtSubsOf, emtSubCells, logGwHistory) and the ingest's transform (subsOf, subCells, build) read the same
+   body of entry/<entry>/event/<gw> and must write the same cell on every row, or the report would differ on a column
+   both sides claim to hold. Both run here on the same bodies, and one gameweek is logged by each and compared. */
+async function subs() {
+  const path = require('path');
+  const H = require('./codegs/harness.js');
+  const Ingest = (await import(path.join(__dirname, '..', 'supabase/functions/ingest/transform.esm.js'))).default;
+  const log = new H.Sheet('GW Log', []);
+  const G = H.make({ sheets: { 'GW Log': log, Meta: new H.Sheet('Meta', [['Current GW', 4]]) } }), C = G.ctx;
+  const j = v => JSON.stringify(v);
+  check('Sub: Code.gs and the ingest name the GW Log\'s twelve columns alike, Sub last, and mark "no substitution" alike', j(C.GWLOG_HEAD) === j(Ingest.GWLOG_HEAD) && Ingest.GWLOG_HEAD[11] === 'Sub' && C.GWLOG_SUB_NONE === Ingest.SUB_NONE && C.EMT_SUBS_TRIES === Ingest.SUBS_TRIES);
+  /* two entries of fifteen: element ids 1 to 15 and 21 to 35, codes 9000 + id; entry 101's bench man 13 came on for 4 */
+  const ENT = [101, 102], NAMES = { 101: 'Harbour Lights', 102: 'Quarry Lane' }, squad = e => Array.from({ length: 15 }, (_, k) => ENT.indexOf(e) * 20 + k + 1);
+  const elements = []; ENT.forEach(e => squad(e).forEach((id, k) => elements.push({ id, code: 9000 + id, web_name: 'P' + id, first_name: 'G' + id, second_name: 'F' + id, element_type: k === 0 || k === 11 ? 1 : k < 5 || k === 12 ? 2 : k < 9 || k === 13 ? 3 : 4, team: 1 + (id % 2), draft_rank: id, total_points: 40, minutes: 900, status: 'a', news: '', form: '2.0', expected_goal_involvements: '0.5', ep_this: '2.0', ep_next: '2.0' })));
+  const codeOf = {}; elements.forEach(p => { codeOf[p.id] = p.code; });
+  const slots = (e, pairs) => { const m = {}; squad(e).forEach((id, k) => { m[id] = k + 1; }); (pairs || []).forEach(([a, b]) => { const x = m[a]; m[a] = m[b]; m[b] = x; }); return m; };
+  const picks = m => Object.entries(m).map(([el, position]) => ({ element: Number(el), position }));
+  /* the bodies both read: FPL's shape, an empty list, no list, lists in other shapes, another gameweek's item */
+  const BODIES = [
+    { picks: picks(slots(101, [[13, 4]])), subs: [{ element_in: 13, element_out: 4, event: 3 }] },
+    { picks: picks(slots(101, [[12, 1], [15, 10]])), subs: [{ element_in: 12, element_out: 1, event: 3 }, { element_in: '15', element_out: '10' }] },
+    { picks: picks(slots(101)), subs: [] },
+    { picks: picks(slots(101)), subs: [{ element_in: 13, element_out: 4, event: 2 }] },
+    { picks: picks(slots(101)) }, { picks: picks(slots(101)), subs: null }, { picks: picks(slots(101)), subs: 'none' }, { picks: picks(slots(101)), automatic_subs: [] },
+    { picks: picks(slots(101)), subs: [{ in: 13, out: 4 }] }, { picks: picks(slots(101)), subs: [null] }, { picks: picks(slots(101)), subs: [{ element_in: 13, element_out: 13 }] },
+    { picks: picks(slots(101)), subs: [{ element_in: 13, element_out: 99 }] }, { picks: picks(slots(101)), subs: [{ element_in: 2, element_out: 3 }] }, { picks: picks(slots(101)), subs: [{ element_in: 13, element_out: 4 }, { element_in: 13, element_out: 5 }] },
+    null, {},
+  ];
+  const slotsOfBody = b => { if (!b || !b.picks) return null; const m = {}; b.picks.forEach(p => { m[p.element] = p.position; }); return m; };
+  const both = BODIES.map(b => ({ gs: [C.emtSubsOf(b, 3), C.emtSubCells(slotsOfBody(b), C.emtSubsOf(b, 3), codeOf)], sb: [Ingest.subsOf(b, 3), Ingest.subCells(slotsOfBody(b), Ingest.subsOf(b, 3), codeOf)] }));
+  check('Sub: on ' + BODIES.length + ' bodies of entry/<entry>/event/<gw> (FPL\'s shape, an empty list, no list, other shapes, another gameweek\'s item, a man outside the picks) both read the same list and make the same cells', both.every(x => j(x.gs) === j(x.sb)), j(both.find(x => j(x.gs) !== j(x.sb))));
+  check('Sub: and what they make is the contract: the pair holds each other\'s Code as text, the rest a hyphen; an unreadable list makes no cell at all', j(both[0].sb[0]) === '[[13,4]]' && both[0].sb[1]['9013'] === '9004' && both[0].sb[1]['9004'] === '9013' && Object.values(both[0].sb[1]).filter(v => v === '-').length === 13 && Object.values(both[2].sb[1]).every(v => v === '-') && j(both[3].sb[0]) === '[]' && both.slice(4).every(x => x.sb[1] === null));
+  /* one gameweek logged by each pipeline: GW3, entry 101 with the substitution, entry 102 with none */
+  const boot = { events: [1, 2, 3, 4].map(id => ({ id, deadline_time: '2026-08-2' + id + 'T17:30:00Z', finished: id <= 3, waivers_time: '2026-08-2' + id + 'T10:00:00Z' })), teams: [{ id: 1, short_name: 'ARS', name: 'Arsenal', code: 3 }, { id: 2, short_name: 'AVL', name: 'Aston Villa', code: 7 }], elements };
+  const live = { elements: Object.fromEntries(elements.map(p => [p.id, { stats: { total_points: p.id % 8, minutes: p.id % 6 ? 90 : 0 } }])), fixtures: [] };
+  const body = e => ({ picks: picks(slots(e, e === 101 ? [[13, 4]] : [])), entry_history: {}, subs: e === 101 ? [{ element_in: 13, element_out: 4, event: 3 }] : [] });
+  const base = C.UrlFetchApp.fetch;
+  C.UrlFetchApp.fetch = (url, o) => { let m; if (/\/api\/event\/3\/live$/.test(url)) return G.resp(200, live); if ((m = /\/api\/entry\/(\d+)\/event\/3$/.exec(url))) return G.resp(200, body(Number(m[1]))); return base(url, o); };
+  const teams = {}, perEntry = {}; ENT.forEach(e => { teams[e] = { entry: e, name: NAMES[e], manager: 'A B' }; perEntry[e] = squad(e).map(id => { const p = elements.find(x => x.id === id); return { el: id, player: p.web_name, code: p.code, pos: ['', 'GKP', 'DEF', 'MID', 'FWD'][p.element_type], club: p.team === 1 ? 'ARS' : 'AVL' }; }); });
+  C.logGwHistory(C.SpreadsheetApp.getActive(), boot, teams, perEntry);
+  const details = { league: { id: 9, name: 'Sub League', scoring: 'h' }, league_entries: ENT.map((e, i) => ({ id: 11 + i, entry_id: e, entry_name: NAMES[e], player_first_name: 'A', player_last_name: 'B', waiver_pick: i + 1 })), matches: [], standings: [] };
+  const choices = { choices: [] }; ENT.forEach(e => squad(e).forEach((id, k) => choices.choices.push({ index: choices.choices.length + 1, round: k + 1, pick: ENT.indexOf(e) + 1, entry: e, entry_name: NAMES[e], element: id })));
+  const statics = { fc27: {}, fc26: {}, existingRatings: {}, ratingsVersion: null, natMap: {}, gwStatsFinal: { 1: true, 2: true, 3: true }, gwLogLogged: { 1: true, 2: true } };
+  const plan = Ingest.fetchPlan(9, boot, details, statics, { classicFixtures: true });
+  const results = plan.plan.map(it => { let m; return { item: it, json: it.key === 'choices' ? choices : it.key === 'estat' ? { element_status: elements.map(p => ({ element: p.id, owner: ENT[Math.floor((p.id - 1) / 20)] })) } : it.key === 'transactions' ? { transactions: [] } : /^event\/\d+\/live$/.test(it.path) ? live : (m = /^entry\/(\d+)\/event\/3$/.exec(it.path)) ? body(Number(m[1])) : null }; });
+  const raw = Ingest.assemble(boot, details, results); raw.classic = { boot: null, fixtures: [], dream: null, live: null };
+  const SB = Ingest.build(raw, statics, { now: new Date('2026-12-10T12:00:00Z'), config: {} })['GW Log'];
+  /* the Sheet's side as gviz hands it over (the header's names, a text cell as its text), Supabase's as the tabs function does */
+  const sheetTab = { cols: log.rows[0].map(String), rows: log.rows.slice(1).map(r => Object.fromEntries(log.rows[0].map((c, i) => [c, r[i]]))) };
+  const sbTab = P.parseSupabase({ header: SB.header, rows: SB.rows });
+  let r = P.compareTab('GW Log', sheetTab, sbTab);
+  check('Sub: one gameweek logged by Code.gs and by the ingest from the same FPL bodies: the same 30 rows, and no cell of Sub or Started differs (the report would say "same" for them)', log.rows.length === 31 && SB.rows.length === 30 && r.rows.matched === 30 && r.rows.sheetOnly === 0 && r.rows.supabaseOnly === 0 && r.columns.shared.includes('Sub') && !r.cells.Sub && !r.cells.Started && !r.cells['GW pts'] && !r.cells['GW mins'], j(r.cells));
+  check('Sub: that gameweek on both sides: the sub\'s row (XI) holds the man he replaced, that man\'s (BEN) the sub, every other row a hyphen, text on both', [log.rows.slice(1), SB.rows].every(rows => { const of = c => rows.find(x => x[3] === c); return of(9013)[11] === '9004' && of(9013)[8] === 'XI' && of(9004)[11] === '9013' && of(9004)[8] === 'BEN' && rows.filter(x => x[11] === '-').length === 28 && rows.every(x => typeof x[11] === 'string'); }));
+  /* the report on the column itself */
+  const GLC = ['GW', 'Team', 'Code', 'Started', 'Sub'], T2 = (cols, rows) => ({ cols, rows: rows.map(x => Object.fromEntries(cols.map((c, i) => [c, x[i]]))) });
+  r = P.compareTab('GW Log', T2(GLC, [[3, 'A', 9013, 'XI', '9004'], [3, 'A', 9004, 'BEN', '9013'], [3, 'A', 9001, 'XI', '-'], [3, 'A', 9020, '', '']]), T2(GLC, [[3, 'A', 9013, 'XI', 9004], [3, 'A', 9004, 'BEN', "'9013"], [3, 'A', 9001, 'XI', '-'], [3, 'A', 9020, '', null]]));
+  check('Sub in the report: a Code as text, as a number or behind an apostrophe is the same cell, a hyphen a hyphen, a blank a blank', r.status === 'same' && r.rows.matched === 4, j(r.cells));
+  r = P.compareTab('GW Log', T2(GLC, [[3, 'A', 9001, 'XI', '-'], [3, 'A', 9013, 'XI', '9004']]), T2(GLC, [[3, 'A', 9001, 'XI', ''], [3, 'A', 9013, 'XI', '9005']]));
+  check('Sub in the report: checked on one side and not yet on the other, or another man named, is a difference, said per cell', r.status === 'differs' && r.cells.Sub.n === 2 && r.cells.Sub.examples[0].sheet === '-' && r.cells.Sub.examples[0].supabase === '');
+  r = P.compareTab('GW Log', T2(GLC, [[3, 'A', 9001, 'XI', '-']]), T2(GLC.slice(0, 4), [[3, 'A', 9001, 'XI']]));
+  check('Sub in the report: while Supabase\'s first stored block has no Sub column yet, the column is listed as the Sheet\'s alone and the rest still compared', r.status === 'columns' && r.columns.sheetOnly.join() === 'Sub' && r.rows.differing === 0);
+}
+

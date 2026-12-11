@@ -1,0 +1,91 @@
+{
+ "made": "2026-12-10",
+ "demo": {
+  "taken": "2026-12-09T21:36:47.745Z",
+  "gw": 15,
+  "state": "DEADLINE SAT 1:30PM · 2D"
+ },
+ "team": "Isak Newton",
+ "league": "the demo league with the settings a league added today gets",
+ "images": "own",
+ "viewport": {
+  "width": 390,
+  "height": 844,
+  "scale": 2
+ },
+ "shots": [
+  {
+   "file": "home.webp",
+   "label": "Home",
+   "theme": "dark",
+   "route": "#/matchday/home",
+   "steps": [],
+   "width": 780,
+   "height": 1688,
+   "bytes": 71762,
+   "quality": 0.9
+  },
+  {
+   "file": "pitch.webp",
+   "label": "Your matchup, on the pitch",
+   "theme": "dark",
+   "route": "#/matchday/matchup/3",
+   "steps": [
+    "Pitch"
+   ],
+   "width": 780,
+   "height": 1688,
+   "bytes": 111704,
+   "quality": 0.9
+  },
+  {
+   "file": "fulltime.webp",
+   "label": "A finished matchup",
+   "theme": "dark",
+   "route": "#/matchday/matchup/14/3",
+   "steps": [],
+   "width": 780,
+   "height": 1688,
+   "bytes": 82182,
+   "quality": 0.9
+  },
+  {
+   "file": "table.webp",
+   "label": "All-play and luck",
+   "theme": "light",
+   "route": "#/league/overview",
+   "steps": [
+    "scrolled to All-play and luck"
+   ],
+   "width": 780,
+   "height": 1688,
+   "bytes": 73648,
+   "quality": 0.9
+  },
+  {
+   "file": "luck.webp",
+   "label": "Luck, with the working",
+   "theme": "dark",
+   "route": "#/stats",
+   "steps": [
+    "Luck",
+    "your row"
+   ],
+   "width": 780,
+   "height": 1688,
+   "bytes": 63110,
+   "quality": 0.9
+  },
+  {
+   "file": "scout.webp",
+   "label": "Transfer scout",
+   "theme": "dark",
+   "route": "#/team/squad",
+   "steps": [],
+   "width": 780,
+   "height": 1688,
+   "bytes": 85834,
+   "quality": 0.9
+  }
+ ]
+}

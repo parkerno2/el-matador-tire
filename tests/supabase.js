@@ -15,7 +15,7 @@ const exists = p => fs.existsSync(path.join(ROOT, p));
 const FN = fs.readdirSync(path.join(ROOT, 'supabase/functions')).filter(f => !f.startsWith('_') && fs.statSync(path.join(ROOT, 'supabase/functions', f)).isDirectory()).sort();
 check('five functions, each with an index.ts', FN.join() === 'ingest,league-lookup,register-league,seed-statics,tabs' && FN.every(f => exists('supabase/functions/' + f + '/index.ts')), FN.join());
 const SHARED = fs.readdirSync(path.join(ROOT, 'supabase/functions/_shared')).sort();
-check('_shared holds the four pure modules the functions import (no index.ts, so it is never a function)', SHARED.join() === 'ingestplan.js,leaguecfg.js,register.js,tabsapi.js', SHARED.join());
+check('_shared holds the five pure modules the functions import (no index.ts, so it is never a function)', SHARED.join() === 'ingestplan.js,leaguecfg.js,lookup.js,register.js,tabsapi.js', SHARED.join());
 const cfg = read('supabase/config.toml');
 const cfgFns = (cfg.match(/^\[functions\.([a-z-]+)\]/gm) || []).map(l => l.replace(/^\[functions\.|\]$/g, '')).sort();
 check('config.toml names exactly those functions', cfgFns.join() === FN.join(), cfgFns.join());
@@ -167,6 +167,7 @@ const statics = { fc27: {}, fc26: {}, existingRatings: {}, ratingsVersion: null,
   check('the fetch plan asks for the choices, the element status, the transactions, every gameweek\'s fixtures and the live feed', plan.curEv === 2 && plan.plan.some(p => p.key === 'choices') && plan.plan.some(p => p.key === 'estat') && plan.plan.some(p => p.key === 'transactions') && plan.plan.filter(p => p.key === 'fixtures').length === 2 && plan.plan.some(p => p.key === 'gwLive'));
 
   await wave13(Ingest);
+  await wave15subs(Ingest);
 
   console.log(fails ? fails + ' FAILED' : 'ALL PASS');
   process.exit(fails ? 1 : 0);
@@ -249,7 +250,13 @@ async function wave13(Ingest) {
   const before = require('./fixtures/ingest-before-53dc39d.json');
   const w8 = F.world(8);
   const T8 = Ingest.build(w8.raw, w8.statics, { now: w8.now, config: emtOpt.config });
-  check('transform: with El Matador\'s row, every tab of a league of eight is what main\'s transform (53dc39d, El Matador\'s defaults) built, cell for cell (tests/fixtures/ingest-before-53dc39d.json)', same(JSON.parse(JSON.stringify(T8)), before.tabs), Object.keys(before.tabs).filter(k => !same(JSON.parse(JSON.stringify(T8[k])), before.tabs[k])).join(', '));
+  /* 10 Dec 2026 (the GW Log's Sub column): the fixture is main's output before the column existed, so the GW Log is held to
+     it apart from that one column, and every other tab cell for cell as before */
+  const T8j = JSON.parse(JSON.stringify(T8)), gl8 = T8j['GW Log'], glB = before.tabs['GW Log'], rest = Object.keys(before.tabs).filter(k => k !== 'GW Log');
+  check('transform: with El Matador\'s row, every tab of a league of eight but the GW Log is what main\'s transform (53dc39d, El Matador\'s defaults) built, cell for cell (tests/fixtures/ingest-before-53dc39d.json)', same(Object.keys(T8j).sort(), Object.keys(before.tabs).sort()) && rest.every(k => same(T8j[k], before.tabs[k])), rest.filter(k => !same(T8j[k], before.tabs[k])).join(', '));
+  check('transform: and the GW Log is that fixture\'s apart from the new column: its eleven names then Sub, the same gameweek, the same ' + glB.rows.length + ' rows in the same order, each its eleven cells as they were and the Sub cell after them',
+    same(gl8.header, glB.header.concat('Sub')) && gl8.gw === glB.gw && gl8.rows.length === glB.rows.length && gl8.rows.every((r, i) => r.length === 12 && same(r.slice(0, 11), glB.rows[i]) && typeof r[11] === 'string'), JSON.stringify(gl8.rows.find((r, i) => !same(r.slice(0, 11), glB.rows[i]))));
+  check('transform: the fixture\'s lineups carry no subs list, so every Sub cell is blank (nothing is claimed) and the block is left open for the backfill', gl8.rows.every(r => r[11] === '') && gl8.subs === 'open' && gl8.fill === null && same(Object.keys(gl8).sort(), ['fill', 'gw', 'header', 'rows', 'subs']));
   check('transform: and the same fetch plan as before', same(JSON.parse(JSON.stringify(Ingest.fetchPlan(w8.details.league.id, w8.raw.boot, w8.details, w8.statics))), before.plan));
   const TN = Ingest.build(w8.raw, w8.statics, { now: w8.now, config: prodOpt.config });
   const mwCol = (T, i) => T.Matchweeks.rows.map(r => r[i]);
@@ -376,6 +383,210 @@ async function wave13(Ingest) {
   check('register: a league switched off says so', r.status === 409 && r.body.code === 'paused');
   const regFn = read('supabase/functions/register-league/index.ts'), lookFn = read('supabase/functions/league-lookup/index.ts');
   check('register-league: index.ts runs register.js with the database, FPL\'s details and the kick, sends no em or en dash, and takes { inviteCode, leagueId }', /await register\(body, deps\)/.test(regFn) && /from '\.\.\/_shared\/register\.js'/.test(regFn) && /inviteCode, leagueId/.test(regFn) && !/config\.league\.fplDraftLeagueId/.test(regFn) && noDash(read('supabase/functions/_shared/register.js')));
-  check('league-lookup: 2 to 16 teams by the shared rule, odd leagues with the average team (no bye), short manager names, no em or en dash', /entriesOf\(d\)/.test(lookFn) && /MIN_TEAMS/.test(lookFn) && /MAX_TEAMS/.test(lookFn) && !/\bbye/i.test(lookFn) && /average team/.test(lookFn) && /shortMgr\(/.test(lookFn) && noDash(lookFn));
-  check('no em or en dash in the shared modules\' messages', ['leaguecfg.js', 'ingestplan.js', 'tabsapi.js', 'register.js'].every(f => noDash(read('supabase/functions/_shared/' + f))));
+  /* wave 15: the lookup's rules moved to _shared/lookup.js (index.ts gives it FPL), so the same words are looked for there */
+  const lookRules = read('supabase/functions/_shared/lookup.js');
+  check('league-lookup: 2 to 16 teams by the shared rule, odd leagues with the average team (no bye), short manager names, no em or en dash', /entriesOf\(d\)/.test(lookRules) && /MIN_TEAMS/.test(lookRules) && /MAX_TEAMS/.test(lookRules) && !/\bbye/i.test(lookRules + lookFn) && /average team/.test(lookRules) && /shortMgr\(/.test(lookRules) && noDash(lookFn) && noDash(lookRules));
+  check('no em or en dash in the shared modules\' messages', ['leaguecfg.js', 'ingestplan.js', 'tabsapi.js', 'register.js', 'lookup.js'].every(f => noDash(read('supabase/functions/_shared/' + f))));
+  await wave15lookup(F, noDash);
 }
+
+/* ---------- wave 15: league-lookup takes a team (?entry=<id>) ---------- */
+async function wave15lookup(F, noDash) {
+  const LK = await import(path.join(ROOT, 'supabase/functions/_shared/lookup.js'));
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const clone = o => JSON.parse(JSON.stringify(o));
+  /* FPL's public team body: built from community documentation, not recorded (the file says so until it is verified) */
+  const E = require('./fixtures/fpl-entry-public.json');
+  const ENTRY = E.body.entry.id, LEAGUE = E.body.entry.league_set[0];
+  check('the team fixture says whether its shape was checked against FPL: SHAPE TO VERIFY until it is', typeof E.verified === 'boolean' && (E.verified || /SHAPE TO VERIFY/.test(E._note)) && Number.isInteger(ENTRY) && Number.isInteger(LEAGUE));
+  const body = over => { const b = clone(E.body); Object.assign(b.entry, over || {}); return b; };
+
+  /* ---- the one reader of FPL's team body ---- */
+  check('entryLeague: the documented body gives the team\'s one league and its name', same(LK.entryLeague(E.body, ENTRY), { ok: true, leagueId: LEAGUE, team: E.body.entry.name }));
+  check('entryLeague: a league listed twice is still one league; a team with no name is read all the same', same(LK.entryLeague(body({ league_set: [LEAGUE, LEAGUE] }), ENTRY), { ok: true, leagueId: LEAGUE, team: E.body.entry.name }) && same(LK.entryLeague(body({ name: null }), ENTRY), { ok: true, leagueId: LEAGUE, team: '' }) && LK.entryLeague({ entry: { league_set: [LEAGUE] } }, ENTRY).ok === true);
+  check('entryLeague: no league is team-none, more than one is team-many (never the first of them)', same(LK.entryLeague(body({ league_set: [] }), ENTRY), { ok: false, code: 'team-none', team: E.body.entry.name }) && (() => { const r = LK.entryLeague(body({ league_set: [LEAGUE, LEAGUE + 1] }), ENTRY); return r.ok === false && r.code === 'team-many' && r.leagues === 2 && !('leagueId' in r); })());
+  const odd = [null, undefined, 7, 'entry', [], {}, { entry: null }, { entry: [] }, { entry: 'x' }, { entry: {} }, { detail: 'Not found.' },
+    body({ league_set: undefined }), body({ league_set: null }), body({ league_set: LEAGUE }), body({ league_set: String(LEAGUE) }), body({ league_set: { 0: LEAGUE } }),
+    body({ league_set: [String(LEAGUE)] }), body({ league_set: [LEAGUE + 0.5] }), body({ league_set: [0] }), body({ league_set: [-LEAGUE] }), body({ league_set: [LEAGUE, null] }), body({ league_set: [{ id: LEAGUE }] }), body({ league_set: [[LEAGUE]] }), body({ league_set: [LK.MAX_ID + 1] }),
+    body({ id: ENTRY + 1 }), body({ id: String(ENTRY) })];
+  delete odd[11].entry.league_set;
+  check('entryLeague: any other shape is fpl and names no league (' + odd.length + ' shapes: no entry, league_set missing or not a list, an id that is not a whole number in range, another team\'s body)', odd.every(b => { const r = LK.entryLeague(b, ENTRY); return r.ok === false && r.code === 'fpl' && !('leagueId' in r); }), odd.map((b, i) => i + ':' + JSON.stringify(LK.entryLeague(b, ENTRY))).filter(x => !/"code":"fpl"/.test(x)).join(' '));
+  check('idOf: a query value is an id only as digits, in range', LK.idOf('709') === 709 && LK.idOf(' 709 ') === 709 && LK.idOf(709) === 709 && [null, undefined, '', 'abc', '12.5', '-3', '0', '1e3', '7 8', String(LK.MAX_ID + 1), '1234567890123'].every(v => LK.idOf(v) === null));
+
+  /* ---- the routes, with FPL stubbed ---- */
+  /* the league of the fixture's team: nine teams, the fixture's team one of them under its own entry id and name */
+  const league = (n, opts) => { const d = F.details(n, Object.assign({ id: LEAGUE }, opts)); d.league_entries[3].entry_id = ENTRY; d.league_entries[3].entry_name = E.body.entry.name; return d; };
+  const mk = over => {
+    const calls = [], o = over || {};
+    const deps = {
+      fetchEntry: async id => { calls.push('entry:' + id); return o.fetchEntry ? o.fetchEntry(id) : { status: 200, json: clone(E.body) }; },
+      fetchDetails: async id => { calls.push('league:' + id); return o.fetchDetails ? o.fetchDetails(id) : { status: 200, json: league(9) }; },
+    };
+    return { calls, deps };
+  };
+  let t = mk(); const byId = await LK.lookup({ id: String(LEAGUE), entry: null }, t.deps);
+  check('lookup ?id=: the answer a page had before: { ok, league: { id, name, draftStatus, scoring, size, transactionMode, average }, teams: [{ fplEntryId, name, manager, firstName }], warnings }, one read of the league and none of a team',
+    byId.status === 200 && same(Object.keys(byId.body), ['ok', 'league', 'teams', 'warnings']) && same(byId.body.league, { id: LEAGUE, name: 'Test League 9', draftStatus: 'post', scoring: 'h', size: 9, transactionMode: 'wav', average: true }) &&
+    byId.body.teams.length === 9 && same(Object.keys(byId.body.teams[0]), ['fplEntryId', 'name', 'manager', 'firstName']) && same(byId.body.teams[0], { fplEntryId: 5000, name: F.TEAMS[0][0], manager: F.TEAMS[0][1] + ' ' + F.TEAMS[0][2][0] + '.', firstName: F.TEAMS[0][1] }) &&
+    byId.body.warnings.length === 1 && /average team/.test(byId.body.warnings[0]) && !/\bbye/i.test(JSON.stringify(byId.body)) && same(t.calls, ['league:' + LEAGUE]), JSON.stringify(byId.body).slice(0, 300));
+  check('lookup ?id=: no full name leaves the function (the first name and the last initial only)', F.TEAMS.slice(0, 9).every(x => !JSON.stringify(byId.body).includes(x[2])));
+  t = mk(); const byEntry = await LK.lookup({ id: null, entry: String(ENTRY) }, t.deps);
+  check('lookup ?entry=: the team\'s league, exactly what ?id= answers for it, plus via: { entryId, team }; FPL is read twice, the team then its league', byEntry.status === 200 && same(byEntry.body, Object.assign({}, byId.body, { via: { entryId: ENTRY, team: E.body.entry.name } })) && same(t.calls, ['entry:' + ENTRY, 'league:' + LEAGUE]), JSON.stringify(byEntry.body.via) + ' ' + t.calls.join());
+  t = mk(); const both = await LK.lookup({ id: '12', entry: String(ENTRY) }, t.deps);
+  check('lookup: ?entry= wins when both are given', both.status === 200 && both.body.league.id === LEAGUE && both.body.via.entryId === ENTRY);
+  t = mk({ fetchDetails: async () => { const d = league(9); d.league_entries[3].entry_name = 'Renamed Since'; return { status: 200, json: d }; } });
+  const renamed = await LK.lookup({ entry: ENTRY }, t.deps);
+  check('lookup ?entry=: via.team is the team as its league names it (the name the app shows), the team body\'s own name only when the league gives none', renamed.body.via.team === 'Renamed Since' && (await LK.lookup({ entry: ENTRY }, mk({ fetchDetails: async () => { const d = league(9); d.league_entries[3].entry_name = ''; return { status: 200, json: d }; } }).deps)).body.via.team === E.body.entry.name);
+
+  const refused = async (q, over) => { const x = mk(over); const r = await LK.lookup(q, x.deps); return { r, calls: x.calls }; };
+  const bad = [];
+  const want = async (label, q, over, status, code, more) => {
+    const { r, calls } = await refused(q, over);
+    const ok = r.status === status && r.body.ok === false && r.body.code === code && typeof r.body.error === 'string' && r.body.error.length > 10 && noDash(r.body.error) && (!more || more(r, calls));
+    if (!ok) bad.push(label + ': ' + r.status + ' ' + r.body.code + ' ' + calls.join());
+  };
+  const noLeague = (r, calls) => !('league' in r.body) && !('via' in r.body) && !calls.some(c => /^league:/.test(c));
+  await want('no id', {}, null, 400, 'bad-request', noLeague);
+  await want('an id that is no number', { id: 'abc' }, null, 400, 'bad-request', noLeague);
+  await want('an entry that is no number', { entry: '12x' }, null, 400, 'bad-request', (r, calls) => calls.length === 0);
+  await want('an entry of 0', { entry: '0' }, null, 400, 'bad-request', (r, calls) => calls.length === 0);
+  await want('no such league', { id: '12' }, { fetchDetails: async () => ({ status: 404, json: { detail: 'Not found.' } }) }, 404, 'not-found');
+  await want('FPL down for the league', { id: '12' }, { fetchDetails: async () => { throw new Error('down'); } }, 502, 'fpl');
+  await want('FPL answers 503 for the league', { id: '12' }, { fetchDetails: async () => ({ status: 503, json: null }) }, 502, 'fpl');
+  await want('FPL answers a page that is no league', { id: '12' }, { fetchDetails: async () => ({ status: 200, json: null }) }, 502, 'fpl');
+  await want('FPL answers JSON that is no league', { id: '12' }, { fetchDetails: async () => ({ status: 200, json: { detail: 'x' } }) }, 502, 'fpl');
+  await want('a league not drafted', { id: String(LEAGUE) }, { fetchDetails: async () => ({ status: 200, json: league(8, { draftStatus: 'pre', done: 0, live: false }) }) }, 422, 'not-drafted', r => same(r.body.league, { id: LEAGUE, name: 'Test League 8' }) && !('via' in r.body));
+  await want('a league of one', { id: String(LEAGUE) }, { fetchDetails: async () => { const d = league(4); d.league_entries = d.league_entries.slice(3, 4); return { status: 200, json: d }; } }, 422, 'size', r => /this one has 1\./.test(r.body.error));
+  await want('no such team', { entry: ENTRY }, { fetchEntry: async () => ({ status: 404, json: { detail: 'Not found.' } }) }, 404, 'team-none', noLeague);
+  await want('FPL down for the team', { entry: ENTRY }, { fetchEntry: async () => { throw new Error('down'); } }, 502, 'fpl', noLeague);
+  await want('FPL answers 500 for the team', { entry: ENTRY }, { fetchEntry: async () => ({ status: 500, json: null }) }, 502, 'fpl', noLeague);
+  await want('FPL answers a page for the team', { entry: ENTRY }, { fetchEntry: async () => ({ status: 200, json: null }) }, 502, 'fpl', noLeague);
+  await want('a team body of another shape (no league_set)', { entry: ENTRY }, { fetchEntry: async () => ({ status: 200, json: { entry: { id: ENTRY, name: 'X', leagues: [LEAGUE] } } }) }, 502, 'fpl', noLeague);
+  await want('a team body for another team', { entry: ENTRY }, { fetchEntry: async () => ({ status: 200, json: body({ id: ENTRY + 1 }) }) }, 502, 'fpl', noLeague);
+  await want('a team in no league', { entry: ENTRY }, { fetchEntry: async () => ({ status: 200, json: body({ league_set: [] }) }) }, 404, 'team-none', noLeague);
+  await want('a team in two leagues', { entry: ENTRY }, { fetchEntry: async () => ({ status: 200, json: body({ league_set: [LEAGUE, LEAGUE + 1] }) }) }, 422, 'team-many', noLeague);
+  const unnamed = r => !('league' in r.body) && !('via' in r.body);
+  await want('the league the team names does not exist', { entry: ENTRY }, { fetchDetails: async () => ({ status: 404, json: { detail: 'Not found.' } }) }, 502, 'fpl', unnamed);
+  await want('the league the team names does not list the team', { entry: ENTRY }, { fetchDetails: async () => { const d = league(9); d.league_entries[3].entry_id = ENTRY + 4000; return { status: 200, json: d }; } }, 502, 'fpl', unnamed);
+  await want('the league FPL answers with is another league', { entry: ENTRY }, { fetchDetails: async () => ({ status: 200, json: league(9, { id: LEAGUE + 1 }) }) }, 502, 'fpl', unnamed);
+  await want('FPL down for the team\'s league', { entry: ENTRY }, { fetchDetails: async () => { throw new Error('down'); } }, 502, 'fpl', unnamed);
+  await want('the team\'s league has not drafted', { entry: ENTRY }, { fetchDetails: async () => ({ status: 200, json: league(8, { draftStatus: 'pre', done: 0, live: false }) }) }, 422, 'not-drafted', r => same(r.body.league, { id: LEAGUE, name: 'Test League 8' }) && same(r.body.via, { entryId: ENTRY, team: E.body.entry.name }));
+  await want('the team\'s league is too big', { entry: ENTRY }, { fetchDetails: async () => { const d = league(16); d.league_entries.push({ id: 300, entry_id: 9300, entry_name: 'One Too Many', player_first_name: 'Quinn', player_last_name: 'Ross' }); return { status: 200, json: d }; } }, 422, 'size', r => r.body.league.id === LEAGUE && r.body.via.entryId === ENTRY && /this one has 17\./.test(r.body.error));
+  check('lookup: every refusal carries register-league\'s kind of code and words with no dash, and never a league it is not sure of: a bad request, no such league, FPL down or answering something else, not drafted, the size; no such team, a team in no league or in two, a team body of another shape or another team\'s, a league that does not list the team or is not the one asked for; a league found but not drafted or too big keeps its id and via', bad.length === 0, bad.join(' | '));
+
+  const lookFn = read('supabase/functions/league-lookup/index.ts');
+  const reads = [...lookFn.matchAll(/read\(`([^`]+)`\)/g)].map(m => m[1]).sort();
+  check('league-lookup: index.ts runs lookup.js with FPL\'s two read-only endpoints and nothing else (the league\'s details, the team\'s public body), one fetch, GET, CORS for any origin, a code on its own failure',
+    /from '\.\.\/_shared\/lookup\.js'/.test(lookFn) && /await lookup\(\{ id: q\.get\('id'\), entry: q\.get\('entry'\) \}, deps\)/.test(lookFn) && same(reads, ['entry/${id}/public', 'league/${id}/details']) && (lookFn.match(/\bfetch\(/g) || []).length === 1 && !/method:/.test(lookFn) && /'Access-Control-Allow-Origin': '\*'/.test(lookFn) && /code: 'server'/.test(lookFn) && !/createClient|SERVICE_ROLE/.test(lookFn), reads.join());
+  check('lookup.js marks the team body\'s shape as to verify, as the fixture does', /SHAPE TO VERIFY/.test(read('supabase/functions/_shared/lookup.js')) === !E.verified);
+}
+
+/* ---------- 10 Dec 2026, the GW Log's Sub column: FPL's automatic substitutions (Code.gs v3.40) ---------- */
+async function wave15subs(Ingest) {
+  const IP = await import(path.join(ROOT, 'supabase/functions/_shared/ingestplan.js'));
+  const LC = await import(path.join(ROOT, 'supabase/functions/_shared/leaguecfg.js'));
+  const F = require('./fixtures/fpl-league.js');
+  const same = (a, b) => JSON.stringify(a) === JSON.stringify(b);
+  const idx = read('supabase/functions/ingest/index.ts');
+  const HEAD11 = ['GW', 'Team', 'Player', 'Code', 'Pos', 'Club', 'GW pts', 'GW mins', 'Started', 'TOTW', 'Logged (UTC)'];
+  check('sub: the GW Log\'s header is the eleven names it had, in their order, and Sub on the end', same(Ingest.GWLOG_HEAD, HEAD11.concat('Sub')) && Ingest.SUB_NONE === '-' && Ingest.SUBS_TRIES === 3);
+
+  /* a league of three with squads of fifteen: element ids 1 to 15, 21 to 35, 41 to 55; codes 9000 + id (the body of
+     entry/<entry>/event/<gw> with picks and subs, its shape verified against the live API on 10 Dec 2026) */
+  const ENT = [101, 102, 103], NAMES = { 101: 'Harbour Lights', 102: 'Copper Kettle', 103: 'The Night Shift' };
+  const squad = e => Array.from({ length: 15 }, (_, j) => ENT.indexOf(e) * 20 + j + 1);
+  const elements = []; ENT.forEach(e => squad(e).forEach((id, j) => elements.push({ id, code: 9000 + id, web_name: 'P' + id, first_name: 'G' + id, second_name: 'F' + id, element_type: j === 0 || j === 11 ? 1 : j < 5 || j === 12 ? 2 : j < 9 || j === 13 ? 3 : 4, team: 1 + (id % 2), draft_rank: id, total_points: 60, minutes: 900, status: 'a', news: '', form: '3.0', expected_goal_involvements: '1.0', ep_this: '3.0', ep_next: '3.0' })));
+  const SUBS = { 1: { 101: [[13, 4]] }, 2: {}, 3: { 101: [[12, 1]], 103: [[53, 46], [55, 50]] } };
+  const slotsOf = (e, gw) => { const m = {}; squad(e).forEach((id, j) => { m[id] = j + 1; }); ((SUBS[gw] || {})[e] || []).forEach(([a, b]) => { const x = m[a]; m[a] = m[b]; m[b] = x; }); return m; };
+  const body = (e, gw) => ({ picks: Object.entries(slotsOf(e, gw)).map(([el, position]) => ({ element: Number(el), position })), entry_history: {}, subs: ((SUBS[gw] || {})[e] || []).map(([a, b]) => ({ element_in: a, element_out: b, event: gw })) });
+  const far = new Date(Date.now() + 7 * 864e5).toISOString().replace(/\.\d{3}Z$/, 'Z');
+  const mkBoot = done => ({ events: [1, 2, 3, 4].map(id => ({ id, deadline_time: id <= done ? '2026-08-2' + id + 'T17:30:00Z' : far, finished: id <= done, waivers_time: '2026-08-2' + id + 'T10:00:00Z' })), teams: [{ id: 1, short_name: 'ARS', name: 'Arsenal', code: 3 }, { id: 2, short_name: 'AVL', name: 'Aston Villa', code: 7 }], elements });
+  const details = { league: { id: 9, name: 'Sub League', scoring: 'h' }, league_entries: ENT.map((e, i) => ({ id: 11 + i, entry_id: e, entry_name: NAMES[e], player_first_name: 'A' + i, player_last_name: 'B' + i, waiver_pick: i + 1 })), matches: [], standings: [] };
+  const choices = { choices: [] }; let k = 0;
+  ENT.forEach(e => squad(e).forEach((id, j) => { k++; choices.choices.push({ index: k, round: j + 1, pick: ENT.indexOf(e) + 1, entry: e, entry_name: NAMES[e], element: id }); }));
+  const estat = { element_status: elements.map(p => ({ element: p.id, owner: ENT[Math.floor((p.id - 1) / 20)] })) };
+  const live = gw => { const el = {}; elements.forEach(p => { el[p.id] = { stats: { total_points: (p.id + gw) % 9, minutes: (p.id + gw) % 7 ? 90 : 0 } }; }); return { elements: el, fixtures: [] }; };
+  const codeOf = {}; elements.forEach(p => { codeOf[p.id] = p.code; });
+  /* a run through the real plan: every item answered from the bodies above; fail names the entry reads that answer nothing, nolist the bodies sent without a subs list */
+  function runOnce(done, statics, opts) {
+    const o = opts || {}, boot = mkBoot(done), plan = Ingest.fetchPlan(9, boot, details, statics, { classicFixtures: true, subsBackfill: o.subsBackfill });
+    const results = plan.plan.map(it => {
+      let m, json = null;
+      if (it.key === 'choices') json = choices; else if (it.key === 'estat') json = estat; else if (it.key === 'transactions') json = { transactions: [] };
+      else if ((m = /^event\/(\d+)\/live$/.exec(it.path))) json = live(Number(m[1]));
+      else if ((m = /^entry\/(\d+)\/event\/(\d+)$/.exec(it.path))) { const key = m[1] + '|' + m[2]; if (!(o.fail || []).includes(key)) { json = body(Number(m[1]), Number(m[2])); if ((o.nolist || []).includes(key)) delete json.subs; } }
+      return { item: it, json };
+    });
+    const raw = Ingest.assemble(boot, details, results); raw.classic = { boot: null, fixtures: [], dream: null, live: null };
+    return { plan, T: Ingest.build(raw, statics, { now: new Date('2026-12-10T12:00:00Z'), config: {} }) };
+  }
+  const base = () => ({ fc27: {}, fc26: {}, existingRatings: {}, ratingsVersion: null, natMap: {}, gwStatsFinal: { 1: true, 2: true, 3: true }, gwLogLogged: {} });
+  const cellOf = (rows, id) => { const r = rows.find(x => x[3] === 9000 + id); return r ? r[11] : null; };
+  const want = (gw, e, id) => { const p = ((SUBS[gw] || {})[e] || []).find(x => x.includes(id)); return p ? String(9000 + (p[0] === id ? p[1] : p[0])) : '-'; };
+
+  /* ---- the append ---- */
+  let st = Object.assign(base(), { gwLogLogged: { 1: true, 2: true } });
+  let R = runOnce(3, st, { nolist: ['102|3'] });
+  let G = R.T['GW Log'];
+  check('sub append: the gameweek is logged with twelve cells a row; the plan is the one it was (the live feed and one lineup a team for the gameweek, no backfill beside an append)', G.gw === 3 && G.rows.length === 45 && G.rows.every(r => r.length === 12) && R.plan.plan.filter(p => p.key === 'finishedLineup').length === 3 && !R.plan.plan.some(p => p.key === 'subsLineup') && !('subsBackfill' in R.plan));
+  check('sub append: each substitution is paired (the sub, XI, holds the man he replaced; that man, BEN, holds the sub), every other lineup row a hyphen, all text', cellOf(G.rows, 12) === '9001' && cellOf(G.rows, 1) === '9012' && cellOf(G.rows, 53) === '9046' && cellOf(G.rows, 46) === '9053' && cellOf(G.rows, 55) === '9050' && G.rows.find(r => r[3] === 9012)[8] === 'XI' && G.rows.find(r => r[3] === 9001)[8] === 'BEN' && [101, 103].every(e => squad(e).every(id => cellOf(G.rows, id) === want(3, e, id))) && G.rows.every(r => typeof r[11] === 'string'));
+  check('sub append: a team whose body has no subs list keeps its lineup and a blank Sub (no hyphen, no guess), and the block is left open', squad(102).every(id => { const r = G.rows.find(x => x[3] === 9000 + id); return (r[8] === 'XI' || r[8] === 'BEN') && r[11] === ''; }) && G.subs === 'open');
+  R = runOnce(3, st, { fail: ['102|3'] });
+  check('sub append: a team whose lineup read fails is logged as before (Started blank) with a blank Sub; with every other list read the block is done', squad(102).every(id => { const r = R.T['GW Log'].rows.find(x => x[3] === 9000 + id); return r[8] === '' && r[11] === ''; }) && R.T['GW Log'].subs === 'done');
+  R = runOnce(3, st);
+  const W = IP.writesFor(R.T, 'L', { own: false, lite: LC.liteOf(details) }).filter(w => w.tab === 'GW Log');
+  check('sub append: the block is written once, final, its meta saying every lineup row has its Sub', W.length === 1 && W[0].block === '3' && W[0].extra.final === true && same(W[0].extra.meta, { subs: 'done' }) && same(W[0].header, Ingest.GWLOG_HEAD) && R.T['GW Log'].rows.filter(r => r[11] !== '-').length === 6);
+
+  /* ---- the backfill of stored blocks ---- */
+  /* GW1 to GW3 as stored before the column: eleven names, eleven cells; GW1 logged while entry 102 went by another name */
+  const stored = {};
+  [1, 2, 3].forEach(gw => { const T0 = runOnce(gw, Object.assign(base(), { gwLogLogged: Object.fromEntries(Array.from({ length: gw - 1 }, (_, i) => [i + 1, true])) })).T['GW Log'];
+    stored[gw] = { header: HEAD11.slice(), rows: T0.rows.map(r => { const o = r.slice(0, 11); if (gw === 1 && o[1] === NAMES[102]) o[1] = 'Kettle Rovers'; return o; }), meta: null }; });
+  const blocksOf = () => IP.logBlocks(Object.keys(stored).map(b => ({ block: b, header: stored[b].header, meta: stored[b].meta })));
+  const logged3 = { 1: true, 2: true, 3: true };
+  /* one ingest run on the stored blocks, as index.ts does it: the plan picks the gameweek, the block is read, the
+     transform fills it, writesFor writes it back */
+  function ingestRun(opts) {
+    const statics = Object.assign(base(), { gwLogLogged: logged3, gwLogBlocks: blocksOf() });
+    const plan = Ingest.fetchPlan(9, mkBoot(3), details, statics, { classicFixtures: true, subsBackfill: (opts || {}).subsBackfill });
+    if (plan.subsBackfill != null) { const b = stored[plan.subsBackfill]; statics.gwLogFill = { gw: plan.subsBackfill, header: b.header, rows: b.rows, tries: Number(b.meta && b.meta.tries) || 0 }; }
+    const R2 = runOnce(3, statics, opts), writes = IP.writesFor(R2.T, 'L', { own: false, lite: LC.liteOf(details) }).filter(w => w.tab === 'GW Log');
+    writes.forEach(w => { stored[w.block] = { header: w.header, rows: w.rows, meta: w.extra.meta }; });
+    return { plan, T: R2.T, writes, asked: plan.plan.filter(p => p.key === 'subsLineup').map(p => p.path) };
+  }
+  const frozen = gw => JSON.stringify(stored[gw].rows.map(r => r.slice(0, 11)));
+  const was = { 1: frozen(1), 2: frozen(2), 3: frozen(3) };
+  check('sub backfill: logBlocks reads the stored blocks (no Sub in the header, no meta: to do), and the plan leaves the backfill out on a live call or with a match in its window', same(blocksOf()['1'], { sub: false, subs: null, tries: 0 }) && ingestRun({ subsBackfill: false }).asked.length === 0 && !('subsBackfill' in ingestRun({ subsBackfill: false }).plan) && frozen(1) === was[1] && stored[1].header.length === 11);
+  const steady = Ingest.fetchPlan(9, mkBoot(3), details, Object.assign(base(), { gwLogLogged: logged3 }), { classicFixtures: true }).plan.length;
+  let run1 = ingestRun({ fail: ['103|1'] });
+  /* the plan holds 4 and one a team (choices, element status, transactions, the live feed, a lineup a team); the league's details, read before it, make the 5 */
+  check('sub backfill: one gameweek a run, one request a team, named in the plan (subsBackfill): the steady 5 and one a team, plus one a team', run1.plan.subsBackfill === 1 && same(run1.asked, ['entry/101/event/1', 'entry/102/event/1', 'entry/103/event/1']) && run1.plan.plan.length === steady + 3 && 1 + steady === 5 + 3);
+  check('sub backfill: the lowest stored gameweek goes first (the tabs function serves the first block\'s header for the whole tab, so the column shows at once)', run1.writes.length === 1 && run1.writes[0].block === '1' && same(stored[1].header, Ingest.GWLOG_HEAD));
+  check('sub backfill: the block is its own rows with one more cell: the first eleven cells of every row untouched, still final', frozen(1) === was[1] && stored[1].rows.every(r => r.length === 12) && run1.writes[0].extra.final === true);
+  check('sub backfill: a team renamed since the log was written is found by the Codes of its picks; the substitution is paired', squad(102).every(id => cellOf(stored[1].rows, id) === '-') && cellOf(stored[1].rows, 13) === '9004' && cellOf(stored[1].rows, 4) === '9013' && stored[1].rows.filter(r => r[1] === 'Kettle Rovers').length === 15);
+  check('sub backfill: a team whose lineup read fails gets no cell (no marker written), the block stays open with its try counted', squad(103).every(id => cellOf(stored[1].rows, id) === '') && same(stored[1].meta, { subs: 'open', tries: 1 }) && run1.T['GW Log'].fill.open === 15 && run1.T['GW Log'].fill.cells === 30);
+  let run2 = ingestRun();
+  check('sub backfill: then the newest stored gameweek (GW3), whole in one run: both of entry 103\'s substitutions, done', run2.plan.subsBackfill === 3 && ENT.every(e => squad(e).every(id => cellOf(stored[3].rows, id) === want(3, e, id))) && same(stored[3].meta, { subs: 'done', tries: 1 }) && frozen(3) === was[3]);
+  let run3 = ingestRun();
+  check('sub backfill: a week with no substitution (GW2): every lineup row a hyphen, so "none" and "not checked" differ', run3.plan.subsBackfill === 2 && stored[2].rows.every(r => r[11] === '-') && same(stored[2].meta, { subs: 'done', tries: 1 }) && frozen(2) === was[2]);
+  const before4 = JSON.stringify(stored[1].rows);
+  let run4 = ingestRun();
+  check('sub backfill: the open gameweek is retried on the next run, and the team that failed is filled; the cells already written are kept (idempotent)', run4.plan.subsBackfill === 1 && ENT.every(e => squad(e).every(id => cellOf(stored[1].rows, id) === want(1, e, id))) && same(stored[1].meta, { subs: 'done', tries: 2 }) && JSON.stringify(stored[1].rows.filter(r => r[1] !== NAMES[103])) === JSON.stringify(JSON.parse(before4).filter(r => r[1] !== NAMES[103])) && frozen(1) === was[1]);
+  let run5 = ingestRun();
+  check('sub backfill: it stops for good once every stored gameweek is checked: the plan is the steady one, nothing is written', !('subsBackfill' in run5.plan) && run5.asked.length === 0 && run5.plan.plan.length === steady && run5.writes.length === 0 && run5.T['GW Log'].fill === null);
+  /* a gameweek that never answers: three runs, then left */
+  stored[2] = { header: HEAD11.slice(), rows: JSON.parse(was[2]), meta: null };
+  const tries = [1, 2, 3, 4].map(() => { const r = ingestRun({ fail: ['101|2', '102|2', '103|2'] }); return r.plan.subsBackfill == null ? 0 : r.asked.length; });
+  check('sub backfill: a gameweek FPL never answers for gets three runs (the Sub name written, every cell blank, nothing claimed), then no more requests', tries.join() === '3,3,3,0' && same(stored[2].meta, { subs: 'open', tries: 3 }) && same(stored[2].header, Ingest.GWLOG_HEAD) && stored[2].rows.every(r => r[11] === '') && frozen(2) === was[2]);
+  check('subsNext: nothing stored, or everything done or out of tries: null; an open block that is not the first: the newest open one', Ingest.subsNext({}) === null && Ingest.subsNext(null) === null && Ingest.subsNext({ 1: { sub: true, subs: 'done', tries: 1 }, 2: { sub: true, subs: 'open', tries: 3 } }) === null && Ingest.subsNext({ 4: { sub: true, subs: 'done' }, 5: { sub: false, subs: null }, 6: { sub: false, subs: null }, 7: { sub: true, subs: 'open', tries: 1 } }) === 7 && Ingest.subsNext({ 4: { sub: false, subs: null }, 5: { sub: false, subs: null } }) === 4 && Ingest.subsNext({ 4: { sub: true, subs: 'open', tries: 1 }, 5: { sub: false, subs: null } }) === 5);
+  check('subsOf and subCells read FPL\'s list defensively: no list, another shape, a man outside the picks or two men on one side of the line give null, never a guess', Ingest.subsOf({ picks: [] }, 3) === null && Ingest.subsOf({ subs: [{ element_in: 1 }] }, 3) === null && same(Ingest.subsOf({ subs: [{ element_in: 12, element_out: 1, event: 3 }, { element_in: 13, element_out: 2, event: 2 }] }, 3), [[12, 1]]) && Ingest.subCells(slotsOf(101, 2), [[99, 1]], codeOf) === null && Ingest.subCells(slotsOf(101, 2), [[2, 3]], codeOf) === null && Ingest.subCells(null, [], codeOf) === null);
+  check('liveWindow: a match from 15 minutes before kick-off to 2 h 45 after it, not finished, holds the backfill; a finished one or none does not', IP.liveWindow([{ kickoff_time: new Date(Date.now() + 10 * 60e3).toISOString() }], Date.now()) === true && IP.liveWindow([{ kickoff_time: new Date(Date.now() - 100 * 60e3).toISOString(), finished: false }], Date.now()) === true && IP.liveWindow([{ kickoff_time: new Date(Date.now() - 100 * 60e3).toISOString(), finished: true }], Date.now()) === false && IP.liveWindow([{ kickoff_time: new Date(Date.now() + 3 * 3600e3).toISOString() }], Date.now()) === false && IP.liveWindow(null, Date.now()) === false);
+  /* the budget on a league of the wave 13 sizes, at GW15 */
+  const budget = [4, 10, 16].every(n => { const w = F.world(n), logged = Object.fromEntries(Array.from({ length: 14 }, (_, i) => [i + 1, true])), blocks = Object.fromEntries(Array.from({ length: 14 }, (_, i) => [i + 1, { sub: false, subs: null, tries: 0 }]));
+    const p = Ingest.fetchPlan(w.details.league.id, w.raw.boot, w.details, Object.assign({}, w.statics, { gwStatsFinal: logged, gwLogLogged: logged, gwLogBlocks: blocks }), { classicFixtures: true });
+    return p.subsBackfill === 1 && 1 + p.plan.length === 5 + n + n && p.plan.filter(x => x.key === 'subsLineup').length === n; });
+  check('requests: a backfill run is the steady 5 and one a team a league plus one a team for one gameweek (leagues of 4, 10 and 16 at GW15), and an odd league asks nothing of the average team', budget && (() => { const w = F.world(9, { avg: 'entry' }); const lg = Object.fromEntries(Array.from({ length: 14 }, (_, i) => [i + 1, true])); const p = Ingest.fetchPlan(1, w.raw.boot, w.details, { gwStatsFinal: lg, gwLogLogged: lg, gwLogBlocks: { 14: { sub: false } } }, { classicFixtures: true }).plan.filter(x => x.key === 'subsLineup'); return p.length === 9 && !p.some(x => /entry\/(null|undefined)\//.test(x.path)); })());
+  check('ingest: index.ts reads the stored blocks\' headers and meta, holds the backfill on a live call and in a match window, reads the one block the plan names and reports what it filled', /select\('block, header, meta'\)\.eq\('tab', 'GW Log'\)/.test(idx) && /st\.gwLogBlocks = IP\.logBlocks\(gl \?\? \[\]\)/.test(idx) && /const subsBackfill = !live && !IP\.liveWindow\(global\.classic\.fixtures, Date\.now\(\)\);/.test(idx) && /\.eq\('block', String\(plan\.subsBackfill\)\)\.maybeSingle\(\)/.test(idx) && /ingestLeague\(lg, global, run, mode === 'live'\)/.test(idx) && /subsBackfill: fill \? \{ gw: fill\.gw, cells: fill\.cells, open: fill\.open, tries: fill\.tries \} : null/.test(idx));
+  check('sub: no em or en dash in what the ingest gained', !/[\u2013\u2014]/.test(read('supabase/functions/_shared/ingestplan.js')) && !/[\u2013\u2014]/.test(read('supabase/functions/ingest/transform.esm.js').split('GW Log\'s Sub column')[1].split('the pipeline')[0]));
+}
+
