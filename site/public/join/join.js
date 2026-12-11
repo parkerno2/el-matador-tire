@@ -4,8 +4,17 @@
    the server's text, and marks the field it is about. On success: the league's link to share (copy, and the phone's
    share sheet where there is one) and Open your league. ?l=<id> (where the Worker sends a league that is not
    registered) fills the league and says it is not on Matchweek yet; ?code= fills the invite code. Nothing is stored:
-   no cookie, no localStorage. Plain script: window.MWJoin in the page, module.exports in the tests
-   (tests/site-join.js runs init() against a small fake document). */
+   no cookie, no localStorage.
+
+   A team's link works too (wave 15, 10 Dec 2026). While it is typed the line under the field says it is a team's link
+   and that Matchweek will find its league. On submit the page first asks league-id.js resolve() which league the team
+   plays in (the button says Finding your league), shows League <id> and its name under the field, then registers that
+   league exactly as above. A league found is kept for that team, so a second try (a wrong invite code, say) does not
+   look it up again. resolve's refusals are said in league-id.js's words (the landing page says the same ones), on the
+   field they are about (FIND_FIELD).
+
+   Plain script: window.MWJoin in the page, module.exports in the tests (tests/site-join.js runs init() against a small
+   fake document). */
 (function (root) {
   'use strict';
   var REG_BASE = 'https://vcokquhzqpqvwrybndnr.supabase.co/functions/v1';
@@ -27,6 +36,10 @@
     offline: { field: '', text: 'Could not reach Matchweek. Check your connection and try again.' },
     other: { field: '', text: 'Something went wrong on our side. Try again in a minute.' }
   };
+
+  /* a team's link whose league could not be found (league-id.js resolve): the field each refusal is about. The team's
+     link itself is at fault only when FPL has no league for it; the rest are not the manager's doing. */
+  var FIND_FIELD = { 'team-none': 'league', fpl: '', offline: '', timeout: '' };
 
   /* the kind of a refusal from the status and the server's error text (BACKEND's words may change; the kinds do not) */
   /* register-league's own code first (wave 13 BACKEND: invite, not-found, not-drafted, scoring, size, fpl, paused,
@@ -115,7 +128,8 @@
 
   var IC = {
     alert: '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M12 7.5v5.5M12 16.5v.01"/></svg>',
-    check: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>'
+    check: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+    find: '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="M15.5 15.5L20 20"/></svg>'
   };
   var esc = function (s) { return String(s).replace(/[&<>"']/g, function (c) { return { '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]; }); };
 
@@ -127,8 +141,9 @@
     var base = opt.base || win.MW_REG_BASE || REG_BASE;
     var origin = opt.origin || (win.location && win.location.origin && win.location.origin !== 'null' ? win.location.origin : 'https://matchweek.gg');
     var form = $('jn-form'), code = $('jn-code'), league = $('jn-league'), go = $('jn-go'), err = $('jn-err'), read = $('jn-read');
-    var state = { busy: false, done: null };
+    var state = { busy: false, done: null, found: null, none: null };
     var GO = go.textContent;
+    var fetchFn = function () { return opt.fetch || win.fetch.bind(win); };
 
     function mark(field) {
       [['code', code], ['league', league]].forEach(function (f) { if (f[0] === field) f[1].setAttribute('aria-invalid', 'true'); else f[1].removeAttribute('aria-invalid'); });
@@ -137,18 +152,24 @@
       err.innerHTML = IC.alert + '<span>' + text + '</span>';
       err.hidden = false; err.setAttribute('data-kind', kind);
       mark(field);
-      state.kind = kind;
+      state.kind = kind; state.field = field;
     }
-    function clearErr() { err.hidden = true; err.innerHTML = ''; err.removeAttribute('data-kind'); mark(''); state.kind = ''; }
-    function busy(on) {
-      state.busy = on; go.disabled = on; go.textContent = on ? 'Adding your league' : GO;
+    function clearErr() { err.hidden = true; err.innerHTML = ''; err.removeAttribute('data-kind'); mark(''); state.kind = ''; state.field = ''; }
+    function busy(on, label) {
+      state.busy = on; go.disabled = on; go.textContent = on ? (label || 'Adding your league') : GO;
       if (on) form.setAttribute('aria-busy', 'true'); else form.removeAttribute('aria-busy');
     }
-    /* what the league field reads as, while typing: the id it found, or a link we refuse by name */
+    /* the league a team's link was found to play in, while the field still holds that team */
+    function foundFor(p) { var f = state.found; return f && p && !p.ok && p.why === 'team' && p.entry != null && f.entry === p.entry ? f : null; }
+    /* what the league field reads as, while typing: the id it found, a team's link (its league once found, else that
+       Matchweek will find it: no warning, a team's link is welcome; nothing once FPL has said that team has no league,
+       so the line never promises what the refusal under it denies), or a classic link we refuse by name */
     function readBack() {
-      var p = L.parse(league.value);
+      var p = L.parse(league.value), f = foundFor(p);
       if (p.ok) { read.className = 'jn-read t-meta ok'; read.innerHTML = IC.check + '<span>League <b>' + p.id + '</b></span>'; read.hidden = false; }
-      else if (p.why === 'team' || p.why === 'classic') { read.className = 'jn-read t-meta warn'; read.innerHTML = '<span>' + esc(L.WORDS[p.why]) + '</span>'; read.hidden = false; }
+      else if (f) { read.className = 'jn-read t-meta ok'; read.innerHTML = IC.check + '<span>League <b>' + f.id + '</b>' + (f.name ? '<span class="sep" aria-hidden="true">·</span>' + esc(f.name) : '') + '</span>'; read.hidden = false; }
+      else if (p.why === 'team' && p.entry != null && state.none !== p.entry) { read.className = 'jn-read t-meta team'; read.innerHTML = IC.find + '<span>' + esc(L.WORDS.team) + '</span>'; read.hidden = false; }
+      else if (p.why === 'classic') { read.className = 'jn-read t-meta warn'; read.innerHTML = '<span>' + esc(L.WORDS[p.why]) + '</span>'; read.hidden = false; }
       else { read.className = 'jn-read t-meta'; read.innerHTML = ''; read.hidden = true; }
       return p;
     }
@@ -175,21 +196,44 @@
     }
     readBack();
 
-    league.addEventListener('input', function () { readBack(); if (state.kind && ERRORS[state.kind] && ERRORS[state.kind].field === 'league' || state.kind === 'league') clearErr(); });
+    league.addEventListener('input', function () { readBack(); if (state.kind && (state.field === 'league' || state.kind.indexOf('find-') === 0)) clearErr(); });
     code.addEventListener('input', function () { if (state.kind === 'code' || state.kind === 'nocode') clearErr(); });
     form.addEventListener('submit', function (e) {
       if (e && e.preventDefault) e.preventDefault();
       if (state.busy) return;
-      var c = String(code.value || '').trim(), p = L.parse(league.value);
+      var typed = league.value, c = String(code.value || '').trim(), p = L.parse(typed);
+      var team = !p.ok && p.why === 'team' && typeof L.resolve === 'function';
       if (!c) { showErr('nocode', ERRORS.nocode.text, 'code'); try { code.focus(); } catch (x) { } return; }
-      if (!p.ok) { showErr('league', esc(L.WORDS[p.why] || L.WORDS.none), 'league'); try { league.focus(); } catch (x) { } return; }
-      clearErr(); busy(true);
-      return register(opt.fetch || win.fetch.bind(win), base, c, p.id).then(function (r) {
-        busy(false);
-        if (r.ok) { showDone(done(r.data, p.id, origin)); return; }
-        var text = esc(words(r.kind, r.body));
-        if (r.kind === 'exists') text += ' <a href="' + esc(leagueUrl('', p.id, origin)) + '">Open it</a>.';
-        showErr(r.kind, text, (ERRORS[r.kind] || ERRORS.other).field);
+      if (!p.ok && !team) { showErr('league', esc(L.WORDS[p.why] || L.WORDS.none), 'league'); try { league.focus(); } catch (x) { } return; }
+      clearErr();
+      /* the league's id in hand: register it */
+      var send = function (id) {
+        busy(true);
+        return register(fetchFn(), base, c, id).then(function (r) {
+          busy(false);
+          if (r.ok) { showDone(done(r.data, id, origin)); return; }
+          var text = esc(words(r.kind, r.body));
+          if (r.kind === 'exists') text += ' <a href="' + esc(leagueUrl('', id, origin)) + '">Open it</a>.';
+          showErr(r.kind, text, (ERRORS[r.kind] || ERRORS.other).field);
+        });
+      };
+      if (p.ok) return send(p.id);
+      var f = foundFor(p);
+      if (f) return send(f.id);
+      /* a team's link: its league first */
+      busy(true, 'Finding your league');
+      return Promise.resolve(L.resolve(typed, { base: base, fetch: fetchFn() })).then(function (r) {
+        if (!r || !r.ok) {
+          var why = r && r.why, field = Object.prototype.hasOwnProperty.call(FIND_FIELD, why) ? FIND_FIELD[why] : 'league';
+          busy(false);
+          if (why === 'team-none') { state.none = p.entry; readBack(); }
+          showErr('find-' + (why || 'fpl'), esc(L.WORDS[why] || L.WORDS.fpl), field);
+          if (field === 'league') { try { league.focus(); } catch (x) { } }
+          return;
+        }
+        state.found = { entry: p.entry, id: r.id, name: r.name || '', team: r.team || '' };
+        readBack();
+        return send(r.id);
       });
     });
     $('jn-copy').addEventListener('click', function () {
@@ -206,7 +250,7 @@
     return state;
   }
 
-  var api = { REG_BASE: REG_BASE, TIMEOUT: TIMEOUT, ERRORS: ERRORS, classify: classify, words: words, leagueUrl: leagueUrl, done: done, register: register, query: query, init: init };
+  var api = { REG_BASE: REG_BASE, TIMEOUT: TIMEOUT, ERRORS: ERRORS, FIND_FIELD: FIND_FIELD, classify: classify, words: words, leagueUrl: leagueUrl, done: done, register: register, query: query, init: init };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   if (root) {
     root.MWJoin = api;

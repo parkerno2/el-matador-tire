@@ -1,7 +1,7 @@
 <!DOCTYPE html><html lang="en"><head><meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Add your league · Matchweek</title>
-<meta name="description" content="Add your FPL Draft league to Matchweek with an invite code, then send every manager the link.">
+<meta name="description" content="Add your FPL Draft league to Matchweek with an invite code and your league's link or your team's, then send every manager the link.">
 <meta name="robots" content="noindex">
 <link rel="icon" type="image/png" sizes="32x32" href="../icon-32.png">
 <link rel="apple-touch-icon" href="../icon-180.png">
@@ -21,6 +21,9 @@
 .jn-read{display:flex;align-items:center;gap:6px;min-height:20px;margin:8px 0 0}
 .jn-read[hidden]{display:none}
 .jn-read b{font-weight:600;color:var(--tx)}
+.jn-read svg{flex:none;align-self:flex-start;margin-top:1px}
+.jn-read>span{min-width:0;overflow-wrap:anywhere}
+.jn-read .sep{padding:0 6px;color:var(--tx4)}
 .jn-read.ok svg{color:var(--win)}
 .jn-read.warn{color:var(--tx)}
 .jn-read.warn::before{content:'';flex:none;width:3px;align-self:stretch;border-radius:2px;background:var(--doubt);margin-right:4px}
@@ -54,8 +57,8 @@
       <div class="box-b">
         <label class="fld" for="jn-code"><span class="t-sec">Invite code</span>
           <input class="inp" id="jn-code" name="code" type="text" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="next" maxlength="64"></label>
-        <label class="fld" for="jn-league"><span class="t-sec">League link or id</span>
-          <input class="inp" id="jn-league" name="league" type="text" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="300" placeholder="Paste the link or type the number" aria-describedby="jn-read"></label>
+        <label class="fld" for="jn-league"><span class="t-sec">League or team link</span>
+          <input class="inp" id="jn-league" name="league" type="text" inputmode="url" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" maxlength="300" placeholder="Either link, or the league id" aria-describedby="jn-read"></label>
         <p class="jn-read t-meta" id="jn-read" aria-live="polite" hidden></p>
         <div class="msg err" id="jn-err" role="alert" hidden></div>
         <button class="btn block" id="jn-go" type="submit">Add league</button>
