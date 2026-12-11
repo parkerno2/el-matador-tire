@@ -337,6 +337,9 @@
 /* To do, before the deadline: the starters to look at, each his role's chip and line, his projection quiet */
 .tm-tdr .k-row-i > b .k-rt{margin-left:8px;vertical-align:1px}
 .tm-tdpj{margin-right:5px}
+/* the bench call (wave 15): a benched player who out-projects a starter at his position, a To do row like the others
+   (his figure in their column); its chip sits after the name as a role's does */
+.tm-tdb .k-row-i > b .chip{margin-left:8px;vertical-align:1px}
 .tm-pitch{box-shadow:var(--el-card)}
 /* the Plates keep their art; their small figures read (the audit: a 4.9 px PROJ stamp, a 10.7 px figure, 8.4 px names):
    the bubble's figure 15 px or more and no stamp (the dashed bubble is the projection, the toolbar names it); each name
