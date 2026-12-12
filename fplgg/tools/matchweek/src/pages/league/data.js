@@ -3,17 +3,18 @@
 import * as UI from '../../ui.js';
 import { pastMeetings } from '../../alltime.js';
 
-/* ---------- memo: one store per data load (pages re-render from D on every refresh) ---------- */
+/* ---------- memo: one store per data load (pages re-render from D on every refresh) and per lineup plan (wave 16) ---------- */
 const M = { at: -1, v: {} };
+const at = () => LOADED_AT + '|' + (typeof planId === 'function' ? planId() : '');
 export function memo(key, fn) {
-  if (M.at !== LOADED_AT) { M.at = LOADED_AT; M.v = {}; }
+  if (M.at !== at()) { M.at = at(); M.v = {}; }
   return key in M.v ? M.v[key] : (M.v[key] = fn());
 }
 /* heavy results (the month's projections): after a refresh, render the previous load's value at once and let the
    page's mount recompute it straight after paint, so a refresh never stalls the frame. The first ever render computes. */
 const STALE = {}, PEND = new Map();
 export function heavy(key, fn) {
-  if (M.at === LOADED_AT && key in M.v) return M.v[key];
+  if (M.at === at() && key in M.v) return M.v[key];
   if (STALE[key]) { PEND.set(key, fn); return STALE[key]; }
   return (STALE[key] = memo(key, fn));
 }
