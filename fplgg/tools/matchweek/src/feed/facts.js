@@ -5,7 +5,7 @@ import { dt, byName, ptsOver, minsOver, startsOver, finishedGws, fxOf, fxFor, op
 
 /* ---------- memo per data load ---------- */
 let MK = -1, M = {};
-export function memo(k, f) { if (MK !== LOADED_AT) { MK = LOADED_AT; M = {}; } return k in M ? M[k] : (M[k] = f()); }
+export function memo(k, f) { const at = LOADED_AT + '|' + (typeof planId === 'function' ? planId() : ''); if (MK !== at) { MK = at; M = {}; } return k in M ? M[k] : (M[k] = f()); }   /* per data load and lineup plan (wave 16) */
 
 /* ---------- engine calls the posts repeat: once per data load ---------- */
 const wpRaw = f => memo('wr|' + f.GW + '|' + f.Home + '|' + f.Away, () => hpWin(f));
