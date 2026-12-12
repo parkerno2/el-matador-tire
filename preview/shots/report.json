@@ -1,6 +1,6 @@
 {
- "at": "2026-12-11T22:59:03.964Z",
- "snapshot": "2026-12-10T23:26:42.930Z",
+ "at": "2026-12-12T04:37:10.867Z",
+ "snapshot": "2026-12-11T23:52:47.172Z",
  "width": 390,
  "browsers": [
   "chromium",
@@ -8,7 +8,7 @@
  ],
  "states": {
   "pre": "Before kick-off (2 h before the deadline of 2026-12-05 11:00 UTC), GW15",
-  "snap": "At the snapshot (2026-12-10 23:26 UTC), GW15"
+  "snap": "At the snapshot (2026-12-11 23:52 UTC), GW15"
  },
  "screens": [
   "matchday home",
@@ -30,6 +30,10 @@
   "team lineup pitch",
   "team lineup list",
   "team lineup, a bench call",
+  "team lineup, plan mode, a player picked",
+  "team lineup, your plan",
+  "matchup, your plan, head to head",
+  "matchup, your plan, pitch",
   "team squad",
   "team season",
   "team fixtures",
@@ -96,8 +100,8 @@
   "search",
   "club identity"
  ],
- "shots": 336,
- "texts": 55332,
+ "shots": 352,
+ "texts": 57704,
  "findings": [],
  "noted": [],
  "typeScope": [
@@ -360,6 +364,58 @@
    }
   },
   {
+   "screen": "team lineup, plan mode, a player picked",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "team lineup, your plan",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchup, your plan, head to head",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchup, your plan, pitch",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
    "screen": "team squad",
    "browser": "chromium",
    "state": "pre",
@@ -1452,6 +1508,58 @@
    }
   },
   {
+   "screen": "team lineup, plan mode, a player picked",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "team lineup, your plan",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchup, your plan, head to head",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchup, your plan, pitch",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
    "screen": "team squad",
    "browser": "chromium",
    "state": "snap",
@@ -2544,6 +2652,58 @@
    }
   },
   {
+   "screen": "team lineup, plan mode, a player picked",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "team lineup, your plan",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchup, your plan, head to head",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchup, your plan, pitch",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
    "screen": "team squad",
    "browser": "webkit",
    "state": "pre",
@@ -3624,6 +3784,58 @@
   },
   {
    "screen": "team lineup, a bench call",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "team lineup, plan mode, a player picked",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "team lineup, your plan",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchup, your plan, head to head",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchup, your plan, pitch",
    "browser": "webkit",
    "state": "snap",
    "baseline": 0,
