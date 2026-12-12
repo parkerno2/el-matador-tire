@@ -23,7 +23,7 @@ const HPP={decay:.6,priorStart:.35,priorW:.5,priorMin:270,teamK:5,home:1.08,subP
   xiLock:1,dnp0:1,dnpMin:100,preWide:1.4,wideExp:2};
 let HPC={}; /* memo, cleared whenever the sheet is re-read */
 function hpReset(){HPC={}}
-function hpMemo(k,f){if(HPC.__g!==D.gwsByGw||HPC.__r!==D.ro||HPC.__c!==D.cf){HPC={__g:D.gwsByGw,__r:D.ro,__c:D.cf}}return k in HPC?HPC[k]:(HPC[k]=f())}
+function hpMemo(k,f){if(HPC.__g!==D.gwsByGw||HPC.__r!==D.ro||HPC.__c!==D.cf||HPC.__p!==XI_PLAN){HPC={__g:D.gwsByGw,__r:D.ro,__c:D.cf,__p:XI_PLAN}}return k in HPC?HPC[k]:(HPC[k]=f())}
 const hpP0=l=>Math.pow(1+l/HPP.nbK,-HPP.nbK); /* P(clean sheet) under a gamma-Poisson mix: xG is overdispersed per match */
 function hpNfx(gw,club){return hpMemo('nfx|'+gw+'|'+club,()=>(D.cf||[]).filter(x=>num(x.GW)===gw&&(x.Home===club||x.Away===club)).length)}
 function hpFixtures(gw,club){return (D.cf||[]).filter(x=>num(x.GW)===gw&&(x.Home===club||x.Away===club))}
@@ -222,7 +222,7 @@ function hpNorm(z){const t=1/(1+.2316419*Math.abs(z)),d=.3989423*Math.exp(-z*z/2
 const HPL={n:3000,nFut:2000,k:3,sub:20,wlt:35,bg:1.8,ba:.8,bc:.6};
 let HPL_M={k:null,m:new Map()};
 function hpLnkMemo(k,f){hpMemo('lnk',()=>1);
-  const key=[D.ro,D.gwsByGw,D.cf,D.fx,D.gw,D.dlPassed,D.provOver,D.pbonus,D.predCur,D.gwsCur,D.gl,D.plr,HPC];
+  const key=[D.ro,D.gwsByGw,D.cf,D.fx,D.gw,D.dlPassed,D.provOver,D.pbonus,D.predCur,D.gwsCur,D.gl,D.plr,HPC,XI_PLAN];
   if(!HPL_M.k||key.some((v,i)=>v!==HPL_M.k[i]))HPL_M={k:key,m:new Map()};
   if(!HPL_M.m.has(k))HPL_M.m.set(k,f());return Object.assign({},HPL_M.m.get(k));}
 function hpLnkSeed(s){let h=2166136261;for(let i=0;i<s.length;i++){h^=s.charCodeAt(i);h=Math.imul(h,16777619);}return h>>>0;}
