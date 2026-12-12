@@ -26,7 +26,8 @@ const esc = UI.esc;
 const MEMO = new Map();
 let MEMO_AT = -1;
 export function memo(key, fn) {
-  if (MEMO_AT !== LOADED_AT) { MEMO.clear(); MEMO_AT = LOADED_AT; }
+  const at = LOADED_AT + '|' + (typeof planId === 'function' ? planId() : '');   /* per data load and lineup plan (wave 16) */
+  if (MEMO_AT !== at) { MEMO.clear(); MEMO_AT = at; }
   if (!MEMO.has(key)) MEMO.set(key, fn());
   return MEMO.get(key);
 }
