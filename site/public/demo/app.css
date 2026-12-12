@@ -1146,6 +1146,9 @@ header.k-mh .k-mh-n{font-size:18px;line-height:1.15}
 .k-mc.hero .k-nm .t-name{overflow-wrap:normal;word-break:keep-all}
 /* You: a small white chip, navy letters (white is you everywhere) */
 .chip.k-you{--chip-bg:var(--tx);--chip-tx:var(--base);letter-spacing:.08em}
+/* the eleven's state before the deadline (wave 16, xiChip): LIKELY XI the neutral chip, YOUR PLAN in the accent (an
+   active state: Midnight's white, Daylight's navy, with the accent's own text) */
+.chip.acc{--chip-bg:var(--acc);--chip-tx:var(--acc-tx)}
 /* the context line: the record and the place, plain meta (design D: bold less) */
 .k-cx{display:block;margin-top:2px;white-space:nowrap;line-height:18px}
 .k-cx .n{font-weight:400;color:var(--tx2)}
@@ -1566,6 +1569,13 @@ body[data-page="matchday"] .demo-tag span{display:none}
    while every bubble is a projection (the bubbles wear no stamp, below) */
 .md-pk{position:relative;z-index:1;display:flex;align-items:baseline;gap:10px;padding:6px 18px 0;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--md-chip-tx)}
 .md-pk .md-pkp{margin-left:auto}
+.md-pk .chip{align-self:center}
+.md-pk .chip:not(.acc){--chip-bg:var(--md-chip);--chip-tx:var(--md-chip-tx)}   /* on the grass the neutral chip is the pitch's own (the opponent chips under the cards) */
+/* the eleven's state over each side of Head to head before the deadline (wave 16, kit.js xiChip): on the rows' grid,
+   yours over your column at the left edge, theirs at the right */
+.md-xis{display:grid;grid-template-columns:minmax(0,1fr) 14px minmax(0,1fr);gap:0 4px;padding:12px var(--gutter) 0}
+.md-xis > span{display:flex}
+.md-xis > .r{justify-content:flex-end}
 .md-pk .n{font-size:13px;font-weight:700;letter-spacing:.02em}   /* Barlow ships 500 to 700: never a faked 800 */
 .md-half{position:relative;z-index:1}
 /* the XI on small Plates (UI.plateMini), 72 px where a row has room and shrinking evenly to fit five across; a row
@@ -1988,7 +1998,7 @@ button.sx-r:focus-visible{outline:2px solid var(--tx);outline-offset:-2px}
   .sx-tabs{margin:0 12px}
   .sx-tabs button{padding-left:0;padding-right:0}
 }
-/* ===== My team (pages/team.js) — every class is tm- prefixed; team colours arrive as --tc-* on .tm ===== */
+/* ===== My team (pages/team.js): every class is tm- prefixed; team colours arrive as --tc-* on .tm ===== */
 .tm-body{padding-bottom:4px}
 .tm-ch{color:var(--b300);margin-left:2px}
 .tm-pnote{margin:0;padding:8px 16px 0;line-height:1.4}
@@ -2330,6 +2340,27 @@ button.sx-r:focus-visible{outline:2px solid var(--tx);outline-offset:-2px}
 /* the bench call (wave 15): a benched player who out-projects a starter at his position, a To do row like the others
    (his figure in their column); its chip sits after the name as a role's does */
 .tm-tdb .k-row-i > b .chip{margin-left:8px;vertical-align:1px}
+/* the eleven's state and your plan (wave 16). Plan is the app's ghost button (.btn.ghost) sized as the segmented
+   control beside it (the same height, surface and type); on (Done) it is white on Midnight and navy on Daylight (the
+   text's own colour: white is you, and My team's styles name no accent). Under the toolbar, the chip (LIKELY
+   XI or YOUR PLAN) and, while your plan is in force, Reset and the link out to FPL Draft on the right */
+.tm-bar > .tm-planb{align-self:center}
+.btn.tm-planb{min-height:42px;padding:0 16px;border-radius:999px;font-size:12px}
+.btn.ghost.tm-planb.on{background:var(--tx);color:var(--base)}
+.tm-xis{display:flex;align-items:center;gap:12px;min-height:32px;padding:0 16px 12px;margin-top:-4px}
+.tm-xia{display:flex;align-items:center;gap:8px;margin-left:auto}
+.btn.tm-pbtn{gap:2px;min-height:32px;padding:0 12px;border-radius:999px;font-size:12px;white-space:nowrap}
+.btn.tm-pout{padding-right:8px}
+.tm-pout svg{color:var(--tx2)}
+.tm-body > .tm-xis + .tm-pitch,.tm-body > .tm-xis + .k-box{margin-top:0}
+/* Plan mode: every card and row is a tap target; the one picked wears a ring in the text's colour (the row its bar), and the
+   players a swap with him would make illegal step back (aria-disabled: the audits read them as unavailable) */
+/* the ring hugs the card's art (the Plate's path is inset 8 of 150 across, 6 and 8 of 210 down), 3 px outside it */
+/* the colour is taken outside the card (a gold card sets its own --tx for its dark letters) */
+.tm-pp.sel{--pp-ring:var(--tx)}
+.tm-pp.sel .fc::after{content:'';position:absolute;z-index:1;inset:calc(2.86% - 4px) calc(5.33% - 4px) calc(3.81% - 4px);border:2px solid var(--pp-ring);border-radius:8px;pointer-events:none}
+.tm-pp.no{opacity:.32}
+.tm-lr.tm-pp.sel{background:var(--top);box-shadow:inset 3px 0 0 var(--tx)}
 .tm-pitch{box-shadow:var(--el-card)}
 /* the Plates keep their art; their small figures read (the audit: a 4.9 px PROJ stamp, a 10.7 px figure, 8.4 px names):
    the bubble's figure 15 px or more and no stamp (the dashed bubble is the projection, the toolbar names it); each name
@@ -3966,6 +3997,7 @@ html.gs-on{overflow:hidden}
 .ms-nx .mrw-g{line-height:52px}
 /* the lineup: his pitch inset in the box, the bench under a hairline */
 .ms-lu .ms-pitch{margin:12px;border:1px solid rgba(var(--ink),.12);border-radius:var(--r-m)}
+.ms-lu .k-box-s .chip{margin-left:8px;vertical-align:1px}   /* the eleven's state beside the formation (wave 16) */
 .ms-lu .ms-bench{margin:0;padding:12px 12px 14px;background:none;border:0;border-radius:0;border-top:var(--hairline)}
 .ms-lu .ms-bench .k{padding:0 4px 4px}
 .ms-lu .ms-bench button{width:74px}

@@ -887,6 +887,8 @@ header.k-mh .k-mh-n{font-size:18px;line-height:1.15}
 
 .chip.k-you{--chip-bg:var(--tx);--chip-tx:var(--base);letter-spacing:.08em}
 
+.chip.acc{--chip-bg:var(--acc);--chip-tx:var(--acc-tx)}
+
 .k-cx{display:block;margin-top:2px;white-space:nowrap;line-height:18px}
 .k-cx .n{font-weight:400;color:var(--tx2)}
 .k-cx u{text-decoration:none;color:var(--tx4);margin:0 5px}
@@ -1246,6 +1248,12 @@ body[data-page="matchday"] .demo-tag span{display:none}
 
 .md-pk{position:relative;z-index:1;display:flex;align-items:baseline;gap:10px;padding:6px 18px 0;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--md-chip-tx)}
 .md-pk .md-pkp{margin-left:auto}
+.md-pk .chip{align-self:center}
+.md-pk .chip:not(.acc){--chip-bg:var(--md-chip);--chip-tx:var(--md-chip-tx)}
+
+.md-xis{display:grid;grid-template-columns:minmax(0,1fr) 14px minmax(0,1fr);gap:0 4px;padding:12px var(--gutter) 0}
+.md-xis > span{display:flex}
+.md-xis > .r{justify-content:flex-end}
 .md-pk .n{font-size:13px;font-weight:700;letter-spacing:.02em}
 .md-half{position:relative;z-index:1}
 
@@ -1912,6 +1920,21 @@ button.sx-r:focus-visible{outline:2px solid var(--tx);outline-offset:-2px}
 .tm-tdpj{margin-right:5px}
 
 .tm-tdb .k-row-i > b .chip{margin-left:8px;vertical-align:1px}
+
+.tm-bar > .tm-planb{align-self:center}
+.btn.tm-planb{min-height:42px;padding:0 16px;border-radius:999px;font-size:12px}
+.btn.ghost.tm-planb.on{background:var(--tx);color:var(--base)}
+.tm-xis{display:flex;align-items:center;gap:12px;min-height:32px;padding:0 16px 12px;margin-top:-4px}
+.tm-xia{display:flex;align-items:center;gap:8px;margin-left:auto}
+.btn.tm-pbtn{gap:2px;min-height:32px;padding:0 12px;border-radius:999px;font-size:12px;white-space:nowrap}
+.btn.tm-pout{padding-right:8px}
+.tm-pout svg{color:var(--tx2)}
+.tm-body > .tm-xis + .tm-pitch,.tm-body > .tm-xis + .k-box{margin-top:0}
+
+.tm-pp.sel{--pp-ring:var(--tx)}
+.tm-pp.sel .fc::after{content:'';position:absolute;z-index:1;inset:calc(2.86% - 4px) calc(5.33% - 4px) calc(3.81% - 4px);border:2px solid var(--pp-ring);border-radius:8px;pointer-events:none}
+.tm-pp.no{opacity:.32}
+.tm-lr.tm-pp.sel{background:var(--top);box-shadow:inset 3px 0 0 var(--tx)}
 .tm-pitch{box-shadow:var(--el-card)}
 
 .tm-pitch .fc.mini .pts i,.tm-bench .fc.mini .pts i{display:none}
@@ -3413,6 +3436,7 @@ html.gs-on{overflow:hidden}
 .ms-nx .mrw-g{line-height:52px}
 
 .ms-lu .ms-pitch{margin:12px;border:1px solid rgba(var(--ink),.12);border-radius:var(--r-m)}
+.ms-lu .k-box-s .chip{margin-left:8px;vertical-align:1px}
 .ms-lu .ms-bench{margin:0;padding:12px 12px 14px;background:none;border:0;border-radius:0;border-top:var(--hairline)}
 .ms-lu .ms-bench .k{padding:0 4px 4px}
 .ms-lu .ms-bench button{width:74px}
