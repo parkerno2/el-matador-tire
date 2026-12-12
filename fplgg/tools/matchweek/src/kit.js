@@ -133,7 +133,12 @@
      opt.lowWins; opt.bar false leaves the bar out; opt.mine picks the bar colours as winBar does.
    seg(items, opt)                  A segmented control. items [{ id, label, on }]; opt.attr names the data attribute
      each button carries (data-<attr>="<id>"); opt.label is the aria-label.
-   pager(opt)                       Previous, current, next: opt = { prev: { label, href }, cur, next: { label, href } }. */
+   pager(opt)                       Previous, current, next: opt = { prev: { label, href }, cur, next: { label, href } }.
+   xiChip(plan)                     The eleven's state before the deadline (wave 16): LIKELY XI, the app's neutral chip
+     (FPL keeps lineups private until the deadline, so the eleven drawn is the likely one), or with plan true YOUR PLAN in
+     the accent (your own plan, kept on this phone: src/plan.js). Its aria-label says what it means; no line explains it.
+     The page draws it only while UI.weekState() is 'pre': My team > Lineup under the toolbar, the Matchup page's Pitch
+     beside the formation and its Head to head over each side, the manager sheet's Lineup beside the formation. */
 import * as UI from './ui.js';
 import { playerForm, playerRole, teamForm } from './data/form.js';
 
@@ -614,6 +619,10 @@ export function seg(items, opt = {}) {
   const attr = opt.attr || 'k-seg';
   return '<div class="k-seg' + (opt.cls ? ' ' + opt.cls : '') + '" role="tablist"' + (opt.label ? ' aria-label="' + esc(opt.label) + '"' : '') + '>'
     + items.map(i => '<button type="button" role="tab" data-' + attr + '="' + esc(i.id) + '" aria-selected="' + !!i.on + '"' + (i.on ? ' class="on"' : '') + '>' + (i.lead || '') + esc(i.label) + '</button>').join('') + '</div>';
+}
+export function xiChip(plan) {
+  return plan ? '<span class="chip acc k-xic" role="note" aria-label="Your plan, kept on this phone only">YOUR PLAN</span>'
+    : '<span class="chip k-xic" role="note" aria-label="Likely eleven until the deadline">LIKELY XI</span>';
 }
 export function pager(opt) {
   const end = (o, r) => o ? '<a class="k-pg-a' + (r ? ' r' : '') + '" href="' + esc(o.href) + '">' + (r ? '' : CHEV_L) + '<span>' + esc(o.label) + '</span>' + (r ? CHEV_R : '') + '</a>' : '<span class="k-pg-a off"></span>';
