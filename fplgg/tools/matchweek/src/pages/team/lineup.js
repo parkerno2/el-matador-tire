@@ -3,7 +3,10 @@
    then small Plate cards on a pitch in your colours (or a list with the numbers alone), the bench in auto-sub order,
    Jive's selection call. Wave 11: the Plates and the pitch keep their character; their small figures read (the
    projection bubble's figure from 10.7 to 15 px, its 4.9 px PROJ stamp gone: the dashed bubble is the projection, the
-   toolbar names it; the names at 11 px or more, 30-team.css). */
+   toolbar names it; the names at 11 px or more, 30-team.css). Wave 16 (12 Dec 2026): before the deadline the eleven is
+   the likely one (FPL keeps lineups private until then) and says so, a chip under the toolbar (LIKELY XI); the toolbar's
+   Plan lets you tap two players to swap them (src/plan.js keeps it on this phone, data/plan.js says which swaps hold),
+   and while your plan is in force the chip says YOUR PLAN, with Reset and the link out to FPL Draft beside it. */
 import * as UI from '../../ui.js';
 import * as K from '../../kit.js';
 import { jiveCall } from '../../feed/index.js';
@@ -12,8 +15,13 @@ import { mediaHTML } from '../../feed/render.js';
 import { benchSwaps } from '../../data/bench.js';   /* the bench call (wave 15) */
 import { esc, safe, frame, f1, words, list, plateMarked, subMarks, gwFix, oppChip, curFx, chanceOf, chanceTxt, POSN, asOf, projOfTeam, shownProj } from './bits.js';
 import { gwState } from './overview.js';
+import * as Plan from '../../plan.js';                /* your lineup plan, on this phone only (wave 16) */
+import { options as swapOptions } from '../../data/plan.js';
 
 export const VIEW = { lineup: 'pitch' };
+/* Plan mode (wave 16): on, and the code of the first player tapped (null until then). Kept for the session, never stored */
+export const EDIT = { on: false, sel: null };
+export const planMode = team => EDIT.on && Plan.editable(team);
 try { const v = localStorage.getItem(UI.lsKey('emt-tm-lview')); if (v === 'list' || v === 'pitch') VIEW.lineup = v; } catch (e) { }
 
 const ORDER = { GKP: 0, DEF: 1, MID: 2, FWD: 3 };
@@ -29,7 +37,10 @@ function lines(xi) {
 }
 
 export function lineupData(team) {
-  const as = asOf(team, true);
+  /* in Plan mode the page draws the lineup as you set it (the eleven and the bench in FPL's order, no likely auto-sub
+     moved onto the pitch), so a tap swaps the two players you see; out of it the page draws it as always */
+  const editing = planMode(team);
+  const as = editing ? { xi: xiOf(team), subs: [] } : asOf(team, true);
   const xi = as.xi.slice().sort((a, b) => ORDER[a.Pos] - ORDER[b.Pos]);
   const marks = subMarks(as);
   const bench0 = benchOf(team);
@@ -39,7 +50,10 @@ export function lineupData(team) {
   const fm = ['DEF', 'MID', 'FWD'].map(p => xi.filter(x => x.Pos === p).length).join('-');
   /* doubts that still matter: flagged starters whose match hasn't begun */
   const doubts = xi.filter(p => p.Status === 'd' && !flaggedOut(p) && !fxStarted(p.Club));
-  return { as, xi, marks, bench0, innSet, st, fm, doubts };
+  const lu = editing ? { xi: as.xi, bench: bench0 } : null;
+  if (editing && EDIT.sel && !as.xi.concat(bench0).some(p => String(p.Code) === EDIT.sel)) EDIT.sel = null;
+  const opts = editing && EDIT.sel ? swapOptions(lu, EDIT.sel) : null;
+  return { as, xi, marks, bench0, innSet, st, fm, doubts, editing, opts };
 }
 
 /* ---------- To do (wave 11; the audit's item 3: Home's list moved here, before the deadline only) ----------
@@ -112,12 +126,44 @@ function toolbar(team, L) {
     chip = '<span class="chip doubt">' + L.doubts.length + (ch.length === 1 && ch[0] !== null ? ' AT ' + ch[0] + '%' : L.doubts.length > 1 ? ' DOUBTS' : ' DOUBT') + '</span>';
   }
   const seg = '<span class="seg" role="tablist" aria-label="View"><button data-lview="pitch" role="tab" aria-selected="' + (VIEW.lineup === 'pitch') + '"' + (VIEW.lineup === 'pitch' ? ' class="on"' : '') + '>Pitch</button><button data-lview="list" role="tab" aria-selected="' + (VIEW.lineup === 'list') + '"' + (VIEW.lineup === 'list' ? ' class="on"' : '') + '>List</button></span>';
-  return '<div class="tm-bar"><span class="tm-fmn n">' + L.fm + '</span><i class="tm-vr"></i>' + val + chip + seg + '</div>';
+  /* Plan (wave 16), beside Pitch and List before the deadline: it turns Plan mode on and off (Done) */
+  const plan = Plan.editable(team) ? '<button type="button" class="btn ghost tm-planb' + (L.editing ? ' on' : '') + '" data-plan-mode aria-pressed="' + L.editing + '" aria-label="' + (L.editing ? 'Done planning' : 'Plan your lineup') + '">' + (L.editing ? 'Done' : 'Plan') + '</button>' : '';
+  return '<div class="tm-bar"><span class="tm-fmn n">' + L.fm + '</span><i class="tm-vr"></i>' + val + chip + seg + plan + '</div>';
+}
+
+/* ---------- the eleven's state (wave 16) ----------
+   Before the deadline the eleven on this page is the likely one: the chip says so (LIKELY XI, neutral), or YOUR PLAN
+   (in the accent) while your plan is in force, with two buttons on the right: Reset (back to the likely eleven) and
+   the link out to FPL Draft's own lineup page in a new tab, where the plan becomes real (Matchweek writes nothing to
+   FPL). After the deadline the eleven is FPL's own and nothing is drawn. The chips' aria-labels say what they mean;
+   no line explains them */
+const openWords = () => UI.say('Open FPL Draft', 'Open the Draft game');
+function stateRow(team) {
+  if (UI.weekState() !== 'pre') return '';
+  const mine = Plan.active(team);
+  const acts = mine ? '<span class="tm-xia"><button type="button" class="btn ghost tm-pbtn" data-plan-reset aria-label="Reset to the likely eleven">Reset</button>'
+    + '<a class="btn ghost tm-pbtn tm-pout" href="' + DRAFT_TEAM + '" target="_blank" rel="noopener" aria-label="' + openWords() + ' to set this lineup">' + openWords() + CHEV + '</a></span>' : '';
+  return '<div class="tm-xis">' + K.xiChip(mine) + acts + '</div>';
+}
+
+/* a card or a row in Plan mode: a tap picks him (no player sheet); after the first tap the one picked is lit and the
+   players a swap with him would make illegal are unavailable (aria-disabled: one goalkeeper, 3 DEF, 2 MID and 1 FWD,
+   the goalkeeper only for the other goalkeeper, data/plan.js) */
+function planState(p, L) {
+  const c = String(p.Code), sel = EDIT.sel === c, no = !!EDIT.sel && !sel && !(L.opts && L.opts.has(c));
+  return { c, sel, no, aria: ' aria-pressed="' + sel + '"' + (no ? ' aria-disabled="true"' : '') };
+}
+function planCard(h, p, L) {
+  if (!L.editing) return h;
+  const s = planState(p, L);
+  return h.replace(' data-open="player:' + esc(s.c) + '"', ' data-plan="' + esc(s.c) + '"')
+    .replace('<span class="plate mini"', '<span class="plate mini tm-pp' + (s.sel ? ' sel' : s.no ? ' no' : '') + '"')
+    .replace('<button class="fc mini', '<button type="button"' + s.aria + ' class="fc mini');
 }
 
 function pitch(team, L) {
   const F = frame(team), ls = lines(L.xi), n = Math.max(3, ...ls.map(l => l.ps.length));
-  const rows = ls.map(l => '<div class="tm-prow' + (l.pos === 'GKP' ? ' gk' : '') + '">' + (l.pos === 'GKP' ? '<i class="tm-mk-a" aria-hidden="true"></i>' : '') + l.ps.map(p => plateMarked(p, 100, L.marks, true)).join('') + '</div>').join('');
+  const rows = ls.map(l => '<div class="tm-prow' + (l.pos === 'GKP' ? ' gk' : '') + '">' + (l.pos === 'GKP' ? '<i class="tm-mk-a" aria-hidden="true"></i>' : '') + l.ps.map(p => planCard(plateMarked(p, 100, L.marks, true), p, L)).join('') + '</div>').join('');
   return '<div class="tm-pitch" style="--s1:' + F.s1 + ';--s2:' + F.s2 + ';--mk:' + F.mark + ';--edge:' + F.edge + ';--n:' + n + ';--gap:' + (n > 4 ? 6 : n > 3 ? 8 : 12) + 'px">'
     + '<i class="tm-mk-c" aria-hidden="true"></i><i class="tm-mk-o" aria-hidden="true"></i>'
     + '<span class="tm-pwm" aria-hidden="true">' + UI.crest(team, 200) + '</span>'
@@ -164,7 +210,7 @@ function benchBlock(L, asList) {
     : '<div class="tm-bslots">'
       + slots.map(s => {
         const p = s.p;
-        return '<div class="tm-bs"><span class="tm-bl n">' + (s.swapped ? (L.marks[s.p.Code] === 'outl' ? 'Likely off' : 'Off') : s.lab) + '</span><span class="tm-bc">' + plateMarked(p, 80, L.marks, true) + '</span></div>';
+        return '<div class="tm-bs"><span class="tm-bl n">' + (s.swapped ? (L.marks[s.p.Code] === 'outl' ? 'Likely off' : 'Off') : s.lab) + '</span><span class="tm-bc">' + planCard(plateMarked(p, 80, L.marks, true), p, L) + '</span></div>';
       }).join('') + '</div>';
   /* the bench, one box (wave 11): the cards (or the rows), then who comes on and the cover warning under a hairline */
   const foot = subLine + coverNote(L);
@@ -188,7 +234,9 @@ function listRow(p, L, lab, off) {
   pts = '<span class="tm-lpts n ' + pn.st + '" title="' + (pn.st === 'bk' ? 'Points' : pn.st === 'live' ? 'Live points' : 'Projected points') + '">' + pn.txt + '</span>';
   const mk = L.marks[p.Code] || '';
   const tag = UI.subChip(mk) || UI.statusChip(p);   /* one chip: green SUB ON, amber LIKELY SUB, LIKELY OFF or the chance, red SUBBED OFF or OUT (Parker, 10 Oct 2026); a sub state outranks availability */
-  return '<div class="row tap tm-lr' + (off ? ' off' : '') + '" data-open="player:' + esc(p.Code) + '" role="button" tabindex="0">'
+  const ps = L.editing ? planState(p, L) : null;
+  const at = ps ? ' tm-pp' + (ps.sel ? ' sel' : ps.no ? ' no' : '') + '" data-plan="' + esc(ps.c) + '" role="button" tabindex="0"' + ps.aria : '" data-open="player:' + esc(p.Code) + '" role="button" tabindex="0"';
+  return '<div class="row tap tm-lr' + (off ? ' off' : '') + at + '>'
     + (lab ? '<span class="tm-lslot n">' + esc(off ? 'Off' : lab) + '</span>' : '')
     + UI.face(p, 36, p.Status === 'd' ? { ring: 'var(--doubt)' } : flaggedOut(p) ? { ring: 'var(--loss)' } : {})
     + '<span class="tm-lm"><b class="ell">' + esc(p.Player) + '</b><span class="sub tm-lmeta">' + POSN[p.Pos] + ' · ' + UI.badge(p.Club, CREST) + esc(p.Club) + tag + '</span></span>'
@@ -199,14 +247,14 @@ export function lineupPage(team) {
   const L = lineupData(team);
   if (!L.xi.length) return UI.empty('No lineup yet', 'Your squad shows here once the draft is in.');
   const asList = VIEW.lineup === 'list';
-  /* the deadline's time is the state pill's alone (its one home) */
-  const likely = !lineupsLocked() && !D.dlPassed ? '<p class="t-meta tm-pnote">Likely lineup until the deadline.</p>' : '';
+  /* the deadline's time is the state pill's alone (its one home); whether the eleven is the likely one, your plan or
+     FPL's own is the chip's (stateRow, wave 16: in place of the line "Likely lineup until the deadline") */
   const body = asList
-    ? K.box({ title: lineupsLocked() ? 'Starting XI' : 'Likely XI', cls: 'tm-list', body: L.xi.map(p => listRow(p, L)).join('') })
+    ? K.box({ title: 'Starting XI', cls: 'tm-list', body: L.xi.map(p => listRow(p, L)).join('') })
     : pitch(team, L);
   const call = safe(() => jiveCall(team), null);
   const callHtml = call ? safe(() => mediaHTML(call, false), '') : '';
-  return todoStrip(team) + toolbar(team, L) + body + likely
+  return todoStrip(team) + toolbar(team, L) + stateRow(team) + body
     + benchBlock(L, asList)
     + (callHtml ? K.section('From Jive') + '<div class="tm-post">' + callHtml + '</div>' : '');
 }

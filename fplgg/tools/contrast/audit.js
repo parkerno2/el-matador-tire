@@ -328,6 +328,19 @@ const gradientColors = s => (String(s).match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)
      out, and the box's foot). The followed team may have none, so for this one screen the walk follows the first team
      whose Lineup shows one, then the followed team again; a week past its deadline, or a league without one, has none to read */
   if (!(await page.$('.tm-tdb'))) { const call = await page.evaluate(() => { const U = window.MW.UI, keep = U.you(); for (const t of Object.keys(TEAMS)) { if (t === keep) continue; U.setYou(t); window.MW.render(); if (document.querySelector('.tm-tdb')) return { keep }; } if (keep) U.setYou(keep); window.MW.render(); return null; }); if (call) { await page.waitForTimeout(400); await scan('team lineup, a bench call'); await page.evaluate(k => { if (k) window.MW.UI.setYou(k); window.MW.render(); }, call.keep); await page.waitForTimeout(300); } }
+  /* wave 16: your lineup plan (src/plan.js), before the deadline only: Plan mode after the first tap (a starter picked,
+     the players a swap with him would make illegal unavailable), then a plan in force (YOUR PLAN, Reset, the link out)
+     on Lineup and on your matchup's Head to head and Pitch; Reset leaves the phone as the walk found it */
+  /* the toggle redraws the page: wait until plan mode is on before tapping a card (on a slow runner the tap otherwise
+     lands on the card as it was, a player's sheet opens and covers the bench: Preview run #37) */
+  if (await tap('[data-plan-mode]') && await page.waitForSelector('.tm-planb.on', { timeout: 8000 }).then(() => true, () => false)) {
+    if (await tap('.tm-pitch .tm-prow:not(.gk) .tm-pp button') && !(await page.$('.sheet.in'))) { await scan('team lineup, plan mode, a player picked');
+      if (await tap('.tm-bench .tm-pp:not(.no):not(.sel) button')) { await tap('[data-plan-mode]'); await scan('team lineup, your plan');
+        await go('#/matchday/matchup'); await tap('[data-md-view="h2h"]'); await scan('matchup, your plan, head to head'); await tap('[data-md-view="pitch"]'); await scan('matchup, your plan, pitch');
+        await go('#/team/lineup'); await tap('[data-plan-reset]'); } }
+    if (await page.$('.sheet.in')) await page.evaluate(() => { for (let k = 0; k < 4 && document.querySelector('.sheet'); k++) window.MW.closeSheet(); });
+    if (await page.$('.tm-planb.on')) await tap('[data-plan-mode]');
+  }
   for (const s of ['squad', 'season', 'fixtures']) { await go('#/team/' + s); await scan('team ' + s); }   /* wave 8: Season (in place of Players), Fixtures (wave 6) */
   /* Transfer scout with every Read more open (7 Dec): the case under each free agent */
   await go('#/team/squad'); await page.evaluate(() => document.querySelectorAll('[data-sc-more]').forEach(b => b.click())); await scan('team squad, scout open');

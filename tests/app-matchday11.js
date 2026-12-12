@@ -139,7 +139,8 @@ const strip = c => c.replace(/\/\*[^]*?\*\//g, '');
     check(st + ' M4 the derby\'s name once, the header\'s eyebrow (not over the series again)' + (m.derby ? ' (' + m.derby + ')' : ''), !m.derby || n(text(h.replace(/<div class="k-pin"[^]*?<\/div><\/div>/, '')), new RegExp(m.derby, 'g')) === 1);
     MUm.ST.view = 'pitch';
     const p = MUm.render([String(i)]), allPj = m.tl.players.every(x => !x.started);
-    check(st + ' M5 the pitch\'s corner: Likely XI until the lineups lock, Projected points while every bubble is a projection' + (allPj ? ' (it is)' : ' (not now)'), /<span>Likely XI<\/span>/.test(p) === (m.ph === 'pre' && !g('lineupsLocked')()) && /<span class="md-pkp">Projected points<\/span>/.test(p) === allPj);
+    /* wave 16: the likely eleven's label is the kit's chip (xiChip) and it shows until the deadline, whether or not last week's lineup is in the Rosters tab (it was text, shown only when no lineup had been read) */
+    check(st + ' M5 the pitch\'s corner: LIKELY XI until the deadline, Projected points while every bubble is a projection' + (allPj ? ' (it is)' : ' (not now)'), /<span class="chip k-xic" role="note" aria-label="Likely eleven until the deadline">LIKELY XI<\/span>/.test(p) === (m.ph === 'pre') && /<span class="md-pkp">Projected points<\/span>/.test(p) === allPj);
     MUm.ST.view = 'h2h';
   }
   /* the wave 11 review: the names on this pitch and in head to head sized as on My team's (--nl, up to 11.5 px); no other

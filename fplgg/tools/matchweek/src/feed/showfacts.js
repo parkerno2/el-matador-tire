@@ -193,7 +193,10 @@ export function lastWeekFacts(g) {
 }
 
 /* ============================== preview facts ('showfacts') ============================== */
-export function computeFacts() {
+/* the facts leave the phone (the preview and the Show are written from them), so they are worked out without this
+   phone's lineup plan (wave 16, src/plan.js; core.js noPlan): every XI in them is the likely one the league sees */
+export function computeFacts() { return noPlan(previewFacts); }
+function previewFacts() {
   const fx = (D.fx || []).filter(f => num(f.GW) === D.gw);
   const res = { kind: 'preview', gw: D.gw, deadline: String(gwDeadline(D.gw)), gwsDone: D.gwsDone, table: tableRows(0), fixtures: [], quotes: [] };
   const results = t => (D.fx || []).filter(f => fin(f.Finished) && (f.Home === t || f.Away === t)).sort((a, b) => num(a.GW) - num(b.GW)).map(f => {
@@ -269,7 +272,8 @@ export function recapGw() {
   const fx = (D.fx || []).filter(f => num(f.GW) === g);
   return fx.length && fx.every(f => fin(f.Finished)) ? g : 0;
 }
-export function computeRecapFacts(g) {
+export function computeRecapFacts(g) { return noPlan(() => recapFacts(g)); }
+function recapFacts(g) {
   g = g || recapGw();
   const res = { kind: 'recap', gw: g, table: tableRows(g), fixtures: [], pl: [], rosters: {}, free: [], moves: [], next: null, quotes: [] };
   if (!g) return res;

@@ -431,13 +431,35 @@ function projectedXI(team){
   const order={GKP:0,DEF:1,MID:2,FWD:3};
   return xi.sort((a,b)=>order[a.Pos]-order[b.Pos]||ep(b)-ep(a));
 }
+/* ---- your lineup plan (wave 16, 12 Dec 2026; Parker: "you should make that clearer then or add a way to change it"):
+   FPL keeps every lineup private until the deadline, so before it the eleven above is the likely one. The app sets
+   XI_PLAN, this phone's own plan for the coming gameweek: { gw, team, xi: [codes in slot order], bench: [codes in the
+   order FPL brings them on], id }. planOf hands it to xiOf and benchOf first, for that team only, only before the
+   deadline and only for D.gw, and only while it is a whole lineup of the squad as it stands (eleven with one goalkeeper,
+   3 DEF, 2 MID and 1 FWD at least, the bench the rest of the squad: a waiver or a trade since voids it); else the likely
+   eleven as before. The caches key on it (hpMemo, hpLnkMemo, the auto-subs memo), so every figure follows it. It never
+   leaves the phone: noPlan runs what is sent anywhere (the facts) without it. ---- */
+let XI_PLAN=null;
+function planOf(team){
+  const P=XI_PLAN;if(!P||!D||D.dlPassed||num(P.gw)!==D.gw||P.team!==team||!Array.isArray(P.xi)||!Array.isArray(P.bench))return null;
+  const sq=squadOf(team),by={};sq.forEach(r=>{by[String(r.Code)]=r});
+  const xi=P.xi.map(c=>by[String(c)]),bench=P.bench.map(c=>by[String(c)]);
+  if(xi.length!==11||xi.some(x=>!x)||bench.some(x=>!x)||xi.length+bench.length!==sq.length||new Set(xi.concat(bench)).size!==sq.length)return null;
+  const cnt=pos=>xi.filter(p=>p.Pos===pos).length;
+  if(cnt('GKP')!==1||cnt('DEF')<3||cnt('MID')<2||cnt('FWD')<1)return null;
+  return {xi,bench};
+}
+function planId(){return XI_PLAN&&XI_PLAN.id?String(XI_PLAN.id):''}
+function noPlan(f){const k=XI_PLAN;XI_PLAN=null;try{return f()}finally{XI_PLAN=k}}
 function xiOf(team){
+  const pl=planOf(team);if(pl)return pl.xi;
   const sq=squadOf(team);
   const real=sq.filter(r=>r['GW XI']==='XI');
   if(real.length>=11)return real.sort((a,b)=>num(a.Slot)-num(b.Slot));
   return projectedXI(team)||sq.filter(r=>r['Best XI']==='XI');
 }
 function benchOf(team){
+  const pl=planOf(team);if(pl)return pl.bench;
   const sq=squadOf(team);
   const real=sq.filter(r=>r['GW XI']==='BEN');
   if(real.length)return real.sort((a,b)=>num(a.Slot)-num(b.Slot));

@@ -11,7 +11,8 @@ import * as UI from '../ui.js';
 import { frame, plateDefs } from './team/bits.js';
 import { compactHead, strip } from './team/head.js';
 import { overviewPage } from './team/overview.js';
-import { lineupPage, VIEW } from './team/lineup.js';
+import { lineupPage, VIEW, EDIT } from './team/lineup.js';
+import * as Plan from '../plan.js';   /* your lineup plan (wave 16) */
 import { squadPage, SORT } from './team/squad.js';
 import { worthBlock, toggle as scoutToggle, OPEN as scoutOpen } from './team/worth.js';
 import { seasonPage, SEASON } from './team/season.js';
@@ -27,6 +28,15 @@ const PAGES = {
 };
 const save = (k, v) => { try { localStorage.setItem(UI.lsKey(k), v); } catch (e) { } };
 const rerender = () => window.MW && window.MW.render({ keepScroll: true });
+/* Plan mode's taps (wave 16): the first picks a player, a second on one he may swap with swaps them (src/plan.js keeps
+   it), on himself lets him go, on anyone else picks that player instead */
+export function planTap(code) {
+  const team = UI.you(); code = String(code);
+  if (!EDIT.on || !Plan.editable(team)) { EDIT.sel = null; return; }
+  if (!EDIT.sel) { EDIT.sel = code; return; }
+  if (EDIT.sel === code) { EDIT.sel = null; return; }
+  EDIT.sel = Plan.swapPlayers(team, EDIT.sel, code) ? null : code;
+}
 
 
 function bind(root) {
@@ -39,6 +49,12 @@ function bind(root) {
     if ((b = t.closest('[data-pick]'))) { UI.setYou(b.getAttribute('data-pick')); window.MW.render(); return; }
     if ((b = t.closest('[data-unpick]'))) { UI.clearYou(); window.MW.render(); return; }
     if ((b = t.closest('[data-lview]'))) { VIEW.lineup = b.getAttribute('data-lview'); save('emt-tm-lview', VIEW.lineup); rerender(); return; }
+    /* Plan's taps end here: the redraw moves each loaded photo into the new page (swap.js), so the tapped face can land
+       inside a player's link above the pitch (the bench call's row) and the global tap in main.js would open his sheet
+       (Preview run #38, where the photos load) */
+    if ((b = t.closest('[data-plan-mode]'))) { e.stopPropagation(); EDIT.on = !EDIT.on; EDIT.sel = null; rerender(); return; }
+    if ((b = t.closest('[data-plan-reset]'))) { e.stopPropagation(); Plan.clear(); EDIT.sel = null; rerender(); return; }
+    if ((b = t.closest('[data-plan]'))) { e.preventDefault(); e.stopPropagation(); planTap(b.getAttribute('data-plan')); rerender(); return; }
     if ((b = t.closest('[data-ssort]'))) { SORT.squad = b.getAttribute('data-ssort'); save('emt-tm-ssort', SORT.squad); rerender(); return; }
     if ((b = t.closest('[data-sc-more]'))) { scoutToggle(b); return; }
     /* To do's top target: his case opens on the scout the link lands on (#/team/squad/claims) */
@@ -48,7 +64,7 @@ function bind(root) {
   });
   root.addEventListener('keydown', e => {
     if (!on() || (e.key !== 'Enter' && e.key !== ' ')) return;
-    const r = e.target.closest('[data-open][tabindex]');
+    const r = e.target.closest('[data-open][tabindex],[data-plan][tabindex]');
     if (r && r === e.target) { e.preventDefault(); r.click(); }
   });
 }

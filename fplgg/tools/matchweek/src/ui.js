@@ -325,6 +325,10 @@ export function lsKey(k, product = PRODUCT, id = leagueId()) {
 }
 
 /* ---------- who am I ---------- */
+/* your lineup plan is in force for this team (wave 16, src/plan.js keeps it; the engine's XI_PLAN and planOf, which
+   check the week, the gameweek, the team and the squad). The memos that hold a figure read from an eleven key on the
+   plan as well as the data load (core.js planId), so a swap redraws every number that follows the eleven */
+export const planActive = team => { try { return !!team && typeof XI_PLAN !== 'undefined' && !!XI_PLAN && XI_PLAN.team === team && !!planOf(team); } catch (e) { return false; } };
 export function you() {
   try { const a = authRead && authRead(); if (a && TEAMS[a.team]) return a.team; } catch (e) { }
   return myTeam ? myTeam() : null;
@@ -606,14 +610,15 @@ export function oddsReady() { return !!ODDS.v && ODDS.sig === oddsSig(); }
 export function titleOdds() {
   const s = oddsSig();
   if (ODDS.sig !== s || !ODDS.v) {
-    let r; try { r = withFastXi(() => D.liveNow ? frozenSim() : simulate()); } catch (e) { console.error(e); r = null; }
+    let r; try { r = noPlan(() => withFastXi(() => D.liveNow ? frozenSim() : simulate())); } catch (e) { console.error(e); r = null; }
     ODDS.sig = s; ODDS.v = r;
   }
   return ODDS.v;
 }
 /* the same model and seeded stream as simulate(), run in slices so the phone never freezes (byte-identical result) */
 function oddsModel() {
-  const build = () => ({ mdl: hpSimModel(), seed: hpSeed() });
+  /* the title odds are the league's, the same on every phone: worked out without this phone's lineup plan (wave 16) */
+  const build = () => noPlan(() => ({ mdl: hpSimModel(), seed: hpSeed() }));
   if (!D.liveNow) return withFastXi(build);
   const cf0 = D.cf, fx0 = D.fx, gc0 = D.gwsCur, pb0 = D.pbonus, H0 = HPC;
   try {

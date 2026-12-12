@@ -91,6 +91,13 @@ body[data-page="matchday"] .demo-tag span{display:none}
    while every bubble is a projection (the bubbles wear no stamp, below) */
 .md-pk{position:relative;z-index:1;display:flex;align-items:baseline;gap:10px;padding:6px 18px 0;font-size:11px;font-weight:800;letter-spacing:.06em;text-transform:uppercase;color:var(--md-chip-tx)}
 .md-pk .md-pkp{margin-left:auto}
+.md-pk .chip{align-self:center}
+.md-pk .chip:not(.acc){--chip-bg:var(--md-chip);--chip-tx:var(--md-chip-tx)}   /* on the grass the neutral chip is the pitch's own (the opponent chips under the cards) */
+/* the eleven's state over each side of Head to head before the deadline (wave 16, kit.js xiChip): on the rows' grid,
+   yours over your column at the left edge, theirs at the right */
+.md-xis{display:grid;grid-template-columns:minmax(0,1fr) 14px minmax(0,1fr);gap:0 4px;padding:12px var(--gutter) 0}
+.md-xis > span{display:flex}
+.md-xis > .r{justify-content:flex-end}
 .md-pk .n{font-size:13px;font-weight:700;letter-spacing:.02em}   /* Barlow ships 500 to 700: never a faked 800 */
 .md-half{position:relative;z-index:1}
 /* the XI on small Plates (UI.plateMini), 72 px where a row has room and shrinking evenly to fit five across; a row

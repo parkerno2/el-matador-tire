@@ -22,7 +22,7 @@ import * as K from './kit.js';
 import * as PP from './player-parity.js';   /* the season's ICT, as the player sheet reads it */
 import { allTime, managerOf, nameOf, f1, f2, pct } from '../alltime.js';
 import { mark } from '../pages/league/alltime.js';
-import { formStrip, boxRow, roleTag, lane, tab, matchupHref } from '../kit.js';   /* the one form indicator, the box's row, the crest lane, a matchup's address (wave 14) */
+import { formStrip, boxRow, roleTag, lane, tab, matchupHref, xiChip } from '../kit.js';   /* the one form indicator, the box's row, the crest lane, a matchup's address (wave 14) */
 import { matchRow } from '../matchcard.js';   /* his matchup as one row, "GW14 v Ravi 16-17" (wave 6) */
 import { mgrOf } from '../context.js';
 import { leaders, tables } from '../data/insights.js';   /* his Luck and all-play share, as Stats shows them (wave 8) */
@@ -128,14 +128,14 @@ export function nextBox(team) {
 function lineup(team) {
   const as = autoSubs(team, true), xi = as.xi;
   if (!xi || xi.length < 11) return K.box('Lineup', '<p class="k-box-p t-meta">Their XI shows once the squad is in.</p>');
-  const col = UI.teamColors(team), real = (D.ro || []).some(r => r.Team === team && r['GW XI'] === 'XI');
+  const col = UI.teamColors(team);
   const rows = ['FWD', 'MID', 'DEF', 'GKP'].map(pos => { const g = xi.filter(p => p.Pos === pos); return g.length ? '<div class="row">' + g.map(p => '<span style="display:contents;--nl:' + Math.max(5, String(p.Player || '').length) + '">' + UI.plate(p, 64) + '</span>').join('') + '</div>' : ''; }).join('');
   const inXi = new Set(xi.map(p => String(p.Code)));
   const bench = benchOf(team).filter(p => !inXi.has(String(p.Code))).concat(squadOf(team).filter(p => !inXi.has(String(p.Code)) && !benchOf(team).includes(p)));
   const subs = as.subs.length ? '<div class="ms-subs">' + as.subs.map(s => '<span class="t-meta"><b>' + esc(s.inn.Player) + '</b> ' + (s.kind === 'likely' ? 'likely on' : 'on') + ' for ' + esc(s.out.Player) + '</span>').join('') + '</div>' : '';
   return K.box('Lineup', '<div class="ms-pitch" style="--pt:' + col.deep + '"><i class="ms-lines" aria-hidden="true"></i>' + rows + '</div>'
     + (bench.length ? '<div class="ms-bench"><span class="k t-sec">Bench</span>' + bench.map(p => '<button type="button" data-open="player:' + esc(p.Code) + '">' + UI.face(p, 30) + '<span class="t-meta">' + esc(p.Player) + '</span></button>').join('') + '</div>' : '')
-    + subs, { aside: formation(xi) + (real ? '' : ' · likely XI'), cls: 'ms-lu' });
+    + subs, { aside: esc(formation(xi)) + (UI.weekState() === 'pre' ? xiChip(UI.planActive(team)) : ''), cls: 'ms-lu' });   /* before the deadline the likely eleven, or your plan (wave 16, kit.js xiChip) */
 }
 /* every name on his pitch whole (wave 14, the hands-on review: Calvert-Lewin cut short on a 54 px card). The stylesheet sizes each
    name from its length on a card as wide as Matchday's (60-sheets.css .ms-pitch); a name whose letters still run wider

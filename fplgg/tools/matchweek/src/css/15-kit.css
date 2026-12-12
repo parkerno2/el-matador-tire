@@ -240,6 +240,9 @@ header.k-mh .k-mh-n{font-size:18px;line-height:1.15}
 .k-mc.hero .k-nm .t-name{overflow-wrap:normal;word-break:keep-all}
 /* You: a small white chip, navy letters (white is you everywhere) */
 .chip.k-you{--chip-bg:var(--tx);--chip-tx:var(--base);letter-spacing:.08em}
+/* the eleven's state before the deadline (wave 16, xiChip): LIKELY XI the neutral chip, YOUR PLAN in the accent (an
+   active state: Midnight's white, Daylight's navy, with the accent's own text) */
+.chip.acc{--chip-bg:var(--acc);--chip-tx:var(--acc-tx)}
 /* the context line: the record and the place, plain meta (design D: bold less) */
 .k-cx{display:block;margin-top:2px;white-space:nowrap;line-height:18px}
 .k-cx .n{font-weight:400;color:var(--tx2)}

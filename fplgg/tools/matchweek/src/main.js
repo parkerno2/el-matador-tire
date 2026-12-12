@@ -17,6 +17,7 @@ import { showIntro } from './intro.js';   /* the one-time intro on a device that
 import { countOpen } from './usage.js';   /* one anonymous hit per app open, per gameweek (4 Dec 2026) */
 import * as form from './data/form.js';   /* player form, roles, the in-form list, a manager's results (4 Dec 2026); window.MW.form */
 import { openPicker, wanted as pickWanted } from './pick.js';   /* the product's "Which team is yours?" (wave 13) */
+import * as Plan from './plan.js';   /* your lineup plan, on this phone only (wave 16): in force or cleared before every draw */
 if (!DEMO && !PREVIEW) installErrorReporting();   /* the demo has no backend to report to; the preview keeps its errors out of the league's count */
 installReadTab();
 /* the trial palettes (4 Dec 2026): with one on, the engine's own team colours follow it, once, before the first render;
@@ -95,6 +96,7 @@ export function render(opt = {}) {
   if (settingUp()) { setupScreen(); return; }   /* the product's league before its first ingest (wave 13): the calm screen, retried on its own */
   clearTimeout(SETUP_T);
   if (!D || !D.ro || !D.ro.length) return;
+  try { Plan.sync(); } catch (e) { console.error(e); }
   { const moved = feedGone(); if (moved) history.replaceState(history.state, '', moved); }
   const r = parse();
   const mod = PAGES[r.page];

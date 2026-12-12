@@ -5,10 +5,11 @@ import { playerForm } from '../../data/form.js';
 export const esc = UI.esc;
 export const BASE = '#060912'; /* Midnight's --base as a hex, for mixing team colours into the dark ground */
 
-/* ---------- memo: one cache per data load (and per week state, so test toggles and state flips never serve stale numbers) ---------- */
+/* ---------- memo: one cache per data load (and per week state, so test toggles and state flips never serve stale numbers;
+   and per lineup plan, wave 16) ---------- */
 let MEMO = {}, MKEY = null;
 export function memo(k, fn) {
-  const key = LOADED_AT + '|' + D.gw + '|' + D.dlPassed + '|' + D.provOver + '|' + D.liveNow + '|' + D.gwsDone;
+  const key = LOADED_AT + '|' + D.gw + '|' + D.dlPassed + '|' + D.provOver + '|' + D.liveNow + '|' + D.gwsDone + '|' + (typeof planId === 'function' ? planId() : '');
   if (key !== MKEY) { MKEY = key; MEMO = {}; }
   return k in MEMO ? MEMO[k] : (MEMO[k] = fn());
 }
