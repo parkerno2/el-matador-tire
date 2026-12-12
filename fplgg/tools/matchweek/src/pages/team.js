@@ -49,9 +49,12 @@ function bind(root) {
     if ((b = t.closest('[data-pick]'))) { UI.setYou(b.getAttribute('data-pick')); window.MW.render(); return; }
     if ((b = t.closest('[data-unpick]'))) { UI.clearYou(); window.MW.render(); return; }
     if ((b = t.closest('[data-lview]'))) { VIEW.lineup = b.getAttribute('data-lview'); save('emt-tm-lview', VIEW.lineup); rerender(); return; }
-    if ((b = t.closest('[data-plan-mode]'))) { EDIT.on = !EDIT.on; EDIT.sel = null; rerender(); return; }
-    if ((b = t.closest('[data-plan-reset]'))) { Plan.clear(); EDIT.sel = null; rerender(); return; }
-    if ((b = t.closest('[data-plan]'))) { e.preventDefault(); planTap(b.getAttribute('data-plan')); rerender(); return; }
+    /* Plan's taps end here: the redraw moves each loaded photo into the new page (swap.js), so the tapped face can land
+       inside a player's link above the pitch (the bench call's row) and the global tap in main.js would open his sheet
+       (Preview run #38, where the photos load) */
+    if ((b = t.closest('[data-plan-mode]'))) { e.stopPropagation(); EDIT.on = !EDIT.on; EDIT.sel = null; rerender(); return; }
+    if ((b = t.closest('[data-plan-reset]'))) { e.stopPropagation(); Plan.clear(); EDIT.sel = null; rerender(); return; }
+    if ((b = t.closest('[data-plan]'))) { e.preventDefault(); e.stopPropagation(); planTap(b.getAttribute('data-plan')); rerender(); return; }
     if ((b = t.closest('[data-ssort]'))) { SORT.squad = b.getAttribute('data-ssort'); save('emt-tm-ssort', SORT.squad); rerender(); return; }
     if ((b = t.closest('[data-sc-more]'))) { scoutToggle(b); return; }
     /* To do's top target: his case opens on the scout the link lands on (#/team/squad/claims) */
