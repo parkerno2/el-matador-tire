@@ -28,7 +28,7 @@ import { FORM_N } from '../../kit.js';
 /* ---------- per-load memo for this area ---------- */
 let KEY = null, MEMO = new Map();
 function fresh() {
-  const k = [D.ro, D.fx, D.cf, D.gwsByGw, D.pbonus, D.provOver, D.dlPassed, D.gw, D.predCur, D.st, LOADED_AT];
+  const k = [D.ro, D.fx, D.cf, D.gwsByGw, D.pbonus, D.provOver, D.dlPassed, D.gw, D.predCur, D.st, LOADED_AT, (typeof planId === 'function' ? planId() : '')];   /* and your lineup plan (wave 16) */
   if (!KEY || k.some((v, i) => v !== KEY[i])) {
     KEY = k; MEMO = new Map();
     /* series() reads LIVEH2H, which only buildH2H() fills (the old renderGW called it on every render) */

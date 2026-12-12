@@ -44,6 +44,14 @@ export function chip(x) {
   return { html: '<span class="md-sl' + (st.live ? ' lv' : '') + '"><span class="md-sl-o">' + badge + code + '</span><span class="md-sl-t">' + (st.live ? K.LIVE_DOT : '') + '<b class="n">' + nb(st.t) + '</b></span></span>', say: opp + ', ' + st.t, marks };
 }
 
+/* ---------- the eleven's state (wave 16): before the deadline each side's chip, LIKELY XI or (yours, while your plan is
+   in force) YOUR PLAN; nothing after it ---------- */
+const xiState = t => (UI.weekState() === 'pre' && !UI.isAvgT(t) ? K.xiChip(UI.planActive(t)) : '');
+function xisRow(m) {
+  if (UI.weekState() !== 'pre') return '';
+  return '<div class="md-xis"><span>' + xiState(m.L) + '</span><span></span><span class="r">' + xiState(m.R) + '</span></div>';
+}
+
 /* ---------- the pitch: one XI ---------- */
 function token(x, T, c = chip(x), evLine = false) {
   const st = M.statusLine(x, true), b = M.bubble(x);
@@ -65,12 +73,13 @@ function pitch(m, T) {
     const g = T.players.filter(x => x.pos === pos), cs = g.map(chip), ev = cs.some(c => c.marks);
     return '<div class="md-row n' + Math.max(1, g.length) + '">' + g.map((x, k) => token(x, T, cs[k], ev)).join('') + '</div>';
   }).join('');
-  /* before the deadline the XI is the likely one (the engine leaves out players FPL has flagged). The bubbles on the pitch
-     wear no stamp (wave 11: "PROJ" read 4.9 px; the figure is now 13 px), so while every one of them is a projection the
-     pitch's corner says so */
-  const likely = m.ph === 'pre' && !lineupsLocked(), allPj = T.players.every(x => !x.started);
+  /* before the deadline the XI is the likely one (FPL keeps lineups private until then), or your own plan: the chip
+     beside the formation says which (wave 16, kit.js xiChip; it said "Likely XI" only when no lineup had been read,
+     though the one read was last week's). The bubbles on the pitch wear no stamp (wave 11: "PROJ" read 4.9 px; the
+     figure is now 13 px), so while every one of them is a projection the pitch's corner says so */
+  const allPj = T.players.every(x => !x.started);
   return '<div class="md-pw"><div class="md-pitch"><div class="md-lines" aria-hidden="true"><i class="cc"></i><i class="hl"></i><i class="bx b"></i><i class="sx b"></i><i class="ar b"></i></div>'
-    + '<div class="md-pk"><span class="n">' + esc(T.form) + '</span>' + (likely ? '<span>Likely XI</span>' : '') + (allPj && M.hasProj() ? '<span class="md-pkp">Projected points</span>' : '') + '</div>'
+    + '<div class="md-pk"><span class="n">' + esc(T.form) + '</span>' + xiState(T.t) + (allPj && M.hasProj() ? '<span class="md-pkp">Projected points</span>' : '') + '</div>'
     + '<div class="md-half">' + rows + '</div></div></div>';
 }
 
@@ -299,7 +308,7 @@ export function render(args) {
   /* the one colour rule: the two lanes on the page, so every bar between the sides reads them (20-matchday.css) */
   const ln = [['--mcL', K.lane(m.L)], ['--mcR', K.lane(m.R)]].filter(x => x[1]).map(x => x[0] + ':' + x[1] + ';').join('');
   return '<div class="md-mu"' + (ln ? ' style="' + ln + '"' : '') + '>' + head + controls
-    + (pitchOn ? pitch(m, T) : K.box({ cls: 'md-bx md-xi', label: 'Head to head', body: headToHead(m) }))
+    + (pitchOn ? pitch(m, T) : K.box({ cls: 'md-bx md-xi', label: 'Head to head', body: xisRow(m) + headToHead(m) }))
     + K.box({ cls: 'md-bx md-bn', label: 'Bench', body: benches(m) })
     + toCome(m) + inFormBlock(m) + h2h(m) + why(m) + '</div>';
 }
