@@ -287,11 +287,14 @@ function collectSrc(rootSel) {
         /* wave 16: your lineup plan (src/plan.js), before the deadline only: Plan mode after the first tap (a starter picked,
            the players a swap with him would make illegal unavailable), then a plan in force (YOUR PLAN, Reset, the link out)
            on Lineup and on your matchup's Head to head and Pitch; Reset leaves the phone as the walk found it */
-        if (await tap('[data-plan-mode]')) {
-          if (await tap('.tm-pitch .tm-prow:not(.gk) .tm-pp button')) { await scan('team lineup, plan mode, a player picked');
+        /* the toggle redraws the page: wait until plan mode is on before tapping a card (on a slow runner the tap otherwise
+           lands on the card as it was, a player's sheet opens and covers the bench: Preview run #37) */
+        if (await tap('[data-plan-mode]') && await page.waitForSelector('.tm-planb.on', { timeout: 8000 }).then(() => true, () => false)) {
+          if (await tap('.tm-pitch .tm-prow:not(.gk) .tm-pp button') && !(await page.$('.sheet.in'))) { await scan('team lineup, plan mode, a player picked');
             if (await tap('.tm-bench .tm-pp:not(.no):not(.sel) button')) { await tap('[data-plan-mode]'); await scan('team lineup, your plan');
               await go('#/matchday/matchup'); await tap('[data-md-view="h2h"]'); await scan('matchup, your plan, head to head'); await tap('[data-md-view="pitch"]'); await scan('matchup, your plan, pitch');
               await go('#/team/lineup'); await tap('[data-plan-reset]'); } }
+          if (await page.$('.sheet.in')) await page.evaluate(() => { for (let k = 0; k < 4 && document.querySelector('.sheet'); k++) window.MW.closeSheet(); });
           if (await page.$('.tm-planb.on')) await tap('[data-plan-mode]');
         }
           for (const s of ['squad', 'season', 'fixtures']) { await go('#/team/' + s); await scan('team ' + s); }   /* wave 8: Season (in place of Players), Fixtures (wave 6) */
