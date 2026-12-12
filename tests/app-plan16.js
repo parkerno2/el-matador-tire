@@ -379,9 +379,9 @@ function bestSwap(A, team) {
     A.Plan.clear();
     const h5 = lineup(A);
     check('G9 Reset: back to the likely eleven (the store empty, the engine without it, LIKELY XI, the first projection)', !('emt-plan' in A.store) && A.g('XI_PLAN') === null && words(h5) === 'LIKELY XI' && !/data-plan-reset/.test(h5) && Math.abs(A.g('teamProj')(team) - proj0) < 1e-9);
-    check('G10 the wiring: My team\'s taps (Plan, Reset, a card in Plan mode, Enter or Space on a row), and main.js settles the plan before every draw',
-      /if \(\(b = t\.closest\('\[data-plan-mode\]'\)\)\) \{ EDIT\.on = !EDIT\.on; EDIT\.sel = null; rerender\(\); return; \}/.test(SRC.team) && /if \(\(b = t\.closest\('\[data-plan-reset\]'\)\)\) \{ Plan\.clear\(\); EDIT\.sel = null; rerender\(\); return; \}/.test(SRC.team)
-      && /if \(\(b = t\.closest\('\[data-plan\]'\)\)\) \{ e\.preventDefault\(\); planTap\(b\.getAttribute\('data-plan'\)\); rerender\(\); return; \}/.test(SRC.team) && /closest\('\[data-open\]\[tabindex\],\[data-plan\]\[tabindex\]'\)/.test(SRC.team)
+    check('G10 the wiring: My team\'s taps (Plan, Reset, a card in Plan mode, Enter or Space on a row) end at My team (the redraw moves a tapped, loaded photo into the new page, where main.js would read it as a tap on a player: Preview run #38), and main.js settles the plan before every draw',
+      /if \(\(b = t\.closest\('\[data-plan-mode\]'\)\)\) \{ e\.stopPropagation\(\); EDIT\.on = !EDIT\.on; EDIT\.sel = null; rerender\(\); return; \}/.test(SRC.team) && /if \(\(b = t\.closest\('\[data-plan-reset\]'\)\)\) \{ e\.stopPropagation\(\); Plan\.clear\(\); EDIT\.sel = null; rerender\(\); return; \}/.test(SRC.team)
+      && /if \(\(b = t\.closest\('\[data-plan\]'\)\)\) \{ e\.preventDefault\(\); e\.stopPropagation\(\); planTap\(b\.getAttribute\('data-plan'\)\); rerender\(\); return; \}/.test(SRC.team) && /closest\('\[data-open\]\[tabindex\],\[data-plan\]\[tabindex\]'\)/.test(SRC.team)
       && /  if \(!D \|\| !D\.ro \|\| !D\.ro\.length\) return;\n  try \{ Plan\.sync\(\); \} catch \(e\) \{ console\.error\(e\); \}/.test(SRC.main));
   }
 
