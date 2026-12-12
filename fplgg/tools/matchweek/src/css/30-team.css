@@ -1,4 +1,4 @@
-/* ===== My team (pages/team.js) — every class is tm- prefixed; team colours arrive as --tc-* on .tm ===== */
+/* ===== My team (pages/team.js): every class is tm- prefixed; team colours arrive as --tc-* on .tm ===== */
 .tm-body{padding-bottom:4px}
 .tm-ch{color:var(--b300);margin-left:2px}
 .tm-pnote{margin:0;padding:8px 16px 0;line-height:1.4}
@@ -340,6 +340,27 @@
 /* the bench call (wave 15): a benched player who out-projects a starter at his position, a To do row like the others
    (his figure in their column); its chip sits after the name as a role's does */
 .tm-tdb .k-row-i > b .chip{margin-left:8px;vertical-align:1px}
+/* the eleven's state and your plan (wave 16). Plan is the app's ghost button (.btn.ghost) sized as the segmented
+   control beside it (the same height, surface and type); on (Done) it is white on Midnight and navy on Daylight (the
+   text's own colour: white is you, and My team's styles name no accent). Under the toolbar, the chip (LIKELY
+   XI or YOUR PLAN) and, while your plan is in force, Reset and the link out to FPL Draft on the right */
+.tm-bar > .tm-planb{align-self:center}
+.btn.tm-planb{min-height:42px;padding:0 16px;border-radius:999px;font-size:12px}
+.btn.ghost.tm-planb.on{background:var(--tx);color:var(--base)}
+.tm-xis{display:flex;align-items:center;gap:12px;min-height:32px;padding:0 16px 12px;margin-top:-4px}
+.tm-xia{display:flex;align-items:center;gap:8px;margin-left:auto}
+.btn.tm-pbtn{gap:2px;min-height:32px;padding:0 12px;border-radius:999px;font-size:12px;white-space:nowrap}
+.btn.tm-pout{padding-right:8px}
+.tm-pout svg{color:var(--tx2)}
+.tm-body > .tm-xis + .tm-pitch,.tm-body > .tm-xis + .k-box{margin-top:0}
+/* Plan mode: every card and row is a tap target; the one picked wears a ring in the text's colour (the row its bar), and the
+   players a swap with him would make illegal step back (aria-disabled: the audits read them as unavailable) */
+/* the ring hugs the card's art (the Plate's path is inset 8 of 150 across, 6 and 8 of 210 down), 3 px outside it */
+/* the colour is taken outside the card (a gold card sets its own --tx for its dark letters) */
+.tm-pp.sel{--pp-ring:var(--tx)}
+.tm-pp.sel .fc::after{content:'';position:absolute;z-index:1;inset:calc(2.86% - 4px) calc(5.33% - 4px) calc(3.81% - 4px);border:2px solid var(--pp-ring);border-radius:8px;pointer-events:none}
+.tm-pp.no{opacity:.32}
+.tm-lr.tm-pp.sel{background:var(--top);box-shadow:inset 3px 0 0 var(--tx)}
 .tm-pitch{box-shadow:var(--el-card)}
 /* the Plates keep their art; their small figures read (the audit: a 4.9 px PROJ stamp, a 10.7 px figure, 8.4 px names):
    the bubble's figure 15 px or more and no stamp (the dashed bubble is the projection, the toolbar names it); each name

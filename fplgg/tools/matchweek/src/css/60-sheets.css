@@ -544,6 +544,7 @@
 .ms-nx .mrw-g{line-height:52px}
 /* the lineup: his pitch inset in the box, the bench under a hairline */
 .ms-lu .ms-pitch{margin:12px;border:1px solid rgba(var(--ink),.12);border-radius:var(--r-m)}
+.ms-lu .k-box-s .chip{margin-left:8px;vertical-align:1px}   /* the eleven's state beside the formation (wave 16) */
 .ms-lu .ms-bench{margin:0;padding:12px 12px 14px;background:none;border:0;border-radius:0;border-top:var(--hairline)}
 .ms-lu .ms-bench .k{padding:0 4px 4px}
 .ms-lu .ms-bench button{width:74px}
