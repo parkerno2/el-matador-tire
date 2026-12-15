@@ -32,7 +32,7 @@ import * as E from './engine.js';
 import * as M from './marks.js';
 import * as Store from './store.js';
 import { prices, fold } from './feeds.js';
-import { ST, teams, touch, view } from './model.js';
+import { ST, teams, touch, view, liveSquad } from './model.js';
 import { howRow, ord, pct } from './views.js';
 
 export const SPIN_MS = 4000;   /* a spin: about four seconds, on an ease out */
@@ -100,6 +100,19 @@ export function squadOf(V, club) {
   const sq = (V.season.squads || {})[club];
   return sq && sq.length ? sq : E.squad(V.season, club);
 }
+/* this season, with the player rule on, a club's sheet asks ESPN for its squad: once, and again only when asked to
+   (Try again). SQUADS holds where each club's read stands: 'reading', 'failed', or nothing. The sheet is drawn again
+   when the answer is in. True when a read was started. */
+const SQUADS = {};
+export function wantSquad(id, again) {
+  const V = view();
+  if (V.replay || !V.rules.players.on || !V.clubs[id] || ((V.season.squads || {})[id] || []).length) return false;
+  if (SQUADS[id] === 'reading' || (SQUADS[id] === 'failed' && !again)) return false;
+  SQUADS[id] = 'reading';
+  const done = list => { SQUADS[id] = list && list.length ? '' : 'failed'; if (typeof window !== 'undefined' && window.MW) window.MW.refreshSheet(); };
+  liveSquad(id).then(done, () => done(null));
+  return true;
+}
 /* a pick for the manager on the clock: { ok, why } */
 export function pickClub(V, club, player) {
   const H = hand(V); if (!H.kept) return { ok: false, why: 'done' };
@@ -162,18 +175,24 @@ export function squadsBox(V, draft) {
 
 /* ---------- the wheel ---------- */
 const xy = (deg, r) => { const t = deg * Math.PI / 180; return (r * Math.sin(t)).toFixed(2) + ' ' + (-r * Math.cos(t)).toFixed(2); };
-/* the disc: the managers still to be drawn clockwise from the top, the first under the pointer; turned by deg */
+/* the disc: the managers still to be drawn clockwise from the top, the first under the pointer; turned by deg. A
+   segment is its manager's colour set into the night with his name in white on it, the full colour a band at its rim
+   (M.wheelColours); the separators are drawn last, over both */
+const BAND = 7;
 export function wheelSVG(left, deg) {
-  const n = left.length, seg = 360 / Math.max(1, n), R = 138;
-  let segs = '', names = '';
+  const n = left.length, seg = 360 / Math.max(1, n), R = 138, r = R - BAND;
+  let segs = '', bands = '', seps = '', names = '';
   left.forEach((t, i) => {
-    const c = M.ownerColour(t), fill = c ? ' style="fill:' + c + '"' : '', name = UI.first(t);
-    segs += n === 1 ? '<circle r="' + R + '"' + fill + '/>' : '<path d="M0 0L' + xy(i * seg - seg / 2, R) + 'A' + R + ' ' + R + ' 0 ' + (seg > 180 ? 1 : 0) + ' 1 ' + xy(i * seg + seg / 2, R) + 'Z"' + fill + '/>';
+    const c = M.wheelColours(M.ownerHex(t)), name = UI.first(t), a = i * seg - seg / 2, b = i * seg + seg / 2, big = seg > 180 ? 1 : 0;
+    segs += n === 1 ? '<circle r="' + R + '" style="fill:' + c.fill + '"/>' : '<path d="M0 0L' + xy(a, R) + 'A' + R + ' ' + R + ' 0 ' + big + ' 1 ' + xy(b, R) + 'Z" style="fill:' + c.fill + '"/>';
+    bands += n === 1 ? '<circle r="' + (R - BAND / 2) + '" style="fill:none;stroke:' + c.band + ';stroke-width:' + BAND + '"/>'
+      : '<path d="M' + xy(a, R) + 'A' + R + ' ' + R + ' 0 ' + big + ' 1 ' + xy(b, R) + 'L' + xy(b, r) + 'A' + r + ' ' + r + ' 0 ' + big + ' 0 ' + xy(a, r) + 'Z" style="fill:' + c.band + '"/>';
+    if (n > 1) seps += '<path d="M0 0L' + xy(a, R) + '"/>';
     /* a name runs along its segment, from the hub out on the right half of the disc and from the rim in on the left, so none stands on its head while the wheel is at rest */
-    names += '<text transform="rotate(' + (i * seg).toFixed(2) + ') translate(0 -86) rotate(' + (i * seg > 180 ? 90 : -90) + ')"' + (name.length > 9 ? ' textLength="88" lengthAdjust="spacingAndGlyphs"' : '') + '>' + esc(name) + '</text>';
+    names += '<text transform="rotate(' + (i * seg).toFixed(2) + ') translate(0 -80) rotate(' + (i * seg > 180 ? 90 : -90) + ')"' + (name.length > 9 ? ' textLength="88" lengthAdjust="spacingAndGlyphs"' : '') + '>' + esc(name) + '</text>';
   });
   return '<svg class="ucl-wh" viewBox="-160 -168 320 332" role="img" aria-label="' + esc('The wheel. Still to be drawn: ' + left.map(t => UI.first(t)).join(', ')) + '">'
-    + '<circle class="halo" r="150"/><g class="ucl-wh-d"' + (deg ? ' style="transform:rotate(' + deg.toFixed(2) + 'deg)"' : '') + '><g class="segs">' + segs + '</g>' + names + '</g>'
+    + '<circle class="halo" r="150"/><g class="ucl-wh-d"' + (deg ? ' style="transform:rotate(' + deg.toFixed(2) + 'deg)"' : '') + '><g class="segs">' + segs + '</g><g class="bands">' + bands + '</g><g class="seps">' + seps + '</g>' + names + '</g>'
     + '<circle class="rim" r="141"/><circle class="hub" r="23"/><circle class="pin" r="5"/><path class="ptr" d="M-12 -164H12L0 -134Z"/></svg>';
 }
 function wheelView(V, H) {
@@ -242,6 +261,8 @@ export function draftTab(V) {
 }
 
 /* ---------- the spin on the page ---------- */
+/* the wheel is turning, or between two turns of Spin the rest: nothing else may draw the page until it has stopped */
+export const spinning = () => !!S.spin || !!S.rest;
 function endSpin() {
   const more = S.rest;
   S.spin = null; S.timer = 0;
@@ -305,9 +326,11 @@ export function clubSheet(V, id) {
     if (on) {
       const sq = squadOf(V, id), sel = S.pick.player && sq.some(p => p.id === S.pick.player.id) ? S.pick.player.id : '';
       if (!sel) S.pick.player = null;
-      players = K.box({ title: 'Choose a player', cls: 'ucl-plrs', body: (sq.length > 8 ? '<label class="ucl-find">' + UI.icon('search', 18, 'var(--tx2)', 2.2) + '<input type="search" class="ucl-find-in" data-in="ucl-find" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Find a player" aria-label="Find a player"></label>' : '')
+      const read = !V.replay && !((V.season.squads || {})[id] || []).length ? SQUADS[id] || 'reading' : '';
+      if (read === 'reading') players = K.box({ title: 'Choose a player', cls: 'ucl-plrs', body: '<div class="k-box-p"><b class="t-lab">Reading the squad</b></div>' });
+      else players = K.box({ title: 'Choose a player', cls: 'ucl-plrs', body: (read === 'failed' ? '<div class="ucl-row ucl-retry"><b class="t-lab">ESPN did not send the squad</b><button type="button" class="btn ghost" data-ucl-squad="' + esc(id) + '">Try again</button></div>' : '') + (sq.length > 8 ? '<label class="ucl-find">' + UI.icon('search', 18, 'var(--tx2)', 2.2) + '<input type="search" class="ucl-find-in" data-in="ucl-find" enterkeyhint="search" autocomplete="off" autocorrect="off" autocapitalize="off" spellcheck="false" placeholder="Find a player" aria-label="Find a player"></label>' : '')
         + (sq.length ? '<div class="ucl-pls" role="radiogroup" aria-label="Player">' + sq.map(p => '<button type="button" class="ucl-pl" role="radio" aria-checked="' + (p.id === sel) + '" data-ucl-player="' + esc(p.id) + '" data-name="' + esc(p.name) + '" data-find="' + esc(fold(p.name)) + '"><span class="who"><b class="t-lab">' + esc(p.name) + '</b>' + (playerNote(p) ? '<span class="t-meta">' + playerNote(p) + '</span>' : '') + '</span><i class="ucl-rd" aria-hidden="true"></i></button>').join('') + '</div><p class="ucl-nf t-meta" hidden>No player by that name</p>'
-          : '<div class="k-box-p"><b class="t-lab">No players to choose from</b></div>') });
+          : read === 'failed' ? '' : '<div class="k-box-p"><b class="t-lab">No players to choose from</b></div>') });
     }
     bar = '<div class="ucl-pickbar"><button type="button" class="btn block" data-ucl-pick' + (on && !S.pick.player ? ' disabled' : '') + '>Pick ' + esc(c.short || c.name) + ' for ' + esc(UI.first(T.team)) + '</button></div>';
   }
@@ -317,6 +340,7 @@ export function clubSheet(V, id) {
 export function clubSheetTap(e, el) {
   const root = el.querySelector('.ucl-club'); if (!root) return false;
   const id = root.getAttribute('data-club'), p = e.target.closest('[data-ucl-player]');
+  if (e.target.closest('[data-ucl-squad]')) { e.stopPropagation(); if (wantSquad(id, true) && typeof window !== 'undefined' && window.MW) window.MW.refreshSheet(); return true; }
   if (p) {
     S.pick = { club: id, player: { id: p.getAttribute('data-ucl-player'), name: p.getAttribute('data-name') } };
     root.querySelectorAll('[data-ucl-player]').forEach(x => x.setAttribute('aria-checked', String(x === p)));

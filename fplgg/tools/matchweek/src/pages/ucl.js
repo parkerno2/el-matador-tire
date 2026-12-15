@@ -11,6 +11,10 @@
    last) to the last, PLAY_MS a stop; any tap stops it, and with reduced motion asked for it is not offered. Every tab
    shows the season as it stood at the stop (ucl/model.js view()).
 
+   This season (the league's own app and the preview; the demo has none) is read in the browser by ucl/live.js while it
+   is on show: watch() below asks its reader every BEAT_MS what is due. A source that does not answer is named under the
+   head with the time of the copy on show.
+
    Always night: the page wears its own tokens in Midnight and in Daylight (src/css/63-ucl.css, under
    body[data-page="ucl"], which the router sets), so the tabs, the bottom bar, the strip under the status bar and a sheet
    opened over the page wear them too, and all of them return to the theme when the router shows another page. The
@@ -23,13 +27,14 @@ import * as UI from '../ui.js';
 import * as K from '../kit.js';
 import * as Pal from '../palette.js';
 import * as M from '../ucl/marks.js';
-import { ST, view, seasons, setSeason } from '../ucl/model.js';
+import { ST, view, seasons, setSeason, liveTick } from '../ucl/model.js';
 import { tableTab, matchesTab, bracketTab, favouritesTab, liveStop } from '../ucl/views.js';
-import { draftTab, mountDraft, phase, dropMock } from '../ucl/draft.js';
+import { draftTab, mountDraft, phase, dropMock, spinning } from '../ucl/draft.js';
 
 export const TITLE = 'European Nights';
 export const SUBS = [{ id: 'table', label: 'Table' }, { id: 'matches', label: 'Matches' }, { id: 'bracket', label: 'Bracket' }, { id: 'favourites', label: 'Favourites' }, { id: 'draft', label: 'Draft' }];
 export const PLAY_MS = 1500;
+export const BEAT_MS = 15000;   /* how often this season's reader is asked what is due (it reads on its own clock: ucl/live.js) */
 const esc = s => UI.esc(s);
 const still = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
 const redraw = () => { if (typeof window !== 'undefined' && window.MW) window.MW.render({ keepScroll: true }); };
@@ -80,7 +85,8 @@ function hero(V, tab) {
 function notes(V) {
   const err = V.season.err || {}, at = V.season.at || {}, out = [];
   [['espn', 'ESPN'], ['odds', 'Polymarket']].forEach(([k, name]) => { if (err[k]) out.push(name + ' did not answer.' + (at[k] ? ' Showing the copy from ' + UI.dayHm(new Date(at[k])) + '.' : ' Nothing to show from it yet.')); });
-  return out.length ? '<p class="ucl-note t-meta" role="status">' + out.map(esc).join(' ') + '</p>' : '';
+  /* a line a source: a sentence that has to break breaks evenly, never down to a stray last word */
+  return out.length ? '<p class="ucl-note t-meta" role="status">' + out.map(x => '<span>' + esc(x) + '</span>').join(' ') + '</p>' : '';
 }
 
 /* ---------- Play ---------- */
@@ -114,6 +120,29 @@ function tapStops() {
   if (b) { b.setAttribute('aria-pressed', 'false'); b.innerHTML = UI.icon('play', 12) + '<span>Play</span>'; }
 }
 
+/* ---------- this season's reader ----------
+   While this season is on show and the phone shows the page, the reader is asked every BEAT_MS what is due: the first
+   beat reads the year's scoreboard, the standings and the market, and from then on it keeps its own times. Nothing is
+   asked before the page shows this season, nothing while the phone shows something else, and nothing in the demo
+   (ucl/model.js liveTick). A change draws the page again, and a sheet that is open over it, with two things left
+   alone: a wheel that is turning (its own end draws the page, on what was read) and a sheet whose search is in use
+   (what was typed and where the list stands are the reader's last concern). */
+let BEAT = 0;
+const typing = () => { const f = document.querySelector('.sheet .ucl-find-in'); return !!f && (f.value !== '' || document.activeElement === f); };
+function watch(on) {
+  if (!on) { if (BEAT) { clearInterval(BEAT); BEAT = 0; } return; }
+  if (BEAT) return;
+  const beat = () => {
+    if (!onPage()) { watch(false); return; }
+    if (document.visibilityState && document.visibilityState !== 'visible') return;
+    liveTick(false).then(changed => {
+      if (!changed || !onPage() || spinning()) return;
+      redraw(); if (window.MW && !typing()) window.MW.refreshSheet();
+    }, () => { });
+  };
+  BEAT = setInterval(beat, BEAT_MS); beat();
+}
+
 /* ---------- the page ---------- */
 function body(V, tab) {
   switch (tab) {
@@ -133,7 +162,7 @@ function nightBar() {
   } catch (e) { }
 }
 function leave() {
-  stopPlay();
+  stopPlay(); watch(false);
   if (WATCH) { try { WATCH.disconnect(); } catch (e) { } WATCH = null; }
   try { Pal.applyTheme(Pal.themePick()); } catch (e) { }
 }
@@ -193,6 +222,7 @@ export default {
     });
     if (sub === 'draft') mountDraft(el);
     dropMock(view());   /* this season's mock goes once the real 24 are known */
+    watch(!view().replay);
     /* the control that was pressed is a new element after the redraw: the keyboard stays on it (its neighbour when it
        has just gone off at an end of the replay) */
     if (REFOCUS) {

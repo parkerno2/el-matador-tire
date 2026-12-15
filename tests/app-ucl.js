@@ -22,11 +22,15 @@
 //      your own row, the two seasons of the league's app and the one of the demo, the words on every screen
 //   Q  the Draft tab: one draw at a time against the engine's draw, the wheel, Redo, the board, the club's sheet and
 //      its search, the pick's rules, a whole draft of your own kept on the phone, the two questions that ask first
+//   L  this season: the reader on fixtures in ESPN's and Polymarket's shapes (what it asks and when, its time limits,
+//      the last good copy, a source that does not answer, a match being played, the summaries, a squad), then the page
+//      on it before the league phase ends, with a mock draft, after Matchday 8 and after the real draft
 //   K  the night skin: Midnight's tokens whole under the page's scope and the night's own over them, the contrast of a
 //      figure on every surface, royal blue for the active state, nothing leaking out of the scope, the lanes, the marks
 //   N  hidden and never in the product: registered in one place behind the product flag, linked from nowhere, nothing
-//      run when a module loads, and (where esbuild is installed) the bundles themselves
-//   G  the source's words: no dash, no emoji, the cup's key, one key of storage
+//      run when a module loads, and (where esbuild is installed) the bundles themselves: the product's without the
+//      club draft, the demo's without the reader of ESPN and Polymarket
+//   G  the source's words: no dash, no emoji, the cup's key, the two keys of storage, the three hosts
 //   node tests/app-ucl.js
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), os = require('os'), { spawnSync } = require('child_process');
@@ -65,7 +69,7 @@ function loader(ctx, stubs) {
 /* the pure modules need nothing but the language */
 const PURE = vm.createContext({ Math, JSON, Date, Object, Array, String, Number, Map, Set, parseFloat, parseInt, isNaN, Infinity, NaN });
 const pure = loader(PURE);
-const E = pure('ucl/engine.js'), FD = pure('ucl/feeds.js');
+const E = pure('ucl/engine.js'), FD = pure('ucl/feeds.js'), LIVE_HOSTS = pure('ucl/live.js').HOSTS;
 const REC = F.record(), SNAP = F.snapshot();
 const S = FD.fromRecord(REC);
 const ABBR = {}; REC.clubs.forEach(c => { ABBR[c.id] = c.abbr; });
@@ -482,6 +486,15 @@ const DASH = /[\u{2012}-\u{2015}\u{2212}]/u, EMOJI = /[\u{1F000}-\u{1FAFF}\u{260
   { const champs = STOP_NAMES.map((n, i) => { at(i); return [count(page.render('table'), /class="ucl-champ"/g), count(page.render('bracket'), /class="ucl-champ"/g)]; });
     at(9); const t9 = tableRows(page.render('table')), win = t9.filter(r => r.alive === 1)[0], fin = br(9, 'final');
     check('P29b the final has its payoff: the champion is marked with the app\'s own cup (the one League > All-time draws for a title), in gold, beside the club\'s mark on the Table, on the winner\'s row of the final\'s card and in its owner\'s sheet, and nowhere before the final', same(champs, [[0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [0, 0], [1, 1]]) && /aria-label="Paris Saint-Germain"[\s\S]{0,900}?<\/span><i class="ucl-champ" role="img" aria-label="Champions">/.test(page.render('table')) && /<b class="t-lab">PSG<\/b><i class="ucl-champ"/.test(fin) && count(sheet.render('mgr:' + win.team), /class="ucl-champ"/g) === 1 && A.teams.filter(t => t !== win.team).every(t => !/ucl-champ/.test(sheet.render('mgr:' + t))) && /\.ucl-champ\{[^}]*color:var\(--gold\)/.test(rd('src/css/63-ucl.css')) && /UI\.icon\('league', 12, 'currentColor', 2\.2\)/.test(rd('src/ucl/marks.js')) && /UI\.icon\('league', 12, 'currentColor', 2\.2\)/.test(rd('src/pages/league/alltime.js')));
+    /* "yet" only while a club can still score */
+    { M.store.keepRule(true); M.model.touch();
+      const boxes = i => { at(i); return [].concat(...A.teams.map(t => sheet.render('mgr:' + t).split('<section class="k-box ucl-cb1"').slice(1))); };
+      const none = b => [...b.matchAll(/<span class="t-meta">(No (?:points|goals or assists)(?: yet)?)<\/span>/g)].map(m => m[1]);
+      const b0 = boxes(0), b2 = boxes(2), b9 = boxes(9), outAt = b => />Out<\/span>/.test(b);
+      check('P29d an empty line says "yet" only while its club can still score: at The draft every club without a point says "No points yet"; once a club is out its lines drop the word while the clubs still in keep it; at The final nobody says it', b0.length === 24 && b0.filter(b => none(b).indexOf('No points yet') > -1).length === 16 && b0.every(b => none(b).every(x => / yet$/.test(x)))
+        && b2.filter(outAt).length === 8 && b2.filter(outAt).every(b => none(b).every(x => !/ yet$/.test(x))) && b2.some(b => outAt(b) && none(b).indexOf('No goals or assists') > -1) && b2.filter(b => !outAt(b)).every(b => none(b).every(x => / yet$/.test(x))) && b2.some(b => !outAt(b) && none(b).indexOf('No goals or assists yet') > -1)
+        && b9.length === 24 && b9.every(b => none(b).every(x => !/ yet$/.test(x))) && b9.filter(b => none(b).indexOf('No points') > -1).length === 3 && b9.filter(b => none(b).indexOf('No goals or assists') > -1).length === 8,
+        JSON.stringify([b0.filter(b => none(b).indexOf('No points yet') > -1).length, b2.filter(outAt).length, b9.filter(b => none(b).indexOf('No points') > -1).length, b9.filter(b => none(b).indexOf('No goals or assists') > -1).length])); }
     const titles = new Set([].concat(...all.map(h => [...h.matchAll(/<h2 class="t-sec">([^<]*)</g)].map(m => unesc(m[1])))));
     check('P29c no card is titled with its own tab\'s name: the Table and the Bracket open without a title, and the titles that stay say what the tab does not (' + [...titles].length + ' of them)', !['The table', 'Table', 'The bracket', 'Bracket', 'Matches', 'The draft', 'Draft', 'Favourites'].some(t => titles.has(t)) && ['League phase finish', 'Squads', 'Draw order', 'Next'].every(t => titles.has(t)) && /<section class="k-box hero ucl-tbl" id="ucl-tbl" aria-label="Table"><div class="k-box-b">/.test(page.render('table')) && /<section class="k-box hero ucl-brk" aria-label="Bracket"><div class="k-box-b">/.test(page.render('bracket')), [...titles].join(' | ')); }
   check('P30 an address with a tab it does not know draws the Table, and nothing throws on the way', tableRows(page.render('nope')).length === 8 && tableRows(page.render('')).length === 8);
@@ -538,7 +551,9 @@ const DASH = /[\u{2012}-\u{2015}\u{2212}]/u, EMOJI = /[\u{1F000}-\u{1FAFF}\u{260
     tap('own');
     const w0 = tab();
     check('Q3 Run your own opens the wheel on last season\'s 24 clubs: a disc of the eight managers, each a segment in his colour with his name, a fixed pointer, Spin and Spin the rest, eight open places under it; the Draft tab says Your draft while the other tabs still run on the sample', DR.phase(V()) === 'wheel' && renders === 1 && segs(w0) === 8 && names.every(n => new RegExp('<text [^>]*>' + n + '</text>').test(w0)) && count(w0, /<path class="ptr"/g) === 1 && /data-ucl-do="spin">Spin</.test(w0) && /data-ucl-do="rest">Spin the rest</.test(w0) && same(order(w0), ['', '', '', '', '', '', '', '']) && /<span class="chip ucl-kind">Your draft<\/span>/.test(w0) && /<span class="chip ucl-kind">Sample draft<\/span>/.test(qpage.render('table')) && same(kept(), { pool: REC.clubs.map(c => c.id), drawn: [], picks: [] }) && new Set([...w0.matchAll(/<path d="M0 0L[^"]*" style="fill:([^"]+)"/g)].map(m => m[1])).size === 8);
-    check('Q4 a name runs along its segment and none stands on its head at rest: from the hub out on the right half, from the rim in on the left', same([...w0.matchAll(/<text transform="rotate\(([\d.]+)\) translate\(0 -86\) rotate\((-?90)\)"/g)].map(m => [+m[1], +m[2]]), [0, 45, 90, 135, 180, 225, 270, 315].map(a => [a, a > 180 ? 90 : -90])));
+    check('Q4 a name runs along its segment and none stands on its head at rest: from the hub out on the right half, from the rim in on the left', same([...w0.matchAll(/<text transform="rotate\(([\d.]+)\) translate\(0 -80\) rotate\((-?90)\)"/g)].map(m => [+m[1], +m[2]]), [0, 45, 90, 135, 180, 225, 270, 315].map(a => [a, a > 180 ? 90 : -90])));
+    { const fills = [...w0.matchAll(/<path d="M0 0L[^"]*" style="fill:(#[0-9A-F]{6})"/g)].map(m => m[1]), bands = [...((/<g class="bands">([\s\S]*?)<\/g>/.exec(w0) || ['', ''])[1]).matchAll(/style="fill:(#[0-9A-F]{6})"/g)].map(m => m[1]), seps = count((/<g class="seps">([\s\S]*?)<\/g>/.exec(w0) || ['', ''])[1], /<path d="M0 0L/g);
+      check('Q4b each segment is its manager\'s colour set into the night (the engine of the page works the mix out: never the full colour as the fill) with the full colour as a band at its rim, and a separator between every two', fills.length === 8 && bands.length === 8 && seps === 8 && fills.every((f, i) => f !== bands[i] && f === Q.M.marks.wheelColours(bands[i]).fill && Q.M.marks.contrast('#FFFFFF', f) >= 4.5) && new Set(bands).size === 8, fills.join(' ') + ' | ' + bands.join(' ')); }
     tap('spin');
     const used1 = rnd, d1 = kept().drawn.slice(), w1 = tab();
     check('Q5 a tap on Spin draws one manager with the phone\'s own chance (crypto.getRandomValues through the engine\'s rejection sampling), keeps the draw at once, and he takes first place and leaves the wheel; with reduced motion asked for the result shows at once', used1 >= 1 && d1.length === 1 && Q.teams.indexOf(d1[0]) > -1 && segs(w1) === 7 && order(w1)[0] === Q.first(d1[0]) && order(w1).slice(1).every(x => x === '') && !new RegExp('<text [^>]*>' + Q.first(d1[0]) + '</text>').test(w1) && renders === 2 && /role="status">[^<]+ picks 1st</.test(w1));
@@ -616,6 +631,223 @@ const DASH = /[\u{2012}-\u{2015}\u{2212}]/u, EMOJI = /[\u{1F000}-\u{1FAFF}\u{260
     check('Q23 the wheel turns for about four seconds on an ease out and stops on the manager the draw picked; the draw is decided and kept before it turns; with reduced motion asked for nothing turns; chance is crypto.getRandomValues through the engine, never Math.random', DR.SPIN_MS === 4000 && DR.FAST_MS < 1000 && /disc\.style\.transition = 'transform ' \+ ms \+ 'ms cubic-bezier\(\.13,\.6,\.1,1\)'/.test(DSRC) && /deg = \(fast \? 2 : 5\) \* 360 - r\.at \* seg \+/.test(DSRC) && DSRC.indexOf('const r = spin(view());') < DSRC.indexOf('disc.style.transform') && /if \(still\(\)\) \{ if \(S\.rest\) spinRest\(view\(\)\); S\.rest = false; redraw\(\); return; \}/.test(DSRC) && /const next32 = \(\) => \{ const a = new Uint32Array\(1\); crypto\.getRandomValues\(a\); return a\[0\]; \};/.test(DSRC) && /const chance = n => E\.uniformInt\(next32\)\(n\);/.test(DSRC) && !/Math\.random/.test(ALLSRC) && !/\bconfirm\(|\balert\(|\bprompt\(/.test(ALLSRC));
   }
 
+  /* ---------- L this season: the reader on fixtures, then the page on it ---------- */
+  console.log('--- L this season (the reader on fixtures in ESPN\'s and Polymarket\'s shapes)');
+  {
+    /* the reader in a context of its own: the language, promises, timers and AbortController, nothing of a browser */
+    const NET = vm.createContext({ Math, JSON, Date, Object, Array, String, Number, Map, Set, parseFloat, parseInt, isNaN, Infinity, NaN, Promise, setTimeout, clearTimeout, AbortController, Error, encodeURIComponent });
+    const LV = loader(NET)('ucl/live.js'), EN = loader(NET)('ucl/engine.js');
+    /* a network of fixtures: each address answers with its fixture, 'down' (the fetch fails), 'hang' (no answer), a
+       number (that HTTP status) or 'garbled' (a body that is not JSON) */
+    const fakeNet = routes => {
+      const N = { calls: [], signals: [], routes };
+      N.fetch = (url, opt) => {
+        N.calls.push(url); if (opt && opt.signal) N.signals.push(opt.signal);
+        const r = N.routes; let m, v;
+        if (url === LV.URLS.year(2027)) v = r.year;
+        else if (url === LV.URLS.table()) v = r.table;
+        else if (url === LV.URLS.market(659671)) v = r.market;
+        else if ((m = /scoreboard\?dates=(\d{8})$/.exec(url))) v = r.day ? r.day(m[1]) : undefined;
+        else if ((m = /summary\?event=(\d+)$/.exec(url))) v = r.summary ? r.summary(m[1]) : undefined;
+        else if ((m = /teams\/(\d+)\/roster$/.exec(url))) v = r.squad ? r.squad(m[1]) : undefined;
+        if (v === undefined || v === 'down') return Promise.reject(new TypeError('Failed to fetch'));
+        if (v === 'hang') return new Promise(() => { });
+        if (typeof v === 'number') return Promise.resolve({ ok: false, status: v, json: () => Promise.reject(new Error('no body')) });
+        if (v === 'garbled') return Promise.resolve({ ok: true, status: 200, json: () => Promise.reject(new SyntaxError('Unexpected token <')) });
+        return Promise.resolve({ ok: true, status: 200, json: () => Promise.resolve(JSON.parse(JSON.stringify(v))) });
+      };
+      return N;
+    };
+    const phoneOf = (N, t0, opt) => { const o = opt || {}, P = { T: t0, copy: o.copy || null, saves: 0, rules: o.rules || E.RULES };
+      P.R = LV.reader({ fetch: N.fetch, now: () => P.T, load: () => P.copy, save: c => { P.copy = JSON.parse(JSON.stringify(c)); P.saves++; }, rules: () => P.rules, limit: o.limit }); return P; };
+    const MIN = 60e3, T0 = Date.parse('2026-12-15T15:00:00Z');
+    /* A: today, after Matchday 6 (the snapshot): the table of 36, the last two matchdays to come, the market */
+    const NOW = () => ({ year: F.leagueFixtures(SNAP), table: F.standings(F.snapshotTable(SNAP)), market: F.market(SNAP.odds) });
+    const NA = fakeNet(NOW()), PA = phoneOf(NA, T0);
+    const s0 = PA.R.season();
+    check('L1 making the reader asks nothing: this season is empty until the page asks for a read', NA.calls.length === 0 && s0.loaded === false && s0.table.length === 0 && s0.clubs.length === 0 && s0.odds === null && s0.replay === false && s0.id === '2026-27' && s0.poolFinal === false);
+    const ch1 = await PA.R.tick(false), sA = PA.R.season();
+    check('L2 the first read asks three addresses, the ones the brief names (the year\'s scoreboard, the standings, Polymarket\'s event 659671), each with a time limit of its own', ch1 === true && same(NA.calls.slice().sort(), ['https://gamma-api.polymarket.com/events/659671', 'https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=2027&limit=500', 'https://site.api.espn.com/apis/v2/sports/soccer/uefa.champions/standings']) && NA.signals.length === 3 && same(Object.keys(LV.HOSTS).map(k => LV.HOSTS[k]).sort(), ['https://gamma-api.polymarket.com', 'https://site.api.espn.com']) && Object.keys(LV.LIMIT).every(k => LV.LIMIT[k] >= 5000 && LV.LIMIT[k] <= 30000));
+    check('L3 today, after Matchday 6: the table of 36 is in, the league phase is not over so there is no real pool yet, the first 24 as it stands are the mock\'s clubs with their colours, the fixtures to come are the league phase\'s, and every club of the table has its price', sA.loaded && sA.table.length === 36 && sA.poolFinal === false && sA.clubs.length === 24 && sA.clubs.filter(c => c.bye).length === 8 && same(sA.clubs.map(c => c.id), SNAP.table.slice(0, 24).map(r => r.id)) && sA.clubs.every(c => { const k = SNAP.clubs.filter(x => x.id === c.id)[0]; return c.color === k.color && c.alt === k.alt && c.abbr === k.abbr; }) && sA.all.length === 36 && sA.matches.length === 0 && sA.fixtures.length === 36 && sA.odds.market.markets.length === 36 && sA.odds.at === T0 && sA.at.espn === T0 && sA.err.espn === '' && sA.err.odds === '' && FD.leagueDone(sA.table) === false);
+    PA.T = T0 + 9 * MIN; const ch2 = await PA.R.tick(false), n2 = NA.calls.length;
+    PA.T = T0 + 10 * MIN; const ch3 = await PA.R.tick(false), n3 = NA.calls.length;
+    check('L4 nothing is asked again inside ten minutes; at ten minutes the three are asked again, and the same answers change nothing on show but the market\'s time', ch2 === false && n2 === 3 && n3 === 6 && ch3 === true && PA.R.season().odds.at === T0 + 10 * MIN && same(PA.R.season().table, sA.table) && LV.EVERY.board === 600e3 && LV.EVERY.table === 600e3 && LV.EVERY.market === 600e3 && LV.EVERY.day === 60e3);
+    check('L5 a good read is the last good copy on the phone: the parsed scoreboard, the table and the market, each with its time', PA.saves === 2 && PA.copy.id === '2026-27' && PA.copy.table.rows.length === 36 && PA.copy.table.at === T0 + 10 * MIN && PA.copy.board.fixtures.length === 36 && PA.copy.market.market.markets.length === 36 && JSON.stringify(PA.copy).length < 200000);
+    /* a source that does not answer */
+    NA.routes.market = 'down'; PA.T = T0 + 20 * MIN; await PA.R.tick(false);
+    const sDown = PA.R.season();
+    NA.routes.table = 500; PA.T = T0 + 20 * MIN + 30e3; await PA.R.tick(false); const n5 = NA.calls.length;
+    PA.T = T0 + 21 * MIN; await PA.R.tick(false); const n6 = NA.calls.length, sRetry = PA.R.season(), savesDown = PA.saves;
+    PA.T = T0 + 30 * MIN; await PA.R.tick(false); const n7 = NA.calls.length, sBoth = PA.R.season();
+    NA.routes.market = F.market(SNAP.odds); NA.routes.table = F.standings(F.snapshotTable(SNAP)); PA.T = T0 + 31 * MIN; await PA.R.tick(false);
+    check('L6 a source that does not answer leaves its name and the copy stays on show with its time: Polymarket down keeps the prices read ten minutes before; it is tried again after a minute and no sooner; ESPN answering 500 is named too; a good read clears the name', sDown.err.odds !== '' && sDown.err.espn === '' && sDown.odds.at === T0 + 10 * MIN && sDown.odds.market.markets.length === 36 && n5 === 9 && n6 === 10 && /polymarket/.test(NA.calls[9]) && sRetry.err.odds !== '' && savesDown === 3 && n7 === 13 && /HTTP 500/.test(sBoth.err.espn) && sBoth.table.length === 36 && sBoth.at.espn === T0 + 20 * MIN && NA.calls.length === 15 && !/scoreboard/.test(NA.calls.slice(13).join(' ')) && PA.R.season().err.espn === '' && PA.R.season().err.odds === '' && PA.R.season().odds.at === T0 + 31 * MIN && LV.EVERY.retry === 60e3, JSON.stringify([sDown.err, n5, n6, n7, NA.calls.length, sBoth.err, savesDown]));
+    /* the copy on a phone with no network; a time limit; an answer that is not what was asked for */
+    { const dead = fakeNet({ year: 'down', table: 'down', market: 'down' }), PB = phoneOf(dead, T0 + 3 * 3600e3, { copy: PA.copy }), sb0 = PB.R.season();
+      await PB.R.tick(false); const sb = PB.R.season();
+      check('L7 a phone that comes back with no network shows the last good copy and says so: the table, the fixtures and the prices are the copy\'s, each source is named, and the copy\'s time is the time it was read', sb0.loaded && sb0.table.length === 36 && dead.calls.length === 3 && sb.table.length === 36 && sb.odds.market.markets.length === 36 && sb.err.espn !== '' && sb.err.odds !== '' && sb.at.espn === Math.min(PA.copy.board.at, PA.copy.table.at) && sb.at.espn === T0 + 30 * MIN && sb.at.odds === PA.copy.market.at && PB.saves === 0);
+      const slow = fakeNet({ year: 'hang', table: 'hang', market: 'hang' }), PC = phoneOf(slow, T0, { limit: { board: 40, table: 40, market: 40 } }), t = Date.now();
+      await PC.R.tick(false);
+      check('L8 every read has a time limit: a source that never answers is given up on (the request aborted) and named, and the page is not left waiting', Date.now() - t < 2000 && /no answer in/.test(PC.R.season().err.espn) && /no answer in/.test(PC.R.state.fail.market) && slow.signals.length === 3 && slow.signals.every(s => s.aborted) && PC.R.season().loaded === false);
+      const odd = fakeNet({ year: 'garbled', table: { children: [] }, market: { markets: [] } }), PD = phoneOf(odd, T0);
+      await PD.R.tick(false);
+      check('L9 an answer that is not what was asked for (a body that is not JSON, a table with no rows, a market with no prices) is a failure, never a crash, never an empty season taken for a real one, and never kept as the copy', PD.R.season().loaded === false && PD.R.state.fail.board !== '' && /no table/.test(PD.R.state.fail.table) && /no prices/.test(PD.R.state.fail.market) && PD.copy === null);
+      const quiet = fakeNet(NOW()), PE = phoneOf(quiet, T0, { rules: withRules({ odds: { show: false } }) });
+      await PE.R.tick(false);
+      check('L10 with the config\'s odds switch off the market is never asked', quiet.calls.length === 2 && !quiet.calls.some(u => /polymarket/.test(u)) && PE.R.season().odds === null); }
+    /* B: the knockouts (last season's record as ESPN's answers): after Matchday 8 the pool is real */
+    const KO = () => ({ year: F.scoreboard(REC), table: F.standings(REC.table), market: F.market(SNAP.odds), summary: id => F.summary(REC, id) });
+    const TB = Date.parse('2026-06-10T12:00:00Z'), NB = fakeNet(KO()), PB2 = phoneOf(NB, TB);
+    await PB2.R.tick(false);
+    const sB = PB2.R.season(), scB = EN.score(sB, {});
+    check('L11 after Matchday 8 the pool is real: the 24 clubs of the finished table with the bye on the first eight, the same clubs the record holds; the scoreboard\'s 45 knockout matches score as the replay does (266 in all, Paris Saint-Germain 55)', sB.poolFinal === true && same(sB.clubs, S.clubs) && sB.matches.length === 45 && sum(scB.log, e => e.pts) === 266 && scB.clubs[ID.PSG].pts === 55 && NB.calls.length === 3 && !NB.calls.some(u => /summary/.test(u)));
+    /* the player rule: summaries, a few a tick, each once and kept for good */
+    const NC = fakeNet(KO()), PC2 = phoneOf(NC, TB, { rules: PLAYERS_ON });
+    await PC2.R.tick(false);
+    const first = NC.calls.filter(u => /summary/.test(u)).map(u => /event=(\d+)/.exec(u)[1]);
+    for (let i = 1; i < 20; i++) { PC2.T = TB + i * 15e3; await PC2.R.tick(false); }
+    /* the same draft, clubs and players (the record's sample), scored on the season as the reader built it */
+    const sums = NC.calls.filter(u => /summary/.test(u)), sC = PC2.R.season(), dC = JSON.parse(JSON.stringify(E.sampleDraft(S, TEAMS8)));
+    const rowsC = EN.standings(sC, dC, { rules: PLAYERS_ON }).rows, rowsRec = E.standings(S, E.sampleDraft(S, TEAMS8), { rules: PLAYERS_ON }).rows;
+    check('L12 with the player rule in force a summary is asked for each completed knockout match, three a read and the latest first, each once (45 in all); the assists they give are the record\'s 111', same(first, REC.matches.slice().sort((x, y) => (x.date < y.date ? 1 : x.date > y.date ? -1 : x.id < y.id ? 1 : -1)).slice(0, 3).map(m => m.id)) && sums.length === 45 && new Set(sums).size === 45 && sum(sC.assists, a => a.n) === 111 && sC.assists.length === 106 && LV.SUMMARIES_A_TICK === 3);
+    check('L13 and the season read this way scores a draft exactly as the record does: the same eight totals, from clubs and from players (63, 55, 54, 48, 37, 32, 29, 21)', same(Array.from(rowsC).map(r => [r.team, r.pts, r.club, r.player]), Array.from(rowsRec).map(r => [r.team, r.pts, r.club, r.player])) && same(Array.from(rowsC).map(r => r.pts), [63, 55, 54, 48, 37, 32, 29, 21]) && same(Array.from(EN.standings(sC, dC, {}).rows).map(r => r.pts), [59, 48, 39, 34, 25, 23, 22, 16]) && same(Array.from(EN.sampleDraft(sC, TEAMS8).picks).map(p => p.club), E.sampleDraft(S, TEAMS8).picks.map(p => p.club)));
+    { const ND = fakeNet(KO()), PD2 = phoneOf(ND, TB + 3600e3, { rules: PLAYERS_ON, copy: PC2.copy });
+      await PD2.R.tick(false);
+      check('L14 a summary is kept for good once read: a phone that has them asks for none again', Object.keys(PC2.copy.sums).length === 45 && !ND.calls.some(u => /summary/.test(u)) && sum(PD2.R.season().assists, a => a.n) === 111); }
+    /* a match being played: the day's scoreboard every minute, laid over the year's */
+    { const fin = REC.matches.filter(m => m.round === 'final')[0], KICK = Date.parse(fin.date), club = {}; REC.clubs.forEach(c => { club[c.id] = c; });
+      const playing = F.scoreboard(REC); playing.events = playing.events.map(ev => (String(ev.id) === fin.id ? F.event({ id: fin.id, date: fin.date, slug: 'final', year: 2025, home: club[fin.home], away: club[fin.away], score: [1, 0], status: 'SECOND_HALF', clock: "67'" }) : ev));
+      const full = { events: F.scoreboard(REC).events.filter(ev => String(ev.id) === fin.id) };
+      const NE = fakeNet({ year: playing, table: F.standings(REC.table), market: F.market(SNAP.odds), day: d => (d === '20260530' ? full : { events: [] }) }), PE2 = phoneOf(NE, KICK + 67 * MIN);
+      await PE2.R.tick(false);
+      const sIn = PE2.R.season(), mIn = sIn.matches.filter(m => m.id === fin.id)[0], scIn = EN.score(sIn, {}), inPlay = PE2.R.playing().length;
+      PE2.T += 30e3; await PE2.R.tick(false); const nHalf = NE.calls.length;
+      PE2.T += 30e3; const chDay = await PE2.R.tick(false), sFt = PE2.R.season(), scFt = EN.score(sFt, {});
+      check('L15 while a match is being played the season shows it as it stands and scores nothing for it yet; a minute later, and not before, that day\'s scoreboard is asked and laid over the year\'s, and the points of the finished match are there (the final\'s draw for both, the cup for the winner)', mIn.state === 'in' && mIn.completed === false && mIn.clock === "67'" && same(mIn.score, [1, 0]) && inPlay === 1 && sum(scIn.log, e => e.pts) === 266 - 14 && nHalf === 3 && chDay === true && same(NE.calls.slice(3), ['https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=20260530']) && sFt.matches.filter(m => m.id === fin.id)[0].completed === true && sum(scFt.log, e => e.pts) === 266 && scFt.clubs[ID.PSG].champion === true && sFt.matches.length === 45 && PE2.R.playing().length === 0);
+      const at = clock => ({ events: [F.event({ id: fin.id, date: fin.date, slug: 'final', year: 2025, home: club[fin.home], away: club[fin.away], score: [1, 0], status: 'SECOND_HALF', clock })] });
+      let minute = "67'";
+      const NH = fakeNet({ year: playing, table: F.standings(REC.table), market: F.market(SNAP.odds), day: () => at(minute) }), PH = phoneOf(NH, KICK + 67 * MIN);
+      await PH.R.tick(false);
+      PH.T += MIN; const quiet = await PH.R.tick(false), nQuiet = NH.calls.length;
+      minute = "69'"; PH.T += MIN; const moved = await PH.R.tick(false);
+      check('L15b a minute in which nothing moved changes nothing on show (the day was asked, the page is not drawn again); the next minute\'s clock does', quiet === false && nQuiet === 4 && moved === true && NH.calls.length === 5 && PH.R.season().matches.filter(m => m.id === fin.id)[0].clock === "69'" && PH.R.playing().length === 1);
+      const due = F.scoreboard(REC); due.events = due.events.map(ev => (String(ev.id) === fin.id ? F.event({ id: fin.id, date: fin.date, slug: 'final', year: 2025, home: club[fin.home], away: club[fin.away], status: 'SCHEDULED' }) : ev));
+      const NF = fakeNet({ year: due, table: F.standings(REC.table), market: F.market(SNAP.odds), day: () => full }), PF = phoneOf(NF, KICK - 5 * MIN);
+      await PF.R.tick(false); const before = PF.R.playing().length;
+      PF.T = KICK + 2 * MIN; const during = PF.R.playing().length; await PF.R.tick(false); const asked = NF.calls.slice(3), done = PF.R.playing().length;
+      const NG = fakeNet({ year: due, table: F.standings(REC.table), market: F.market(SNAP.odds), day: () => ({ events: [] }) }), PG = phoneOf(NG, KICK + 3 * 3600e3);
+      await PG.R.tick(false); const late = PG.R.playing().length; PG.T = KICK + 4 * 3600e3 + MIN; const gone = PG.R.playing().length;
+      check('L16 a kick-off that has passed counts as a match being played even while ESPN\'s year still lists it as scheduled, so the day is asked without waiting for the year\'s ten minutes; a match with no result stops counting four hours after its kick-off', before === 0 && during === 1 && same(asked, ['https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/scoreboard?dates=20260530']) && done === 0 && PF.R.season().matches.length === 45 && late === 1 && gone === 0 && LV.PLAY_WINDOW === 4 * 3600e3, JSON.stringify([before, during, asked, done, late, gone])); }
+    /* a club's squad */
+    { const squadOf = id => F.roster(id, [{ id: 11, name: 'Player A', pos: 'G', num: 1 }, { id: 12, name: 'Player B', pos: 'F', num: 9 }]);
+      const NS = fakeNet(Object.assign(KO(), { squad: squadOf })), PS = phoneOf(NS, TB);
+      const a = await PS.R.squad(ID.PSG), b = await PS.R.squad(ID.PSG), calls = NS.calls.slice();
+      NS.routes.squad = () => 'down'; const c = await PS.R.squad(ID.ARS);
+      PS.T = TB + 25 * 3600e3; const d = await PS.R.squad(ID.PSG);
+      check('L17 a club\'s squad is asked of ESPN when its sheet wants it, once a day at most, and kept on the phone; a squad that cannot be read is null (the sheet falls back on the players the season holds) and a kept one outlives a failure', same(calls, ['https://site.api.espn.com/apis/site/v2/sports/soccer/uefa.champions/teams/' + ID.PSG + '/roster']) && same(Array.from(a).map(p => [p.id, p.name, p.pos, p.num]), [['11', 'Player A', 'G', '1'], ['12', 'Player B', 'F', '9']]) && b === a && c === null && same(d, a) && PS.R.season().squads[ID.PSG].length === 2 && PS.copy.squads[ID.PSG].list.length === 2); }
+    check('L18 the reader is one module handed its fetch: it imports the engine and the feeds alone and touches no window, document, storage or clock of its own', same((rd('src/ucl/live.js').match(/^import .*$/gm) || []), ["import { RULES, SEASON, fromEvents, ms, sid } from './engine.js';", "import { fromStandings, leagueDone, poolOf, fromSummary, fromRoster, fromMarket } from './feeds.js';"]) && !/window\.|document\.|localStorage|Date\.now|\bfetch\(/.test(bare(rd('src/ucl/live.js')).replace(/env\.fetch\(/g, '')) && /fetch: \(u, o\) => window\.fetch\(u, o\), now: \(\) => Date\.now\(\), load: Store\.liveCopy, save: Store\.keepLiveCopy/.test(rd('src/ucl/model.js')));
+
+    /* ---------- the page on this season ---------- */
+    console.log('--- L2 this season on the page');
+    const livePhone = async (routes, t0, opt) => {
+      const o = opt || {}, A2 = await bootApp(Object.assign({ clean: false, images: 'own' }, o.boot));
+      const N = fakeNet(routes); let T = t0;
+      class FDate extends Date { constructor(...a) { if (a.length) super(...a); else super(T); } static now() { return T; } }
+      A2.ctx.Date = FDate; vm.runInContext('Date = this.Date', A2.ctx);
+      Object.assign(A2.ctx, { AbortController, encodeURIComponent, Uint32Array, crypto: { getRandomValues: a => { a[0] = (N.rnd = (N.rnd || 0) + 1) * 2654435761 >>> 0; return a; } }, matchMedia: () => ({ matches: true }) });
+      A2.ctx.window.fetch = N.fetch; A2.ctx.window.MW = { render() { N.renders = (N.renders || 0) + 1; }, refreshSheet() { N.refreshed = (N.refreshed || 0) + 1; }, closeSheet() { } };
+      return { A: A2, N, M: A2.M, page: A2.page, sheet: A2.sheet, at: t => { T = t; }, V: () => A2.M.model.view(), read: force => A2.M.model.liveTick(force) };
+    };
+    const LP = await livePhone(NOW(), T0);
+    LP.M.model.setSeason('2026-27');
+    const pre = LP.page.render('favourites');
+    check('L19 nothing is read until the page shows this season and its reader is asked: opening it draws what the phone has (nothing yet) and asks nothing', LP.N.calls.length === 0 && /The table has not been read yet/.test(pre) && /The table has not been read yet/.test(LP.page.render('draft')) && /No draft yet/.test(LP.page.render('table')));
+    const got = await LP.read(false);
+    const fav = LP.page.render('favourites'), favRows = [...fav.matchAll(/<div class="ucl-fv">[\s\S]*?<b class="t-lab">([^<]*)<\/b>[\s\S]*?(?:<b class="fg t-sfig">([^<]*)<\/b>|<span class="fg t-meta">([^<]*)<\/span>)<\/div>/g)].map(m => [unesc(m[1]), m[2] || m[3]]);
+    const byPrice = SNAP.odds.slice().sort((x, y) => y.price - x.price), pctOf = p => { const x = p * 100; return (x >= 10 ? String(Math.round(x)) : String(Math.round(x * 10) / 10)) + '%'; };
+    check('L20 Favourites this season: every club left in by Polymarket\'s price, as a percentage (whole above 10%, one decimal below), the dearest first, under "To win it"; the source and the time read as one small line, linked to the market', got === true && LP.N.calls.length === 3 && /<h2 class="t-sec">To win it<\/h2>/.test(fav) && favRows.length === 36 && same(favRows.map(r => r[1]), byPrice.map(o => pctOf(o.price))) && favRows[0][0] === 'Barcelona' && favRows[0][1] === '23%' && /<footer class="k-box-f t-meta"><a class="ucl-src" href="https:\/\/polymarket\.com\/event\/uefa-champions-league-2027-champion-20260701202025549" target="_blank" rel="noopener">Polymarket, [^<]+<\/a><\/footer>/.test(fav) && !/Holding the winner/.test(fav) && !/League phase (finish|so far)/.test(fav), JSON.stringify(favRows.slice(0, 3)));
+    const mt = LP.page.render('matches'), br2 = LP.page.render('bracket'), tb = LP.page.render('table');
+    check('L21 before the league phase ends: the Table gives the dates and no draft; Matches shows the next matchday\'s fixtures with their kick-off times and no owners; the Bracket is open, with no bye given yet; the head has the season switch on this season, no stepper, and names the league phase', /No draft yet/.test(tb) && !/Go to the draft/.test(tb) && /Dates/.test(tb) && count(mt, /<div class="ucl-mx pre"/g) === 18 && count(mt, /<section class="k-box ucl-day"/g) === 2 && !/chip ucl-own/.test(mt) && count(mt, /class="ko t-sfig"/g) === 18 && count(br2, /class="open"/g) === 23 && !/<span class="chip">Bye<\/span>/.test(br2) && /data-ucl-season="2026-27" aria-selected="true"/.test(tb) && !/data-ucl-step/.test(tb) && /<b class="ucl-sn t-lab">League phase<\/b>/.test(tb) && !/<i class="(past|now)">/.test(tb) && !/ucl-note/.test(tb) && !/REPLAY|LIVE/.test(tb));
+    /* the mock */
+    const DL = LP.M.draft, dr0 = LP.page.render('draft');
+    check('L22 the Draft tab offers the wheel on the table as it stands and marks it: MOCK in the state pill, there and nowhere else', DL.phase(LP.V()) === 'wheel' && DL.hand(LP.V()).mock === true && DL.hand(LP.V()).key === '2026-27-mock' && /<span class="state k-pill ucl-pill">MOCK<\/span>/.test(dr0) && !/MOCK/.test(tb) && /ucl-wh/.test(dr0) && !/Use the sample draft/.test(dr0));
+    DL.spinRest(LP.V(), E.uniformInt(E.mulberry32(11)));
+    const mockKept = () => (JSON.parse(LP.A.store['emt-ucl'] || '{}').drafts || {})['2026-27-mock'];
+    vm.runInContext('void 0', LP.A.ctx);
+    { let click = null; DL.mountDraft({ addEventListener(t, f) { if (t === 'click') click = f; }, querySelector: () => null, querySelectorAll: () => [] });
+      click({ target: { closest: sel => (sel === '[data-ucl-do]' ? { disabled: false, getAttribute: () => 'go' } : null) }, stopPropagation() { } });
+      const bd = LP.page.render('draft'), tl = [...bd.matchAll(/<button type="button" class="ucl-tile[^"]*" data-open="ucl:club:(\d+)"[^>]*>[\s\S]*?<span class="ft">([\s\S]*?)<\/span><\/button>/g)].map(m => [m[1], (/<b>([^<]*)<\/b>/.exec(m[2]) || [])[1] || '', /Bye/.test(m[2])]);
+      const price = id => { const c = SNAP.clubs.filter(x => x.id === id)[0], o = SNAP.odds.filter(x => FD.fold(x.title) === FD.fold(c.name) || FD.ALIAS[FD.fold(x.title)] === FD.fold(c.name))[0]; return o ? pctOf(o.price) : ''; };
+      check('L23 the mock board is the first 24 of the table as it stands, each tile with its price and the bye on the first eight, sortable by place or by price', DL.phase(LP.V()) === 'board' && tl.length === 24 && same(tl.map(t => t[0]), SNAP.table.slice(0, 24).map(r => r.id)) && tl.every((t, i) => t[1] === price(t[0]) && t[1] !== '' && t[2] === (i < 8)) && /data-ucl-sort="place" aria-selected="true"/.test(bd) && /data-ucl-sort="price" aria-selected="false"/.test(bd) && mockKept().drawn.length === 8);
+      click({ target: { closest: sel => (sel === '[data-ucl-sort]' ? { getAttribute: () => 'price' } : null) }, stopPropagation() { } });
+      const sorted = [...LP.page.render('draft').matchAll(/data-open="ucl:club:(\d+)"/g)].map(m => m[1]), P = FD.prices(LP.V().season.odds.market, LP.V().season.clubs).by;
+      check('L24 sorted by price the dearest club comes first', sorted.length === 24 && sorted.every((id, i) => i === 0 || P[sorted[i - 1]] >= P[id]) && sorted[0] === SNAP.clubs.filter(c => c.name === 'Barcelona')[0].id);
+      LP.M.model.ST.sort = 'place'; }
+    /* the club's sheet this season: the price, and the squad from ESPN when the player rule is on */
+    { const top = SNAP.table[0].id, noRule = LP.sheet.render('club:' + top);
+      check('L25 a club\'s sheet this season: marked Mock, its record from the table, its price under "To win it", no first opponent while none is drawn, and with the player rule off (this season\'s setting) no player to choose', /<span class="chip">Mock<\/span>/.test(noRule) && /To win it/.test(noRule) && /Polymarket/.test(noRule) && !/First opponent/.test(noRule) && !/Choose a player/.test(noRule) && /data-ucl-pick>Pick /.test(noRule) && LP.V().rules.players.on === false);
+      LP.M.store.keepRule(true); LP.M.model.touch();
+      LP.N.routes.squad = id => F.roster(id, [{ id: 501, name: 'Keeper One', pos: 'G', num: 1 }, { id: 502, name: 'Forward Nine', pos: 'F', num: 9 }]);
+      const reading = LP.sheet.render('club:' + top), n0 = LP.N.calls.length;
+      LP.sheet.mount({ __ucl: true }, 'club:' + top);
+      await new Promise(r => setTimeout(r, 20));
+      const withSquad = LP.sheet.render('club:' + top);
+      LP.sheet.mount({ __ucl: true }, 'club:' + top); await new Promise(r => setTimeout(r, 10));
+      check('L26 with the player rule on, the sheet asks ESPN for the club\'s squad when it opens, once, says it is reading, and lists the squad with each player\'s position and number when it is in', /Reading the squad/.test(reading) && !/ucl-pl"/.test(reading) && LP.N.calls.length === n0 + 1 && /teams\/\d+\/roster$/.test(LP.N.calls[n0]) && LP.N.refreshed >= 1 && /data-ucl-player="501" data-name="Keeper One"/.test(withSquad) && /G, number <b>1<\/b>/.test(withSquad) && /data-ucl-pick disabled/.test(withSquad));
+      const other = SNAP.table[1].id; LP.N.routes.squad = () => 'down';
+      LP.sheet.mount({ __ucl: true }, 'club:' + other); await new Promise(r => setTimeout(r, 20));
+      const failed = LP.sheet.render('club:' + other), n1 = LP.N.calls.length;
+      LP.sheet.mount({ __ucl: true }, 'club:' + other); await new Promise(r => setTimeout(r, 10));
+      check('L27 a squad ESPN does not send is said so, with Try again, and is not asked for again on its own', /ESPN did not send the squad/.test(failed) && /data-ucl-squad="\d+">Try again</.test(failed) && LP.N.calls.length === n1);
+      LP.M.store.keepRule(false); LP.M.model.touch(); }
+    /* a source down, on the page */
+    LP.N.routes.market = 'down'; LP.N.routes.table = 503; LP.at(T0 + 11 * MIN); await LP.read(false);
+    const noted = LP.page.render('favourites'), noteText = plain((/<p class="ucl-note t-meta" role="status">[\s\S]*?<\/p>/.exec(noted) || [''])[0]);
+    check('L28 when a source does not answer the page says which and shows the copy with its time: both named under the head, the prices and the table still on show', /^ESPN did not answer\. Showing the copy from [^.]+\. Polymarket did not answer\. Showing the copy from [^.]+\.$/.test(noteText) && count(noted, /<div class="ucl-fv">/g) === 36 && /To win it/.test(noted), noteText);
+    { const dead = await livePhone({ year: 'down', table: 'down', market: 'down' }, T0); dead.M.model.setSeason('2026-27'); await dead.read(false);
+      const t = plain((/<p class="ucl-note[\s\S]*?<\/p>/.exec(dead.page.render('table')) || [''])[0]);
+      check('L29 on a phone that has never read anything a dead source is named and nothing is made up: no table, no prices, no draft to make', t === 'ESPN did not answer. Nothing to show from it yet. Polymarket did not answer. Nothing to show from it yet.' && /The table has not been read yet/.test(dead.page.render('draft')) && /The table has not been read yet/.test(dead.page.render('favourites')) && /No fixtures to show yet/.test(dead.page.render('matches')), t); }
+    /* the days between Matchday 8 and the play-off draw: the 24 are known, no knockout fixture exists yet */
+    { const BP = await livePhone({ year: F.leagueFixtures(SNAP, { done: true }), table: F.standings(F.finishedTable(SNAP)), market: F.market(SNAP.odds) }, Date.parse('2027-01-28T10:00:00Z'));
+      BP.M.model.setSeason('2026-27'); await BP.read(false);
+      const t = BP.page.render('table'), b = (BP.M.model.ST.round = 'round-of-16', BP.page.render('bracket')), d = BP.page.render('draft');
+      check('L29b between Matchday 8 and the play-off draw the head stands at The draft (the first light of the rail), the Table offers the draft, no fixture is made up, the top eight wait in the Last 16 with their bye and the wheel is the real one', BP.V().season.poolFinal === true && same(BP.V().season.clubs.map(c => c.id), SNAP.table.slice(0, 24).map(r => r.id)) && /<b class="ucl-sn t-lab">The draft<\/b>/.test(t) && /<div class="ucl-rail"><i class="now"><\/i>/.test(t) && /Go to the draft/.test(t) && /No fixtures to show yet/.test(BP.page.render('matches')) && count(b, /<span class="chip">Bye<\/span>/g) === 8 && /ucl-wh/.test(d) && !/MOCK/.test(d) && BP.M.draft.hand(BP.V()).mock === false);
+      BP.M.model.ST.round = ''; }
+    /* after Matchday 8, and after the draft */
+    const KP = await livePhone(KO(), TB, { boot: { store: { 'emt-ucl': JSON.stringify({ v: 1, drafts: { '2026-27-mock': mockKept() } }) } } });
+    KP.M.model.setSeason('2026-27'); await KP.read(false);
+    const kd = KP.M.draft, keptK = k => (JSON.parse(KP.A.store['emt-ucl'] || '{}').drafts || {})[k];
+    const hadMock = !!keptK('2026-27-mock'), dropped = kd.dropMock(KP.V());
+    check('L30 after Matchday 8 the pool is the real 24: the mock is thrown away, the Table offers the draft, the Draft tab is the real one (no MOCK), and the top eight wait in the Last 16 with their bye', hadMock && dropped && keptK('2026-27-mock') === undefined && kd.hand(KP.V()).mock === false && kd.hand(KP.V()).key === '2026-27' && /<a class="btn ucl-go" href="#\/ucl\/draft">Go to the draft<\/a>/.test(KP.page.render('table')) && !/MOCK/.test(KP.page.render('draft')) && KP.V().kind === 'none');
+    kd.spinRest(KP.V(), E.uniformInt(E.mulberry32(5)));
+    { let g = 0; while (!E.complete({ pool: keptK('2026-27').pool, teams: keptK('2026-27').drawn, picks: keptK('2026-27').picks }) && g++ < 30) { const free = REC.clubs.filter(c => !keptK('2026-27').picks.some(p => p.club === c.id))[0]; kd.pickClub(KP.V(), free.id, null); } }
+    const lv = KP.V(), ltab = KP.page.render('table'), lrows = tableRows(ltab), order = keptK('2026-27').drawn;
+    check('L31 after the draft everything is as in the replay, on what ESPN says now: the Table is the engine\'s for the real draft (48, 34, 39, 16, 25, 59, 23, 22 in pick order with the player rule off, this season\'s setting), the head stands at the latest stop, and the other tabs have their owners', lv.kind === 'real' && lv.replay === false && same(order.map(t => lrows.filter(r => r.team === t)[0].pts), [48, 34, 39, 16, 25, 59, 23, 22]) && lrows.every(r => r.club === null) && /<b class="ucl-sn t-lab">The final<\/b>/.test(ltab) && count(ltab, /<i class="past">/g) === 9 && !/data-ucl-step/.test(ltab) && !/Sample draft|Your draft|REPLAY/.test(ltab) && count(KP.page.render('matches'), /chip ucl-own/g) === 2 && /<h2 class="t-sec">Holding the winner<\/h2>/.test(KP.page.render('favourites')) && count(KP.page.render('favourites'), /<div class="ucl-hw k-lane/g) === 8 && count(KP.page.render('bracket'), /class="held"/g) === 23);
+    { const again = await livePhone(KO(), TB, { boot: { store: { 'emt-ucl': KP.A.store['emt-ucl'], 'emt-ucl-live': KP.A.store['emt-ucl-live'] } } });
+      const fresh = await livePhone(KO(), TB, { boot: { store: { 'emt-ucl-live': KP.A.store['emt-ucl-live'] } } });
+      check('L32 the page opens on 2025/26 at The final until a real draft of this season is on the phone, and on this season from then on; the copy it opens on is the phone\'s, with nothing asked', again.V().id === '2026-27' && again.V().kind === 'real' && again.N.calls.length === 0 && fresh.V().id === '2025-26' && fresh.V().at === 9 && fresh.N.calls.length === 0 && !!KP.A.store['emt-ucl-live']); }
+    /* a match being played, on the page */
+    { const fin = REC.matches.filter(m => m.round === 'final')[0], club = {}; REC.clubs.forEach(c => { club[c.id] = c; });
+      const playing = F.scoreboard(REC); playing.events = playing.events.map(ev => (String(ev.id) === fin.id ? F.event({ id: fin.id, date: fin.date, slug: 'final', year: 2025, home: club[fin.home], away: club[fin.away], score: [1, 0], status: 'SECOND_HALF', clock: "67'" }) : ev));
+      const GP = await livePhone(Object.assign(KO(), { year: playing }), Date.parse(fin.date) + 67 * MIN, { boot: { store: { 'emt-ucl': KP.A.store['emt-ucl'] } } });
+      GP.M.model.setSeason('2026-27'); await GP.read(false);
+      const gm = GP.page.render('matches');
+      check('L33 while a match is being played the state pill says LIVE and its row shows the score and the minute, with nothing taken from it yet', /<span class="state k-pill live ucl-pill" role="img" aria-label="A match is being played"><i><\/i>LIVE<\/span>/.test(gm) && /<div class="ucl-mx live"/.test(gm) && /<b class="lv">[\s\S]*?67(?:'|&#39;)<\/b>/.test(gm) && count(gm, /class="sc t-sfig">/g) === 2 && !/class="tk"/.test(gm) && /<b class="ucl-sn t-lab">The final<\/b>/.test(gm)); }
+    /* a read must not cut a spin short or wipe a search */
+    { const SP = await livePhone(NOW(), T0); SP.M.model.setSeason('2026-27'); await SP.read(false);
+      SP.A.ctx.matchMedia = () => ({ matches: false });
+      let click = null; SP.M.draft.mountDraft({ addEventListener(t, f) { if (t === 'click') click = f; }, querySelector: () => null, querySelectorAll: () => [] });
+      const idle = SP.M.draft.spinning();
+      click({ target: { closest: sel => (sel === '[data-ucl-do]' ? { disabled: false, getAttribute: () => 'spin' } : null) }, stopPropagation() { } });
+      const turning = SP.M.draft.spinning(), keptNow = ((JSON.parse(SP.A.store['emt-ucl'] || '{}').drafts || {})['2026-27-mock'] || {}).drawn || [];
+      SP.page.render('draft');   /* a draw of the page ends the spin (and its timer) */
+      const beat = /liveTick\(false\)\.then\(changed => \{([\s\S]*?)\}, \(\) => \{ \}\);/.exec(rd('src/pages/ucl.js'));
+      check('L35 while the wheel turns the draft says so, and the reader\'s beat draws nothing over it (the spin\'s own end draws the page); a sheet whose search is in use is left as it is', idle === false && turning === true && keptNow.length === 1 && SP.M.draft.spinning() === false && !!beat && /if \(!changed \|\| !onPage\(\) \|\| spinning\(\)\) return;\s*redraw\(\); if \(window\.MW && !typing\(\)\) window\.MW\.refreshSheet\(\);/.test(beat[1]) && /const typing = \(\) => \{ const f = document\.querySelector\('\.sheet \.ucl-find-in'\); return !!f && \(f\.value !== '' \|\| document\.activeElement === f\); \};/.test(rd('src/pages/ucl.js')), JSON.stringify([idle, turning, keptNow.length, !!beat])); }
+    /* the demo reads nothing */
+    { const DM2 = await bootApp({ demo: true }); let asked = 0; DM2.ctx.window.fetch = () => { asked++; return Promise.reject(new Error('the demo must not ask')); };
+      const r = await DM2.M.model.liveTick(true), q = await DM2.M.model.liveSquad('160');
+      check('L34 the demo never reads any of it: asked to read, it answers at once that nothing changed, and no request is made', r === false && q === null && asked === 0 && same(DM2.M.model.seasons().map(s => s.id), ['2025-26'])); }
+  }
+
   later();
 })().catch(e => { console.error(e); console.log('1 FAILED (the page threw)'); process.exit(1); });
 
@@ -644,7 +876,15 @@ function later() {
   check('K9 nothing twinkles and one thing moves: the stylesheet has no animation and no keyframes (the wheel turns on a transition)', !/@keyframes|animation\s*:/.test(TK.strip(UCSS)));
   {
     const P2 = pure('palette.js'), lanesOf = Object.keys(P2.SLOTS.matchnight).filter(k => k !== 'light').map(k => P2.SLOTS.matchnight[k][3] || P2.SLOTS.matchnight[k][1]);
-    check('K10 a manager\'s colour is ownership and never a status: his name on his segment of the wheel, in the night\'s navy, reads 4.5:1 on each of the eight lanes and on white (you); no lane is the app\'s purple; his chip is the kit\'s quiet chip with his colour as a 3 px bar at its left edge', lanesOf.length === 8 && lanesOf.concat('#FFFFFF').every(c => cr(NIGHT['--base'], c) >= 4.5) && lanesOf.every(c => !CL.isPurple(rgb(c))) && /\.ucl-wh text\{[^}]*fill:var\(--base\)/.test(UCSS) && /\.chip\.ucl-own\{--mc:var\(--tx4\);--chip-tx:var\(--tx\);position:relative;overflow:hidden;padding-left:10px\}\s*\.chip\.ucl-own::before\{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var\(--mc\)\}/.test(UCSS) && !/\.chip\.ucl-own\{[^}]*--chip-bg/.test(UCSS), lanesOf.map(c => c + ' ' + cr(NIGHT['--base'], c).toFixed(2)).join(', '));
+    const MK0 = pure('ucl/marks.js'), every = []; for (let r = 0; r <= 255; r += 51) for (let g = 0; g <= 255; g += 51) for (let b = 0; b <= 255; b += 51) every.push('#' + [r, g, b].map(v => (v < 16 ? '0' : '') + v.toString(16)).join('').toUpperCase());
+    const allLanes = [].concat(...Object.keys(P2.SLOTS).map(pal => Object.keys(P2.SLOTS[pal]).map(k => P2.SLOTS[pal][k]).filter(Array.isArray).map(a => a.filter(x => /^#[0-9a-f]{6}$/i.test(String(x)))))).reduce((a, b) => a.concat(b), []);
+    const W = c => MK0.wheelColours(c), okW = c => { const w = W(c); return cr('#FFFFFF', w.fill) >= 4.5 && w.share <= MK0.WHEEL_SHARE && w.band === c.toUpperCase() && (w.share === MK0.WHEEL_SHARE || cr('#FFFFFF', MK0.mix(c, MK0.NIGHT_GROUND, Math.min(MK0.WHEEL_SHARE, w.share + 0.02))) < 4.5); };
+    check('K10 a manager\'s colour is ownership and never a status. On the wheel it is set into the night: his segment is his colour mixed toward the night\'s ground (six parts in ten where his name then reads 4.5:1 in white, less only for a colour too light for that) and the full colour is the band at the rim. Measured for the eight lanes, for white (you), for every lane of every palette (' + allLanes.length + ') and for ' + every.length + ' colours across the whole range, so for any league\'s colours. No lane is the app\'s purple; his chip is the kit\'s quiet chip with his colour as a 3 px bar at its left edge',
+      lanesOf.length === 8 && lanesOf.concat('#FFFFFF', allLanes, every).every(okW) && lanesOf.filter(c => W(c).share === MK0.WHEEL_SHARE).length >= 5 && W('#FFFFFF').share < 0.5 && W('#FFFFFF').share > 0.3 && W('#000000').share === MK0.WHEEL_SHARE && MK0.WHEEL_SHARE >= 0.55 && MK0.WHEEL_SHARE <= 0.65
+      && MK0.NIGHT_GROUND === NIGHT['--base'] && MK0.NIGHT_TEXT === NIGHT['--tx'] && MK0.NIGHT_YOU === NIGHT['--you'] && MK0.mix('#FFFFFF', '#000000', 0.5) === '#808080' && W('nonsense').band === '#B9C1D0'
+      && lanesOf.every(c => !CL.isPurple(rgb(c))) && /\.ucl-wh text\{[^}]*fill:var\(--tx\)/.test(UCSS) && /\.ucl-wh \.seps path\{fill:none;stroke:var\(--base\)/.test(UCSS) && /\.ucl-wh \.rim\{fill:none;stroke:var\(--ucl-silver\)/.test(UCSS)
+      && /\.chip\.ucl-own\{--mc:var\(--tx4\);--chip-tx:var\(--tx\);position:relative;overflow:hidden;padding-left:10px\}\s*\.chip\.ucl-own::before\{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var\(--mc\)\}/.test(UCSS) && !/\.chip\.ucl-own\{[^}]*--chip-bg/.test(UCSS),
+      lanesOf.concat('#FFFFFF').map(c => c + ' ' + W(c).share + ' ' + W(c).fill + ' ' + cr('#FFFFFF', W(c).fill).toFixed(2)).join(', ') + ' | failing: ' + lanesOf.concat('#FFFFFF', allLanes, every).filter(c => !okW(c)).slice(0, 5).join(' '));
     const MK = pure('ucl/marks.js'), clubs = REC.clubs.concat(SNAP.clubs);
     const marks = clubs.map(c => ({ c, m: MK.markColours(c) }));
     check('K11 our own club mark is the app\'s club mark drawing with the club\'s two colours: for all ' + clubs.length + ' clubs of the two files the letters read 4.5:1 on the fill, and a club ESPN gives no colour wears the neutral mark', marks.every(x => x.m && MK.contrast(x.m.letters, x.m.fill) >= 4.5 && /^#[0-9A-F]{6}$/.test(x.m.fill) && /^#[0-9A-F]{6}$/.test(x.m.ring)) && MK.markColours({}) === null && /class="crest cm cm-x"/.test(MK.clubMark({ abbr: 'ABC' })) && /class="crest cm cm4"[^>]*>.*textLength="26"/.test(MK.clubMark({ abbr: 'BODO', color: 'fcee33', alt: 'ffffff' })) && /svg\.cm \.cm-t\{font-family:var\(--f-num\)/.test(rd('src/css/16-marks.css')), marks.filter(x => !x.m || MK.contrast(x.m.letters, x.m.fill) < 4.5).map(x => x.c.abbr).join(' '));
@@ -669,7 +909,7 @@ function later() {
   const noisy = JS.filter(MINE).map(loads).filter(Boolean);
   check('N4 nothing runs when a module of the club draft loads (' + JS.filter(MINE).length + ' modules, each loaded against globals and imports that refuse to be used), so a build that never reaches the page can drop it whole', JS.filter(MINE).length >= 9 && noisy.length === 0 && /while loading/.test(loads(path.join(SRC, 'main.js'))), noisy.slice(0, 4).join(' | '));
   const ESB = path.join(MW, 'node_modules', '.bin', 'esbuild');
-  if (!fs.existsSync(ESB)) console.log('SKIP N5 to N7, the bundles themselves (esbuild not installed: npm ci in fplgg/tools/matchweek)');
+  if (!fs.existsSync(ESB)) console.log('SKIP N5 to N8, the bundles themselves (esbuild not installed: npm ci in fplgg/tools/matchweek)');
   else {
     const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ucl-bundle-'));
     const bundle = (name, defs) => { const out = path.join(tmp, name + '.js'), r = spawnSync(ESB, ['src/main.js', '--bundle', '--minify-whitespace', '--minify-syntax', '--format=iife', '--target=es2020', '--log-level=warning', '--legal-comments=none', '--outfile=' + out].concat(defs.map(d => '--define:' + d + '=true')), { cwd: MW, encoding: 'utf8' }); return r.status === 0 ? fs.readFileSync(out, 'utf8') : ''; };
@@ -680,6 +920,8 @@ function later() {
     check('N6 the league\'s own bundle, the preview\'s and the demo\'s carry all of it (the same marks, every one found)', [own, prev, demo].every(b => b.length > 100000 && MARKS.every(k => b.indexOf(k) > -1)), [own, prev, demo].map(b => MARKS.filter(k => b.indexOf(k) < 0).join(',')).join(' / '));
     const css = PB.stripCss(fs.readdirSync(CSSDIR).filter(f => f.endsWith('.css') && PB.CSS_SKIP.indexOf(f) < 0).sort().map(f => fs.readFileSync(path.join(CSSDIR, f), 'utf8')).join(''));
     check('N7 the product\'s stylesheet has no rule of the page', css.length > 100000 && !/ucl-|data-page="ucl"|sk-ucl/.test(css) && own.length > prod.length);
+    const API = [LIVE_HOSTS.espn.replace('https://', ''), LIVE_HOSTS.odds.replace('https://', '')];
+    check('N8 the demo\'s bundle holds no address of ESPN\'s API or of Polymarket\'s: the reader is not in it (the league\'s own bundle and the preview\'s carry both, the product\'s neither)', same(API, ['site.api.espn.com', 'gamma-api.polymarket.com']) && API.every(h => demo.indexOf(h) < 0 && prod.indexOf(h) < 0 && own.indexOf(h) > -1 && prev.indexOf(h) > -1) && demo.indexOf('no answer in') < 0 && own.indexOf('no answer in') > -1 && demo.length < own.length);
     fs.rmSync(tmp, { recursive: true, force: true });
   }
 
@@ -699,7 +941,11 @@ function later() {
   const odd = JS.filter(MINE).concat([path.join(CSSDIR, '63-ucl.css'), path.join(UCL, '2025-26.json'), path.join(UCL, '2026-27-snapshot.json')]).filter(f => { const t = fs.readFileSync(f, 'utf8'); return ODD.test(t) || DASH.test(t); });
   const tracked = [...TK.strip(UCSS).matchAll(/([^{}]+)\{[^{}]*letter-spacing:[^;}]+/g)].map(m => m[1].trim());
   check('G2b every hyphen the page can draw is the plain one, in the modules, the stylesheet and both recorded files, and tracking is set on capital labels and the sheet\'s title alone', odd.length === 0 && same(tracked, ['.ucl .t-sec,.sheet.sk-ucl .t-sec', '.ucl-th', '.ucl-fvh', '.ucl-sht']) && REC.clubs.filter(c => /-/.test(c.name)).length === 1, odd.map(f => path.basename(f)).join(' ') + ' | ' + tracked.join(' ; '));
-  check('G3 the page keeps what it keeps under one key through UI.lsKey, reads no other storage, and nothing of the club draft writes anywhere but the phone', count(JS.filter(MINE).map(f => bare(fs.readFileSync(f, 'utf8'))).join('\n'), /localStorage\.(get|set|remove)Item\(/g) === count(bare(rd('src/ucl/store.js')), /localStorage\.(get|set|remove)Item\(UI\.lsKey\(KEY\)/g) && JS.filter(MINE).every(f => !/method:\s*['"](POST|PUT|PATCH|DELETE)|sendBeacon|XMLHttpRequest/.test(fs.readFileSync(f, 'utf8'))));
+  { const STORE = bare(rd('src/ucl/store.js')), rest = JS.filter(MINE).filter(f => !/store\.js$/.test(f)).map(f => bare(fs.readFileSync(f, 'utf8'))).join('\n');
+    { const hosts = {}; JS.filter(MINE).concat([path.join(CSSDIR, '63-ucl.css')]).forEach(f => (fs.readFileSync(f, 'utf8').match(/https?:\/\/[A-Za-z0-9.-]+/g) || []).forEach(h => { hosts[h] = 1; }));
+    const live = rd('src/ucl/live.js'), asks = JS.filter(MINE).filter(f => /\bfetch\b/.test(bare(fs.readFileSync(f, 'utf8')))).map(f => path.relative(SRC, f).replace(/\\/g, '/')).sort();
+    check('G4 the club draft names three hosts it may ask and no other (ESPN\'s site API and Polymarket\'s gamma API in the reader, ESPN\'s badge CDN for a crest under brand.images), plus the market\'s own page as a link out; fetch is named in the reader and where the page hands it the phone\'s, nowhere else', same(Object.keys(hosts).sort(), ['https://a.espncdn.com', 'https://gamma-api.polymarket.com', 'https://polymarket.com', 'https://site.api.espn.com']) && /site\.api\.espn\.com/.test(live) && /gamma-api\.polymarket\.com/.test(live) && !/espncdn/.test(live) && /a\.espncdn\.com\/i\/teamlogos\/soccer\/500\//.test(rd('src/ucl/marks.js')) && same(asks, ['ucl/live.js', 'ucl/model.js']) && !/XMLHttpRequest|sendBeacon|WebSocket|EventSource|importScripts/.test(JS.filter(MINE).map(f => fs.readFileSync(f, 'utf8')).join('')), Object.keys(hosts).sort().join(' ') + ' | ' + asks.join(' ')); }
+  check('G3 what the club draft keeps, it keeps on the phone, in one module, under two keys that both go through UI.lsKey (what was made here; the last good copy of what was read); no other module of it touches storage, and nothing of it sends anything anywhere', count(STORE, /localStorage\.(get|set|remove)Item\(/g) === count(STORE, /localStorage\.(get|set|remove)Item\(UI\.lsKey\((KEY|LIVE_KEY)\)/g) && /const KEY = 'emt-ucl', LIVE_KEY = 'emt-ucl-live';/.test(STORE) && !/localStorage|sessionStorage|indexedDB|document\.cookie/.test(rest) && JS.filter(MINE).every(f => !/method:\s*['"](POST|PUT|PATCH|DELETE)|sendBeacon|XMLHttpRequest|WebSocket/.test(fs.readFileSync(f, 'utf8')))); }
 
   console.log(fails ? fails + ' FAILED' : 'ALL PASS');
   process.exit(fails ? 1 : 0);

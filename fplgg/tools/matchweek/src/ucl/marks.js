@@ -11,8 +11,10 @@
 
    A manager's colour means ownership and nothing else: his lane of the palette on the night ground (the dark theme's,
    whatever the phone's theme, because this page is always night), you white as everywhere in the app. It is the lane
-   of his row, his dot on the bracket's map, his segment of the wheel, his places on the order strip, and a 3 px bar on
-   his chip; the chip itself is the kit's quiet one. */
+   of his row, his dot on the bracket's map, his places on the order strip, and a 3 px bar on his chip; the chip itself
+   is the kit's quiet one. On the wheel his colour is set into the night (wheelColours): the segment is his colour
+   mixed toward the night's ground, as much of it as lets his name read in white, and the full colour is a thin band
+   at the rim. */
 import * as UI from '../ui.js';
 import * as Pal from '../palette.js';
 import { mulberry32 } from './engine.js';
@@ -84,6 +86,32 @@ export function ownerColour(team) {
   if (m && m[team] && m[team].lane) return m[team].lane;
   try { return UI.teamColors(team).accent || ''; } catch (e) { return ''; }
 }
+/* ---------- the wheel's colours ----------
+   A segment filled with a manager's full colour read as a party game on the navy and silver. So the colour is set into
+   the night: mixed toward the night's ground, WHEEL_SHARE of it where his name then reads 4.5:1 in white, and less of
+   it, step by step, for a colour too light for that (white, a lime, a pale blue), whatever the league's colours are.
+   The full colour stays as the band at the segment's rim. NIGHT_GROUND, NIGHT_TEXT and NIGHT_YOU are the page's own
+   --base, --tx and --you (63-ucl.css; tests/app-ucl.js holds the two together). */
+export const NIGHT_GROUND = '#050A1C';
+export const NIGHT_TEXT = '#FFFFFF';
+export const NIGHT_YOU = '#FFFFFF';
+export const WHEEL_SHARE = 0.6;
+/* share of colour a, the rest b, channel by channel */
+export function mix(a, b, share) {
+  const x = parseInt(hex(a).slice(1), 16), y = parseInt(hex(b).slice(1), 16), p = Math.max(0, Math.min(1, share));
+  const ch = sh => { const v = Math.round((x >> sh & 255) * p + (y >> sh & 255) * (1 - p)); return (v < 16 ? '0' : '') + v.toString(16); };
+  return ('#' + ch(16) + ch(8) + ch(0)).toUpperCase();
+}
+/* { band: the colour itself, fill: it set into the night, share: how much of it the fill holds } for any colour; a
+   value that is no colour is the app's one grey */
+export function wheelColours(colour) {
+  const band = hex(colour) || '#B9C1D0';
+  let share = WHEEL_SHARE, fill = mix(band, NIGHT_GROUND, share);
+  while (share > 0 && contrast(NIGHT_TEXT, fill) < 4.5) { share = Math.max(0, Math.round((share - 0.02) * 100) / 100); fill = mix(band, NIGHT_GROUND, share); }
+  return { band, fill, share };
+}
+/* a manager's colour as a value (the wheel works its mix out of it): you the night's own white */
+export function ownerHex(team) { const c = ownerColour(team); return c === 'var(--you)' ? NIGHT_YOU : hex(c); }
 /* the crest lane of a manager row (class k-lane), in the night's colours */
 export function lane(team) { const c = ownerColour(team); return c ? ' style="--mc:' + c + '"' : ''; }
 /* the owner's chip: the kit's quiet chip with his first name, his colour a 3 px bar at its left edge and nothing more

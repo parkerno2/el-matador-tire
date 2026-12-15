@@ -1,14 +1,18 @@
-/* ucl/store.js: what the club draft keeps on this phone (wave 17, 15 Dec 2026). One key, emt-ucl, through UI.lsKey like
+/* ucl/store.js: what the club draft keeps on this phone (wave 17, 15 Dec 2026). Two keys, both through UI.lsKey like
    every other key of the app. The draft lives on the phone for now; saving it for everyone comes after the owner's
    feedback, so nothing here writes to the Sheet, the web app or any server. A phone that refuses storage keeps nothing
    and the page still works (the replay opens on the sample draft every time).
+   emt-ucl        what was made on this phone
      { v: 1, players: 'on' | 'off',                    the player rule's switch (How points work); unset means the
                                                        season's own setting
        drafts: { '<season>': D, '<season>-mock': D } } one draft a season, and the mock made before the real pool is known
-     D { pool: [club id], drawn: [team, in the order the wheel drew them], picks: [{ team, club, player }] } */
+     D { pool: [club id], drawn: [team, in the order the wheel drew them], picks: [{ team, club, player }] }
+   emt-ucl-live   the last good copy of what this season's reader read (ucl/live.js): the parsed scoreboard, the table,
+                  the market, the summaries (kept for good) and the squads, each with its time. A key of its own, so a
+                  copy too big for the phone to keep costs the draft nothing. */
 import * as UI from '../ui.js';
 
-const KEY = 'emt-ucl';
+const KEY = 'emt-ucl', LIVE_KEY = 'emt-ucl-live';
 function read() {
   try { const v = JSON.parse(localStorage.getItem(UI.lsKey(KEY)) || '{}'); return v && typeof v === 'object' && !Array.isArray(v) ? v : {}; } catch (e) { return {}; }
 }
@@ -38,3 +42,7 @@ export function keepDraft(id, d) {
   o.v = 1; o.drafts = all;
   return write(o);
 }
+
+/* the reader's last good copy (ucl/live.js): null when there is none or it cannot be read */
+export function liveCopy() { try { const v = JSON.parse(localStorage.getItem(UI.lsKey(LIVE_KEY)) || 'null'); return v && typeof v === 'object' ? v : null; } catch (e) { return null; } }
+export function keepLiveCopy(o) { try { localStorage.setItem(UI.lsKey(LIVE_KEY), JSON.stringify(o)); return true; } catch (e) { return false; } }

@@ -126,12 +126,12 @@ function byDay(V, list, opt) {
   });
   return days.map(d => K.box({ title: d.day, cls: 'ucl-day', body: d.rows.map(m => matchRow(V, m, opt)).join('') })).join('');
 }
-/* the live season's place in the ten stops: the first stop with a match still to finish, else the last one with matches;
-   -1 before any knockout fixture exists */
+/* the live season's place in the ten stops: the first stop with a match still to finish, else the last one with matches.
+   Before any knockout fixture exists: The draft (0) once the league phase is over and the 24 are known, -1 before that */
 export function liveStop(V) {
   let at = -1, last = -1;
   V.stops.forEach((s, i) => { if (!s.matches.length) return; last = i; if (at < 0 && s.matches.some(m => !m.completed)) at = i; });
-  return at < 0 ? last : at;
+  return at > -1 ? at : last > -1 ? last : V.season.poolFinal ? 0 : -1;
 }
 export function matchesTab(V) {
   const ties = tieIndex(V);
@@ -200,7 +200,8 @@ function openCard(V, rd, k, byes) {
 }
 export function bracketTab(V) {
   const sel = roundOn(V), R = V.bracket.rounds, rd = R.filter(r => r.id === sel)[0] || R[0], i = R.indexOf(rd);
-  const byes = rd.id === 'round-of-16' && !rd.known ? (V.season.clubs || []).filter(c => c.bye).sort((x, y) => x.rank - y.rank) : null;
+  /* the top eight wait in the Last 16 once they are the top eight for good (the replay, or this season after Matchday 8) */
+  const byes = rd.id === 'round-of-16' && !rd.known && (V.replay || V.season.poolFinal) ? (V.season.clubs || []).filter(c => c.bye).sort((x, y) => x.rank - y.rank) : null;
   const cards = rd.ties.map((t, k) => (t ? tieCard(V, t, rd) : openCard(V, rd, k, byes && byes.length === rd.size ? byes : null)));
   /* two neighbours feed one tie of the next round: they stand as a pair */
   const pairs = R[i + 1] && rd.size >= 2 * R[i + 1].size && rd.known;
@@ -223,8 +224,9 @@ function finishBox(V) {
   const clubs = (V.season.clubs || []).slice().sort((x, y) => x.rank - y.rank);
   if (!clubs.length) return K.box({ title: 'League phase finish', cls: 'ucl-none', body: '<div class="k-box-p"><b class="t-lab">The table has not been read yet</b></div>' });
   const body = '<div class="ucl-fvh" aria-hidden="true"><span>#</span><span></span><span>Club</span><span>Pts</span></div>'
-    + clubs.map(c => clubRow(V, c, c.rank, '<b class="fg t-sfig">' + (pts[c.id] !== undefined ? pts[c.id] : '') + '</b>', (c.bye ? '<span class="chip">Bye</span>' : '') + M.ownerChip(V.owner[c.id]))).join('');
-  return K.box({ title: 'League phase finish', cls: 'ucl-fin', hero: true, body });
+    + clubs.map(c => clubRow(V, c, c.rank, '<b class="fg t-sfig">' + (pts[c.id] !== undefined ? pts[c.id] : '') + '</b>', (c.bye && (V.replay || V.season.poolFinal) ? '<span class="chip">Bye</span>' : '') + M.ownerChip(V.owner[c.id]))).join('');
+  /* a table still being played is the league phase so far, and its top eight have no bye yet */
+  return K.box({ title: V.replay || V.season.poolFinal ? 'League phase finish' : 'League phase so far', cls: 'ucl-fin', hero: true, body });
 }
 export function favouritesTab(V) {
   const mk = V.season.odds && V.season.odds.market;

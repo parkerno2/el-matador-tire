@@ -14,7 +14,7 @@ import * as M from './marks.js';
 import * as Store from './store.js';
 import { view, touch } from './model.js';
 import { ord } from './views.js';
-import { clubSheet, clubSheetTap, clubSheetType } from './draft.js';
+import { clubSheet, clubSheetTap, clubSheetType, wantSquad } from './draft.js';
 
 const esc = s => UI.esc(s);
 const plus = n => '<b class="t-sfig fg">+' + n + '</b>';
@@ -47,16 +47,19 @@ function managerSheet(V, team) {
     + '<div class="who"><h2 class="ucl-sht">' + esc(UI.first(team)) + '</h2><span class="t-meta">' + esc(team) + '</span></div>'
     + '<div class="tags">' + (V.kind === 'sample' ? '<span class="chip">Sample draft</span>' : '') + (you ? '<span class="chip">You</span>' : '') + '<span class="t-meta"><b>' + ord(r.pos) + '</b> · <b>' + r.alive + '</b> of <b>' + r.of + '</b> still in</span></div></header>';
   const line = (text, pts) => '<div class="ucl-ln"><span class="t-meta">' + esc(text) + '</span><span class="t-meta fg"><b>+' + pts + '</b></span></div>';
+  /* "yet" is said only while a club can still score: not once it is out, and of nobody once the final is played */
+  const over = Object.keys(V.score.clubs).some(k => V.score.clubs[k].champion);
   const clubs = r.picks.map(p => {
     const c = V.clubs[p.club] || { id: p.club, name: '', short: '' }, S = V.score.clubs[p.club] || { pts: 0, club: 0, player: 0, log: [] };
     const own = S.log.filter(e => e.kind !== 'goal' && e.kind !== 'assist'), mine = S.log.filter(e => e.kind === 'goal' || e.kind === 'assist');
     const chip = S.champion ? '<span class="chip good">Champions</span>' : S.out ? '<span class="chip bad">Out</span>' : '';
+    const yet = S.out || over ? '' : ' yet';
     let body = '<div class="ucl-ch">' + M.crest(c, 28) + '<span class="who"><b class="t-lab">' + esc(c.name || c.short) + '</b>' + (S.champion ? M.champ() : '') + chip + '</span><b class="t-sfig fg">' + S.club + '</b></div>'
-      + (own.length ? own.map(e => line(E.lineText(e), e.pts)).join('') : '<div class="ucl-ln"><span class="t-meta">No points yet</span></div>');
+      + (own.length ? own.map(e => line(E.lineText(e), e.pts)).join('') : '<div class="ucl-ln"><span class="t-meta">No points' + yet + '</span></div>');
     if (on) {
       const L = E.playerLines(mine);
       body += p.player ? '<div class="ucl-ch pl"><span class="who"><b class="t-lab">' + esc(p.player.name) + '</b></span><b class="t-sfig fg">' + S.player + '</b></div>'
-        + (L.length ? L.map(l => line(l.text, l.pts)).join('') : '<div class="ucl-ln"><span class="t-meta">No goals or assists yet</span></div>')
+        + (L.length ? L.map(l => line(l.text, l.pts)).join('') : '<div class="ucl-ln"><span class="t-meta">No goals or assists' + yet + '</span></div>')
         : '<div class="ucl-ln"><span class="t-meta">No player picked with this club</span></div>';
     }
     return K.box({ cls: 'ucl-cb1', label: c.name || 'Club', body });
@@ -75,7 +78,8 @@ export default {
     if (kind === 'club') return clubSheet(V, rest);
     return null;
   },
-  mount(el) {
+  mount(el, arg) {
+    { const [kind, rest] = part(arg); if (kind === 'club') wantSquad(rest); }   /* this season: the club's squad from ESPN, asked once */
     if (el.__ucl) return;   /* a refresh mounts again on the same sheet: the listeners are already there */
     el.__ucl = true;
     el.addEventListener('error', e => { M.failed(e, view().clubs); }, true);

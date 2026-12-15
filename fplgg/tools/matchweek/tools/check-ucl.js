@@ -12,17 +12,40 @@
      its search, a pick by taps, a whole draft; no sideways scroll and no console error on any screen; nothing asked of
      ESPN, of its badge host or of Polymarket.
 
+   Part 2, this season (2026/27), which the demo does not carry. The same folder is served again at /live/ with the
+   app bundled here without the demo's flag (the preview build's flag: no service worker, no error report, nothing
+   sent), so the league is still the demo's fictional one and the reader of ESPN and Polymarket is in. Nothing leaves
+   this machine: the Sheet's tabs are answered from the demo's data files, ESPN and Polymarket from fixtures in their
+   own shapes (tests/fixtures/ucl-fixtures.js), built out of the recorded snapshot data/ucl/2026-27-snapshot.json,
+   and the page's clock is set to the state on show:
+     today (15 Dec 2026, after Matchday 6): the page still opens on 2025/26; this season asks its three addresses once;
+       no draft yet and the calendar; the next matchday; the open bracket; Polymarket's prices; a mock draft on the
+       table as it stands (MOCK in the state pill, prices on the tiles, a club's squad from ESPN with the player rule
+       on); a source that does not answer, named with its copy's time
+     after Matchday 8 (the snapshot's table taken as final: a fixture, the real league phase had two matchdays left):
+       the mock thrown away, the real pool, the real draft by taps
+     a play-off night (first legs whose pairings and scores are made up for the fixture: not the draw, not results):
+       LIVE in the state pill, a match being played with its minute, the day's scoreboard asked a minute on
+   Skipped, and said so, where esbuild is not installed (npm ci in fplgg/tools/matchweek).
+
+   Part 3, with --official DIR (a demo built with --no-clean, where brand.images 'official' asks ESPN for badges):
+     every crest asks ESPN's badge host for its club; refused, our own mark takes its place in the same box; answered
+     (with a stand-in picture drawn here, not a badge), the picture sits in the kit's badge disc.
+
        node fplgg/tools/demo/build-demo.js --data site/public/demo/data --out /tmp/mw-demo/demo
-       NODE_PATH=/opt/node22/lib/node_modules node fplgg/tools/matchweek/tools/check-ucl.js --dir /tmp/mw-demo [--shots DIR] [--width 390] [--height 844] [--fonts DIR]
+       NODE_PATH=/opt/node22/lib/node_modules node fplgg/tools/matchweek/tools/check-ucl.js --dir /tmp/mw-demo [--shots DIR] [--width 390] [--height 844] [--fonts DIR] [--official DIR]
 
    --dir     the folder that holds demo/ (as the gallery and the contrast audit take it)
    --shots   photographs as PNG, named in walk order (01-table.png, ...)
    --width, --height   the phone (390 x 844 by default; the review also runs 360 x 780)
    --fonts   a folder with fonts.css and its files, for a machine that cannot reach Google Fonts: the page is served
              with that stylesheet in place of Google's (the demo on disk is not changed)
+   --official   a folder that holds demo/ built with --no-clean, for part 3
+   --part N  one part alone (1, 2 or 3), for a quicker run while working on it
    Exits 1 on any failure. Not part of the CI gate (it needs a browser). */
 'use strict';
-const fs = require('fs'), path = require('path'), http = require('http');
+const fs = require('fs'), path = require('path'), http = require('http'), os = require('os'), { spawnSync } = require('child_process');
+const APP = path.join(__dirname, '..'), FIXTURES = path.join(APP, '..', '..', '..', 'tests', 'fixtures', 'ucl-fixtures.js');
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.woff2': 'font/woff2' };
 const FONT_LINK = /<link href="https:\/\/fonts\.googleapis\.com\/css2[^"]*" rel="stylesheet">/;
 const arg = (argv, name, dflt) => { const i = argv.indexOf(name); return i > -1 && argv[i + 1] ? argv[i + 1] : dflt; };
@@ -30,34 +53,61 @@ const arg = (argv, name, dflt) => { const i = argv.indexOf(name); return i > -1 
 const UCL_HOSTS = /(^|\.)(espn\.com|espncdn\.com|polymarket\.com)$/i;
 const STOPS = ['The draft', 'Play-off first legs', 'Play-off second legs', 'Round of 16 first legs', 'Round of 16 second legs', 'Quarter-final first legs', 'Quarter-final second legs', 'Semi-final first legs', 'Semi-final second legs', 'The final'];
 
-/* a folder served on a local port; --fonts swaps the page's font link for the local stylesheet on the way out */
-function serve(dir, fonts) {
+/* a folder served on a local port; --fonts swaps the page's font link for the local stylesheet on the way out.
+   more: { live: a bundle served as /live/app.js, the rest of /live/ being /demo/; official: a second folder whose
+   demo/ is served at /official/ } */
+function serve(dir, fonts, more) {
+  const x = more || {};
   return new Promise(resolve => {
     const srv = http.createServer((req, res) => {
       let p = decodeURIComponent(req.url.split('?')[0]); if (p.endsWith('/')) p += 'index.html';
-      const m = fonts && /^\/demo\/fonts\/([\w.-]+)$/.exec(p), f = m ? path.join(fonts, m[1]) : path.join(dir, p);
-      if (!(m || f.startsWith(dir)) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end('not found'); return; }
+      const part = /^\/(demo|live|official)\/(.*)$/.exec(p), root = part && part[1] === 'official' ? x.official : dir;
+      if (!part || !root || (part[1] === 'live' && !x.live)) { res.writeHead(404); res.end('not found'); return; }
+      const m = fonts && /^fonts\/([\w.-]+)$/.exec(part[2]);
+      const f = m ? path.join(fonts, m[1]) : part[1] === 'live' && part[2] === 'app.js' ? x.live : path.join(root, 'demo', part[2]);
+      if (!(m || f === x.live || f.startsWith(root)) || !fs.existsSync(f) || fs.statSync(f).isDirectory()) { res.writeHead(404); res.end('not found'); return; }
       let body = fs.readFileSync(f);
-      if (fonts && /\/demo\/index\.html$/.test(p)) body = Buffer.from(String(body).replace(FONT_LINK, '<link href="fonts/fonts.css" rel="stylesheet">').replace(/<link rel="(?:preconnect|dns-prefetch)" href="https?:\/\/fonts\.[^"]*"[^>]*>\n?/g, ''));
+      if (fonts && part[2] === 'index.html') body = Buffer.from(String(body).replace(FONT_LINK, '<link href="fonts/fonts.css" rel="stylesheet">').replace(/<link rel="(?:preconnect|dns-prefetch)" href="https?:\/\/fonts\.[^"]*"[^>]*>\n?/g, ''));
       res.writeHead(200, { 'content-type': MIME[path.extname(f)] || 'application/octet-stream', 'cache-control': 'no-store' }); res.end(body);
     });
     srv.listen(0, '127.0.0.1', () => resolve({ srv, port: srv.address().port }));
   });
 }
+/* the app bundled as the preview build bundles it (its flag, the demo's own esbuild settings): '' where esbuild is not
+   installed */
+function liveBundle() {
+  const esb = path.join(APP, 'node_modules', '.bin', 'esbuild');
+  if (!fs.existsSync(esb)) return '';
+  const out = path.join(fs.mkdtempSync(path.join(os.tmpdir(), 'ucl-live-')), 'app.js');
+  const r = spawnSync(esb, ['src/main.js', '--bundle', '--minify-whitespace', '--minify-syntax', '--format=iife', '--target=es2020', '--define:__MW_PREVIEW__=true', '--log-level=warning', '--legal-comments=none', '--outfile=' + out], { cwd: APP, encoding: 'utf8' });
+  if (r.status !== 0) throw new Error('esbuild failed: ' + (r.stderr || r.stdout || r.error));
+  return out;
+}
 
 (async () => {
   const argv = process.argv.slice(2);
   const dir = path.resolve(arg(argv, '--dir', '/tmp/mw-demo')), shots = arg(argv, '--shots', ''), fonts = arg(argv, '--fonts', '') ? path.resolve(arg(argv, '--fonts', '')) : '';
+  const official = arg(argv, '--official', '') ? path.resolve(arg(argv, '--official', '')) : '';
+  const only = +arg(argv, '--part', 0), part = n => !only || only === n;
   const W = +arg(argv, '--width', 390), H = +arg(argv, '--height', 844);
   if (!fs.existsSync(path.join(dir, 'demo', 'index.html'))) { console.error('no demo at ' + path.join(dir, 'demo') + ' (build it: node fplgg/tools/demo/build-demo.js --data site/public/demo/data --out ' + path.join(dir, 'demo') + ')'); process.exit(2); }
   if (fonts && !fs.existsSync(path.join(fonts, 'fonts.css'))) { console.error('--fonts: no fonts.css in ' + fonts); process.exit(2); }
+  if (official && !fs.existsSync(path.join(official, 'demo', 'index.html'))) { console.error('--official: no demo at ' + path.join(official, 'demo') + ' (build it: node fplgg/tools/demo/build-demo.js --data site/public/demo/data --out ' + path.join(official, 'demo') + ' --no-clean)'); process.exit(2); }
   if (shots) fs.mkdirSync(shots, { recursive: true });
   const { chromium } = require('playwright');
-  const { srv, port } = await serve(dir, fonts), base = 'http://127.0.0.1:' + port + '/', home = base + 'demo/';
+  const liveJs = part(2) ? liveBundle() : '';
+  const { srv, port } = await serve(dir, fonts, { live: liveJs, official }), base = 'http://127.0.0.1:' + port + '/', home = base + 'demo/';
   const browser = await chromium.launch({ headless: true });
   let fails = 0, shotN = 0;
   const check = (label, cond, info) => { if (!cond) fails++; console.log((cond ? 'PASS ' : 'FAIL ') + label + (!cond && info !== undefined ? '  ' + String(info).slice(0, 500) : '')); };
   const wide = [], errors = [], asked = [];
+  /* whose phone it is: the first team of the demo's table, so a row of your own is on show */
+  const YOU = (() => { try { return String(JSON.parse(fs.readFileSync(path.join(dir, 'demo', 'data', 'standings.json'), 'utf8')).rows[0].Team || ''); } catch (e) { return ''; } })();
+  const listen = page => {
+    page.on('console', m => { if (m.type() !== 'error') return; const loc = (m.location() || {}).url || ''; if (/\/show\/gw\d+\.json$/.test(loc) || /Failed to load resource/.test(m.text())) return; errors.push(m.text().slice(0, 200)); });
+    page.on('pageerror', e => errors.push('pageerror: ' + String(e && e.message || e).slice(0, 200)));
+    return page.addInitScript(t => { try { if (t && localStorage.getItem('emt-myteam') === null) localStorage.setItem('emt-myteam', t); } catch (e) { } }, YOU);
+  };
 
   /* a phone: every request that leaves this machine is refused and noted (the page must not need one) */
   async function phone(opt) {
@@ -65,8 +115,7 @@ function serve(dir, fonts) {
     const ctx = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: 'dark', reducedMotion: o.reduced ? 'reduce' : 'no-preference' });
     await ctx.route(u => !String(u).startsWith(base), r => { const u = new URL(r.request().url()); if (UCL_HOSTS.test(u.hostname)) asked.push(u.href.slice(0, 120)); return r.abort(); });
     const page = await ctx.newPage();
-    page.on('console', m => { if (m.type() !== 'error') return; const loc = (m.location() || {}).url || ''; if (/\/show\/gw\d+\.json$/.test(loc) || /Failed to load resource/.test(m.text())) return; errors.push(m.text().slice(0, 200)); });
-    page.on('pageerror', e => errors.push('pageerror: ' + String(e && e.message || e).slice(0, 200)));
+    await listen(page);
     if (o.theme) await page.addInitScript(t => { try { localStorage.setItem('emt-theme', t); } catch (e) { } }, o.theme);
     return { ctx, page };
   }
@@ -90,6 +139,7 @@ function serve(dir, fonts) {
   const rowsOf = page => page.evaluate(() => [...document.querySelectorAll('.ucl-tr')].map(r => ({ team: (r.getAttribute('data-open') || '').replace(/^ucl:mgr:/, ''), pts: +r.querySelector('.pts').textContent, club: r.querySelector('.cp') ? +r.querySelector('.cp').textContent : null })));
   const skin = page => page.evaluate(() => ({ page: document.body.dataset.page, base: getComputedStyle(document.body).getPropertyValue('--base').trim(), body: getComputedStyle(document.body).backgroundColor, nav: getComputedStyle(document.querySelector('#app > .nav')).backgroundColor, tabs: document.querySelector('.pills') ? getComputedStyle(document.querySelector('.pills')).backgroundColor : '', bar: document.querySelector('meta[name="theme-color"]').content, scheme: getComputedStyle(document.body).colorScheme, theme: document.documentElement.dataset.theme }));
 
+  if (part(1)) {
   /* ---------- the night skin, in both themes ---------- */
   for (const theme of ['dark', 'light']) {
     const { ctx, page } = await phone({ theme });
@@ -275,10 +325,240 @@ function serve(dir, fonts) {
     const all = await R.page.evaluate(() => ({ placed: document.querySelectorAll('.ucl-ol-i:not(.open)').length, go: !!document.querySelector('[data-ucl-do="go"]') }));
     check('with reduced motion asked for: no Play, and the wheel does not turn (a draw shows at once, Spin the rest all at once)', noPlay && one.placed === 1 && one.segs === 7 && one.t === '' && all.placed === 8 && all.go, JSON.stringify(one) + ' ' + JSON.stringify(all));
     await R.ctx.close(); }
+  check('the demo asks nothing of ESPN, of its badge host or of Polymarket', asked.length === 0, asked.slice(0, 3).join(' | '));
+  }
+
+
+  /* ---------- part 2: this season ---------- */
+  const strays = [];   /* a request of part 2 to ESPN or Polymarket that is not one of the two APIs (a badge, the market's page) */
+  if (!part(2)) { /* not asked for */ }
+  else if (!liveJs) console.log('SKIP part 2, this season (esbuild is not installed: npm ci in fplgg/tools/matchweek)');
+  else {
+    const F = require(FIXTURES), SNAP = F.snapshot(), REC = F.record(), live = base + 'live/';
+    const TODAY = Date.parse('2026-12-15T14:45:00Z'), AFTER_MD8 = Date.parse('2027-01-28T10:00:00Z'), NIGHT = Date.parse('2027-02-16T21:20:00Z');
+    /* what ESPN and Polymarket answer, changed as the walk moves on; down: a source that does not answer */
+    const NET = { year: F.leagueFixtures(SNAP), table: F.standings(F.snapshotTable(SNAP)), market: F.market(SNAP.odds), day: null, down: {}, asked: [] };
+    /* a club's squad in ESPN's shape: the players last season's record holds for it (names alone), none for a club it does not hold */
+    const squad = id => ({ team: { id: String(id) }, athletes: F.recordSquad(REC, id).map(p => ({ id: p.id, displayName: p.name, fullName: p.name })) });
+    const sheetTab = name => path.join(dir, 'demo', 'data', String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '') + '.json');
+    const cors = { 'access-control-allow-origin': '*' };
+    const json = (route, body) => route.fulfill({ status: 200, contentType: 'application/json', headers: cors, body: JSON.stringify(body) });
+    function answer(route) {
+      const u = new URL(route.request().url());
+      if (u.hostname === 'docs.google.com') {   /* the Sheet's JSONP read of a tab, from the demo's file of that tab */
+        const name = u.searchParams.get('sheet') || '', cb = (/responseHandler:([\w$]+)/.exec(u.searchParams.get('tqx') || '') || [])[1], f = sheetTab(name);
+        if (!cb) return route.abort();
+        if (!fs.existsSync(f)) return route.fulfill({ status: 200, contentType: 'text/javascript', body: cb + '(' + JSON.stringify({ status: 'error', errors: [{ reason: 'invalid_query' }] }) + ');' });
+        const t = JSON.parse(fs.readFileSync(f, 'utf8'));
+        const rows = u.searchParams.get('tq') && name === 'GW Stats' ? t.rows.filter(r => Number(r.Mins) > 0 || String(r.Owner || '') !== '') : t.rows;   /* the app's trimmed read */
+        return route.fulfill({ status: 200, contentType: 'text/javascript', body: cb + '(' + JSON.stringify({ status: 'ok', table: { cols: t.cols.map(c => ({ label: c })), rows: rows.map(r => ({ c: t.cols.map(c => ({ v: r[c] === undefined ? null : r[c] })) })) } }) + ');' });
+      }
+      if (u.hostname === 'site.api.espn.com') {
+        NET.asked.push(u.pathname.replace(/^.*uefa\.champions\//, '') + u.search);
+        if (NET.down.espn) return route.abort();
+        const d = u.searchParams.get('dates') || '', m = /\/teams\/(\d+)\/roster$/.exec(u.pathname);
+        if (/\/scoreboard$/.test(u.pathname)) return json(route, d === '2027' ? NET.year : NET.day ? NET.day(d) : { events: [] });
+        if (/\/standings$/.test(u.pathname)) return json(route, NET.table);
+        if (m) return json(route, squad(m[1]));
+        return route.fulfill({ status: 404, headers: cors, body: 'not found' });
+      }
+      if (u.hostname === 'gamma-api.polymarket.com') { NET.asked.push('polymarket' + u.pathname); return NET.down.odds ? route.abort() : json(route, NET.market); }
+      if (UCL_HOSTS.test(u.hostname)) strays.push(u.href.slice(0, 140));
+      return route.abort();   /* anything else is the app's own business (a Premier League badge), refused here as in part 1 */
+    }
+    const ctx2 = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: 'dark' });
+    await ctx2.route(u => !String(u).startsWith(base), answer);
+    const page = await ctx2.newPage();
+    await listen(page);
+    await page.clock.setFixedTime(new Date(TODAY));
+    const head = () => page.evaluate(() => ({ stop: (document.querySelector('.ucl-sn') || {}).textContent || '', pill: (document.querySelector('.ucl-pill') || {}).textContent || '', seasons: [...document.querySelectorAll('[data-ucl-season]')].map(b => b.textContent + (b.getAttribute('aria-selected') === 'true' ? '*' : '')).join(' '), note: (document.querySelector('.ucl-note') || {}).textContent || '', tag: (document.querySelector('.demo-tag b') || {}).textContent || '' }));
+    const keptDrafts = () => page.evaluate(() => { try { return JSON.parse(localStorage.getItem('emt-ucl') || '{}').drafts || {}; } catch (e) { return {}; } });
+    const copyAt = () => page.evaluate(() => { try { const c = JSON.parse(localStorage.getItem('emt-ucl-live') || 'null'); return c && c.table ? c.table.at : 0; } catch (e) { return 0; } });
+    const thisSeason = async () => { await tapSel(page, '[data-ucl-season="2026-27"]', 250); };
+    const tab = async id => { await tapSel(page, '.pills a[href="#/ucl/' + id + '"]', 350); await page.evaluate(() => scrollTo(0, 0)); };
+
+    /* today, after Matchday 6 */
+    await page.goto(live + '#/ucl/table'); await ready(page);
+    const h0 = await head();
+    check('the league\'s own bundle has both seasons and still opens on 2025/26 at The final; nothing has been asked of ESPN or Polymarket', h0.seasons === '2026/27 2025/26*' && h0.stop === 'The final' && h0.pill === 'REPLAY' && h0.tag === 'Preview' && NET.asked.length === 0, JSON.stringify(h0) + ' ' + NET.asked.join(' '));
+    await screen(page, 'both-seasons-opens-on-the-replay');
+    await thisSeason();
+    await page.waitForFunction(() => { try { return !!JSON.parse(localStorage.getItem('emt-ucl-live') || 'null').table; } catch (e) { return false; } }, null, { timeout: 20000 });
+    await page.waitForTimeout(500);
+    const h1 = await head(), t1 = await page.evaluate(() => ({ none: (document.querySelector('.ucl-none .t-lab') || {}).textContent, go: !!document.querySelector('.ucl-go'), cal: [...document.querySelectorAll('.ucl-cal')].map(r => r.textContent), rows: document.querySelectorAll('.ucl-tr').length }));
+    check('this season asks its three addresses, once each: the year\'s scoreboard, the standings, Polymarket\'s event', NET.asked.slice().sort().join(' | ') === 'polymarket/events/659671 | scoreboard?dates=2027&limit=500 | standings', NET.asked.join(' | '));
+    check('before the league phase ends the Table says there is no draft yet and gives the seven dates of the calendar; the head names the league phase and no state', h1.seasons === '2026/27* 2025/26' && h1.stop === 'League phase' && h1.pill === '' && h1.note === '' && t1.none === 'No draft yet' && !t1.go && t1.rows === 0 && t1.cal.length === 7 && /^League phase ends27 Jan$/.test(t1.cal[0]) && /^Play-offs16 and 17 Feb, 23 and 24 Feb$/.test(t1.cal[2]) && /^The final5 Jun, Madrid$/.test(t1.cal[6]), JSON.stringify(h1) + ' ' + JSON.stringify(t1));
+    await screen(page, 'this-season-table-no-draft-yet'); await screen(page, 'this-season-table-no-draft-yet-whole', true);
+    await tab('matches');
+    const m1 = await page.evaluate(() => ({ pre: document.querySelectorAll('.ucl-mx.pre').length, ko: [...document.querySelectorAll('.ucl-mx .ko')].map(e => e.textContent), own: document.querySelectorAll('.ucl-mx .ucl-own').length, days: document.querySelectorAll('.ucl-day').length }));
+    check('Matches shows the next matchday: its 18 fixtures over two days with their kick-off times and no owners', m1.pre === 18 && m1.ko.length === 18 && m1.ko.every(k => /\d/.test(k)) && m1.own === 0 && m1.days === 2, JSON.stringify(m1));
+    await screen(page, 'this-season-matches-next-matchday'); await screen(page, 'this-season-matches-next-matchday-whole', true);
+    await tab('bracket');
+    const b1 = await page.evaluate(() => ({ open: document.querySelectorAll('.ucl-tie .open, .ucl-tc .open, .ucl-ties .open').length, bye: [...document.querySelectorAll('.ucl-ties .chip')].filter(c => c.textContent === 'Bye').length, dots: document.querySelectorAll('.ucl-map circle, .ucl-mm circle').length }));
+    check('the Bracket is open and gives no bye while the league phase is still being played', b1.bye === 0, JSON.stringify(b1));
+    await screen(page, 'this-season-bracket-open'); await tapSel(page, '[data-ucl-round="round-of-16"]'); await screen(page, 'this-season-bracket-last-16-open-whole', true);
+    await tab('favourites');
+    const f1 = await page.evaluate(() => ({ rows: [...document.querySelectorAll('.ucl-fv')].map(r => [(r.querySelector('.who .t-lab') || {}).textContent, (r.querySelector('.fg') || {}).textContent]), src: (document.querySelector('.ucl-src') || {}).textContent || '', href: (document.querySelector('.ucl-src') || {}).href || '', title: [...document.querySelectorAll('.ucl-odds .t-sec')].map(e => e.textContent).join() }));
+    const noPrice = f1.rows.filter(r => r[1] === 'No price').length;
+    check('Favourites shows Polymarket\'s prices: the 36 clubs of the table, the dearest first (Barcelona 23%), the source and the time read as one line linked to the market', f1.rows.length === 36 && f1.rows[0].join() === 'Barcelona,23%' && f1.rows[1].join() === 'Real Madrid,20%' && /^Polymarket, \d/.test(f1.src) && /^https:\/\/polymarket\.com\/event\/uefa-champions-league-2027-champion/.test(f1.href) && f1.title === 'To win it' && noPrice === 0, JSON.stringify(f1.rows.slice(0, 3)) + ' ' + f1.src + ' no price: ' + noPrice);
+    await screen(page, 'this-season-favourites-prices'); await screen(page, 'this-season-favourites-prices-whole', true);
+    /* the mock draft */
+    await tab('draft');
+    const wheel2 = key => page.evaluate(k => ({ segs: document.querySelectorAll('.ucl-wh .segs path, .ucl-wh .segs circle').length, placed: [...document.querySelectorAll('.ucl-ol-i:not(.open) .t-lab')].map(e => e.textContent), kept: (((JSON.parse(localStorage.getItem('emt-ucl') || '{}').drafts || {})[k] || {}).drawn || []).length }), key);
+    const w0 = await wheel2('2026-27-mock'), hd = await head();
+    check('the Draft tab offers the wheel on the table as it stands, and says MOCK in the state pill (there and on no other tab)', w0.segs === 8 && w0.placed.length === 0 && hd.pill === 'MOCK' && h1.pill === '', JSON.stringify(w0) + ' ' + hd.pill);
+    await screen(page, 'this-season-mock-wheel');
+    await page.locator('[data-ucl-do="spin"]').tap(); await page.waitForTimeout(4700);
+    const w1 = await wheel2('2026-27-mock');
+    check('a spin of the mock is kept under the mock\'s own name, apart from any real draft', w1.placed.length === 1 && w1.kept === 1 && !(await keptDrafts())['2026-27'], JSON.stringify(w1));
+    await page.locator('[data-ucl-do="rest"]').tap(); await page.waitForSelector('[data-ucl-do="go"]', { timeout: 15000 });
+    await page.evaluate(() => scrollTo(0, 0)); await screen(page, 'this-season-mock-order-drawn');
+    await tapSel(page, '[data-ucl-do="go"]', 400);
+    const tiles = () => page.evaluate(() => [...document.querySelectorAll('.ucl-tile')].map(t => ({ id: (t.getAttribute('data-open') || '').replace('ucl:club:', ''), price: (t.querySelector('.ft b') || {}).textContent || '', bye: /Bye/.test((t.querySelector('.ft') || {}).textContent || ''), taken: t.classList.contains('taken') })));
+    const tl = await tiles(), top24 = SNAP.table.slice(0, 24).map(r => r.id);
+    check('the mock board: the first 24 of the table as it stands, each tile with its price, the bye on the first eight', tl.length === 24 && tl.map(t => t.id).join() === top24.join() && tl.every((t, i) => /%$/.test(t.price) && t.bye === (i < 8)), JSON.stringify(tl.slice(0, 3)));
+    await screen(page, 'this-season-mock-board'); await screen(page, 'this-season-mock-board-whole', true);
+    await page.locator('[data-ucl-sort="price"]').scrollIntoViewIfNeeded(); await tapSel(page, '[data-ucl-sort="price"]', 350);
+    const byPrice = await tiles(), num = t => parseFloat(t.price);
+    check('sorted by price the dearest club comes first', byPrice.length === 24 && byPrice[0].id === '83' && byPrice.every((t, i) => i === 0 || num(byPrice[i - 1]) >= num(t)), JSON.stringify(byPrice.slice(0, 4)));
+    await screen(page, 'this-season-mock-board-by-price');
+    await tapSel(page, '.ucl-tile', 500);
+    const cs = await page.evaluate(() => { const s = document.querySelector('.sheet.sk-ucl'); return { name: s.querySelector('.ucl-sht').textContent, chips: [...s.querySelectorAll('.ucl-sh .chip')].map(c => c.textContent).join(), boxes: [...s.querySelectorAll('.t-sec')].map(e => e.textContent).join(), price: [...s.querySelectorAll('.ucl-row')].map(r => r.textContent).filter(t => /^Polymarket/.test(t)).join(), players: s.querySelectorAll('.ucl-pl').length, off: s.querySelector('[data-ucl-pick]').disabled }; });
+    check('a club\'s sheet in the mock: marked Mock (and Bye), its record from the table, its price, and with the player rule off (this season\'s setting) Pick is ready at once', cs.name === 'Barcelona' && cs.chips === 'Bye,Mock' && cs.boxes === 'League phase,To win it' && cs.price === 'Polymarket23%' && cs.players === 0 && !cs.off, JSON.stringify(cs));
+    await screen(page, 'this-season-mock-club-sheet'); await screen(page, 'this-season-mock-club-sheet-whole', true);
+    await tapSel(page, '[data-ucl-pick]', 900);
+    /* the player rule on: a club's squad is asked of ESPN when its sheet opens */
+    await page.locator('[data-open="ucl:how"]').first().scrollIntoViewIfNeeded(); await tapSel(page, '[data-open="ucl:how"]', 500);
+    await screen(page, 'this-season-how-points-work-whole', true);
+    await page.locator('[data-ucl-rule="on"]').scrollIntoViewIfNeeded(); await tapSel(page, '[data-ucl-rule="on"]', 300); await closeSheet(page);
+    const before = NET.asked.length;
+    await page.locator('.ucl-tile[data-open="ucl:club:160"]').scrollIntoViewIfNeeded(); await page.locator('.ucl-tile[data-open="ucl:club:160"]').tap();
+    await page.waitForSelector('.sheet .ucl-pl', { timeout: 10000 }); await page.waitForTimeout(450);
+    const sq = await page.evaluate(() => ({ players: [...document.querySelectorAll('.sheet .ucl-pl')].map(p => p.getAttribute('data-name')), off: document.querySelector('[data-ucl-pick]').disabled, find: !!document.querySelector('.sheet .ucl-find-in') }));
+    check('with the player rule on, the sheet asks ESPN for the club\'s squad (once) and lists it; Pick waits for a player', NET.asked.slice(before).join() === 'teams/160/roster' && sq.players.length === F.recordSquad(REC, '160').length && sq.players.length > 8 && sq.off && sq.find, NET.asked.slice(before).join() + ' ' + sq.players.length);
+    await screen(page, 'this-season-mock-club-sheet-squad-from-espn'); await screen(page, 'this-season-mock-club-sheet-squad-from-espn-whole', true);
+    await tapSel(page, '.sheet .ucl-pl', 200); await tapSel(page, '[data-ucl-pick]', 900);
+    await page.locator('.ucl-tile[data-open="ucl:club:2572"]').scrollIntoViewIfNeeded(); await page.locator('.ucl-tile[data-open="ucl:club:2572"]').tap();
+    await page.waitForSelector('.sheet .ucl-retry', { timeout: 10000 }); await page.waitForTimeout(450);
+    const nosq = await page.evaluate(() => ({ text: (document.querySelector('.sheet .ucl-retry .t-lab') || {}).textContent, again: (document.querySelector('.sheet [data-ucl-squad]') || {}).textContent, off: document.querySelector('[data-ucl-pick]').disabled }));
+    check('a squad ESPN does not send is said so, with Try again, and the pick waits', nosq.text === 'ESPN did not send the squad' && nosq.again === 'Try again' && nosq.off, JSON.stringify(nosq));
+    await screen(page, 'this-season-mock-club-sheet-squad-not-sent-whole', true);
+    await closeSheet(page);
+    await page.locator('[data-open="ucl:how"]').first().scrollIntoViewIfNeeded(); await tapSel(page, '[data-open="ucl:how"]', 500); await page.locator('[data-ucl-rule="off"]').scrollIntoViewIfNeeded(); await tapSel(page, '[data-ucl-rule="off"]', 300); await closeSheet(page);
+    /* a pick by taps: the first club still free, or the last one */
+    const pickNext2 = async last => { const free = page.locator('.ucl-tile:not(.taken)'), t = last ? free.last() : free.first(); await t.scrollIntoViewIfNeeded(); await t.tap(); await page.waitForTimeout(420); await page.locator('[data-ucl-pick]').tap(); await page.waitForTimeout(650); };
+    for (let i = 0; i < 4; i++) await pickNext2();
+    await page.waitForTimeout(400); await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(200);
+    await screen(page, 'this-season-mock-board-six-picks'); await screen(page, 'this-season-mock-board-six-picks-whole', true);
+    await tab('table');
+    check('a mock is not a draft: the Table still has none', (await page.evaluate(() => (document.querySelector('.ucl-none .t-lab') || {}).textContent)) === 'No draft yet' && ((await keptDrafts())['2026-27-mock'] || { picks: [] }).picks.length === 6);
+    /* a source that does not answer */
+    const first = await copyAt();
+    NET.down.odds = true; await page.reload(); await ready(page); await thisSeason(); await tab('favourites');
+    await page.waitForSelector('.ucl-note', { timeout: 20000 }); await page.waitForTimeout(400);
+    const d1 = await head(), dRows = await page.evaluate(() => document.querySelectorAll('.ucl-fv').length);
+    check('Polymarket not answering: the page says so and shows the copy with its time, the prices still on show', /^Polymarket did not answer\. Showing the copy from .+\.$/.test(d1.note) && !/ESPN/.test(d1.note) && dRows === 36 && first > 0, d1.note);
+    await screen(page, 'this-season-polymarket-not-answering');
+    NET.down.espn = true; await page.reload(); await ready(page); await thisSeason();
+    await page.waitForFunction(() => /ESPN did not answer/.test((document.querySelector('.ucl-note') || {}).textContent || ''), null, { timeout: 20000 }); await page.waitForTimeout(400);
+    const d2 = await head();
+    check('ESPN not answering either: both are named, each with its copy\'s time, and the copy is not rewritten by the failures', /^ESPN did not answer\. Showing the copy from .+\. Polymarket did not answer\. Showing the copy from .+\.$/.test(d2.note) && (await copyAt()) === first, d2.note);
+    await screen(page, 'this-season-espn-and-polymarket-not-answering');
+    await tab('matches'); await screen(page, 'this-season-matches-from-the-copy');
+
+    /* after Matchday 8: the snapshot's table taken as final (a fixture), no knockout fixture yet */
+    NET.down = {}; NET.year = F.leagueFixtures(SNAP, { done: true }); NET.table = F.standings(F.finishedTable(SNAP));
+    await page.clock.setFixedTime(new Date(AFTER_MD8));
+    await page.goto(live + '#/ucl/table'); await page.reload(); await ready(page); await thisSeason();
+    await page.waitForSelector('.ucl-go', { timeout: 20000 }); await page.waitForTimeout(400);
+    const a0 = await head(), dr0 = await keptDrafts();
+    check('after Matchday 8 the 24 are known: the mock is thrown away, the Table offers the draft and the head stands at The draft', !dr0['2026-27-mock'] && !dr0['2026-27'] && a0.stop === 'The draft' && a0.note === '' && a0.pill === '', JSON.stringify(a0) + ' ' + Object.keys(dr0).join());
+    await screen(page, 'after-matchday-8-table-go-to-the-draft');
+    await tab('matches'); await screen(page, 'after-matchday-8-matches-none-yet');
+    await tab('bracket'); await tapSel(page, '[data-ucl-round="round-of-16"]');
+    check('the top eight wait in the Last 16 with their bye', (await page.evaluate(() => [...document.querySelectorAll('.ucl-ties .chip')].filter(c => c.textContent === 'Bye').length)) === 8);
+    await screen(page, 'after-matchday-8-bracket-last-16-whole', true);
+    await tab('table'); await tapSel(page, '.ucl-go', 400);
+    const w8 = await wheel2('2026-27'), h8 = await head();
+    check('Go to the draft opens the real wheel: eight managers, no MOCK', (await page.evaluate(() => location.hash)) === '#/ucl/draft' && w8.segs === 8 && h8.pill === '', JSON.stringify(w8) + ' ' + h8.pill);
+    await screen(page, 'after-matchday-8-the-real-wheel');
+    await page.locator('[data-ucl-do="rest"]').tap(); await page.waitForSelector('[data-ucl-do="go"]', { timeout: 20000 });
+    await tapSel(page, '[data-ucl-do="go"]', 400);
+    await screen(page, 'the-real-board'); 
+    /* two rounds from the top of the table, the third from its foot, so the play-off ties that follow have two owners */
+    for (let i = 0; i < 24; i++) await pickNext2(i >= 16);
+    await page.waitForTimeout(500); await page.evaluate(() => scrollTo(0, 0)); await page.waitForTimeout(200);
+    const real = (await keptDrafts())['2026-27'] || { picks: [], drawn: [] };
+    const fin2 = await page.evaluate(() => ({ squads: document.querySelectorAll('.ucl-sq').length, clubs: document.querySelectorAll('.ucl-sq-c').length }));
+    check('24 picks by taps finish the real draft: eight squads of three, kept on the phone as this season\'s draft', fin2.squads === 8 && fin2.clubs === 24 && real.picks.length === 24 && real.drawn.length === 8 && real.picks.map(p => p.club).slice().sort().join() === top24.slice().sort().join(), JSON.stringify(fin2));
+    await screen(page, 'the-real-draft-done'); await screen(page, 'the-real-draft-done-whole', true);
+    await tab('table');
+    const r0 = await rowsOf(page);
+    check('after the draft the Table is the draft\'s: eight managers, and so far only the byes (32 points, 4 for each of the top eight)', r0.length === 8 && r0.reduce((n, r) => n + r.pts, 0) === 32 && r0.every(r => r.pts % 4 === 0), JSON.stringify(r0.map(r => r.pts)));
+    await screen(page, 'after-the-draft-table'); await screen(page, 'after-the-draft-table-whole', true);
+    await tab('favourites'); await screen(page, 'after-the-draft-favourites-holding-the-winner'); await screen(page, 'after-the-draft-favourites-whole', true);
+    const hold = await page.evaluate(() => ({ rows: document.querySelectorAll('.ucl-hw').length, sum: [...document.querySelectorAll('.ucl-hw .fg')].reduce((n, e) => n + parseFloat(e.textContent), 0), chips: document.querySelectorAll('.ucl-odds .ucl-own').length }));
+    check('Favourites then leads with each manager\'s summed chance of holding the winner, and every club left in wears its owner\'s chip', hold.rows === 8 && hold.sum > 90 && hold.sum < 101 && hold.chips === 24, JSON.stringify(hold));
+
+    /* a play-off night: first legs whose pairings and scores are made up for the fixture */
+    const night = clock => F.playoffNight(SNAP, { clock }), tonight = clock => ({ events: night(clock).events.filter(e => e.season.slug === 'knockout-round-playoffs' && /^2027-02-16/.test(e.date)) });
+    NET.year = night("63'"); NET.day = d => (d === '20270216' ? tonight("64'") : { events: [] }); NET.asked.length = 0;
+    await page.clock.setFixedTime(new Date(NIGHT));
+    await page.reload(); await ready(page);
+    await page.waitForSelector('.ucl-pill.live', { timeout: 20000 }); await page.waitForTimeout(400);
+    await tab('table');
+    const n0 = await head(), rN = await rowsOf(page);
+    check('with a real draft on the phone the page opens on this season by itself, and reads it at once', n0.seasons === '2026/27* 2025/26' && NET.asked.slice().sort().join(' | ') === 'polymarket/events/659671 | scoreboard?dates=2027&limit=500 | standings', n0.seasons + ' ' + NET.asked.join(' | '));
+    check('a play-off night: LIVE in the state pill, the head at Play-off first legs, and the Table has the one finished leg\'s 2 points on top of the byes (a match being played gives nothing yet)', n0.pill === 'LIVE' && n0.stop === 'Play-off first legs' && rN.reduce((n, r) => n + r.pts, 0) === 34, JSON.stringify(n0) + ' ' + rN.map(r => r.pts).join());
+    await screen(page, 'play-off-night-table');
+    await tapSel(page, '.ucl-tr', 500); await screen(page, 'play-off-night-manager-sheet-whole', true); await closeSheet(page);
+    await tab('matches');
+    const mN = () => page.evaluate(() => ({ live: [...document.querySelectorAll('.ucl-mx.live')].map(r => (r.querySelector('.lv') || {}).textContent + ' ' + [...r.querySelectorAll('.sc')].map(s => s.textContent).join('-')), done: document.querySelectorAll('.ucl-mx:not(.live):not(.pre)').length, pre: document.querySelectorAll('.ucl-mx.pre').length, takes: [...document.querySelectorAll('.ucl-mx .tk')].map(e => e.textContent).join(), owners: document.querySelectorAll('.ucl-day .ucl-mx .ucl-own').length, one: [...document.querySelectorAll('.ucl-mx .chip')].filter(c => c.textContent === 'One owner').length }));
+    const m63 = await mN();
+    check('Matches on the night: three matches being played with the minute and the score as it stands, the early one finished with what its owner took (+2), tomorrow\'s four to come, every club under its owner\'s chip', m63.live.length === 3 && m63.live.every(x => /^63' \d-\d$/.test(x)) && m63.done === 1 && m63.pre === 4 && m63.takes === '+2' && m63.owners === 16 && m63.one === 0, JSON.stringify(m63));
+    await screen(page, 'play-off-night-matches'); await screen(page, 'play-off-night-matches-whole', true);
+    await tab('bracket'); await screen(page, 'play-off-night-bracket'); await screen(page, 'play-off-night-bracket-whole', true);
+    await tab('favourites'); await screen(page, 'play-off-night-favourites');
+    /* a minute on: the day's scoreboard is asked, and the minute moves on the page */
+    await tab('matches');
+    const nBefore = NET.asked.length;
+    await page.clock.setFixedTime(new Date(NIGHT + 61e3));
+    await page.waitForFunction(() => [...document.querySelectorAll('.ucl-mx.live .lv')].some(e => /64/.test(e.textContent)), null, { timeout: 25000 });
+    const m64 = await mN();
+    check('a minute on, that day\'s scoreboard is asked (and nothing else), and the minute moves on the page without a touch', NET.asked.slice(nBefore).join(' | ') === 'scoreboard?dates=20270216' && m64.live.length === 3 && m64.live.every(x => /^64' /.test(x)), NET.asked.slice(nBefore).join(' | ') + ' ' + JSON.stringify(m64.live));
+    await screen(page, 'play-off-night-matches-a-minute-on');
+    await ctx2.close();
+    check('this season\'s walk asked ESPN and Polymarket for nothing but their two APIs (the fictional league draws its own club marks: no badge is asked for)', strays.length === 0, strays.slice(0, 4).join(' | '));
+  }
+
+  /* ---------- part 3: official badges ---------- */
+  if (official && part(3)) {
+    const off = base + 'official/', badge = /^https:\/\/a\.espncdn\.com\/i\/teamlogos\/soccer\/500\/(\d+)\.png$/;
+    /* a stand-in picture, drawn here: a plain shield, so the badge disc can be seen with a picture in it */
+    const STAND_IN = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100"><path d="M50 5 90 19v31c0 25-17 39-40 45C27 89 10 75 10 50V19z" fill="#5B6B8C"/><path d="M50 17 79 27v23c0 18-12 28-29 33C33 78 21 68 21 50V27z" fill="#C9D2E3"/></svg>';
+    for (const mode of ['refused', 'answered']) {
+      const got = [], other = [];
+      const c3 = await browser.newContext({ viewport: { width: W, height: H }, deviceScaleFactor: 2, isMobile: true, hasTouch: true, colorScheme: 'dark' });
+      await c3.route(u => !String(u).startsWith(base), r => { const url = r.request().url(), m = badge.exec(url); if (!m) { if (UCL_HOSTS.test(new URL(url).hostname)) other.push(url.slice(0, 120)); return r.abort(); } got.push(m[1]); return mode === 'answered' ? r.fulfill({ status: 200, contentType: 'image/svg+xml', body: STAND_IN }) : r.abort(); });
+      const page = await c3.newPage(); await listen(page);
+      await page.goto(off + '#/ucl/table'); await ready(page); await page.waitForTimeout(900);
+      const st = await page.evaluate(() => ({ discs: document.querySelectorAll('#ucl [data-ucl-crest]').length, marks: document.querySelectorAll('#ucl .ucl-cm').length, imgs: [...document.querySelectorAll('#ucl [data-ucl-crest] img')].filter(i => i.complete && i.naturalWidth > 0).length, broken: [...document.querySelectorAll('#ucl img')].filter(i => i.complete && i.naturalWidth === 0).length, box: [...new Set([...document.querySelectorAll('#ucl .ucl-tr .ucl-cm, #ucl .ucl-tr [data-ucl-crest]')].map(e => Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height)))].join() }));
+      if (mode === 'refused') check('official badges: every crest of the Table asks ESPN\'s badge host for its club (24 clubs); refused, our own mark takes each one\'s place in the same box and no broken picture is left', new Set(got).size === 24 && st.discs === 0 && st.marks === 24 && st.broken === 0 && st.box === '22x22' && other.length === 0, JSON.stringify(st) + ' asked ' + new Set(got).size + ' ' + other.join(' '));
+      else check('official badges answered (with a stand-in picture): each sits in the kit\'s badge disc, the same box as our mark', new Set(got).size === 24 && st.discs === 24 && st.imgs === 24 && st.marks === 0 && st.broken === 0 && st.box === '22x22' && other.length === 0, JSON.stringify(st) + ' asked ' + new Set(got).size);
+      await screen(page, 'official-badges-' + (mode === 'refused' ? 'refused-our-marks' : 'stand-in-picture') + '-table');
+      if (mode === 'answered') {
+        await tapSel(page, '.ucl-tr', 500); await screen(page, 'official-badges-stand-in-picture-manager-sheet'); await closeSheet(page);
+        await tapSel(page, '.pills a[href="#/ucl/matches"]'); await screen(page, 'official-badges-stand-in-picture-matches');
+        await tapSel(page, '.pills a[href="#/ucl/bracket"]'); await screen(page, 'official-badges-stand-in-picture-bracket');
+        await tapSel(page, '.pills a[href="#/ucl/favourites"]'); await screen(page, 'official-badges-stand-in-picture-favourites');
+        await tapSel(page, '.pills a[href="#/ucl/draft"]'); await screen(page, 'official-badges-stand-in-picture-draft');
+      }
+      await c3.close();
+    }
+  }
 
   check('no sideways scroll on any screen of the walk', wide.length === 0, wide.join('; '));
   check('no console error and no page error on the way', errors.length === 0, errors.slice(0, 4).join(' | '));
-  check('the demo asks nothing of ESPN, of its badge host or of Polymarket', asked.length === 0, asked.slice(0, 3).join(' | '));
   await browser.close(); srv.close();
   console.log((fails ? fails + ' FAILED' : 'ALL PASS') + (shots ? ' (' + fs.readdirSync(shots).filter(f => /\.png$/.test(f)).length + ' photographs in ' + shots + ')' : ''));
   process.exit(fails ? 1 : 0);

@@ -11,7 +11,7 @@ import * as UI from '../ui.js';
 import * as E from './engine.js';
 import * as Store from './store.js';
 import { replaySeason } from './record.js';
-import { liveSeason } from './live.js';
+import { reader } from './live.js';
 
 export const REPLAY = '2025-26';
 /* The demo is last season's replay and nothing else. Its build defines __MW_DEMO__ true, which makes each test of it
@@ -20,8 +20,17 @@ export const REPLAY = '2025-26';
    a constant folds only where it stands. */
 /* the seasons the switch offers, newest first */
 export const seasons = () => (typeof __MW_DEMO__ !== 'undefined' && __MW_DEMO__ ? [{ id: REPLAY, label: '2025/26' }] : [{ id: E.SEASON.id, label: E.SEASON.label }, { id: REPLAY, label: '2025/26' }]);
+/* this season's reader on this phone: the browser's fetch and clock, the last good copy in the phone's storage, the
+   rules in force. Made the first time the page looks at this season; making it reads the storage and asks nothing */
+let LIVE = null;
+const live = () => LIVE || (LIVE = reader({ fetch: (u, o) => window.fetch(u, o), now: () => Date.now(), load: Store.liveCopy, save: Store.keepLiveCopy, rules: () => rulesNow(false) }));
 /* this season as the phone has it; in the demo there is none, and the replay stands in so nothing is ever read */
-const thisSeason = () => (typeof __MW_DEMO__ !== 'undefined' && __MW_DEMO__ ? replaySeason() : liveSeason());
+const thisSeason = () => (typeof __MW_DEMO__ !== 'undefined' && __MW_DEMO__ ? replaySeason() : live().season());
+/* read what is due of this season (pages/ucl.js calls it every few seconds while the season is on show): a promise of
+   true when anything changed. The demo reads nothing. */
+export function liveTick(force) { return typeof __MW_DEMO__ !== 'undefined' && __MW_DEMO__ ? Promise.resolve(false) : live().tick(force).then(changed => { if (changed) touch(); return changed; }); }
+/* a club's squad for the pick board, from ESPN: a promise of the list, or of null when it cannot be read */
+export function liveSquad(club) { return typeof __MW_DEMO__ !== 'undefined' && __MW_DEMO__ ? Promise.resolve(null) : live().squad(club).then(list => { touch(); return list; }); }
 /* the session's state: the season on show, the replay's stop, whether it is playing, the bracket's round, the pool's sort */
 export const ST = { season: '', stop: -1, playing: false, round: '', sort: 'place' };
 
