@@ -182,7 +182,7 @@ function miniMap(V, sel) {
 function tieCard(V, t, rd) {
   const row = (club, mine) => {
     const c = clubOf(V, club), lost = t.done && !!t.winner && t.winner !== club;
-    return '<div class="ucl-tie-r' + (lost ? ' lost' : '') + '">' + M.crest(c, 22)
+    return '<div class="ucl-tie-r' + (lost ? ' lost' : '') + (t.agg ? '' : ' pre') + '">' + M.crest(c, 22)
       + '<span class="who"><b class="t-lab">' + esc(c.short || c.name) + '</b>' + (rd.id === 'final' && t.done && t.winner === club ? M.champ() : '') + (rd.id === 'round-of-16' && c.bye ? '<span class="chip">Bye</span>' : '') + M.ownerChip(V.owner[club]) + '</span>'
       + (t.agg ? '<b class="ag t-sfig' + (lost ? ' lost' : '') + '">' + mine + '</b>' : '') + '</div>';
   };
@@ -196,7 +196,7 @@ function tieCard(V, t, rd) {
 function openCard(V, rd, k, byes) {
   const c = byes ? byes[k] : null;
   const open = words => '<div class="ucl-tie-r open"><i class="ucl-tbd" aria-hidden="true"></i><span class="who"><span class="t-meta">' + words + '</span></span></div>';
-  return '<div class="ucl-tie open">' + (c ? '<div class="ucl-tie-r">' + M.crest(c, 22) + '<span class="who"><b class="t-lab">' + esc(c.short || c.name) + '</b><span class="chip">Bye</span>' + M.ownerChip(V.owner[c.id]) + '</span></div>' + open('A play-off winner') : open('To be decided') + open('To be decided')) + '</div>';
+  return '<div class="ucl-tie open">' + (c ? '<div class="ucl-tie-r pre">' + M.crest(c, 22) + '<span class="who"><b class="t-lab">' + esc(c.short || c.name) + '</b><span class="chip">Bye</span>' + M.ownerChip(V.owner[c.id]) + '</span></div>' + open('A play-off winner') : open('To be decided') + open('To be decided')) + '</div>';
 }
 export function bracketTab(V) {
   const sel = roundOn(V), R = V.bracket.rounds, rd = R.filter(r => r.id === sel)[0] || R[0], i = R.indexOf(rd);
@@ -213,8 +213,10 @@ export function bracketTab(V) {
 }
 
 /* ---------- Favourites ---------- */
-/* a price as a share: whole above 10%, one decimal below it */
-export const pct = p => { const x = p * 100; return (x >= 10 ? String(Math.round(x)) : String(Math.round(x * 10) / 10)) + '%'; };
+/* a price as a share: whole from 10% up, one decimal below it. Worked from the price as a whole number (millionths,
+   then thousandths), never from the binary fraction, so a half always rounds the same way: 0.145 times 100 is
+   14.499... in binary and read 14% beside 0.225 at 23%; it reads 15%. Each figure is rounded once (0.1445 is 14%) */
+export const pct = p => { const m = Math.round(p * 1e6), t = Math.round(m / 1000); return (t >= 100 ? String(Math.round(m / 10000)) : String(t / 10)) + '%'; };
 function clubRow(V, c, lead, fig, tags) {
   return '<div class="ucl-fv">' + (lead !== '' ? '<b class="rk t-sfig">' + lead + '</b>' : '') + M.crest(c, 24)
     + '<span class="who"><b class="t-lab">' + esc(c.name || c.short) + '</b>' + (tags ? '<span class="tags">' + tags + '</span>' : '') + '</span>' + fig + '</div>';

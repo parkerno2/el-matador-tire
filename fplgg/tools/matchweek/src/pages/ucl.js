@@ -75,18 +75,26 @@ function hero(V, tab) {
     const at = liveStop(V);
     step = '<div class="ucl-step now"><b class="ucl-sn t-lab">' + esc(at < 0 ? 'League phase' : V.stops[at].name) + '</b></div>';
   }
+  /* the rail of ten lights is the replay's, and this season's once a knockout stop has matches: before that there is
+     nothing to step through (ten hollow lights read as a control that does not work), so the state's name stands alone */
+  const lights = V.replay || V.stops.some(s => s.matches.length > 0);
   /* the sky is the head's ground: the season and the draft's chip stand on it as solid pills (nothing of the sky shows
      through a label), the rail of lights and Play at its foot */
   return '<section class="ucl-hero" aria-label="Season">' + ARC
-    + '<div class="ucl-sky">' + M.sky('hero', 390, 86, 15, 4, 1955) + '<div class="ucl-h1">' + sw + chip + '</div><div class="ucl-rl">' + rail(V) + play + '</div></div>'
+    + '<div class="ucl-sky' + (lights ? '' : ' bare') + '">' + M.sky('hero', 390, 86, 15, 4, 1955) + '<div class="ucl-h1">' + sw + chip + '</div>' + (lights ? '<div class="ucl-rl">' + rail(V) + play + '</div>' : '') + '</div>'
     + step + '</section>';
 }
-/* what a source that did not answer leaves on the page: which one, and the time of the copy on show */
+/* what a source that did not answer leaves on the page: which one, and the time of the copy on show. A notice a
+   line, worded to fit a phone's line; when neither answers and both copies are of one time (or neither has a copy) it
+   is said once, for the two together. A notice is two sentences, each kept whole: one too long for the line (the two
+   together on a narrow phone) breaks between them and nowhere else */
 function notes(V) {
-  const err = V.season.err || {}, at = V.season.at || {}, out = [];
-  [['espn', 'ESPN'], ['odds', 'Polymarket']].forEach(([k, name]) => { if (err[k]) out.push(name + ' did not answer.' + (at[k] ? ' Showing the copy from ' + UI.dayHm(new Date(at[k])) + '.' : ' Nothing to show from it yet.')); });
-  /* a line a source: a sentence that has to break breaks evenly, never down to a stray last word */
-  return out.length ? '<p class="ucl-note t-meta" role="status">' + out.map(x => '<span>' + esc(x) + '</span>').join(' ') + '</p>' : '';
+  const err = V.season.err || {}, at = V.season.at || {};
+  const down = [['espn', 'ESPN'], ['odds', 'Polymarket']].filter(x => err[x[0]]).map(x => ({ name: x[1], copy: at[x[0]] ? UI.dayHm(new Date(at[x[0]])) : '' }));
+  if (!down.length) return '';
+  const say = (who, copy) => '<span><i>' + esc(who + ' did not answer.') + '</i> <i>' + esc(copy ? 'Copy from ' + copy + '.' : 'Nothing to show yet.') + '</i></span>';
+  const out = down.length === 2 && down[0].copy === down[1].copy ? [say(down[0].name + ' and ' + down[1].name, down[0].copy)] : down.map(d => say(d.name, d.copy));
+  return '<p class="ucl-note t-meta" role="status">' + out.join(' ') + '</p>';
 }
 
 /* ---------- Play ---------- */

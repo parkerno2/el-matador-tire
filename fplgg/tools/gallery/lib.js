@@ -122,8 +122,10 @@ function indexHtml(shots, meta) {
    it is counted and listed, not failed, until their pass lands (--type-scope all|<list> overrides it). */
 const BASE_TOL = 1, BASE_GAP = 160;
 /* wave 6 follow-up (5 Dec 2026): My team, League, Stats and the manager sheet joined. Wave 11 (7 Dec 2026): the menu
-   (How it works with it) and search joined. Left out: the identity sheet */
-const TYPE_SCOPE = ['matchday', 'matchup', 'player sheet', 'team', 'league', 'stats', 'manager sheet', 'menu', 'search'];
+   (How it works with it) and search joined. Wave 17 (15 Dec 2026): European Nights, the club draft, built on the kit
+   and the five roles from its first day (its screens' names start with the prefix of
+   fplgg/tools/matchweek/tools/ucl-walk.js). Left out: the identity sheet */
+const TYPE_SCOPE = ['matchday', 'matchup', 'player sheet', 'team', 'league', 'stats', 'manager sheet', 'menu', 'search', 'european nights'];
 /* the roles: [name, family, size, weight]; the colours each may take are ROLE_COLOURS */
 /* design D (7 Dec 2026; Parker: "we're probably overusing bold a touch"): the section 11/700, the label 15/600, the
    page title 24/800, the scoreboard 52; your matchup's names the one 18/600 label; a losing score in a result at

@@ -305,6 +305,8 @@ export function mountDraft(el) {
 }
 
 /* ---------- the club's sheet (ucl:club:<id>) ---------- */
+/* a title that takes two lines breaks between its words, never inside one at its hyphen (Paris / Saint-Germain) */
+const words = name => String(name).split(' ').filter(Boolean).map(w => '<span class="w">' + esc(w) + '</span>').join(' ');
 const playerNote = p => (p.goals || p.assists ? 'League phase: <b>' + (p.goals || 0) + '</b> ' + (p.goals === 1 ? 'goal' : 'goals') + ', <b>' + (p.assists || 0) + '</b> ' + (p.assists === 1 ? 'assist' : 'assists')
   : [p.pos ? esc(p.pos) : '', p.num ? 'number <b>' + esc(p.num) + '</b>' : ''].filter(Boolean).join(', '));
 export function clubSheet(V, id) {
@@ -316,7 +318,7 @@ export function clubSheet(V, id) {
   const on = !!V.rules.players.on, can = !!T && !taken && H.ids.indexOf(id) > -1;
   const ft = E.firstTie(V.season, id, V.replay ? V.stops[0].asOf : null), opp = ft ? clubOf(V, ft.opp) : null, rd = ft ? E.ROUNDS.filter(r => r.id === ft.round)[0] : null;
   const fig = (name, v) => '<div class="ucl-row"><b class="t-lab">' + name + '</b><b class="t-sfig fg">' + v + '</b></div>';
-  const head = '<header class="ucl-sh ucl-mh">' + M.crest(c, 40) + '<div class="who"><h2 class="ucl-sht">' + esc(c.name || c.short) + '</h2><span class="t-meta"><b>' + ord(c.rank) + '</b> in the league phase</span></div>'
+  const head = '<header class="ucl-sh ucl-mh">' + M.crest(c, 40) + '<div class="who"><h2 class="ucl-sht">' + words(c.name || c.short) + '</h2><span class="t-meta"><b>' + ord(c.rank) + '</b> in the league phase</span></div>'
     + (c.bye || taken || H.mock ? '<div class="tags">' + (c.bye ? '<span class="chip">Bye</span>' : '') + (H.mock ? '<span class="chip">Mock</span>' : '') + (taken ? M.ownerChip(taken.team) + '<span class="t-meta">Pick <b>' + at + '</b>' + (taken.player ? ', with ' + esc(taken.player.name) : '') + '</span>' : '') + '</div>' : '') + '</header>';
   const record = row ? K.box({ title: 'League phase', body: fig('Won, drawn, lost', row.w + '-' + row.d + '-' + row.l) + fig('Goals for and against', row.gf + '-' + row.ga) + fig('Points', row.pts) }) : '';
   const first = opp ? K.box({ title: 'First opponent', body: '<div class="ucl-row opp">' + M.crest(opp, 24) + '<span class="who"><b class="t-lab">' + esc(opp.name || opp.short) + '</b><span class="t-meta">' + esc((rd ? rd.name : '') + ', ' + UI.day(new Date(E.ms(ft.date))) + (ft.home ? ', at home first' : ', away first')) + '</span></span></div>' }) : '';

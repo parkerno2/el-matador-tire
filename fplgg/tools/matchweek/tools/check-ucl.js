@@ -9,8 +9,8 @@
      1.5 s, stopped by any tap, not offered with reduced motion); a row's sheet against the row; the player rule's
      switch kept across a reload; the wheel (the draw kept before it turns, the buttons off while it turns, the manager
      under the pointer the one who takes the place, Spin the rest, Redo asking first); the board, the club's sheet and
-     its search, a pick by taps, a whole draft; no sideways scroll and no console error on any screen; nothing asked of
-     ESPN, of its badge host or of Polymarket.
+     its search, a pick by taps, a whole draft; a name beside a mark on the mark's centre in every kind of row; no
+     sideways scroll and no console error on any screen; nothing asked of ESPN, of its badge host or of Polymarket.
 
    Part 2, this season (2026/27), which the demo does not carry. The same folder is served again at /live/ with the
    app bundled here without the demo's flag (the preview build's flag: no service worker, no error report, nothing
@@ -21,7 +21,8 @@
      today (15 Dec 2026, after Matchday 6): the page still opens on 2025/26; this season asks its three addresses once;
        no draft yet and the calendar; the next matchday; the open bracket; Polymarket's prices; a mock draft on the
        table as it stands (MOCK in the state pill, prices on the tiles, a club's squad from ESPN with the player rule
-       on); a source that does not answer, named with its copy's time
+       on); a source that does not answer, named with its copy's time (one alone, two with copies of different
+       times, two with copies of one time said once)
      after Matchday 8 (the snapshot's table taken as final: a fixture, the real league phase had two matchdays left):
        the mock thrown away, the real pool, the real draft by taps
      a play-off night (first legs whose pairings and scores are made up for the fixture: not the draw, not results):
@@ -134,6 +135,17 @@ function liveBundle() {
     else await page.screenshot({ path: file });
   }
   const closeSheet = async page => { await page.evaluate(() => history.back()); await page.waitForTimeout(450); };
+  /* a name beside a mark sits on the mark's centre: every row of a kind whose name takes one line is measured (the
+     middle of the name against the middle of the mark), and one more than 1.2 px off is noted. root: '.sheet' for an
+     open sheet */
+  const off = []; let rowsRead = 0;
+  async function centred(page, what, rowSel, markSel, nameSel, root) {
+    const r = await page.evaluate(([rowSel, markSel, nameSel, root]) => { const R = root ? document.querySelector(root) : document, out = []; if (!R) return out; R.querySelectorAll(rowSel).forEach(row => { const m = row.querySelector(markSel), n = row.querySelector(nameSel); if (!m || !n) return; const a = m.getBoundingClientRect(), g = document.createRange(); g.selectNodeContents(n); const c = g.getClientRects()[0]; if (!c || !a.height) return; if ((n.closest('.who') || n).getBoundingClientRect().height > c.height * 1.7) return; /* a name and its chips on two lines are a block beside the mark, not a line */ out.push(Math.round(((c.top + c.height / 2) - (a.top + a.height / 2)) * 10) / 10); }); return out; }, [rowSel, markSel, nameSel, root || '']);
+    rowsRead += r.length;
+    if (!r.length) off.push(what + ': no row to measure');
+    const worst = r.reduce((w, d) => (Math.abs(d) > Math.abs(w) ? d : w), 0);
+    if (Math.abs(worst) > 1.2) off.push(what + ': ' + worst + ' px');
+  }
   const stopName = page => page.evaluate(() => (document.querySelector('.ucl-sn') || {}).textContent || '');
   const toStop = async (page, i) => { for (let k = 0; k < 12; k++) { const at = STOPS.indexOf(await stopName(page)); if (at === i || at < 0) break; await tapSel(page, '[data-ucl-step="' + (at < i ? 1 : -1) + '"]', 120); } await page.waitForTimeout(200); };
   const rowsOf = page => page.evaluate(() => [...document.querySelectorAll('.ucl-tr')].map(r => ({ team: (r.getAttribute('data-open') || '').replace(/^ucl:mgr:/, ''), pts: +r.querySelector('.pts').textContent, club: r.querySelector('.cp') ? +r.querySelector('.cp').textContent : null })));
@@ -172,6 +184,7 @@ function liveBundle() {
   await tapSel(page, '.ucl-tr', 500);
   const tot = await page.evaluate(() => { const s = document.querySelector('.sheet.sk-ucl'); return s ? { total: +s.querySelector('.ucl-tot .t-fig').textContent, lines: [...s.querySelectorAll('.ucl-ln .fg')].reduce((n, e) => n + (+e.textContent || 0), 0) } : null; });
   check('a row opens its manager\'s sheet, whose total is the row\'s and the sum of its lines', !!tot && tot.total === rows[0].pts && tot.lines === rows[0].pts, JSON.stringify(tot));
+  await centred(page, 'a club in the manager\'s sheet', '.ucl-ch:not(.pl)', '.ucl-cm, .ucl-cb', '.t-lab', '.sheet');
   await screen(page, 'manager-sheet');
   await screen(page, 'manager-sheet-whole', true);
   await closeSheet(page);
@@ -190,12 +203,12 @@ function liveBundle() {
   await page.locator('[data-open="ucl:how"]').first().scrollIntoViewIfNeeded(); await tapSel(page, '[data-open="ucl:how"]', 500); await page.locator('[data-ucl-rule="on"]').scrollIntoViewIfNeeded(); await tapSel(page, '[data-ucl-rule="on"]', 300); await closeSheet(page);
   await page.evaluate(() => scrollTo(0, 0));
   /* the other tabs at The final */
-  await tapSel(page, '.pills a[href="#/ucl/matches"]'); await screen(page, 'matches-the-final');
+  await tapSel(page, '.pills a[href="#/ucl/matches"]'); await centred(page, 'a played match', '.ucl-mx-s', '.ucl-cm, .ucl-cb', '.nm'); await screen(page, 'matches-the-final');
   await tapSel(page, '.pills a[href="#/ucl/bracket"]'); await screen(page, 'bracket-the-final');
-  await tapSel(page, '[data-ucl-round="round-of-16"]'); await screen(page, 'bracket-last-16-whole', true);
+  await tapSel(page, '[data-ucl-round="round-of-16"]'); await centred(page, 'a tie of the bracket', '.ucl-tie-r', '.ucl-cm, .ucl-cb', '.t-lab'); await screen(page, 'bracket-last-16-whole', true);
   await tapSel(page, '[data-ucl-round="quarterfinals"]'); await screen(page, 'bracket-quarters-whole', true);
-  await tapSel(page, '.pills a[href="#/ucl/favourites"]'); await screen(page, 'favourites'); await screen(page, 'favourites-whole', true);
-  await tapSel(page, '.pills a[href="#/ucl/draft"]'); await screen(page, 'draft-sample'); await screen(page, 'draft-sample-whole', true);
+  await tapSel(page, '.pills a[href="#/ucl/favourites"]'); await centred(page, 'a club in Favourites', '.ucl-fv', '.ucl-cm, .ucl-cb', '.t-lab'); await screen(page, 'favourites'); await screen(page, 'favourites-whole', true);
+  await tapSel(page, '.pills a[href="#/ucl/draft"]'); await centred(page, 'a club in a squad', '.ucl-sq-c', '.ucl-cm, .ucl-cb', '.t-lab'); await centred(page, 'a place in the draw order', '.ucl-ol-i', '.cr, svg.crest', '.t-lab'); await screen(page, 'draft-sample'); await screen(page, 'draft-sample-whole', true);
   check('each tab has its own address, and Back walks them', (await page.evaluate(() => location.hash)) === '#/ucl/draft' && (await page.evaluate(() => { history.back(); return new Promise(r => setTimeout(() => r(location.hash), 350)); })) === '#/ucl/favourites');
   /* the ten stops */
   await go(page, '#/ucl/table');
@@ -205,8 +218,8 @@ function liveBundle() {
   const draftRows = await rowsOf(page);
   check('at The draft each manager has his one bye and nothing else', draftRows.every(r => r.pts === 4 && r.club === 4), JSON.stringify(draftRows.map(r => r.pts)));
   await screen(page, 'replay-the-draft-table');
-  await tapSel(page, '.pills a[href="#/ucl/matches"]'); await screen(page, 'replay-the-draft-matches-whole', true);
-  await tapSel(page, '.pills a[href="#/ucl/bracket"]'); await tapSel(page, '[data-ucl-round="round-of-16"]'); await screen(page, 'replay-the-draft-bracket-last-16-whole', true);
+  await tapSel(page, '.pills a[href="#/ucl/matches"]'); await centred(page, 'a match to come', '.ucl-mx-s', '.ucl-cm, .ucl-cb', '.nm'); await screen(page, 'replay-the-draft-matches-whole', true);
+  await tapSel(page, '.pills a[href="#/ucl/bracket"]'); await tapSel(page, '[data-ucl-round="round-of-16"]'); await centred(page, 'a bye and an open place of the bracket', '.ucl-tie-r', '.ucl-cm, .ucl-cb, .ucl-tbd', '.t-lab, .t-meta'); await screen(page, 'replay-the-draft-bracket-last-16-whole', true);
   await go(page, '#/ucl/table'); await toStop(page, 4);
   await screen(page, 'replay-middle-table');
   await tapSel(page, '.pills a[href="#/ucl/matches"]'); await screen(page, 'replay-middle-matches'); await screen(page, 'replay-middle-matches-whole', true);
@@ -306,6 +319,7 @@ function liveBundle() {
   const small = await page.evaluate(() => { const out = []; const probe = (el, name) => { const r = el.getBoundingClientRect(), x = r.left + r.width / 2, y = r.top + r.height / 2; const hit = dy => { const e = document.elementFromPoint(x, y + dy); return !!e && (e === el || el.contains(e)); }; if (!(hit(-21) && hit(21))) out.push(name + ' ' + Math.round(r.height)); };
     document.querySelectorAll('[data-ucl-step]:not([disabled])').forEach(e => probe(e, 'arrow')); document.querySelectorAll('[data-ucl-play]').forEach(e => probe(e, 'play')); const row = document.querySelector('.ucl-tr'); if (row) probe(row, 'row'); return out; });
   check('the arrows, Play and a row are 44 px tall where a finger lands', small.length === 0, small.join(', '));
+  check('a name beside a mark sits on the mark\'s centre, within 1.2 px, in every row of its kind (a played match and one to come, a tie, a bye, an open place, a club in Favourites, in a squad and in the manager\'s sheet, a place in the draw order: ' + rowsRead + ' rows measured)', off.length === 0 && rowsRead > 90, off.join('; '));
   await ctx.close();
 
   /* ---------- Daylight, for the eye: the same page ---------- */
@@ -371,7 +385,7 @@ function liveBundle() {
     const page = await ctx2.newPage();
     await listen(page);
     await page.clock.setFixedTime(new Date(TODAY));
-    const head = () => page.evaluate(() => ({ stop: (document.querySelector('.ucl-sn') || {}).textContent || '', pill: (document.querySelector('.ucl-pill') || {}).textContent || '', seasons: [...document.querySelectorAll('[data-ucl-season]')].map(b => b.textContent + (b.getAttribute('aria-selected') === 'true' ? '*' : '')).join(' '), note: (document.querySelector('.ucl-note') || {}).textContent || '', tag: (document.querySelector('.demo-tag b') || {}).textContent || '' }));
+    const head = () => page.evaluate(() => ({ stop: (document.querySelector('.ucl-sn') || {}).textContent || '', pill: (document.querySelector('.ucl-pill') || {}).textContent || '', seasons: [...document.querySelectorAll('[data-ucl-season]')].map(b => b.textContent + (b.getAttribute('aria-selected') === 'true' ? '*' : '')).join(' '), note: (document.querySelector('.ucl-note') || {}).textContent || '', tag: (document.querySelector('.demo-tag b') || {}).textContent || '', rail: document.querySelectorAll('.ucl-rail i').length }));
     const keptDrafts = () => page.evaluate(() => { try { return JSON.parse(localStorage.getItem('emt-ucl') || '{}').drafts || {}; } catch (e) { return {}; } });
     const copyAt = () => page.evaluate(() => { try { const c = JSON.parse(localStorage.getItem('emt-ucl-live') || 'null'); return c && c.table ? c.table.at : 0; } catch (e) { return 0; } });
     const thisSeason = async () => { await tapSel(page, '[data-ucl-season="2026-27"]', 250); };
@@ -387,7 +401,7 @@ function liveBundle() {
     await page.waitForTimeout(500);
     const h1 = await head(), t1 = await page.evaluate(() => ({ none: (document.querySelector('.ucl-none .t-lab') || {}).textContent, go: !!document.querySelector('.ucl-go'), cal: [...document.querySelectorAll('.ucl-cal')].map(r => r.textContent), rows: document.querySelectorAll('.ucl-tr').length }));
     check('this season asks its three addresses, once each: the year\'s scoreboard, the standings, Polymarket\'s event', NET.asked.slice().sort().join(' | ') === 'polymarket/events/659671 | scoreboard?dates=2027&limit=500 | standings', NET.asked.join(' | '));
-    check('before the league phase ends the Table says there is no draft yet and gives the seven dates of the calendar; the head names the league phase and no state', h1.seasons === '2026/27* 2025/26' && h1.stop === 'League phase' && h1.pill === '' && h1.note === '' && t1.none === 'No draft yet' && !t1.go && t1.rows === 0 && t1.cal.length === 7 && /^League phase ends27 Jan$/.test(t1.cal[0]) && /^Play-offs16 and 17 Feb, 23 and 24 Feb$/.test(t1.cal[2]) && /^The final5 Jun, Madrid$/.test(t1.cal[6]), JSON.stringify(h1) + ' ' + JSON.stringify(t1));
+    check('before the league phase ends the Table says there is no draft yet and gives the seven dates of the calendar; the head names the league phase alone: no state, and no rail of lights with nothing to step through', h1.seasons === '2026/27* 2025/26' && h1.stop === 'League phase' && h1.pill === '' && h1.note === '' && h1.rail === 0 && h0.rail === 10 && t1.none === 'No draft yet' && !t1.go && t1.rows === 0 && t1.cal.length === 7 && /^League phase ends27 Jan$/.test(t1.cal[0]) && /^Play-offs16 and 17 Feb, 23 and 24 Feb$/.test(t1.cal[2]) && /^The final5 Jun, Madrid$/.test(t1.cal[6]), JSON.stringify(h1) + ' ' + JSON.stringify(t1));
     await screen(page, 'this-season-table-no-draft-yet'); await screen(page, 'this-season-table-no-draft-yet-whole', true);
     await tab('matches');
     const m1 = await page.evaluate(() => ({ pre: document.querySelectorAll('.ucl-mx.pre').length, ko: [...document.querySelectorAll('.ucl-mx .ko')].map(e => e.textContent), own: document.querySelectorAll('.ucl-mx .ucl-own').length, days: document.querySelectorAll('.ucl-day').length }));
@@ -400,7 +414,7 @@ function liveBundle() {
     await tab('favourites');
     const f1 = await page.evaluate(() => ({ rows: [...document.querySelectorAll('.ucl-fv')].map(r => [(r.querySelector('.who .t-lab') || {}).textContent, (r.querySelector('.fg') || {}).textContent]), src: (document.querySelector('.ucl-src') || {}).textContent || '', href: (document.querySelector('.ucl-src') || {}).href || '', title: [...document.querySelectorAll('.ucl-odds .t-sec')].map(e => e.textContent).join() }));
     const noPrice = f1.rows.filter(r => r[1] === 'No price').length;
-    check('Favourites shows Polymarket\'s prices: the 36 clubs of the table, the dearest first (Barcelona 23%), the source and the time read as one line linked to the market', f1.rows.length === 36 && f1.rows[0].join() === 'Barcelona,23%' && f1.rows[1].join() === 'Real Madrid,20%' && /^Polymarket, \d/.test(f1.src) && /^https:\/\/polymarket\.com\/event\/uefa-champions-league-2027-champion/.test(f1.href) && f1.title === 'To win it' && noPrice === 0, JSON.stringify(f1.rows.slice(0, 3)) + ' ' + f1.src + ' no price: ' + noPrice);
+    check('Favourites shows Polymarket\'s prices: the 36 clubs of the table, the dearest first (0.225 is 23%, 0.195 is 20%, 0.145 is 15%, 0.125 is 13%: a half always up), the source and the time read as one line linked to the market', f1.rows.length === 36 && f1.rows.slice(0, 4).map(r => r.join()).join(' ') === 'Barcelona,23% Real Madrid,20% Paris Saint-Germain,15% Arsenal,13%' && /^Polymarket, \d/.test(f1.src) && /^https:\/\/polymarket\.com\/event\/uefa-champions-league-2027-champion/.test(f1.href) && f1.title === 'To win it' && noPrice === 0, JSON.stringify(f1.rows.slice(0, 3)) + ' ' + f1.src + ' no price: ' + noPrice);
     await screen(page, 'this-season-favourites-prices'); await screen(page, 'this-season-favourites-prices-whole', true);
     /* the mock draft */
     await tab('draft');
@@ -452,19 +466,29 @@ function liveBundle() {
     await screen(page, 'this-season-mock-board-six-picks'); await screen(page, 'this-season-mock-board-six-picks-whole', true);
     await tab('table');
     check('a mock is not a draft: the Table still has none', (await page.evaluate(() => (document.querySelector('.ucl-none .t-lab') || {}).textContent)) === 'No draft yet' && ((await keptDrafts())['2026-27-mock'] || { picks: [] }).picks.length === 6);
-    /* a source that does not answer */
+    /* a source that does not answer: Polymarket alone, then ESPN too (its copy twenty minutes newer), then neither
+       with copies of one time. A notice a line, never split */
+    const lines = () => page.evaluate(() => [...document.querySelectorAll('.ucl-note > span')].map(s => ({ text: s.textContent, lines: Math.round(s.getBoundingClientRect().height / (parseFloat(getComputedStyle(s).lineHeight) || 18)) })));
     const first = await copyAt();
+    await page.clock.setFixedTime(new Date(TODAY + 20 * 60e3));
     NET.down.odds = true; await page.reload(); await ready(page); await thisSeason(); await tab('favourites');
     await page.waitForSelector('.ucl-note', { timeout: 20000 }); await page.waitForTimeout(400);
-    const d1 = await head(), dRows = await page.evaluate(() => document.querySelectorAll('.ucl-fv').length);
-    check('Polymarket not answering: the page says so and shows the copy with its time, the prices still on show', /^Polymarket did not answer\. Showing the copy from .+\.$/.test(d1.note) && !/ESPN/.test(d1.note) && dRows === 36 && first > 0, d1.note);
+    const d1 = await head(), l1 = await lines(), dRows = await page.evaluate(() => document.querySelectorAll('.ucl-fv').length), kept = await copyAt();
+    check('Polymarket not answering: the page says so with its copy\'s time, on one line, and the prices stay on show', /^Polymarket did not answer\. Copy from .+\.$/.test(d1.note) && l1.length === 1 && l1[0].lines === 1 && dRows === 36 && first > 0 && kept === TODAY + 20 * 60e3, JSON.stringify(l1));
     await screen(page, 'this-season-polymarket-not-answering');
     NET.down.espn = true; await page.reload(); await ready(page); await thisSeason();
     await page.waitForFunction(() => /ESPN did not answer/.test((document.querySelector('.ucl-note') || {}).textContent || ''), null, { timeout: 20000 }); await page.waitForTimeout(400);
-    const d2 = await head();
-    check('ESPN not answering either: both are named, each with its copy\'s time, and the copy is not rewritten by the failures', /^ESPN did not answer\. Showing the copy from .+\. Polymarket did not answer\. Showing the copy from .+\.$/.test(d2.note) && (await copyAt()) === first, d2.note);
+    const d2 = await head(), l2 = await lines(), t2 = /^ESPN did not answer\. Copy from (.+)\. Polymarket did not answer\. Copy from (.+)\.$/.exec(d2.note);
+    check('ESPN not answering either, its copy of another time: a notice a line, each with its own time, neither split, and the copy is not rewritten by the failures', !!t2 && t2[1] !== t2[2] && l2.length === 2 && l2.every(x => x.lines === 1) && (await copyAt()) === kept, JSON.stringify(l2));
     await screen(page, 'this-season-espn-and-polymarket-not-answering');
     await tab('matches'); await screen(page, 'this-season-matches-from-the-copy');
+    NET.down = {}; await page.clock.setFixedTime(new Date(TODAY + 40 * 60e3)); await page.reload(); await ready(page); await thisSeason();
+    await page.waitForFunction(t => { try { const c = JSON.parse(localStorage.getItem('emt-ucl-live') || 'null'); return !!c && c.table.at === t && c.market.at === t; } catch (e) { return false; } }, TODAY + 40 * 60e3, { timeout: 20000 });
+    NET.down = { espn: true, odds: true }; await page.reload(); await ready(page); await thisSeason();
+    await page.waitForSelector('.ucl-note', { timeout: 20000 }); await page.waitForTimeout(400);
+    const d3 = await head(), l3 = await lines();
+    check('neither answering, both copies of one time: said once, for the two together', /^ESPN and Polymarket did not answer\. Copy from .+\.$/.test(d3.note) && l3.length === 1 && l3[0].lines <= 2, JSON.stringify(l3));
+    await screen(page, 'this-season-neither-answering-said-once');
 
     /* after Matchday 8: the snapshot's table taken as final (a fixture), no knockout fixture yet */
     NET.down = {}; NET.year = F.leagueFixtures(SNAP, { done: true }); NET.table = F.standings(F.finishedTable(SNAP));
@@ -472,7 +496,7 @@ function liveBundle() {
     await page.goto(live + '#/ucl/table'); await page.reload(); await ready(page); await thisSeason();
     await page.waitForSelector('.ucl-go', { timeout: 20000 }); await page.waitForTimeout(400);
     const a0 = await head(), dr0 = await keptDrafts();
-    check('after Matchday 8 the 24 are known: the mock is thrown away, the Table offers the draft and the head stands at The draft', !dr0['2026-27-mock'] && !dr0['2026-27'] && a0.stop === 'The draft' && a0.note === '' && a0.pill === '', JSON.stringify(a0) + ' ' + Object.keys(dr0).join());
+    check('after Matchday 8 the 24 are known: the mock is thrown away, the Table offers the draft and the head stands at The draft', !dr0['2026-27-mock'] && !dr0['2026-27'] && a0.stop === 'The draft' && a0.note === '' && a0.pill === '' && a0.rail === 0, JSON.stringify(a0) + ' ' + Object.keys(dr0).join());
     await screen(page, 'after-matchday-8-table-go-to-the-draft');
     await tab('matches'); await screen(page, 'after-matchday-8-matches-none-yet');
     await tab('bracket'); await tapSel(page, '[data-ucl-round="round-of-16"]');
@@ -509,7 +533,7 @@ function liveBundle() {
     await tab('table');
     const n0 = await head(), rN = await rowsOf(page);
     check('with a real draft on the phone the page opens on this season by itself, and reads it at once', n0.seasons === '2026/27* 2025/26' && NET.asked.slice().sort().join(' | ') === 'polymarket/events/659671 | scoreboard?dates=2027&limit=500 | standings', n0.seasons + ' ' + NET.asked.join(' | '));
-    check('a play-off night: LIVE in the state pill, the head at Play-off first legs, and the Table has the one finished leg\'s 2 points on top of the byes (a match being played gives nothing yet)', n0.pill === 'LIVE' && n0.stop === 'Play-off first legs' && rN.reduce((n, r) => n + r.pts, 0) === 34, JSON.stringify(n0) + ' ' + rN.map(r => r.pts).join());
+    check('a play-off night: LIVE in the state pill, the head at Play-off first legs with the rail of lights now on it, and the Table has the one finished leg\'s 2 points on top of the byes (a match being played gives nothing yet)', n0.pill === 'LIVE' && n0.stop === 'Play-off first legs' && n0.rail === 10 && rN.reduce((n, r) => n + r.pts, 0) === 34, JSON.stringify(n0) + ' ' + rN.map(r => r.pts).join());
     await screen(page, 'play-off-night-table');
     await tapSel(page, '.ucl-tr', 500); await screen(page, 'play-off-night-manager-sheet-whole', true); await closeSheet(page);
     await tab('matches');
@@ -542,7 +566,7 @@ function liveBundle() {
       await c3.route(u => !String(u).startsWith(base), r => { const url = r.request().url(), m = badge.exec(url); if (!m) { if (UCL_HOSTS.test(new URL(url).hostname)) other.push(url.slice(0, 120)); return r.abort(); } got.push(m[1]); return mode === 'answered' ? r.fulfill({ status: 200, contentType: 'image/svg+xml', body: STAND_IN }) : r.abort(); });
       const page = await c3.newPage(); await listen(page);
       await page.goto(off + '#/ucl/table'); await ready(page); await page.waitForTimeout(900);
-      const st = await page.evaluate(() => ({ discs: document.querySelectorAll('#ucl [data-ucl-crest]').length, marks: document.querySelectorAll('#ucl .ucl-cm').length, imgs: [...document.querySelectorAll('#ucl [data-ucl-crest] img')].filter(i => i.complete && i.naturalWidth > 0).length, broken: [...document.querySelectorAll('#ucl img')].filter(i => i.complete && i.naturalWidth === 0).length, box: [...new Set([...document.querySelectorAll('#ucl .ucl-tr .ucl-cm, #ucl .ucl-tr [data-ucl-crest]')].map(e => Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height)))].join() }));
+      const st = await page.evaluate(() => ({ discs: document.querySelectorAll('#ucl .ucl-cb').length, marks: document.querySelectorAll('#ucl .ucl-cm').length, imgs: [...document.querySelectorAll('#ucl .ucl-cb img')].filter(i => i.complete && i.naturalWidth > 0).length, broken: [...document.querySelectorAll('#ucl img')].filter(i => i.complete && i.naturalWidth === 0).length, box: [...new Set([...document.querySelectorAll('#ucl .ucl-tr .ucl-cm, #ucl .ucl-tr [data-ucl-crest]')].map(e => Math.round(e.getBoundingClientRect().width) + 'x' + Math.round(e.getBoundingClientRect().height)))].join() }));
       if (mode === 'refused') check('official badges: every crest of the Table asks ESPN\'s badge host for its club (24 clubs); refused, our own mark takes each one\'s place in the same box and no broken picture is left', new Set(got).size === 24 && st.discs === 0 && st.marks === 24 && st.broken === 0 && st.box === '22x22' && other.length === 0, JSON.stringify(st) + ' asked ' + new Set(got).size + ' ' + other.join(' '));
       else check('official badges answered (with a stand-in picture): each sits in the kit\'s badge disc, the same box as our mark', new Set(got).size === 24 && st.discs === 24 && st.imgs === 24 && st.marks === 0 && st.broken === 0 && st.box === '22x22' && other.length === 0, JSON.stringify(st) + ' asked ' + new Set(got).size);
       await screen(page, 'official-badges-' + (mode === 'refused' ? 'refused-our-marks' : 'stand-in-picture') + '-table');

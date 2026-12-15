@@ -207,6 +207,37 @@ almost black". Midnight (section 7) is the dark theme; Daylight is its light twi
 - **Checks in both themes**: the contrast audit and the gallery take `--theme light|dark`; both run in both themes at 390
   and 360. The gallery's roles check reads each text in its own theme (its computed `color-scheme`).
 
+## 9. The night skin: European Nights (wave 17, 15 Dec 2026)
+
+The club draft's page is always night, in Midnight and in Daylight, and is the one page with a skin of its own
+(`63-ucl.css`; the owner's words: "European nights, deep navy and silver, a star field").
+
+- **Scoped tokens, no new rule of colour.** Every token the two themes set is set again under `body[data-page="ucl"]`,
+  the attribute the router writes for the page on show: Midnight's block whole, then the night's own values over it. So
+  the page, its tabs, the bottom bar, the browser's bar and a sheet opened over it wear the night while the page is
+  open, and the theme again on the next page. No rule names a theme or a palette and nothing outside the scope changes
+  (`tests/app-ucl.js`, section K).
+- **The values**: the ground a near black navy #050A1C, with a floodlight falling from the top of the head (royal blue,
+  gone within 240 px); cards solid navy a step above it (#0C1431, then #131D45 and #1B2759), with a thin cool hairline
+  and a silver edge on top where Midnight lifts a card on a shadow; royal blue #2146C8 for the active state (white on
+  it reads 7.5:1, so a season's label may sit on it); the text Midnight's own white and its one grey; the status
+  colours unchanged. Five tokens of its own: `--ucl-royal`, `--ucl-royal-hi` (a lit control, never under text),
+  `--ucl-flood`, `--ucl-silver` (a hairline highlight, the wheel's rim) and `--ucl-edge`.
+- **The star field**: sparse points of light in three sizes, drawn as inline SVG by a seeded generator, so it is the
+  same on every draw and nothing twinkles. It sits only where no word stands (the band behind the head's rail of
+  lights, the stage round the wheel, the strip at the page's foot) and forms no ball, ring or mark.
+- **One thing moves**: the wheel, on a transition of about four seconds (the result at once under reduced motion). The
+  stylesheet has no animation.
+- **A manager's colour means ownership and nothing else**: the lane of his row, his dot on the bracket's map, his
+  places on the order strip and a 3 px bar on his chip, which is otherwise the kit's quiet chip. On the wheel his
+  colour is set into the night: the segment is his colour mixed toward the ground (six parts in ten, less for a colour
+  too light for it), so his name reads 4.5:1 in white on any league's colours, and the full colour is a thin band at
+  the rim.
+- **Type and checks**: the kit's five roles and the app's fonts, the section labels in the caps role with wider
+  tracking. The page's screens are in the gallery's and the contrast audit's walks
+  (`fplgg/tools/matchweek/tools/ucl-walk.js`) and in the type checks' scope, and the audit reads its text against the
+  night in both themes.
+
 ## Checking a change
 
 - `node tests/app-contrast.js`: the tokens' pairs, the stats scope, the Plate's text block, the Gameweek Show's
