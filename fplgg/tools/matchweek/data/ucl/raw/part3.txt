@@ -1,0 +1,359 @@
+#X 106
+401858759|432|268478|1|60
+401858759|111|256715|1|51
+401858758|174|195501|1|54
+401858758|174|329690|1|5c
+401858758|160|345581|1|54
+401858758|160|328238|1|54
+401858735|86|231388|1|25
+401858761|124|222991|1|4d
+401858761|124|186381|1|4f
+401858736|10414|182528|1|b3
+401858736|361|198138|1|57
+401858736|361|143637|1|51
+401858736|361|243386|1|53
+401858734|2980|272624|2|88
+401858734|2980|307798|1|92
+401858760|570|320882|1|4f
+401858760|570|362875|1|57
+401858760|1068|140416|1|7b
+401858737|131|166396|1|54
+401858737|131|318534|1|4d
+401858768|1068|149622|1|8b
+401858768|1068|297229|1|92
+401858766|110|309185|1|4e
+401858766|2980|235789|1|97
+401858764|361|143637|1|52
+401858764|361|243386|1|54
+401858764|10414|231779|1|b7
+401858762|105|146335|1|4a
+401858762|124|294317|1|4f
+401858765|111|258968|1|5a
+401858765|432|322538|1|51
+401858765|432|286569|1|5e
+401858763|160|336388|1|55
+401858763|174|208518|1|53
+401858769|86|235818|2|2f
+401862667|432|228296|1|53
+401862641|132|222793|1|44
+401862641|132|178980|1|4c
+401862641|132|308524|1|41
+401862641|132|257390|1|45
+401862641|132|286831|1|47
+401862641|132|236721|1|40
+401862579|1068|277206|1|86
+401862579|1068|140416|1|7e
+401862579|367|268533|1|5a
+401862579|367|156799|1|64
+401862577|361|172836|1|52
+401862578|131|166396|1|52
+401862583|2980|235789|1|8f
+401862646|160|287005|1|47
+401862646|160|240233|1|3f
+401862646|160|355061|1|45
+401862646|160|336388|1|50
+401862646|160|274745|1|4e
+401862646|363|285450|1|4e
+401862646|363|256115|1|4a
+401862645|86|134283|1|1c
+401862645|86|246532|1|1d
+401862584|2250|274159|2|81
+401862584|2250|272722|1|7a
+401862584|2250|290592|1|7f
+401862581|359|174980|1|56
+401862648|160|240233|1|41
+401862647|86|265919|1|29
+401862582|83|312015|1|10
+401862582|83|354334|1|1a
+401862582|83|231050|2|10
+401862582|83|362150|1|15
+401862582|361|106139|1|47
+401862582|361|243386|1|4d
+401862642|132|276329|1|49
+401862642|132|257390|1|46
+401862642|132|402841|1|3f
+401862642|105|189668|1|52
+401862668|364|249299|1|5e
+401862668|364|303748|1|54
+401862668|364|173896|1|5d
+401862580|367|328050|1|49
+401862580|367|325042|1|47
+401862580|1068|229645|1|82
+401862580|1068|277206|1|7e
+401862886|86|223532|1|1f
+401862886|132|178980|1|57
+401862886|132|286831|1|52
+401862888|359|269844|1|64
+401862887|1068|297229|1|8f
+401862885|160|355061|1|4a
+401862892|1068|206474|1|83
+401862892|83|227765|1|25
+401862892|83|265869|1|2c
+401862889|160|274745|1|57
+401862889|160|328238|1|54
+401862891|132|222793|1|4b
+401862891|132|190161|1|44
+401862891|132|142200|1|3b
+401862891|132|303821|1|43
+401862891|86|252107|1|1b
+401862893|160|240233|1|43
+401862893|160|229744|1|51
+401862893|160|336388|2|55
+401862893|132|359370|1|4f
+401862893|132|190161|1|46
+401862893|132|142200|1|3d
+401862895|132|236721|1|4b
+401862895|160|274745|1|54
+401862897|359|174980|1|60
+#A 140
+106139|Lewis Hall|55
+125824|Robert Lewandowski|c8
+134283|Thibaut Courtois|fa
+140416|Antoine Griezmann|45
+142200|Harry Kane|4a
+143637|Kieran Trippier|7d
+146335|Marten de Roon|c0
+149622|Jan Oblak|d6
+156799|Richarlison|3f
+159047|Marquinhos|dd
+166396|Alejandro Grimaldo|9a
+172836|Jacob Murphy|3b
+173896|Mohamed Salah|82
+174980|Leandro Trossard|f0
+178980|Serge Gnabry|36
+180998|Robert Andrich|06
+181729|Mario Lemina|26
+182528|Abdellah Zoubir|5e
+182627|Davide Zappacosta|39
+186381|Serhou Guirassy|a4
+188230|Alexander Sørloth|5d
+189668|Mario Pasalic|97
+190161|Joshua Kimmich|fa
+192421|Rafa Silva|48
+194115|Dominic Solanke|61
+195501|Aleksandr Golovin|44
+197105|Davinson Sánchez|e4
+198138|Dan Burn|84
+202232|Joelinton|59
+206474|Marcos Llorente|7d
+208353|Sondre Brunstad Fet|be
+208518|Mamadou Coulibaly|3c
+212330|Patrik Schick|87
+214888|Robin Le Normand|75
+217538|Manuel Locatelli|d1
+222793|Dayot Upamecano|6f
+222991|Julian Ryerson|2a
+223532|Trent Alexander-Arnold|fb
+227765|Dani Olmo|ec
+228296|Victor Osimhen|23
+229645|Ademola Lookman|5c
+229744|Ousmane Dembélé|6c
+231050|Raphinha|d2
+231182|Kai Havertz|c6
+231388|Kylian Mbappé|99
+231779|Joni Montiel|41
+233140|Gianluca Scamacca|f9
+235789|Jens Petter Hauge|ec
+235818|Federico Valverde|31
+236721|Alphonso Davies|71
+238262|Declan Rice|9d
+240233|Achraf Hakimi|62
+240660|Jordan Teze|c4
+243386|Harvey Barnes|a0
+246532|Brahim Díaz|b4
+249280|Alessandro Bastoni|b1
+249299|Alexis Mac Allister|b6
+251400|Eberechi Eze|03
+252107|Vinícius Júnior|9d
+252971|Randal Kolo Muani|d7
+253989|Erling Haaland|ea
+255344|Noa Lang|73
+256115|Pedro Neto|60
+256715|Weston McKennie|60
+257206|Dominik Szoboszlai|cd
+257390|Luis Díaz|02
+257786|Dávid Hancko|1e
+258906|Viktor Gyökeres|ac
+258968|Teun Koopmeiners|0a
+261047|Sandro Tonali|9e
+262591|Pedro Gonçalves|78
+265869|Ferran Torres|bd
+265919|Aurélien Tchouaméni|2c
+268478|Gabriel Sara|1c
+268533|Pedro Porro|e3
+268782|Anthony Gordon|27
+269844|Gabriel Martinelli|a4
+271088|Hakon Evjen|bf
+272624|Kasper Høgh|cb
+272722|Luis Suárez|ec
+274159|Francisco Trincão|45
+274632|Ryan Gravenberch|d5
+274633|Sven Botman|d2
+274745|Khvicha Kvaratskhelia|e1
+274913|Karim Adeyemi|88
+276329|Josip Stanisic|1c
+277206|Julián Álvarez|12
+280555|Bukayo Saka|c0
+282643|Folarin Balogun|68
+285450|Enzo Fernández|10
+286569|Wilfried Singo|16
+286831|Michael Olise|87
+287005|Willian Pacho|8d
+287025|Maxi Araújo|cd
+287225|Sacha Boey|45
+288897|Vitinha|99
+290592|Daniel Bragança|3a
+290639|Maximilian Beier|c9
+290802|Johnny Cardoso|12
+294317|Carney Chukwuemeka|b2
+296622|Anthony Elanga|00
+297229|Matteo Ruggeri|1a
+303296|Lazar Samardzic|6b
+303444|Malick Thiaw|1c
+303748|Florian Wirtz|c0
+303793|Christos Tzolis|a9
+303821|Jamal Musiala|7e
+304106|Gonçalo Inácio|ea
+304901|Hugo Ekitike|26
+305343|Elvin Cafarquliyev|b8
+307798|Ole Didrik Blomberg|9f
+308524|Nicolas Jackson|64
+308947|Malo Gusto|76
+309185|Ange-Yoan Bonny|1b
+310452|Arda Güler|4c
+312015|Gerard Martín|8f
+318534|Ernest Poku|e4
+320882|Raphael Onyedika|c4
+322538|Baris Alper Yilmaz|4e
+323147|Federico Gatti|ea
+325042|Mathys Tel|67
+328050|Archie Gray|ad
+328238|Bradley Barcola|4d
+329690|Maghnes Akliouche|31
+332962|Xavi Simons|e6
+335201|Nicolo Tresoldi|74
+336388|Désiré Doué|d9
+336589|Joel Ordóñez|56
+345581|Warren Zaïre-Emery|78
+354334|Fermín López|4b
+355061|João Neves|5f
+359370|Aleksandar Pavlovic|11
+362150|Lamine Yamal|17
+362674|Pio Esposito|56
+362875|Mamadou Diakhon|5d
+367591|Camilo Durán|2d
+376423|Marc Bernal|ac
+379088|Senny Mayulu|69
+380529|Rafael Nel|41
+402841|Lennart Karl|2d
+#O27 36
+Barcelona|0.225|0.22|0.23|77
+Real Madrid|0.195|0.19|0.2|be
+Paris Saint-Germain|0.145|0.14|0.15|01
+Arsenal|0.125|0.12|0.13|b3
+Bayern Munich|0.085|0.08|0.09|e1
+Manchester City|0.0555|0.055|0.056|55
+Liverpool|0.0395|0.039|0.04|1b
+Como|0.018|0.017|0.019|e7
+Atlético Madrid|0.0165|0.016|0.017|36
+Inter Milan|0.014|0.013|0.015|60
+Roma|0.0115|0.011|0.012|09
+Borussia Dortmund|0.0105|0.01|0.011|fc
+Aston Villa|0.0095|0.009|0.01|73
+Manchester United|0.0085|0.008|0.009|1f
+Real Betis|0.008|0.007|0.009|f1
+Porto|0.0045|0.004|0.005|94
+Villarreal|0.0035|0.003|0.004|8b
+RB Leipzig|0.0035|0.003|0.004|05
+Sporting CP|0.0035|0.003|0.004|86
+Napoli|0.0025|0.002|0.003|dd
+VfB Stuttgart|0.0025|0.002|0.003|6a
+Galatasaray|0.0025|0.002|0.003|e4
+Lille|0.0015|0.001|0.002|69
+Club Brugge|0.0015|0.001|0.002|79
+Shakhtar Donetsk|0.0015|0.001|0.002|a5
+Fenerbahçe|0.0015|0.001|0.002|61
+Lens|0.0005|-|0.001|45
+PSV Eindhoven|0.0005|-|0.001|6c
+Feyenoord|0.0005|-|0.001|5e
+Slavia Prague|0.0005|-|0.001|97
+Bodø/Glimt|0.0005|-|0.001|6f
+AEK Athens|0.0005|-|0.001|07
+LASK|0.0005|-|0.001|de
+Viking|0.0005|-|0.001|1b
+Sabah|0.0005|-|0.001|92
+Slovan Bratislava|0|-|0.001|5c
+#L 36
+1|86|RMA|Real Madrid|6|6|0|0|22|10|18|46
+2|83|BAR|Barcelona|6|5|0|1|20|8|15|9d
+3|160|PSG|Paris Saint-Germain|6|4|2|0|23|8|14|68
+4|2572|COMO|Como|6|4|1|1|20|6|13|60
+5|244|BET|Real Betis|6|4|1|1|10|6|13|e4
+6|124|DOR|Borussia Dortmund|6|4|1|1|10|7|13|07
+7|364|LIV|Liverpool|6|4|0|2|18|12|12|4e
+8|2250|SCP|Sporting CP|6|3|2|1|10|6|11|8d
+9|359|ARS|Arsenal|6|3|2|1|11|8|11|26
+10|362|AVL|Aston Villa|6|3|1|2|13|8|10|9d
+11|382|MNC|Manchester City|6|3|1|2|15|11|10|6d
+12|432|GAL|Galatasaray|6|3|1|2|12|12|10|05
+13|110|INT|Internazionale|6|3|0|3|11|8|9|1b
+14|437|FCP|FC Porto|6|3|0|3|9|8|9|e7
+15|570|BRU|Club Brugge|6|3|0|3|12|12|9|90
+16|102|VIL|Villarreal|6|3|0|3|13|16|9|9b
+17|436|FEN|Fenerbahce|6|2|3|1|9|13|9|3b
+18|132|MUN|Bayern Munich|6|2|2|2|16|12|8|7a
+19|1068|ATM|Atlético Madrid|6|2|2|2|7|6|8|11
+20|360|MAN|Manchester United|6|2|2|2|11|11|8|0a
+21|493|SHK|Shakhtar Donetsk|6|2|1|3|7|5|7|5e
+22|4411|LAS|LASK Linz|6|2|1|3|12|12|7|97
+23|134|VFB|VfB Stuttgart|6|2|1|3|7|7|7|14
+24|510|VFK|Viking FK|6|2|1|3|12|14|7|9f
+25|114|NAP|Napoli|6|2|1|3|10|14|7|e0
+26|11420|RBL|RB Leipzig|6|2|1|3|9|13|7|40
+27|166|LILL|Lille|6|2|1|3|7|11|7|99
+28|2980|BODO|Bodo/Glimt|6|2|1|3|5|13|7|85
+29|104|ROMA|AS Roma|6|1|3|2|12|10|6|10
+30|175|RCL|Lens|6|2|0|4|9|19|6|f0
+31|148|PSV|PSV Eindhoven|6|1|2|3|5|10|5|22
+32|494|SLP|Slavia Prague|6|1|1|4|10|13|4|76
+33|887|AEK|AEK Athens|6|1|1|4|8|15|4|a8
+34|142|FEY|Feyenoord Rotterdam|6|1|0|5|6|15|3|d2
+35|21922|SAB|Sabah FK|6|1|0|5|7|18|3|45
+36|521|SLB|Slovan Bratislava|6|0|0|6|1|22|0|e7
+#C 36
+86|RMA|Real Madrid|Real Madrid|ffffff|1B4D3E|6b
+83|BAR|Barcelona|Barcelona|990000|FCE38A|66
+160|PSG|PSG|Paris Saint-Germain|011F68|ffffff|8f
+2572|COMO|Como|Como|4169E1|FFFFFF|74
+244|BET|Betis|Real Betis|288A00|0A422D|03
+124|DOR|Dortmund|Borussia Dortmund|ffee00|272726|1a
+364|LIV|Liverpool|Liverpool|d11317|FFFFFF|71
+2250|SCP|Sporting|Sporting CP|008127|ffffff|10
+359|ARS|Arsenal|Arsenal|e20520|003399|15
+362|AVL|Aston Villa|Aston Villa|660e36|000000|ae
+382|MNC|Man City|Manchester City|99c5ea|000000|6f
+432|GAL|Galatasaray|Galatasaray|aa0031|ffffff|97
+110|INT|Inter Milan|Internazionale|00239c|ffffff|84
+437|FCP|FC Porto|FC Porto|0000dd|ffa000|a2
+570|BRU|Club Brugge|Club Brugge|0081ff|ffffff|ee
+102|VIL|Villarreal|Villarreal|ffff00|6cace4|f4
+436|FEN|Fenerbahce|Fenerbahce|ffff00|ffffff|04
+132|MUN|Bayern|Bayern Munich|dc052d|1a1a1a|b0
+1068|ATM|Atlético|Atlético Madrid|ca3624|000000|b9
+360|MAN|Man Utd|Manchester United|da020e|4169E1|e3
+493|SHK|Shakhtar|Shakhtar Donetsk|ff5900|1a1a1a|a6
+4411|LAS|LASK Linz|LASK Linz|ffffff|000000|6a
+134|VFB|Stuttgart|VfB Stuttgart|ffffff|DA0308|58
+510|VFK|Viking FK|Viking FK|000080|ffffff|a7
+114|NAP|Napoli|Napoli|0677d2|ffffff|75
+11420|RBL|RB Leipzig|RB Leipzig|ffffff|740c14|1b
+166|LILL|Lille|Lille|c2051b|e2d3d7|70
+2980|BODO|Bodo/Glimt|Bodo/Glimt|FCEE33|ffffff|a0
+104|ROMA|AS Roma|AS Roma|990a2c|F5F3E5|bc
+175|RCL|Lens|Lens|E91514|004c37|b8
+148|PSV|PSV|PSV Eindhoven|ef2f24|000000|9d
+494|SLP|Slavia Prague|Slavia Prague|dc1f26|81c0ff|52
+887|AEK|AEK Athens|AEK Athens|ffff00|000000|a4
+142|FEY|Feyenoord|Feyenoord Rotterdam|ef2f24|000000|f8
+21922|SAB|Sabah|Sabah FK|000000|FF1493|2e
+521|SLB|S Bratislava|Slovan Bratislava|81c0ff|1a1a1a|7b

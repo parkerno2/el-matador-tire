@@ -1,0 +1,73 @@
+#K 72
+359|1|269844|Gabriel Martinelli|6|1|7|80
+359|2|258906|Viktor Gyökeres|4|1|6|86
+359|3|293236|Noni Madueke|3|0|4|fc
+132|1|142200|Harry Kane|8|0|8|1d
+132|2|257390|Luis Díaz|3|1|6|d0
+132|3|402841|Lennart Karl|3|1|6|fc
+364|1|257206|Dominik Szoboszlai|4|4|8|a7
+364|2|249299|Alexis Mac Allister|3|0|8|8c
+364|3|157892|Virgil van Dijk|2|3|8|09
+367|1|252971|Randal Kolo Muani|3|2|7|b0
+367|2|296512|Micky van de Ven|2|0|6|1f
+367|3|194115|Dominic Solanke|2|0|2|34
+83|1|230945|Marcus Rashford|5|3|8|1f
+83|2|354334|Fermín López|5|3|7|f3
+83|3|362150|Lamine Yamal|3|3|6|bd
+363|1|376481|Estêvão|3|0|7|70
+363|2|284960|João Pedro|3|0|6|34
+363|3|285450|Enzo Fernández|2|1|8|e6
+2250|1|272722|Luis Suárez|4|1|8|ef
+2250|2|274159|Francisco Trincão|4|1|7|48
+2250|3|319697|Alisson Santos|3|0|8|33
+382|1|253989|Erling Haaland|7|0|8|c3
+382|2|298008|Rayan Cherki|3|0|6|fc
+382|3|250787|Phil Foden|2|1|7|28
+86|1|231388|Kylian Mbappé|13|0|7|6f
+86|2|291281|Jude Bellingham|2|1|7|f4
+86|3|252107|Vinícius Júnior|1|4|8|47
+110|1|219713|Lautaro Martínez|4|0|7|c6
+110|2|217331|Marcus Thuram|2|1|7|73
+110|3|213248|Denzel Dumfries|2|0|4|38
+160|1|288897|Vitinha|5|1|8|6b
+160|2|274745|Khvicha Kvaratskhelia|3|3|7|b3
+160|3|290591|Nuno Mendes|2|2|8|a4
+361|1|268782|Anthony Gordon|6|2|8|fe
+361|2|243386|Harvey Barnes|5|1|8|76
+361|3|198138|Dan Burn|1|1|7|56
+111|1|235677|Dusan Vlahovic|3|1|4|d9
+111|2|256715|Weston McKennie|3|0|8|2c
+111|3|273499|Jonathan David|2|1|8|c6
+1068|1|277206|Julián Álvarez|4|2|7|1b
+1068|2|206474|Marcos Llorente|3|0|6|83
+1068|3|188230|Alexander Sørloth|2|1|7|65
+105|1|296319|Charles De Ketelaere|2|2|7|c5
+105|2|233140|Gianluca Scamacca|2|0|6|c5
+105|3|303296|Lazar Samardzic|2|0|6|38
+131|1|166396|Alejandro Grimaldo|4|1|8|69
+131|2|212330|Patrik Schick|2|1|6|53
+131|3|219294|Aleix García|2|0|8|e6
+124|1|186381|Serhou Guirassy|3|2|8|75
+124|2|281122|Felix Nmecha|3|0|8|e0
+124|3|197628|Julian Brandt|3|0|7|6b
+435|1|215319|Gelson Martins|3|0|7|ea
+435|2|219611|Mehdi Taremi|2|2|8|ef
+435|3|269562|Ayoub El Kaabi|2|1|8|59
+570|1|78836|Carlos Forbs|2|3|8|e2
+570|2|193849|Hans Vanaken|2|3|8|03
+570|3|240109|Aleksandar Stankovic|2|2|8|4b
+432|1|228296|Victor Osimhen|6|0|6|f5
+432|2|266575|Yunus Akgün|2|0|6|ce
+432|3|202641|Leroy Sané|0|2|7|35
+174|1|282643|Folarin Balogun|3|0|8|3c
+174|2|240660|Jordan Teze|2|0|7|97
+174|3|159348|Takumi Minamino|1|1|5|4f
+10414|1|367591|Camilo Durán|4|1|8|61
+10414|2|335157|Leandro Andrade|3|0|8|7b
+10414|3|236598|Marko Jankovic|1|2|7|3f
+2980|1|235789|Jens Petter Hauge|4|0|8|f8
+2980|2|272624|Kasper Høgh|3|1|8|d8
+2980|3|208353|Sondre Brunstad Fet|2|1|8|cb
+1929|1|220819|Vangelis Pavlidis|2|2|8|55
+1929|2|271854|Leandro Barreiro|2|0|7|de
+1929|3|313415|Andreas Schjelderup|2|0|5|0f

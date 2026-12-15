@@ -1,0 +1,985 @@
+{
+ "season": "2026-27",
+ "recorded": "2026-12-15T14:40Z",
+ "matchdaysPlayed": 6,
+ "source": "ESPN site API standings and scoreboard (uefa.champions); Polymarket gamma API event 659671 \"UEFA Champions League: 2027 Champion\" (slug uefa-champions-league-2027-champion-20260701202025549)",
+ "note": "The market also lists placeholder outcomes (\"Other\", \"Team H\" to \"Team L\") at 0.5 with no bids: they are left out here and the page must leave them out too. Polymarket names differ from ESPN names (Inter Milan v Internazionale, Roma v AS Roma, Porto v FC Porto, LASK v LASK Linz, Viking v Viking FK, Sabah v Sabah FK, Fenerbahçe v Fenerbahce, Bodø/Glimt v Bodo/Glimt, Feyenoord v Feyenoord Rotterdam).",
+ "table": [
+  {
+   "rank": 1,
+   "id": "86",
+   "abbr": "RMA",
+   "name": "Real Madrid",
+   "gp": 6,
+   "w": 6,
+   "d": 0,
+   "l": 0,
+   "gf": 22,
+   "ga": 10,
+   "pts": 18
+  },
+  {
+   "rank": 2,
+   "id": "83",
+   "abbr": "BAR",
+   "name": "Barcelona",
+   "gp": 6,
+   "w": 5,
+   "d": 0,
+   "l": 1,
+   "gf": 20,
+   "ga": 8,
+   "pts": 15
+  },
+  {
+   "rank": 3,
+   "id": "160",
+   "abbr": "PSG",
+   "name": "Paris Saint-Germain",
+   "gp": 6,
+   "w": 4,
+   "d": 2,
+   "l": 0,
+   "gf": 23,
+   "ga": 8,
+   "pts": 14
+  },
+  {
+   "rank": 4,
+   "id": "2572",
+   "abbr": "COMO",
+   "name": "Como",
+   "gp": 6,
+   "w": 4,
+   "d": 1,
+   "l": 1,
+   "gf": 20,
+   "ga": 6,
+   "pts": 13
+  },
+  {
+   "rank": 5,
+   "id": "244",
+   "abbr": "BET",
+   "name": "Real Betis",
+   "gp": 6,
+   "w": 4,
+   "d": 1,
+   "l": 1,
+   "gf": 10,
+   "ga": 6,
+   "pts": 13
+  },
+  {
+   "rank": 6,
+   "id": "124",
+   "abbr": "DOR",
+   "name": "Borussia Dortmund",
+   "gp": 6,
+   "w": 4,
+   "d": 1,
+   "l": 1,
+   "gf": 10,
+   "ga": 7,
+   "pts": 13
+  },
+  {
+   "rank": 7,
+   "id": "364",
+   "abbr": "LIV",
+   "name": "Liverpool",
+   "gp": 6,
+   "w": 4,
+   "d": 0,
+   "l": 2,
+   "gf": 18,
+   "ga": 12,
+   "pts": 12
+  },
+  {
+   "rank": 8,
+   "id": "2250",
+   "abbr": "SCP",
+   "name": "Sporting CP",
+   "gp": 6,
+   "w": 3,
+   "d": 2,
+   "l": 1,
+   "gf": 10,
+   "ga": 6,
+   "pts": 11
+  },
+  {
+   "rank": 9,
+   "id": "359",
+   "abbr": "ARS",
+   "name": "Arsenal",
+   "gp": 6,
+   "w": 3,
+   "d": 2,
+   "l": 1,
+   "gf": 11,
+   "ga": 8,
+   "pts": 11
+  },
+  {
+   "rank": 10,
+   "id": "362",
+   "abbr": "AVL",
+   "name": "Aston Villa",
+   "gp": 6,
+   "w": 3,
+   "d": 1,
+   "l": 2,
+   "gf": 13,
+   "ga": 8,
+   "pts": 10
+  },
+  {
+   "rank": 11,
+   "id": "382",
+   "abbr": "MNC",
+   "name": "Manchester City",
+   "gp": 6,
+   "w": 3,
+   "d": 1,
+   "l": 2,
+   "gf": 15,
+   "ga": 11,
+   "pts": 10
+  },
+  {
+   "rank": 12,
+   "id": "432",
+   "abbr": "GAL",
+   "name": "Galatasaray",
+   "gp": 6,
+   "w": 3,
+   "d": 1,
+   "l": 2,
+   "gf": 12,
+   "ga": 12,
+   "pts": 10
+  },
+  {
+   "rank": 13,
+   "id": "110",
+   "abbr": "INT",
+   "name": "Internazionale",
+   "gp": 6,
+   "w": 3,
+   "d": 0,
+   "l": 3,
+   "gf": 11,
+   "ga": 8,
+   "pts": 9
+  },
+  {
+   "rank": 14,
+   "id": "437",
+   "abbr": "FCP",
+   "name": "FC Porto",
+   "gp": 6,
+   "w": 3,
+   "d": 0,
+   "l": 3,
+   "gf": 9,
+   "ga": 8,
+   "pts": 9
+  },
+  {
+   "rank": 15,
+   "id": "570",
+   "abbr": "BRU",
+   "name": "Club Brugge",
+   "gp": 6,
+   "w": 3,
+   "d": 0,
+   "l": 3,
+   "gf": 12,
+   "ga": 12,
+   "pts": 9
+  },
+  {
+   "rank": 16,
+   "id": "102",
+   "abbr": "VIL",
+   "name": "Villarreal",
+   "gp": 6,
+   "w": 3,
+   "d": 0,
+   "l": 3,
+   "gf": 13,
+   "ga": 16,
+   "pts": 9
+  },
+  {
+   "rank": 17,
+   "id": "436",
+   "abbr": "FEN",
+   "name": "Fenerbahce",
+   "gp": 6,
+   "w": 2,
+   "d": 3,
+   "l": 1,
+   "gf": 9,
+   "ga": 13,
+   "pts": 9
+  },
+  {
+   "rank": 18,
+   "id": "132",
+   "abbr": "MUN",
+   "name": "Bayern Munich",
+   "gp": 6,
+   "w": 2,
+   "d": 2,
+   "l": 2,
+   "gf": 16,
+   "ga": 12,
+   "pts": 8
+  },
+  {
+   "rank": 19,
+   "id": "1068",
+   "abbr": "ATM",
+   "name": "Atlético Madrid",
+   "gp": 6,
+   "w": 2,
+   "d": 2,
+   "l": 2,
+   "gf": 7,
+   "ga": 6,
+   "pts": 8
+  },
+  {
+   "rank": 20,
+   "id": "360",
+   "abbr": "MAN",
+   "name": "Manchester United",
+   "gp": 6,
+   "w": 2,
+   "d": 2,
+   "l": 2,
+   "gf": 11,
+   "ga": 11,
+   "pts": 8
+  },
+  {
+   "rank": 21,
+   "id": "493",
+   "abbr": "SHK",
+   "name": "Shakhtar Donetsk",
+   "gp": 6,
+   "w": 2,
+   "d": 1,
+   "l": 3,
+   "gf": 7,
+   "ga": 5,
+   "pts": 7
+  },
+  {
+   "rank": 22,
+   "id": "4411",
+   "abbr": "LAS",
+   "name": "LASK Linz",
+   "gp": 6,
+   "w": 2,
+   "d": 1,
+   "l": 3,
+   "gf": 12,
+   "ga": 12,
+   "pts": 7
+  },
+  {
+   "rank": 23,
+   "id": "134",
+   "abbr": "VFB",
+   "name": "VfB Stuttgart",
+   "gp": 6,
+   "w": 2,
+   "d": 1,
+   "l": 3,
+   "gf": 7,
+   "ga": 7,
+   "pts": 7
+  },
+  {
+   "rank": 24,
+   "id": "510",
+   "abbr": "VFK",
+   "name": "Viking FK",
+   "gp": 6,
+   "w": 2,
+   "d": 1,
+   "l": 3,
+   "gf": 12,
+   "ga": 14,
+   "pts": 7
+  },
+  {
+   "rank": 25,
+   "id": "114",
+   "abbr": "NAP",
+   "name": "Napoli",
+   "gp": 6,
+   "w": 2,
+   "d": 1,
+   "l": 3,
+   "gf": 10,
+   "ga": 14,
+   "pts": 7
+  },
+  {
+   "rank": 26,
+   "id": "11420",
+   "abbr": "RBL",
+   "name": "RB Leipzig",
+   "gp": 6,
+   "w": 2,
+   "d": 1,
+   "l": 3,
+   "gf": 9,
+   "ga": 13,
+   "pts": 7
+  },
+  {
+   "rank": 27,
+   "id": "166",
+   "abbr": "LILL",
+   "name": "Lille",
+   "gp": 6,
+   "w": 2,
+   "d": 1,
+   "l": 3,
+   "gf": 7,
+   "ga": 11,
+   "pts": 7
+  },
+  {
+   "rank": 28,
+   "id": "2980",
+   "abbr": "BODO",
+   "name": "Bodo/Glimt",
+   "gp": 6,
+   "w": 2,
+   "d": 1,
+   "l": 3,
+   "gf": 5,
+   "ga": 13,
+   "pts": 7
+  },
+  {
+   "rank": 29,
+   "id": "104",
+   "abbr": "ROMA",
+   "name": "AS Roma",
+   "gp": 6,
+   "w": 1,
+   "d": 3,
+   "l": 2,
+   "gf": 12,
+   "ga": 10,
+   "pts": 6
+  },
+  {
+   "rank": 30,
+   "id": "175",
+   "abbr": "RCL",
+   "name": "Lens",
+   "gp": 6,
+   "w": 2,
+   "d": 0,
+   "l": 4,
+   "gf": 9,
+   "ga": 19,
+   "pts": 6
+  },
+  {
+   "rank": 31,
+   "id": "148",
+   "abbr": "PSV",
+   "name": "PSV Eindhoven",
+   "gp": 6,
+   "w": 1,
+   "d": 2,
+   "l": 3,
+   "gf": 5,
+   "ga": 10,
+   "pts": 5
+  },
+  {
+   "rank": 32,
+   "id": "494",
+   "abbr": "SLP",
+   "name": "Slavia Prague",
+   "gp": 6,
+   "w": 1,
+   "d": 1,
+   "l": 4,
+   "gf": 10,
+   "ga": 13,
+   "pts": 4
+  },
+  {
+   "rank": 33,
+   "id": "887",
+   "abbr": "AEK",
+   "name": "AEK Athens",
+   "gp": 6,
+   "w": 1,
+   "d": 1,
+   "l": 4,
+   "gf": 8,
+   "ga": 15,
+   "pts": 4
+  },
+  {
+   "rank": 34,
+   "id": "142",
+   "abbr": "FEY",
+   "name": "Feyenoord Rotterdam",
+   "gp": 6,
+   "w": 1,
+   "d": 0,
+   "l": 5,
+   "gf": 6,
+   "ga": 15,
+   "pts": 3
+  },
+  {
+   "rank": 35,
+   "id": "21922",
+   "abbr": "SAB",
+   "name": "Sabah FK",
+   "gp": 6,
+   "w": 1,
+   "d": 0,
+   "l": 5,
+   "gf": 7,
+   "ga": 18,
+   "pts": 3
+  },
+  {
+   "rank": 36,
+   "id": "521",
+   "abbr": "SLB",
+   "name": "Slovan Bratislava",
+   "gp": 6,
+   "w": 0,
+   "d": 0,
+   "l": 6,
+   "gf": 1,
+   "ga": 22,
+   "pts": 0
+  }
+ ],
+ "clubs": [
+  {
+   "id": "86",
+   "abbr": "RMA",
+   "short": "Real Madrid",
+   "name": "Real Madrid",
+   "color": "ffffff",
+   "alt": "1b4d3e"
+  },
+  {
+   "id": "83",
+   "abbr": "BAR",
+   "short": "Barcelona",
+   "name": "Barcelona",
+   "color": "990000",
+   "alt": "fce38a"
+  },
+  {
+   "id": "160",
+   "abbr": "PSG",
+   "short": "PSG",
+   "name": "Paris Saint-Germain",
+   "color": "011f68",
+   "alt": "ffffff"
+  },
+  {
+   "id": "2572",
+   "abbr": "COMO",
+   "short": "Como",
+   "name": "Como",
+   "color": "4169e1",
+   "alt": "ffffff"
+  },
+  {
+   "id": "244",
+   "abbr": "BET",
+   "short": "Betis",
+   "name": "Real Betis",
+   "color": "288a00",
+   "alt": "0a422d"
+  },
+  {
+   "id": "124",
+   "abbr": "DOR",
+   "short": "Dortmund",
+   "name": "Borussia Dortmund",
+   "color": "ffee00",
+   "alt": "272726"
+  },
+  {
+   "id": "364",
+   "abbr": "LIV",
+   "short": "Liverpool",
+   "name": "Liverpool",
+   "color": "d11317",
+   "alt": "ffffff"
+  },
+  {
+   "id": "2250",
+   "abbr": "SCP",
+   "short": "Sporting",
+   "name": "Sporting CP",
+   "color": "008127",
+   "alt": "ffffff"
+  },
+  {
+   "id": "359",
+   "abbr": "ARS",
+   "short": "Arsenal",
+   "name": "Arsenal",
+   "color": "e20520",
+   "alt": "003399"
+  },
+  {
+   "id": "362",
+   "abbr": "AVL",
+   "short": "Aston Villa",
+   "name": "Aston Villa",
+   "color": "660e36",
+   "alt": "000000"
+  },
+  {
+   "id": "382",
+   "abbr": "MNC",
+   "short": "Man City",
+   "name": "Manchester City",
+   "color": "99c5ea",
+   "alt": "000000"
+  },
+  {
+   "id": "432",
+   "abbr": "GAL",
+   "short": "Galatasaray",
+   "name": "Galatasaray",
+   "color": "aa0031",
+   "alt": "ffffff"
+  },
+  {
+   "id": "110",
+   "abbr": "INT",
+   "short": "Inter Milan",
+   "name": "Internazionale",
+   "color": "00239c",
+   "alt": "ffffff"
+  },
+  {
+   "id": "437",
+   "abbr": "FCP",
+   "short": "FC Porto",
+   "name": "FC Porto",
+   "color": "0000dd",
+   "alt": "ffa000"
+  },
+  {
+   "id": "570",
+   "abbr": "BRU",
+   "short": "Club Brugge",
+   "name": "Club Brugge",
+   "color": "0081ff",
+   "alt": "ffffff"
+  },
+  {
+   "id": "102",
+   "abbr": "VIL",
+   "short": "Villarreal",
+   "name": "Villarreal",
+   "color": "ffff00",
+   "alt": "6cace4"
+  },
+  {
+   "id": "436",
+   "abbr": "FEN",
+   "short": "Fenerbahce",
+   "name": "Fenerbahce",
+   "color": "ffff00",
+   "alt": "ffffff"
+  },
+  {
+   "id": "132",
+   "abbr": "MUN",
+   "short": "Bayern",
+   "name": "Bayern Munich",
+   "color": "dc052d",
+   "alt": "1a1a1a"
+  },
+  {
+   "id": "1068",
+   "abbr": "ATM",
+   "short": "Atlético",
+   "name": "Atlético Madrid",
+   "color": "ca3624",
+   "alt": "000000"
+  },
+  {
+   "id": "360",
+   "abbr": "MAN",
+   "short": "Man Utd",
+   "name": "Manchester United",
+   "color": "da020e",
+   "alt": "4169e1"
+  },
+  {
+   "id": "493",
+   "abbr": "SHK",
+   "short": "Shakhtar",
+   "name": "Shakhtar Donetsk",
+   "color": "ff5900",
+   "alt": "1a1a1a"
+  },
+  {
+   "id": "4411",
+   "abbr": "LAS",
+   "short": "LASK Linz",
+   "name": "LASK Linz",
+   "color": "ffffff",
+   "alt": "000000"
+  },
+  {
+   "id": "134",
+   "abbr": "VFB",
+   "short": "Stuttgart",
+   "name": "VfB Stuttgart",
+   "color": "ffffff",
+   "alt": "da0308"
+  },
+  {
+   "id": "510",
+   "abbr": "VFK",
+   "short": "Viking FK",
+   "name": "Viking FK",
+   "color": "000080",
+   "alt": "ffffff"
+  },
+  {
+   "id": "114",
+   "abbr": "NAP",
+   "short": "Napoli",
+   "name": "Napoli",
+   "color": "0677d2",
+   "alt": "ffffff"
+  },
+  {
+   "id": "11420",
+   "abbr": "RBL",
+   "short": "RB Leipzig",
+   "name": "RB Leipzig",
+   "color": "ffffff",
+   "alt": "740c14"
+  },
+  {
+   "id": "166",
+   "abbr": "LILL",
+   "short": "Lille",
+   "name": "Lille",
+   "color": "c2051b",
+   "alt": "e2d3d7"
+  },
+  {
+   "id": "2980",
+   "abbr": "BODO",
+   "short": "Bodo/Glimt",
+   "name": "Bodo/Glimt",
+   "color": "fcee33",
+   "alt": "ffffff"
+  },
+  {
+   "id": "104",
+   "abbr": "ROMA",
+   "short": "AS Roma",
+   "name": "AS Roma",
+   "color": "990a2c",
+   "alt": "f5f3e5"
+  },
+  {
+   "id": "175",
+   "abbr": "RCL",
+   "short": "Lens",
+   "name": "Lens",
+   "color": "e91514",
+   "alt": "004c37"
+  },
+  {
+   "id": "148",
+   "abbr": "PSV",
+   "short": "PSV",
+   "name": "PSV Eindhoven",
+   "color": "ef2f24",
+   "alt": "000000"
+  },
+  {
+   "id": "494",
+   "abbr": "SLP",
+   "short": "Slavia Prague",
+   "name": "Slavia Prague",
+   "color": "dc1f26",
+   "alt": "81c0ff"
+  },
+  {
+   "id": "887",
+   "abbr": "AEK",
+   "short": "AEK Athens",
+   "name": "AEK Athens",
+   "color": "ffff00",
+   "alt": "000000"
+  },
+  {
+   "id": "142",
+   "abbr": "FEY",
+   "short": "Feyenoord",
+   "name": "Feyenoord Rotterdam",
+   "color": "ef2f24",
+   "alt": "000000"
+  },
+  {
+   "id": "21922",
+   "abbr": "SAB",
+   "short": "Sabah",
+   "name": "Sabah FK",
+   "color": "000000",
+   "alt": "ff1493"
+  },
+  {
+   "id": "521",
+   "abbr": "SLB",
+   "short": "S Bratislava",
+   "name": "Slovan Bratislava",
+   "color": "81c0ff",
+   "alt": "1a1a1a"
+  }
+ ],
+ "odds": [
+  {
+   "title": "Barcelona",
+   "price": 0.225,
+   "bid": 0.22,
+   "ask": 0.23
+  },
+  {
+   "title": "Real Madrid",
+   "price": 0.195,
+   "bid": 0.19,
+   "ask": 0.2
+  },
+  {
+   "title": "Paris Saint-Germain",
+   "price": 0.145,
+   "bid": 0.14,
+   "ask": 0.15
+  },
+  {
+   "title": "Arsenal",
+   "price": 0.125,
+   "bid": 0.12,
+   "ask": 0.13
+  },
+  {
+   "title": "Bayern Munich",
+   "price": 0.085,
+   "bid": 0.08,
+   "ask": 0.09
+  },
+  {
+   "title": "Manchester City",
+   "price": 0.0555,
+   "bid": 0.055,
+   "ask": 0.056
+  },
+  {
+   "title": "Liverpool",
+   "price": 0.0395,
+   "bid": 0.039,
+   "ask": 0.04
+  },
+  {
+   "title": "Como",
+   "price": 0.018,
+   "bid": 0.017,
+   "ask": 0.019
+  },
+  {
+   "title": "Atlético Madrid",
+   "price": 0.0165,
+   "bid": 0.016,
+   "ask": 0.017
+  },
+  {
+   "title": "Inter Milan",
+   "price": 0.014,
+   "bid": 0.013,
+   "ask": 0.015
+  },
+  {
+   "title": "Roma",
+   "price": 0.0115,
+   "bid": 0.011,
+   "ask": 0.012
+  },
+  {
+   "title": "Borussia Dortmund",
+   "price": 0.0105,
+   "bid": 0.01,
+   "ask": 0.011
+  },
+  {
+   "title": "Aston Villa",
+   "price": 0.0095,
+   "bid": 0.009,
+   "ask": 0.01
+  },
+  {
+   "title": "Manchester United",
+   "price": 0.0085,
+   "bid": 0.008,
+   "ask": 0.009
+  },
+  {
+   "title": "Real Betis",
+   "price": 0.008,
+   "bid": 0.007,
+   "ask": 0.009
+  },
+  {
+   "title": "Porto",
+   "price": 0.0045,
+   "bid": 0.004,
+   "ask": 0.005
+  },
+  {
+   "title": "Villarreal",
+   "price": 0.0035,
+   "bid": 0.003,
+   "ask": 0.004
+  },
+  {
+   "title": "RB Leipzig",
+   "price": 0.0035,
+   "bid": 0.003,
+   "ask": 0.004
+  },
+  {
+   "title": "Sporting CP",
+   "price": 0.0035,
+   "bid": 0.003,
+   "ask": 0.004
+  },
+  {
+   "title": "Napoli",
+   "price": 0.0025,
+   "bid": 0.002,
+   "ask": 0.003
+  },
+  {
+   "title": "VfB Stuttgart",
+   "price": 0.0025,
+   "bid": 0.002,
+   "ask": 0.003
+  },
+  {
+   "title": "Galatasaray",
+   "price": 0.0025,
+   "bid": 0.002,
+   "ask": 0.003
+  },
+  {
+   "title": "Lille",
+   "price": 0.0015,
+   "bid": 0.001,
+   "ask": 0.002
+  },
+  {
+   "title": "Club Brugge",
+   "price": 0.0015,
+   "bid": 0.001,
+   "ask": 0.002
+  },
+  {
+   "title": "Shakhtar Donetsk",
+   "price": 0.0015,
+   "bid": 0.001,
+   "ask": 0.002
+  },
+  {
+   "title": "Fenerbahçe",
+   "price": 0.0015,
+   "bid": 0.001,
+   "ask": 0.002
+  },
+  {
+   "title": "Lens",
+   "price": 0.0005,
+   "bid": null,
+   "ask": 0.001
+  },
+  {
+   "title": "PSV Eindhoven",
+   "price": 0.0005,
+   "bid": null,
+   "ask": 0.001
+  },
+  {
+   "title": "Feyenoord",
+   "price": 0.0005,
+   "bid": null,
+   "ask": 0.001
+  },
+  {
+   "title": "Slavia Prague",
+   "price": 0.0005,
+   "bid": null,
+   "ask": 0.001
+  },
+  {
+   "title": "Bodø/Glimt",
+   "price": 0.0005,
+   "bid": null,
+   "ask": 0.001
+  },
+  {
+   "title": "AEK Athens",
+   "price": 0.0005,
+   "bid": null,
+   "ask": 0.001
+  },
+  {
+   "title": "LASK",
+   "price": 0.0005,
+   "bid": null,
+   "ask": 0.001
+  },
+  {
+   "title": "Viking",
+   "price": 0.0005,
+   "bid": null,
+   "ask": 0.001
+  },
+  {
+   "title": "Sabah",
+   "price": 0.0005,
+   "bid": null,
+   "ask": 0.001
+  },
+  {
+   "title": "Slovan Bratislava",
+   "price": 0,
+   "bid": null,
+   "ask": 0.001
+  }
+ ]
+}
