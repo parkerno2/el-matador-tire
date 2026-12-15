@@ -37,6 +37,7 @@
      order: two neighbours feed the same tie of the next round, worked out from who met whom
    stops(season) -> the replay's ten stops, each with the cut-off that counts exactly its matches and those before
    firstTie(season, club, asOf) -> the club's first tie when its fixture is known, else null
+   squad(season, club) -> the players the season holds for a club (the pick board's list when no squad can be read)
    ceilings(rules) -> { playoff, bye }      seasonTotal(rules) -> { min, max }
    order(n, rounds, kind) -> the pick order as indexes (snake)
    newDraft, turn, legal, pick, undo, complete, each      the draft and its rules
@@ -53,7 +54,7 @@
 export const RULES = {
   leg: { win: 2, draw: 1 },
   tie: { 'knockout-round-playoffs': 4, 'round-of-16': 6, quarterfinals: 8, semifinals: 10 },
-  final: { win: 2, trophy: 12, shootout: 'draw' },   /* 'draw': both get leg.draw and the winner the 12; 'win': the shootout winner gets final.win */
+  final: { win: 2, cup: 12, shootout: 'draw' },   /* 'draw': both get leg.draw and the winner the 12; 'win': the shootout winner gets final.win */
   bye: 4,                                             /* the top eight, from the day of the draw */
   players: { on: false, goal: 2, assist: 1 },         /* own goals and shootout kicks never count */
   draft: { clubsEach: 3, order: 'snake' },
@@ -200,7 +201,7 @@ export function score(season, opt) {
       else if (!fin || rules.final.shootout === 'draw') [home, away].forEach(c => push(line(c, 'leg-drawn', rules.leg.draw, m, i)));
       else if (t.winner) push(line(t.winner, 'final-won', rules.final.win, m, i));   /* 'win': the shootout decides the final's result */
     });
-    if (t.done && t.winner) { const m = fin ? t.legs[0] : t.legs[1], i = fin ? 0 : 1; push(line(t.winner, fin ? 'cup' : 'tie-won', fin ? rules.final.trophy : rules.tie[t.round] || 0, m, i)); }
+    if (t.done && t.winner) { const m = fin ? t.legs[0] : t.legs[1], i = fin ? 0 : 1; push(line(t.winner, fin ? 'cup' : 'tie-won', fin ? rules.final.cup : rules.tie[t.round] || 0, m, i)); }
   });
   /* the player rule: goals (a penalty is a goal, an own goal never) and assists of the picked player, in knockout
      matches only, for the club he was picked with only */
@@ -341,10 +342,24 @@ export function firstTie(season, club, asOf) {
   return null;
 }
 
+/* the players a season holds for a club, for the pick board when the club's squad cannot be read: its league phase
+   scorers first (in their order, with their league phase goals and assists), then whoever scored or assisted for it in
+   the knockouts, by name. An own goal's scorer is not the club's player. [{ id, name, goals?, assists? }] */
+export function squad(season, club) {
+  const id = sid(club), names = season.players || {}, out = [], seen = {};
+  const add = (pid, name, more) => { const k = sid(pid), n = String(name || names[k] || ''); if (!has(pid) || !n || seen[k]) return; seen[k] = 1; out.push(Object.assign({ id: k, name: n }, more)); };
+  ((season.scorers || {})[id] || []).forEach(p => add(p.id, p.name, { goals: num(p.goals), assists: num(p.assists) }));
+  const rest = [];
+  (season.goals || []).forEach(g => { if (sid(g.team) === id && g.kind !== 'own goal' && has(g.player)) rest.push(sid(g.player)); });
+  (season.assists || []).forEach(a => { if (sid(a.team) === id && has(a.player)) rest.push(sid(a.player)); });
+  rest.map(k => ({ k, n: String(names[k] || '') })).sort((x, y) => (x.n < y.n ? -1 : x.n > y.n ? 1 : 0)).forEach(x => add(x.k, x.n));
+  return out;
+}
+
 /* ---------- what the config adds up to ---------- */
 export function ceilings(rules) {
   const R = rules || RULES, leg = Math.max(R.leg.win, R.leg.draw);
-  const fin = Math.max(R.final.win, R.final.shootout === 'draw' ? R.leg.draw : 0) + R.final.trophy;
+  const fin = Math.max(R.final.win, R.final.shootout === 'draw' ? R.leg.draw : 0) + R.final.cup;
   const from = i => ROUNDS.slice(i).reduce((n, r) => n + (r.legs === 2 ? 2 * leg + (R.tie[r.id] || 0) : fin), 0);
   return { playoff: from(0), bye: R.bye + from(1) };
 }
@@ -355,7 +370,7 @@ export function seasonTotal(rules) {
   let min = FORMAT.byes * R.bye, max = min;
   ROUNDS.forEach(r => {
     if (r.legs === 2) { min += r.ties * (2 * lo + (R.tie[r.id] || 0)); max += r.ties * (2 * hi + (R.tie[r.id] || 0)); }
-    else { min += Math.min(R.final.win, level) + R.final.trophy; max += Math.max(R.final.win, level) + R.final.trophy; }
+    else { min += Math.min(R.final.win, level) + R.final.cup; max += Math.max(R.final.win, level) + R.final.cup; }
   });
   return { min, max };
 }

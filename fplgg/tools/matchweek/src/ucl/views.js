@@ -42,7 +42,7 @@ function nights(pair) {
 function noDraft(V) {
   const year = E.SEASON.calendar[0].nights[0][0].slice(0, 4);
   const rows = E.SEASON.calendar.map(c => '<div class="ucl-cal"><b class="t-lab">' + esc(c.name) + '</b><span class="t-meta">' + esc(c.nights.map(nights).join(', ') + (c.place ? ', ' + c.place : '')) + '</span></div>').join('');
-  return K.box({ title: 'The table', hero: true, cls: 'ucl-none', body: '<div class="k-box-p"><b class="t-lab">No draft yet</b>' + (V.season.poolFinal ? '<a class="btn ucl-go" href="#/ucl/draft">Go to the draft</a>' : '') + '</div>' })
+  return K.box({ label: 'Table', hero: true, cls: 'ucl-none', body: '<div class="k-box-p"><b class="t-lab">No draft yet</b>' + (V.season.poolFinal ? '<a class="btn ucl-go" href="#/ucl/draft">Go to the draft</a>' : '') + '</div>' })
     + K.box({ title: 'Dates', aside: '<span class="n">' + esc(year) + '</span>', cls: 'ucl-dates', body: rows, foot: 'UEFA marks these dates as subject to change.' })
     + howRow();
 }
@@ -52,7 +52,7 @@ export function tableTab(V) {
   let body = '<div class="ucl-th' + (on ? ' pl' : '') + '" aria-hidden="true"><span>#</span><span></span><span>Manager</span>' + (on ? '<span>Clubs</span><span>Players</span>' : '') + '<span>Pts</span></div>';
   V.rows.forEach(r => {
     const you = r.team === me;
-    const crests = r.picks.map(p => { const c = clubOf(V, p.club), out = !!(V.score.clubs[p.club] || {}).out; return M.crest(c, 22, { label: c.name + (out ? ', out' : ''), cls: out ? 'out' : '' }); }).join('');
+    const crests = r.picks.map(p => { const c = clubOf(V, p.club), sc = V.score.clubs[p.club] || {}, out = !!sc.out; return M.crest(c, 22, { label: c.name + (out ? ', out' : ''), cls: out ? 'out' : '' }) + (sc.champion ? M.champ() : ''); }).join('');
     const lab = ord(r.pos) + ', ' + UI.first(r.team) + (you ? ' (you)' : '') + ', ' + r.team + ', ' + r.pts + ' points' + (on ? ', ' + r.club + ' from clubs and ' + r.player + ' from players' : '') + ', ' + r.alive + ' of ' + r.of + ' clubs still in';
     body += '<div class="ucl-tr k-lane' + (on ? ' pl' : '') + (you ? ' you' : '') + '"' + M.lane(r.team) + ' data-open="ucl:mgr:' + esc(r.team) + '" role="button" tabindex="0" aria-label="' + esc(lab) + '">'
       + '<b class="pos t-sfig">' + r.pos + '</b>' + UI.crest(r.team, 28)
@@ -62,7 +62,7 @@ export function tableTab(V) {
       + '<span class="l2"><span class="tn t-meta">' + esc(r.team.length > 20 ? UI.short(r.team) : r.team) + '</span><span class="cl">' + crests + '<span class="al t-meta"><b>' + r.alive + '</b> of <b>' + r.of + '</b></span></span></span>'
       + '</div>';
   });
-  return K.box({ title: 'The table', body, hero: true, cls: 'ucl-tbl', id: 'ucl-tbl' }) + howRow();
+  return K.box({ label: 'Table', body, hero: true, cls: 'ucl-tbl', id: 'ucl-tbl' }) + howRow();
 }
 
 /* ---------- Matches ---------- */
@@ -141,7 +141,7 @@ export function matchesTab(V) {
     if (at < 0) {
       /* before the knockouts: the next matchday, which is the fixtures within two days of the next one to kick off */
       const next = (V.season.fixtures || []).filter(m => !m.completed).sort((x, y) => E.ms(x.date) - E.ms(y.date));
-      if (!next.length) return K.box({ title: 'Matches', cls: 'ucl-none', body: '<div class="k-box-p"><b class="t-lab">No fixtures to show yet</b></div>' });
+      if (!next.length) return K.box({ label: 'Matches', cls: 'ucl-none', body: '<div class="k-box-p"><b class="t-lab">No fixtures to show yet</b></div>' });
       const first = E.ms(next[0].date);
       return byDay(V, next.filter(m => E.ms(m.date) - first <= 2 * 864e5), { owners: false });
     }
@@ -149,7 +149,7 @@ export function matchesTab(V) {
   const stop = V.stops[at], next = V.stops.slice(at + 1).filter(s => s.matches.length)[0];
   const now = stop && stop.matches.length ? byDay(V, stop.matches, { ties }) : '';
   const after = next ? K.box({ title: 'Next', aside: esc(next.name), cls: 'ucl-next', body: next.matches.map(m => matchRow(V, m, { ties, day: true })).join('') }) : '';
-  return now + after || K.box({ title: 'Matches', cls: 'ucl-none', body: '<div class="k-box-p"><b class="t-lab">No fixtures to show yet</b></div>' });
+  return now + after || K.box({ label: 'Matches', cls: 'ucl-none', body: '<div class="k-box-p"><b class="t-lab">No fixtures to show yet</b></div>' });
 }
 
 /* ---------- Bracket ---------- */
@@ -183,7 +183,7 @@ function tieCard(V, t, rd) {
   const row = (club, mine) => {
     const c = clubOf(V, club), lost = t.done && !!t.winner && t.winner !== club;
     return '<div class="ucl-tie-r' + (lost ? ' lost' : '') + '">' + M.crest(c, 22)
-      + '<span class="who"><b class="t-lab">' + esc(c.short || c.name) + '</b>' + (rd.id === 'round-of-16' && c.bye ? '<span class="chip">Bye</span>' : '') + M.ownerChip(V.owner[club]) + '</span>'
+      + '<span class="who"><b class="t-lab">' + esc(c.short || c.name) + '</b>' + (rd.id === 'final' && t.done && t.winner === club ? M.champ() : '') + (rd.id === 'round-of-16' && c.bye ? '<span class="chip">Bye</span>' : '') + M.ownerChip(V.owner[club]) + '</span>'
       + (t.agg ? '<b class="ag t-sfig' + (lost ? ' lost' : '') + '">' + mine + '</b>' : '') + '</div>';
   };
   const one = V.owner[t.a] && V.owner[t.a] === V.owner[t.b];
@@ -207,7 +207,7 @@ export function bracketTab(V) {
   let list = '';
   if (pairs) for (let k = 0; k < cards.length; k += 2) list += '<div class="ucl-pair">' + cards[k] + (cards[k + 1] || '') + '</div>';
   else list = cards.join('');
-  return K.box({ title: 'The bracket', cls: 'ucl-brk', hero: true, body: '<div class="k-box-p">' + miniMap(V, rd.id) + K.seg(R.map(r => ({ id: r.id, label: r.tab, on: r.id === rd.id })), { attr: 'ucl-round', label: 'Round', cls: 'ucl-rounds' }) + '</div>' })
+  return K.box({ label: 'Bracket', cls: 'ucl-brk', hero: true, body: '<div class="k-box-p">' + miniMap(V, rd.id) + K.seg(R.map(r => ({ id: r.id, label: r.tab, on: r.id === rd.id })), { attr: 'ucl-round', label: 'Round', cls: 'ucl-rounds' }) + '</div>' })
     + '<div class="ucl-ties" aria-label="' + esc(rd.name) + '">' + list + '</div>';
 }
 

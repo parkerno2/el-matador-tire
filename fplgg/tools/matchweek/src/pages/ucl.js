@@ -22,11 +22,10 @@
 import * as UI from '../ui.js';
 import * as K from '../kit.js';
 import * as Pal from '../palette.js';
-import * as E from '../ucl/engine.js';
 import * as M from '../ucl/marks.js';
 import { ST, view, seasons, setSeason } from '../ucl/model.js';
 import { tableTab, matchesTab, bracketTab, favouritesTab, liveStop } from '../ucl/views.js';
-import { draftTab, mountDraft } from '../ucl/draft.js';
+import { draftTab, mountDraft, phase, dropMock } from '../ucl/draft.js';
 
 export const TITLE = 'European Nights';
 export const SUBS = [{ id: 'table', label: 'Table' }, { id: 'matches', label: 'Matches' }, { id: 'bracket', label: 'Bracket' }, { id: 'favourites', label: 'Favourites' }, { id: 'draft', label: 'Draft' }];
@@ -35,22 +34,6 @@ const esc = s => UI.esc(s);
 const still = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
 const redraw = () => { if (typeof window !== 'undefined' && window.MW) window.MW.render({ keepScroll: true }); };
 const onPage = () => typeof document !== 'undefined' && document.body.dataset.page === 'ucl';
-
-/* ---------- the night sky ----------
-   Points of light on a jittered grid, the same every draw (a seeded generator: nothing twinkles): about half the
-   cells hold one, small and faint. No figure and no label ever stands over them: the sky is the band above the rail
-   and the strip at the page's foot, and neither holds a word. */
-const SKIES = {};
-export function sky(name, w, h, cols, rows, seed) {
-  if (SKIES[name]) return SKIES[name];
-  const next = E.mulberry32(seed), r = () => next() / 4294967296;
-  let dots = '';
-  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
-    const keep = r() < 0.52, x = (i + 0.12 + r() * 0.76) * w / cols, y = (j + 0.12 + r() * 0.76) * h / rows, big = r() < 0.16, a = 0.22 + r() * 0.5;
-    if (keep) dots += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (big ? 1.1 : 0.6 + r() * 0.3).toFixed(2) + '" opacity="' + (big ? Math.min(0.9, a + 0.25) : a).toFixed(2) + '"/>';
-  }
-  return (SKIES[name] = '<svg class="ucl-stars" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">' + dots + '</svg>');
-}
 
 /* ---------- the head ---------- */
 /* the state pill of the top row: the replay says so; this season says LIVE while a match is in play and MOCK on a
@@ -66,11 +49,15 @@ function rail(V) {
   const at = V.replay ? V.at : liveStop(V);
   return '<div class="ucl-rail">' + V.stops.map((s, i) => '<i' + (i < at ? ' class="past"' : i === at ? ' class="now"' : '') + '></i>').join('') + '</div>';
 }
-function hero(V) {
+/* one fine silver arc under the title, fading out at both ends (a line, never a mark) */
+const ARC = '<svg class="ucl-arc" viewBox="0 0 358 12" preserveAspectRatio="none" aria-hidden="true" focusable="false"><defs><linearGradient id="ucl-arc-g" x1="0" x2="1" y1="0" y2="0"><stop offset="0" stop-color="currentColor" stop-opacity="0"/><stop offset=".22" stop-color="currentColor" stop-opacity=".7"/><stop offset=".5" stop-color="currentColor"/><stop offset=".78" stop-color="currentColor" stop-opacity=".7"/><stop offset="1" stop-color="currentColor" stop-opacity="0"/></linearGradient></defs><path d="M0 11Q179 -8 358 11" fill="none" stroke="url(#ucl-arc-g)" stroke-width="1" vector-effect="non-scaling-stroke"/></svg>';
+function hero(V, tab) {
   const all = seasons();
   const sw = all.length > 1 ? K.seg(all.map(s => ({ id: s.id, label: s.label, on: s.id === V.id })), { attr: 'ucl-season', label: 'Season', cls: 'ucl-seasons' })
-    : '<b class="ucl-season t-lab">' + esc(all[0].label) + '</b>';
-  const kind = KIND[V.kind] ? '<span class="chip ucl-kind">' + KIND[V.kind] + '</span>' : '';
+    : '<span class="k-seg ucl-seasons one"><b>' + esc(all[0].label) + '</b></span>';
+  /* on the Draft tab a draft of your own that is still being drawn or picked is the one on show */
+  const mine = tab === 'draft' && V.replay && ['wheel', 'drawn', 'board'].indexOf(phase(V)) > -1;
+  const kind = mine ? KIND.own : KIND[V.kind] || '', chip = kind ? '<span class="chip ucl-kind">' + kind + '</span>' : '';
   const play = V.replay && !still() ? '<button type="button" class="btn ucl-play" data-ucl-play aria-pressed="' + !!ST.playing + '">' + UI.icon(ST.playing ? 'pause' : 'play', 12) + '<span>' + (ST.playing ? 'Stop' : 'Play') + '</span></button>' : '';
   let step;
   if (V.replay) {
@@ -83,9 +70,10 @@ function hero(V) {
     const at = liveStop(V);
     step = '<div class="ucl-step now"><b class="ucl-sn t-lab">' + esc(at < 0 ? 'League phase' : V.stops[at].name) + '</b></div>';
   }
-  return '<section class="ucl-hero" aria-label="Season">'
-    + '<div class="ucl-h1">' + sw + kind + '</div>'
-    + '<div class="ucl-sky">' + sky('hero', 390, 28, 13, 2, 1955) + rail(V) + play + '</div>'
+  /* the sky is the head's ground: the season and the draft's chip stand on it as solid pills (nothing of the sky shows
+     through a label), the rail of lights and Play at its foot */
+  return '<section class="ucl-hero" aria-label="Season">' + ARC
+    + '<div class="ucl-sky">' + M.sky('hero', 390, 86, 15, 4, 1955) + '<div class="ucl-h1">' + sw + chip + '</div><div class="ucl-rl">' + rail(V) + play + '</div></div>'
     + step + '</section>';
 }
 /* what a source that did not answer leaves on the page: which one, and the time of the copy on show */
@@ -159,10 +147,10 @@ export default {
     let main;
     try { main = body(V, tab); }
     catch (e) { console.error(e); main = '<div class="err">Something went wrong drawing this tab. ' + esc(e.message) + '</div>'; }
-    return '<div class="ucl" id="ucl">' + K.appBar({ title: TITLE, search: false, state: pill(V, tab) }) + hero(V) + notes(V)
+    return '<div class="ucl" id="ucl">' + K.appBar({ title: TITLE, search: false, state: pill(V, tab) }) + hero(V, tab) + notes(V)
       + UI.pills(SUBS.map(s => ({ label: s.label, href: '#/ucl/' + s.id, on: s.id === tab })))
       + '<main class="ucl-main ucl-' + tab + '">' + main + '</main>'
-      + '<div class="ucl-end" aria-hidden="true">' + sky('end', 390, 96, 11, 4, 1992) + '</div></div>';
+      + '<div class="ucl-end" aria-hidden="true">' + M.sky('end', 390, 96, 11, 4, 1992) + '</div></div>';
   },
   mount(root, sub) {
     const el = root.querySelector('#ucl'); if (!el) return;
@@ -203,7 +191,8 @@ export default {
         return;
       }
     });
-    if (sub === 'draft') mountDraft(el, view());
+    if (sub === 'draft') mountDraft(el);
+    dropMock(view());   /* this season's mock goes once the real 24 are known */
     /* the control that was pressed is a new element after the redraw: the keyboard stays on it (its neighbour when it
        has just gone off at an end of the replay) */
     if (REFOCUS) {

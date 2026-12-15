@@ -5,7 +5,7 @@
      data-open="ucl:mgr:<team>"     a manager: each of his clubs with its points and its log line by line, his player's
                                     goals and assists under the club, and a total at the foot that is the row's own
                                     (both come from the one list, ucl/model.js view())
-     data-open="ucl:club:<id>"      a club on the pick board (ucl/draft.js draws and wires it)
+     data-open="ucl:club:<id>"      a club on the pick board: ucl/draft.js draws it (clubSheet) and answers its taps
    main.js registers it beside the page (SHEETS.ucl), outside the product build. */
 import * as UI from '../ui.js';
 import * as K from '../kit.js';
@@ -14,6 +14,7 @@ import * as M from './marks.js';
 import * as Store from './store.js';
 import { view, touch } from './model.js';
 import { ord } from './views.js';
+import { clubSheet, clubSheetTap, clubSheetType } from './draft.js';
 
 const esc = s => UI.esc(s);
 const plus = n => '<b class="t-sfig fg">+' + n + '</b>';
@@ -28,7 +29,7 @@ function howSheet(V) {
     + '<header class="ucl-sh"><h2 class="ucl-sht">How points work</h2><p class="t-meta">Clubs score in the Champions League knockout rounds.</p></header>'
     + K.box({ title: 'A leg', body: row('Won', plus(R.leg.win)) + row('Drawn', plus(R.leg.draw)) })
     + K.box({ title: 'Winning a tie', body: two.map(r => row(r.name, plus(R.tie[r.id] || 0))).join('') })
-    + K.box({ title: 'The final', body: row('Won', plus(R.final.win)) + row('The cup', plus(R.final.trophy)),
+    + K.box({ title: 'The final', body: row('Won', plus(R.final.win)) + row('The cup', plus(R.final.cup)),
       foot: R.final.shootout === 'draw' ? 'Level after extra time: both clubs take the draw, and the cup goes to the shootout’s winner.' : 'Level after extra time: the shootout’s winner takes the win and the cup.' })
     + K.box({ title: 'The bye', body: row('League phase top eight', plus(R.bye)) })
     + K.box({ title: 'The most a club can score', body: row('From the play-offs', '<b class="t-sfig fg">' + C.playoff + '</b>') + row('With the bye', '<b class="t-sfig fg">' + C.bye + '</b>')
@@ -50,7 +51,7 @@ function managerSheet(V, team) {
     const c = V.clubs[p.club] || { id: p.club, name: '', short: '' }, S = V.score.clubs[p.club] || { pts: 0, club: 0, player: 0, log: [] };
     const own = S.log.filter(e => e.kind !== 'goal' && e.kind !== 'assist'), mine = S.log.filter(e => e.kind === 'goal' || e.kind === 'assist');
     const chip = S.champion ? '<span class="chip good">Champions</span>' : S.out ? '<span class="chip bad">Out</span>' : '';
-    let body = '<div class="ucl-ch">' + M.crest(c, 28) + '<span class="who"><b class="t-lab">' + esc(c.name || c.short) + '</b>' + chip + '</span><b class="t-sfig fg">' + S.club + '</b></div>'
+    let body = '<div class="ucl-ch">' + M.crest(c, 28) + '<span class="who"><b class="t-lab">' + esc(c.name || c.short) + '</b>' + (S.champion ? M.champ() : '') + chip + '</span><b class="t-sfig fg">' + S.club + '</b></div>'
       + (own.length ? own.map(e => line(E.lineText(e), e.pts)).join('') : '<div class="ucl-ln"><span class="t-meta">No points yet</span></div>');
     if (on) {
       const L = E.playerLines(mine);
@@ -64,10 +65,6 @@ function managerSheet(V, team) {
   return '<div class="ucl-sheet ucl-mgr">' + head + clubs + foot + '</div>';
 }
 
-/* the club's face is drawn by the pick board, which knows the draft in hand; registered here so the kind is one */
-let CLUB = null;
-export function setClubSheet(f) { CLUB = f; }
-
 const part = arg => { const s = String(arg === null || arg === undefined ? '' : arg), i = s.indexOf(':'); return i < 0 ? [s, ''] : [s.slice(0, i), s.slice(i + 1)]; };
 export default {
   cls: 'sk-ucl',
@@ -75,16 +72,16 @@ export default {
     const V = view(), [kind, rest] = part(arg);
     if (kind === 'how') return howSheet(V);
     if (kind === 'mgr') return managerSheet(V, rest);
-    if (kind === 'club' && CLUB) return CLUB.render(V, rest);
+    if (kind === 'club') return clubSheet(V, rest);
     return null;
   },
-  mount(el, arg) {
-    const [kind, rest] = part(arg);
-    if (kind === 'club' && CLUB && CLUB.mount) CLUB.mount(el, rest);
+  mount(el) {
     if (el.__ucl) return;   /* a refresh mounts again on the same sheet: the listeners are already there */
     el.__ucl = true;
     el.addEventListener('error', e => { M.failed(e, view().clubs); }, true);
+    el.addEventListener('input', e => { clubSheetType(e, el); });
     el.addEventListener('click', e => {
+      if (clubSheetTap(e, el)) return;
       const b = e.target.closest('[data-ucl-rule]'); if (!b) return;
       e.stopPropagation();
       Store.keepRule(b.getAttribute('data-ucl-rule') === 'on'); touch();

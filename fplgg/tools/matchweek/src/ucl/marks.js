@@ -10,10 +10,12 @@
    second, the letters the second where it reads 4.5:1 on the fill and white or black where it does not.
 
    A manager's colour means ownership and nothing else: his lane of the palette on the night ground (the dark theme's,
-   whatever the phone's theme, because this page is always night), you white as everywhere in the app. An owner chip is
-   the app's chip (.chip) filled with it, his first name in the page's navy. */
+   whatever the phone's theme, because this page is always night), you white as everywhere in the app. It is the lane
+   of his row, his dot on the bracket's map, his segment of the wheel, his places on the order strip, and a 3 px bar on
+   his chip; the chip itself is the kit's quiet one. */
 import * as UI from '../ui.js';
 import * as Pal from '../palette.js';
+import { mulberry32 } from './engine.js';
 
 const BADGE = 'https://a.espncdn.com/i/teamlogos/soccer/500/';
 const esc = s => UI.esc(s);
@@ -84,9 +86,31 @@ export function ownerColour(team) {
 }
 /* the crest lane of a manager row (class k-lane), in the night's colours */
 export function lane(team) { const c = ownerColour(team); return c ? ' style="--mc:' + c + '"' : ''; }
-/* the owner's chip: his first name on his colour */
+/* the owner's chip: the kit's quiet chip with his first name, his colour a 3 px bar at its left edge and nothing more
+   (a chip filled with a manager's colour read as a status: a red one as an alert, a green one as good news) */
 export function ownerChip(team) {
   if (!team) return '';
   const c = ownerColour(team);
-  return '<span class="chip ucl-own"' + (c ? ' style="--chip-bg:' + c + '"' : '') + '>' + esc(UI.first(team)) + '</span>';
+  return '<span class="chip ucl-own"' + (c ? ' style="--mc:' + c + '"' : '') + '>' + esc(UI.first(team)) + '</span>';
+}
+/* the champion's mark: the cup the app draws for a title (League > All-time), in the same gold */
+export const champ = () => '<i class="ucl-champ" role="img" aria-label="Champions">' + UI.icon('league', 12, 'currentColor', 2.2) + '</i>';
+
+/* ---------- the night sky ----------
+   Points of light on a jittered grid, the same every draw (a seeded generator: nothing twinkles). About six cells in
+   ten hold one, in three sizes; one in nine is a brighter star with a faint halo. Still sparse, and no figure and no
+   label ever stands over them: the sky is the band over the rail of lights in the head, the strip at the page's foot
+   and the stage round the wheel, and none of them holds a word. */
+const SKIES = {};
+export function sky(name, w, h, cols, rows, seed) {
+  if (SKIES[name]) return SKIES[name];
+  const next = mulberry32(seed), r = () => next() / 4294967296;
+  let dots = '';
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+    const keep = r() < 0.6, x = ((i + 0.1 + r() * 0.8) * w / cols).toFixed(1), y = ((j + 0.1 + r() * 0.8) * h / rows).toFixed(1), size = r(), a = 0.26 + r() * 0.38, bright = r() < 0.11;
+    if (!keep) continue;
+    if (bright) dots += '<circle cx="' + x + '" cy="' + y + '" r="3.2" opacity=".09"/><circle cx="' + x + '" cy="' + y + '" r="1.25" opacity=".95"/>';
+    else dots += '<circle cx="' + x + '" cy="' + y + '" r="' + (size < 0.58 ? '.5' : size < 0.9 ? '.8' : '1.1') + '" opacity="' + (size < 0.58 ? a : a + 0.14).toFixed(2) + '"/>';
+  }
+  return (SKIES[name] = '<svg class="ucl-stars" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">' + dots + '</svg>');
 }
