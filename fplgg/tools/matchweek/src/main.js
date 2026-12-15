@@ -6,6 +6,8 @@ import team from './pages/team.js';
 import league from './pages/league.js';
 import stats from './pages/stats.js';   /* the Stats tab (5 Dec 2026): in place of the Feed on the bottom bar */
 import article from './pages/article.js';   /* a recap or preview, #/article/<recap|preview>/<id> (the Feed is cut, 5 Dec 2026) */
+import ucl from './pages/ucl.js';   /* European Nights, the club draft (wave 17, 15 Dec 2026): a hidden page, registered below */
+import uclSheet from './ucl/sheet.js';   /* its sheets: How points work, a manager, a club on the pick board */
 import { SHEETS } from './sheets/index.js';
 import { maybeSendFacts, maybeSendRecapFacts, computeFacts, computeRecapFacts } from './feed/showfacts.js';
 import { articlesWanted, artHref } from './feed/articles.js';   /* new articles reach Home and their gameweek without opening one */
@@ -43,6 +45,11 @@ if (UI.PRODUCT) try {
 export const ARTICLES = !UI.PRODUCT || (typeof RECAPS !== 'undefined' && RECAPS.length > 0) || (typeof PREVIEWS !== 'undefined' && PREVIEWS.length > 0);
 const PAGES = { matchday, team, league, stats, article };
 if (!ARTICLES) delete PAGES.article;
+/* European Nights (wave 17): the page and its sheet, in the league's app, the preview and the demo. Linked from nowhere:
+   its address is typed. Never in the product build: with __MW_PRODUCT__ defined true this block is dead code, so the
+   bundler drops it and, with it, every module only the page reads (the modules under src/ucl/ run nothing when they
+   load, which is what lets them go); tests/app-ucl.js builds the product's bundle and holds that. */
+if (typeof __MW_PRODUCT__ === 'undefined' || !__MW_PRODUCT__) { PAGES.ucl = ucl; SHEETS.ucl = uclSheet; }
 const app = document.getElementById('app');
 /* the one-time intro (src/intro.js): a device that has never used the app has no emt- key yet. Read before the first write below */
 const FRESH = (() => { try { return !Object.keys(localStorage).some(k => k.indexOf('emt-') === 0); } catch (e) { return false; } })();

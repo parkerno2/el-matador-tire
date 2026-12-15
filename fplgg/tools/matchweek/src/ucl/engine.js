@@ -43,6 +43,7 @@
    uniformInt(next32) -> n => a whole number from 0 to n - 1 without modulo bias (rejection sampling)
    drawOrder(list, randInt) -> the wheel's draw      shuffle(list, randInt)      mulberry32(seed)
    sampleDraft(season, teams, rules) -> the replay's draft: a seeded order, the best club left, its top scorer
+   SEASON   this season (2026/27): its id and label, the calendar years of its knockouts, UEFA's dates for the page
 
    THE TRAP (data/ucl/README.md): on a second leg ESPN's winner flag marks the club that won the TIE, not the leg. A
    leg's result is its score. A tie's winner is the higher aggregate of its two legs; only when that is level does
@@ -68,6 +69,21 @@ export const ROUNDS = [
   { id: 'final', ties: 1, legs: 1, name: 'The final', one: 'The final', tab: 'Final' },
 ];
 export const FORMAT = { pool: 24, byes: 8, league: 'league-phase' };
+/* this season, and the dates the page prints while it has no draft yet: UEFA's calendar for 2026/27, which UEFA marks
+   as subject to change. A night is a day (ISO); a round is played over two pairs of nights. years: the calendar years
+   whose scoreboards hold the knockout rounds */
+export const SEASON = {
+  id: '2026-27', label: '2026/27', years: [2027],
+  calendar: [
+    { name: 'League phase ends', nights: [['2027-01-27']] },
+    { name: 'Play-off draw', nights: [['2027-01-29']] },
+    { name: 'Play-offs', nights: [['2027-02-16', '2027-02-17'], ['2027-02-23', '2027-02-24']] },
+    { name: 'Round of 16', nights: [['2027-03-09', '2027-03-10'], ['2027-03-16', '2027-03-17']] },
+    { name: 'Quarter-finals', nights: [['2027-04-06', '2027-04-07'], ['2027-04-13', '2027-04-14']] },
+    { name: 'Semi-finals', nights: [['2027-04-27', '2027-04-28'], ['2027-05-04', '2027-05-05']] },
+    { name: 'The final', nights: [['2027-06-05']], place: 'Madrid' },
+  ],
+};
 
 /* ---------- small helpers ---------- */
 /* an id as a string, whatever it arrived as (ESPN sends both) */

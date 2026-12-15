@@ -32,6 +32,9 @@ const ROOT = path.resolve(HERE, '..', '..', '..');
 const OUT = path.join(ROOT, 'site', 'public', 'app');
 const DEMO_DIR = path.join(ROOT, 'fplgg', 'tools', 'demo');
 const FILES = ['index.html', 'app.js', 'app.css', 'sw.js', 'core.gen.js', 'manifest.webmanifest'];
+/* stylesheets the product does not carry: the club draft's (wave 17), a hidden page of the league's own app whose code
+   src/main.js keeps out of this bundle; its styles stay out with it (tests/app-ucl.js builds the product and looks) */
+const CSS_SKIP = ['63-ucl.css'];
 const NAME = '__MW_NAME__', START = '__MW_START__';
 const SUPABASE_ORIGIN = 'https://vcokquhzqpqvwrybndnr.supabase.co';
 const TEXT_EXT = /\.(html?|js|mjs|css|json|webmanifest|txt|svg)$/i;
@@ -153,7 +156,7 @@ function build(out, opt = {}) {
   const tmp = fs.mkdtempSync(path.join(require('os').tmpdir(), 'mw-product-'));
   try {
     productApp(path.join(tmp, 'app.js'));
-    const css = stripCss(fs.readdirSync(path.join(HERE, 'src', 'css')).filter(f => f.endsWith('.css')).sort().map(f => fs.readFileSync(path.join(HERE, 'src', 'css', f), 'utf8')).join(''));   /* name order, as ci-build.sh */
+    const css = stripCss(fs.readdirSync(path.join(HERE, 'src', 'css')).filter(f => f.endsWith('.css') && CSS_SKIP.indexOf(f) < 0).sort().map(f => fs.readFileSync(path.join(HERE, 'src', 'css', f), 'utf8')).join(''));   /* name order, as ci-build.sh */
     const files = {
       'index.html': productIndex(fs.readFileSync(path.join(HERE, 'index.template.html'), 'utf8'), stamp),
       'app.js': fs.readFileSync(path.join(tmp, 'app.js'), 'utf8'),
@@ -177,7 +180,7 @@ function build(out, opt = {}) {
   return { out, build: stamp };
 }
 
-module.exports = { HERE, ROOT, OUT, FILES, NAME, START, SUPABASE_ORIGIN, BRAND_GUARD, productIndex, productManifest, stripCss, stripJs, productCore, productApp, escHtml, composeIndex, composeCore, composeManifest, productConfig, leakMap, leakScan, build };
+module.exports = { HERE, ROOT, OUT, FILES, CSS_SKIP, NAME, START, SUPABASE_ORIGIN, BRAND_GUARD, productIndex, productManifest, stripCss, stripJs, productCore, productApp, escHtml, composeIndex, composeCore, composeManifest, productConfig, leakMap, leakScan, build };
 if (require.main === module) {
   const a = process.argv.slice(2);
   try {

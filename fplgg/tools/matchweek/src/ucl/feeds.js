@@ -104,7 +104,7 @@ export function fromMarket(json) {
   return { title: (json && json.title) || '', slug: (json && json.slug) || '', markets };
 }
 /* a name as it is compared: no accents, no case, no punctuation */
-export const fold = s => String(s === null || s === undefined ? '' : s).normalize('NFD').replace(/[̀-ͯ]/g, '')
+export const fold = s => String(s === null || s === undefined ? '' : s).normalize('NFD').replace(/\p{M}/gu, '')
   .replace(/[øØ]/g, 'o').replace(/[æÆ]/g, 'ae').replace(/ß/g, 'ss').replace(/[łŁ]/g, 'l').replace(/[đĐ]/g, 'd').replace(/ı/g, 'i')
   .toLowerCase().replace(/[^a-z0-9]+/g, ' ').trim();
 /* Polymarket's name to ESPN's, both folded (data/ucl/2026-27-snapshot.json's note lists them) */

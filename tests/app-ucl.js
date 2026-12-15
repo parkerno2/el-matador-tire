@@ -17,6 +17,14 @@
 //   W  chance: the wheel's draw on a fixed source, no modulo bias, the seeded sample order
 //   X  the config's arithmetic: both ceilings and the season's total, recomputed when a value changes
 //   F  the feeds: ESPN's scoreboard, standings, summary and squad, Polymarket's market, the names matched, no price
+//   P  the page, drawn in a vm on the demo's fictional league: the five tabs at every stop, the sheets, the switch of
+//      the player rule, the figures a row shows against the log it opens, the crests under each brand.images setting,
+//      your own row, the two seasons of the league's app and the one of the demo, the words on every screen
+//   K  the night skin: Midnight's tokens whole under the page's scope and the night's own over them, the contrast of a
+//      figure on every surface, royal blue for the active state, nothing leaking out of the scope, the lanes, the marks
+//   N  hidden and never in the product: registered in one place behind the product flag, linked from nowhere, nothing
+//      run when a module loads, and (where esbuild is installed) the bundles themselves
+//   G  the source's words: no dash, no emoji, the cup's key, one key of storage
 //   node tests/app-ucl.js
 'use strict';
 const fs = require('fs'), path = require('path'), vm = require('vm'), os = require('os'), { spawnSync } = require('child_process');
@@ -87,7 +95,7 @@ const ENGINE = rd('src/ucl/engine.js'), FEEDS = rd('src/ucl/feeds.js');
 {
   const eb = bare(ENGINE);
   check('C1 the engine imports nothing and touches no DOM, global, clock, chance or storage: the same answer for the same question, in Node as on a phone', !/^\s*import\b/m.test(ENGINE) && !/document\.|window\.|localStorage|fetch\(|Date\.now|new Date\(|Math\.random|crypto\b|navigator|setTimeout/.test(eb));
-  const EXPORTS = ['RULES', 'ROUNDS', 'FORMAT', 'sid', 'ms', 'fromEvents', 'ties', 'score', 'standings', 'lineText', 'playerLines', 'bracket', 'stops', 'firstTie', 'ceilings', 'seasonTotal', 'order', 'each', 'newDraft', 'turn', 'complete', 'legal', 'pick', 'undo', 'uniformInt', 'drawOrder', 'shuffle', 'mulberry32', 'SAMPLE_SEED', 'sampleDraft'];
+  const EXPORTS = ['RULES', 'ROUNDS', 'FORMAT', 'SEASON', 'sid', 'ms', 'fromEvents', 'ties', 'score', 'standings', 'lineText', 'playerLines', 'bracket', 'stops', 'firstTie', 'ceilings', 'seasonTotal', 'order', 'each', 'newDraft', 'turn', 'complete', 'legal', 'pick', 'undo', 'uniformInt', 'drawOrder', 'shuffle', 'mulberry32', 'SAMPLE_SEED', 'sampleDraft'];
   check('C2 it exports what its header documents (' + EXPORTS.length + ')', EXPORTS.every(n => new RegExp('^export (function|const) ' + n + '\\b', 'm').test(ENGINE) && E[n] !== undefined), EXPORTS.filter(n => E[n] === undefined).join(' '));
   check('C3 the config is the one the brief gives, value for value: legs 2 and 1; ties 4, 6, 8, 10; the final 2 and 12, a shootout a draw; the bye 4; players off, 2 a goal and 1 an assist; three clubs each on a snake; Polymarket\'s event 659671',
     same(E.RULES, { leg: { win: 2, draw: 1 }, tie: { 'knockout-round-playoffs': 4, 'round-of-16': 6, quarterfinals: 8, semifinals: 10 }, final: { win: 2, trophy: 12, shootout: 'draw' }, bye: 4, players: { on: false, goal: 2, assist: 1 }, draft: { clubsEach: 3, order: 'snake' }, odds: { show: true, source: 'polymarket', event: 659671 } }));
@@ -341,5 +349,235 @@ console.log('--- F the feeds');
   check('F11 an outcome that is no club of ours is listed as unmatched, never guessed onto a club', FD.prices({ markets: [{ title: 'Some Other Club', price: 0.1 }, { title: 'Bodø/Glimt', price: 0.2 }] }, SNAP.clubs).unmatched.join() === 'Some Other Club' && FD.fold('Atlético Madrid') === 'atletico madrid' && FD.fold('Bodø/Glimt') === 'bodo glimt');
 }
 
-console.log(fails ? fails + ' FAILED' : 'ALL PASS');
-process.exit(fails ? 1 : 0);
+/* ====================================================================================================================
+   The page, in a vm on the demo's fictional league: the engine with the anonymised config in front and the demo's
+   tabs behind it, then the app's own modules, drawn as HTML. Nothing below pins a value of the demo's data (the daily
+   build refreshes it): every figure checked is the club draft's own, from the recorded season. */
+const LG = require(path.join(MW, 'tools', 'league.js')), NAMES = require(path.join(ROOT, 'fplgg', 'tools', 'demo', 'names.js')), DEMOB = require(path.join(ROOT, 'fplgg', 'tools', 'demo', 'build-demo.js'));
+const TK = require('./fixtures/tokens.js'), CL = require('../fplgg/tools/contrast/lib.js'), MS = require('./fixtures/matchday-states.js'), PB = require(path.join(MW, 'tools', 'product.js'));
+const CFG = LG.load();
+const NMAP = NAMES.mapping(Object.keys(CFG.teams).map(t => ({ Team: t, Manager: CFG.teams[t].mgr })), DEMOB.leagueInitials(CFG), DEMOB.leagueShorts(CFG), CFG.aliases);
+NMAP.ban = NAMES.banMap(CFG);
+const CORE = NAMES.substituteCode(rd('core.gen.js'), NMAP), DEMO_TABS = MS.read(path.join(ROOT, 'site', 'public', 'demo', 'data'));
+const fileOf = name => String(name).toLowerCase().replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '');
+const unesc = s => String(s).replace(/&#39;/g, "'").replace(/&quot;/g, '"').replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&amp;/g, '&');
+const plain = h => unesc(String(h).replace(/<svg[^]*?<\/svg>/g, ' ').replace(/<[^>]+>/g, ' ')).replace(/\s+/g, ' ').trim();
+const count = (h, re) => (String(h).match(re) || []).length;
+/* opt: demo (the demo's build flag), clean and images (league.json's brand), store (what the phone already keeps), you */
+async function bootApp(opt) {
+  const o = opt || {}, store = Object.assign({}, o.store);
+  const ctx = { console: { log() { }, warn() { }, info() { }, error: console.error }, Date, Math, JSON, Set, Map, Object, Array, String, Number, Boolean, parseFloat, parseInt, isNaN, isFinite, Promise, setTimeout, clearTimeout, Intl, RegExp, Error, Infinity, NaN,
+    window: {}, document: { documentElement: { getAttribute: k => (k === 'data-pal' ? 'matchnight' : k === 'data-theme' ? (o.theme || 'dark') : null) }, createElement: () => ({ remove() { } }), head: { appendChild() { } }, body: { getAttribute: () => null, dataset: { page: 'ucl' } }, querySelector: () => null, querySelectorAll: () => [], getElementById: () => ({}), addEventListener() { } },
+    localStorage: { getItem: k => (k in store ? store[k] : null), setItem(k, v) { if (o.noStore) throw new Error('storage refused'); store[k] = String(v); }, removeItem(k) { delete store[k]; } }, navigator: {}, location: { search: '', hash: '#/ucl' } };
+  if (o.demo) ctx.__MW_DEMO__ = true;
+  vm.createContext(ctx);
+  vm.runInContext(LG.header(NAMES.anonymiseLeague(CFG, NMAP, { clean: o.clean !== false, images: o.images || 'official' })) + CORE, ctx, { filename: 'core.js' });
+  ctx.__tabs = name => { const t = DEMO_TABS[fileOf(name)]; return Promise.resolve(t ? JSON.parse(JSON.stringify(t.rows)) : []); };
+  await vm.runInContext('readTab = __tabs; loadData(true)', ctx);
+  const teams = Array.from(vm.runInContext('Object.keys(TEAMS)', ctx));
+  if (o.you) store['emt-myteam'] = teams[o.you - 1];
+  const load = loader(ctx, { 'data/tabs.js': { DEMO: !!o.demo, PREVIEW: false } });
+  const M = { ui: load('ui.js'), palette: load('palette.js') };
+  M.ui.setPalette(M.palette);
+  ['kit.js', 'ucl/engine.js', 'ucl/model.js', 'ucl/store.js', 'ucl/marks.js', 'ucl/views.js', 'ucl/draft.js', 'ucl/sheet.js', 'pages/ucl.js'].forEach(f => { M[f.replace(/\.js$/, '').replace(/^.*\//, '')] = load(f); });
+  return { M, ctx, store, teams, page: M.ucl.default, sheet: M.sheet.default, first: t => vm.runInContext('FIRSTOF', ctx)(t) };
+}
+/* the Table's rows as drawn */
+const tableRows = html => [...html.matchAll(/<div class="ucl-tr([^"]*)"([^>]*)data-open="ucl:mgr:([^"]*)"[^>]*>([\s\S]*?)<\/div>/g)].map(m => {
+  const b = m[4], n = re => { const x = re.exec(b); return x ? +x[1] : null; }, al = /<b>(\d+)<\/b> of <b>(\d+)<\/b>/.exec(b);
+  return { cls: m[1].trim().split(/\s+/), style: m[2], team: unesc(m[3]), pos: n(/<b class="pos t-sfig">(\d+)<\/b>/), pts: n(/<b class="pts t-fig">(\d+)<\/b>/), club: n(/<span class="cp t-sfig">(\d+)<\/span>/), player: n(/<span class="pp t-sfig">(\d+)<\/span>/),
+    name: unesc((/<b class="mg t-lab">([^<]*)<\/b>/.exec(b) || [])[1] || ''), alive: al ? +al[1] : null, of: al ? +al[2] : null, marks: count(b, /class="ucl-c[mb][ "]/g), out: count(b, /class="ucl-c[mb] out"/g) };
+});
+const STOP_NAMES = ['The draft', 'Play-off first legs', 'Play-off second legs', 'Round of 16 first legs', 'Round of 16 second legs', 'Quarter-final first legs', 'Quarter-final second legs', 'Semi-final first legs', 'Semi-final second legs', 'The final'];
+const TABS5 = ['table', 'matches', 'bracket', 'favourites', 'draft'];
+const DASH = /[\u{2012}-\u{2015}\u{2212}]/u, EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{FE0F}]/u, BADWORD = /\b(undefined|NaN|null)\b|\[object /;
+
+(async () => {
+  console.log('--- P the page (the demo\'s fictional league, in a vm)');
+  const A = await bootApp({ demo: true }), M = A.M, page = A.page, sheet = A.sheet, ST = M.model.ST;
+  const at = (stop, round) => { ST.stop = stop; ST.round = round || ''; M.model.touch(); };
+  check('P1 the page is European Nights with five tabs at their own addresses, in the brief\'s order, and a plain address settles on its tab', page.title === 'European Nights' && same(page.subs, [{ id: 'table', label: 'Table' }, { id: 'matches', label: 'Matches' }, { id: 'bracket', label: 'Bracket' }, { id: 'favourites', label: 'Favourites' }, { id: 'draft', label: 'Draft' }]) && page.settle === true && !page.tab);
+  const open = page.render('table'), V = M.model.view();
+  check('P2 it opens on 2025/26 at The final, on the sample draft and says so: the REPLAY pill, the Sample draft chip, the last of ten lights lit', V.replay && V.id === '2025-26' && V.at === 9 && V.kind === 'sample' && /<h1 class="pt-t">European Nights<\/h1>/.test(open) && /<span class="state k-pill ucl-pill">REPLAY<\/span>/.test(open) && /<span class="chip ucl-kind">Sample draft<\/span>/.test(open) && /<b class="ucl-sn t-lab">The final<\/b>/.test(open) && count(open, /<i class="past"><\/i>/g) === 9 && count(open, /<i class="now"><\/i>/g) === 1 && /data-ucl-step="1" aria-label="Forward one stop" disabled/.test(open) && !/data-ucl-step="-1"[^>]*disabled/.test(open));
+  check('P3 its pill is its own: no data-k-pill on it (the app\'s timer redraws every such pill as the gameweek\'s), and no player search in the top row', !/data-k-pill/.test(open) && !/data-open="search"/.test(open) && /data-open="menu"/.test(open));
+  /* the same figures from the engine alone */
+  const season = V.season, draft = M.engine.sampleDraft(season, M.model.teams()), ON = M.engine.standings(season, draft, { rules: PLAYERS_ON }).rows, OFF = M.engine.standings(season, draft, {}).rows;
+  const rows = tableRows(open);
+  check('P4 the Table opens with the player rule on (the replay\'s first look): eight rows, each a manager of the engine\'s own teams, in the engine\'s order with its total, its clubs\' and its players\' points', rows.length === 8 && same(rows.map(r => [r.team, r.pos, r.pts, r.club, r.player]), Array.from(ON).map(r => [r.team, r.pos, r.pts, r.club, r.player])) && rows.every(r => A.teams.indexOf(r.team) > -1 && r.name === A.first(r.team) && r.cls.indexOf('pl') > -1), JSON.stringify(rows.map(r => [r.pos, r.pts, r.club, r.player])));
+  const byPick = list => draft.teams.map(t => list.filter(r => r.team === t)[0]);
+  check('P5 the sample draft\'s totals in pick order: 48, 34, 39, 16, 25, 59, 23, 22 from the clubs, and 54, 48, 55, 21, 37, 63, 32, 29 with the players', same(byPick(rows).map(r => r.club), [48, 34, 39, 16, 25, 59, 23, 22]) && same(byPick(rows).map(r => r.pts), [54, 48, 55, 21, 37, 63, 32, 29]) && rows.every(r => r.pts === r.club + r.player));
+  check('P6 each row shows its three clubs\' marks, the ones that are out dimmed and named so, and the clubs still in: one club is left at The final', rows.every(r => r.marks === 3 && r.of === 3 && r.alive === 3 - r.out) && sum(rows, r => r.alive) === 1 && count(open, /aria-label="[^"]*, out"/g) === 23 && /class="ucl-th pl"[^>]*><span>#<\/span><span><\/span><span>Manager<\/span><span>Clubs<\/span><span>Players<\/span><span>Pts<\/span>/.test(open));
+  /* a row opens its sheet: the same list, line by line */
+  const sheets = rows.map(r => ({ r, h: sheet.render('mgr:' + r.team) }));
+  const lines = h => [...h.matchAll(/<div class="ucl-ln"><span class="t-meta">([^<]*)<\/span><span class="t-meta fg"><b>\+(\d+)<\/b><\/span><\/div>/g)].map(m => [unesc(m[1]), +m[2]]);
+  check('P7 a row opens the manager\'s sheet, and the two agree: the total at its foot is the row\'s, and it is the sum of the lines above it and nothing else', sheets.every(x => +(/<div class="ucl-tot">[\s\S]*<b class="t-fig">(\d+)<\/b>/.exec(x.h) || [])[1] === x.r.pts && sum(lines(x.h), l => l[1]) === x.r.pts && count(x.h, /<section class="k-box ucl-cb1"/g) === 3) && /data-open="ucl:mgr:/.test(open));
+  const psg = sheets.filter(x => /Paris Saint-Germain/.test(x.h))[0];
+  check('P8 the log reads in words: Paris Saint-Germain\'s 55 is fourteen lines from "Play-off first leg, won 3-2" to "Won the cup on penalties, 4-3", then its player\'s goals under it', !!psg && /<b class="t-lab">Paris Saint-Germain<\/b><span class="chip good">Champions<\/span><\/span><b class="t-sfig fg">55<\/b>/.test(psg.h) && same(lines(psg.h).filter(l => /Play-off|Won the|The final/.test(l[0])).slice(0, 3), [['Play-off first leg, won 3-2', 2], ['Play-off second leg, drew 2-2', 1], ['Won the tie 5-4', 4]]) && lines(psg.h).some(l => l[0] === 'Won the cup on penalties, 4-3' && l[1] === 12) && lines(psg.h).some(l => l[0] === 'The final, drew 1-1' && l[1] === 1) && /<div class="ucl-ch pl"><span class="who"><b class="t-lab">Vitinha<\/b><\/span><b class="t-sfig fg">2<\/b><\/div>/.test(psg.h) && lines(psg.h).some(l => l[0] === 'Round of 16 first leg, 1 goal' && l[1] === 2), psg && JSON.stringify(lines(psg.h).slice(0, 4)));
+  check('P9 the sheet says which draft it is and where the manager stands; a club that is out says Out, once a card', sheets.every(x => /<span class="chip">Sample draft<\/span>/.test(x.h) && new RegExp('<b>' + x.r.alive + '</b> of <b>3</b> still in').test(x.h)) && sum(sheets, x => count(x.h, /<span class="chip bad">Out<\/span>/g)) === 23 && sum(sheets, x => count(x.h, /<span class="chip good">Champions<\/span>/g)) === 1);
+
+  /* the switch in How points work: kept on the phone, changing every figure at once */
+  const how = () => sheet.render('how');
+  check('P10 How points work is drawn from the rules in force: the leg, the four ties, the final and the cup, the bye, both ceilings (58 and 54), the season\'s 266, and the player rule with its switch On', (h => ['A leg Won +2 Drawn +1', 'Winning a tie Play-offs +4 Round of 16 +6 Quarter-finals +8 Semi-finals +10', 'The final Won +2 The cup +12', 'The bye League phase top eight +4', 'From the play-offs 58 With the bye 54 A whole season hands out 266', 'A goal +2 An assist +1'].every(t => plain(h).indexOf(t) > -1) && /data-ucl-rule="on" aria-checked="true" class="on"/.test(h) && /data-ucl-rule="off" aria-checked="false"/.test(h))(how()), plain(how()).slice(0, 400));
+  check('P11 "Champions League" is said once, as a plain description in How points work, and nowhere on the page', count(how(), /Champions League/g) === 1 && /<p class="t-meta">Clubs score in the Champions League knockout rounds\.<\/p>/.test(how()) && TABS5.every(t => !/Champions League/.test(page.render(t))));
+  { const R = M.engine.RULES, keep = [R.leg.win, R.bye];
+    R.leg.win = 3; R.bye = 5; M.model.touch();
+    const h = plain(how()), c = M.engine.ceilings(R), t = M.engine.seasonTotal(R);
+    check('P12 nothing in it is typed: with a leg won worth 3 and the bye 5 the sheet says so and both ceilings and the season\'s total move with them', /A leg Won \+3 /.test(h) && /top eight \+5/.test(h) && h.indexOf('From the play-offs ' + c.playoff + ' With the bye ' + c.bye) > -1 && c.playoff !== 58 && c.bye !== 54 && h.indexOf('hands out ' + (t.min === t.max ? t.min : t.min + ' to ' + t.max)) > -1, h.slice(0, 300));
+    R.leg.win = keep[0]; R.bye = keep[1]; M.model.touch(); }
+  M.store.keepRule(false); M.model.touch();
+  const off = tableRows(page.render('table'));
+  check('P13 the switch turned off is kept on the phone (one key, through UI.lsKey) and changes every figure at once: the Table is the clubs\' points alone, in a new order, without the two small columns', JSON.parse(A.store[M.ui.lsKey('emt-ucl')]).players === 'off' && same(off.map(r => [r.team, r.pos, r.pts]), Array.from(OFF).map(r => [r.team, r.pos, r.pts])) && same(byPick(off).map(r => r.pts), [48, 34, 39, 16, 25, 59, 23, 22]) && off.every(r => r.club === null && r.player === null && r.cls.indexOf('pl') < 0) && !/Players<\/span>/.test(page.render('table')) && /data-ucl-rule="off" aria-checked="true" class="on"/.test(how()) && !/ucl-ch pl/.test(sheet.render('mgr:' + off[0].team)));
+  M.store.keepRule(true); M.model.touch();
+  { const B = await bootApp({ demo: true, store: { 'emt-ucl': JSON.stringify({ v: 1, players: 'off' }) } });
+    const C = await bootApp({ demo: true, noStore: true });
+    check('P14 a phone that kept Off opens with it off; a phone that refuses storage still works and opens with the rule on', tableRows(B.page.render('table')).every(r => r.club === null) && C.M.store.keepRule(false) === false && tableRows(C.page.render('table')).every(r => r.club !== null)); }
+
+  /* the ten stops */
+  const heads = STOP_NAMES.map((n, i) => { at(i); return page.render('table'); });
+  check('P15 the stepper walks the ten stops by name; the rail lights one light a stop; Back is off at the first and Forward at the last', heads.every((h, i) => h.indexOf('<b class="ucl-sn t-lab">' + STOP_NAMES[i] + '</b>') > -1 && count(h, /<i class="past"><\/i>/g) === i && count(h, /<i class="now"><\/i>/g) === 1 && count(h, /<div class="ucl-rail">(<i[^>]*><\/i>){10}<\/div>/g) === 1 && /data-ucl-step="-1"[^>]*disabled/.test(h) === (i === 0) && /data-ucl-step="1"[^>]*disabled/.test(h) === (i === 9)) && /data-ucl-play aria-pressed="false"/.test(heads[9]));
+  const tabs = heads.map(tableRows);
+  check('P16 every tab shows the season as it stood at the stop: at The draft each manager has his one bye (4, no player points, three clubs in), and no total ever falls on the way to The final', tabs[0].every(r => r.pts === 4 && r.club === 4 && r.player === 0 && r.alive === 3 && r.pos === 1) && A.teams.every(t => tabs.every((rs, i) => i === 0 || rs.filter(r => r.team === t)[0].pts >= tabs[i - 1].filter(r => r.team === t)[0].pts)) && same(tabs.map(rs => sum(rs, r => r.club)), [32, 48, 96, 112, 176, 184, 224, 228, 252, 266]));
+
+  /* Matches */
+  at(0); const m0 = page.render('matches');
+  check('P17 Matches at The draft is the next stop\'s fixtures alone: eight play-off first legs, each with its kick-off time in the score\'s place, its day, its leg and both owners', count(m0, /<div class="ucl-mx pre"/g) === 8 && count(m0, /<span class="ko t-sfig">/g) === 8 && !/class="sc t-sfig/.test(m0) && /<h2 class="t-sec">Next<\/h2><span class="k-box-s t-meta">Play-off first legs<\/span>/.test(m0) && count(m0, /chip ucl-own/g) === 16 && count(m0, / · 1st leg/g) === 8 && !/class="tks/.test(m0));
+  at(2); const m2 = page.render('matches'), t2 = plain(m2);
+  const oneOwner = stop => M.model.view().stops[stop].matches.filter(m => draft.picks.filter(p => p.club === m.home)[0].team === draft.picks.filter(p => p.club === m.away)[0].team).length;
+  check('P18 at Play-off second legs: the leg and the aggregate ("2nd leg, 7-4 on aggregate"), "after extra time" where there was one, what each owner took (the leg, "+4 tie" on the row that settled it, his player), and a match between two clubs of one manager says so', /2nd leg, 7-4 on aggregate/.test(t2) && count(t2, /after extra time/g) === 1 && count(m2.split('ucl-next')[0], /<b>\+4<\/b> tie/g) === 8 && /<b>\+2<\/b> player/.test(m2), t2.slice(0, 300));
+  const decided2 = M.model.view().stops[2].matches.filter(m => m.score[0] !== m.score[1]).length;   /* a drawn leg has no lighter side */
+  check('P19 there, eight matches over two days, every score the winner\'s in the heavier weight, the next stop\'s fixtures under them', count(m2, /<section class="k-box ucl-day"/g) === 2 && count(m2, /<div class="ucl-mx"/g) === 8 && count(m2, /<div class="ucl-mx pre"/g) === 8 && count(m2, /class="sc t-sfig lost"/g) === decided2 && count(m2, /class="sc t-sfig"/g) === 16 - decided2 && decided2 === 6 && count(m2.split('ucl-next')[0], /<span class="chip">One owner<\/span>/g) === oneOwner(2) && /<span class="k-box-s t-meta">Round of 16 first legs<\/span>/.test(m2), count(m2, /class="sc t-sfig lost"/g) + ' ' + count(m2, /class="sc t-sfig"/g));
+  at(9); const m9 = page.render('matches');
+  check('P20 at The final: one match, drawn 1-1, the shootout\'s score beside it, both owners take the draw and the winner\'s the cup', count(m9, /<div class="ucl-mx"/g) === 1 && /<b>4-3<\/b> on penalties/.test(m9) && count(m9, /class="sc t-sfig">1</g) === 2 && count(m9, /<span class="tk"><b>\+1<\/b><\/span>/g) === 2 && count(m9, /<span class="tk"><b>\+12<\/b> cup<\/span>/g) === 1 && !/ucl-next/.test(m9));
+
+  /* Bracket */
+  const br = (stop, round) => { at(stop, round); return page.render('bracket'); };
+  const map = h => (/<svg class="ucl-map"[\s\S]*?<\/svg>/.exec(h) || [''])[0];
+  check('P21 the bracket\'s map is five columns of dots, 8, 8, 4, 2 and 1, at every stop: all hollow at The draft, all held at The final, each held dot in its owner\'s colour', STOP_NAMES.every((n, i) => count(map(br(i)), /<circle /g) === 23 && count(map(br(i)), /<path /g) === 22) && count(map(br(0)), /<circle [^>]*class="open"/g) === 23 && count(map(br(9)), /<circle [^>]*class="held" style="fill:/g) === 23 && same(STOP_NAMES.map((n, i) => count(map(br(i)), /class="held"/g)), [0, 0, 8, 8, 16, 16, 20, 20, 22, 23]) && same([...map(br(9)).matchAll(/cx="(\d+)"/g)].reduce((o, m) => { o[m[1]] = (o[m[1]] || 0) + 1; return o; }, {}), { 30: 8, 90: 8, 150: 4, 210: 2, 270: 1 }) && /role="img" aria-label="The bracket\. /.test(map(br(9))));
+  check('P22 the round switch is Play-offs, Last 16, Quarters, Semis, Final; it follows the stop until a round is picked', same([...br(9).matchAll(/data-ucl-round="([^"]+)" aria-selected="(true|false)"[^>]*>([^<]+)</g)].map(m => [m[1], m[3], m[2]]), [['knockout-round-playoffs', 'Play-offs', 'false'], ['round-of-16', 'Last 16', 'false'], ['quarterfinals', 'Quarters', 'false'], ['semifinals', 'Semis', 'false'], ['final', 'Final', 'true']]) && /data-ucl-round="knockout-round-playoffs" aria-selected="true"/.test(br(0)) && /data-ucl-round="quarterfinals" aria-selected="true"/.test(br(5)) && /data-ucl-round="semifinals" aria-selected="true"/.test(br(9, 'semifinals')));
+  const cards = h => count(h, /<div class="ucl-tie"/g), pairs = h => count(h, /<div class="ucl-pair">/g);
+  check('P23 the round\'s ties are cards in bracket order, two rows each: 8, 8, 4, 2 and 1; two neighbours that feed one tie stand as a pair (4 pairs in the Last 16, 2 in the Quarters, 1 in the Semis)', same(['knockout-round-playoffs', 'round-of-16', 'quarterfinals', 'semifinals', 'final'].map(r => [cards(br(9, r)), pairs(br(9, r)), count(br(9, r), /<div class="ucl-tie-r/g)]), [[8, 0, 16], [8, 4, 16], [4, 2, 8], [2, 1, 4], [1, 0, 2]]));
+  check('P24 the top eight show in the Last 16 with their bye: waiting for a play-off winner at The draft, in their ties once the round is drawn; the loser of a tie in the lighter weight', (h => count(h, /<div class="ucl-tie open">/g) === 8 && count(h, /<span class="chip">Bye<\/span>/g) === 8 && count(h, /A play-off winner/g) === 8 && count(h, /chip ucl-own/g) === 8)(br(0, 'round-of-16')) && (h => count(h, /<span class="chip">Bye<\/span>/g) === 8 && count(h, /<div class="ucl-tie-r lost">/g) === 8 && count(h, /class="ag t-sfig lost"/g) === 8 && count(h, /chip ucl-own/g) === 16)(br(4, 'round-of-16')) && count(br(0, 'final'), /To be decided/g) === 2);
+
+  /* Favourites */
+  at(9); const fv = page.render('favourites');
+  const fvRows = [...fv.matchAll(/<div class="ucl-fv"><b class="rk t-sfig">(\d+)<\/b>[\s\S]*?<b class="t-lab">([^<]*)<\/b>([\s\S]*?)<b class="fg t-sfig">(\d+)<\/b><\/div>/g)].map(m => ({ rank: +m[1], name: unesc(m[2]), bye: /<span class="chip">Bye<\/span>/.test(m[3]), owner: /chip ucl-own/.test(m[3]), pts: +m[4] }));
+  check('P25 Favourites in the replay ranks the 24 clubs by league phase finish and says so: place, club, the bye on the top eight, its owner, its league phase points; no price is shown for a season whose market is settled', /<h2 class="t-sec">League phase finish<\/h2>/.test(fv) && fvRows.length === 24 && same(fvRows.map(r => [r.rank, r.name, r.pts, r.bye]), REC.clubs.map(c => [c.rank, c.name, REC.table.filter(t => t.id === c.id)[0].pts, c.rank <= 8])) && fvRows.every(r => r.owner) && !/%/.test(plain(fv)) && !/Polymarket/.test(fv));
+
+  /* Draft (its finished state) */
+  const dr = page.render('draft');
+  const squads = [...dr.matchAll(/<div class="ucl-sq k-lane[^"]*"[^>]*><div class="ucl-sq-h" data-open="ucl:mgr:([^"]*)"[\s\S]*?<span class="ucl-pk t-meta">Picks ((?:<b>\d+<\/b>(?:, )?)+)<\/span><\/div>((?:<div class="ucl-sq-c">[\s\S]*?<\/div>)+)<\/div>/g)].map(m => ({ team: unesc(m[1]), picks: [...m[2].matchAll(/<b>(\d+)<\/b>/g)].map(x => +x[1]), clubs: [...m[3].matchAll(/<b class="t-lab">([^<]*)<\/b>(?:<span class="t-meta">([^<]*)<\/span>)?/g)].map(x => [unesc(x[1]), x[2] ? unesc(x[2]) : '']) }));
+  check('P26 the Draft tab shows the sample draft finished: the eight squads in the order of the draw, each manager\'s three picks by number (a snake: 1, 16, 17 to 8, 9, 24), three clubs each with its player, and the draw order 1 to 8', squads.length === 8 && same(squads.map(s => s.team), Array.from(draft.teams)) && same(squads.map(s => s.picks), draft.teams.map((t, i) => [i + 1, 16 - i, 17 + i])) && squads.every(s => s.clubs.length === 3 && s.clubs.every(c => c[0] && c[1])) && new Set([].concat(...squads.map(s => s.clubs.map(c => c[0])))).size === 24 && same([...dr.matchAll(/<li class="ucl-ol-i[^"]*"><b class="t-sfig">(\d+)<\/b>[\s\S]*?<b class="t-lab">([^<]*)<\/b><\/li>/g)].map(m => [+m[1], unesc(m[2])]), Array.from(draft.teams).map((t, i) => [i + 1, A.first(t)])), JSON.stringify(squads.slice(0, 1)));
+  check('P27 the sample draft is the engine\'s: each pick the best club left by league phase rank, each club\'s player its top scorer of the league phase', same(draft.picks.map(p => p.club), REC.clubs.slice().sort((a, b) => a.rank - b.rank).map(c => c.id)) && draft.picks.every(p => p.player && p.player.id === REC.leaguePhaseScorers[p.club][0].id && p.player.name === REC.leaguePhaseScorers[p.club][0].name) && draft.sample === true);
+
+  /* what is drawn, everywhere: the words, the names, the marks */
+  const all = [];
+  for (const on of [true, false]) { M.store.keepRule(on); for (let i = 0; i < 10; i++) { at(i); TABS5.forEach(t => all.push(page.render(t))); A.teams.forEach(t => all.push(sheet.render('mgr:' + t))); } all.push(sheet.render('how')); ['knockout-round-playoffs', 'round-of-16', 'quarterfinals', 'semifinals', 'final'].forEach(r => { at(0, r); all.push(page.render('bracket')); at(9, r); all.push(page.render('bracket')); }); }
+  M.store.keepRule(true); at(9);
+  const words = all.map(plain).join(' \n ');
+  check('P28 across every tab, stop and sheet, with the rule on and off (' + all.length + ' screens): no dash, no emoji, no undefined, NaN or null, and the config\'s own word for the cup never in the copy', !DASH.test(words) && !EMOJI.test(words) && !BADWORD.test(words) && !/trophy/i.test(words), (DASH.exec(words) || EMOJI.exec(words) || BADWORD.exec(words) || /trophy/i.exec(words) || [''])[0]);
+  const chips = new Set([].concat(...all.map(h => [...h.matchAll(/<span class="chip ucl-own"[^>]*>([^<]*)<\/span>/g)].map(m => unesc(m[1])))));
+  check('P29 every manager on the page is one of the engine\'s own teams: each owner chip a first name the engine gives, in a colour of its own; the demo draws our own club marks and asks no other site for a picture', [...chips].every(c => A.teams.some(t => A.first(t) === c)) && chips.size === 8 && all.every(h => !/<img/.test(h) && !/espncdn/.test(h)) && /class="ucl-cm"[^>]*><svg class="crest cm" viewBox="0 0 40 40" aria-hidden="true"><circle class="cm-f" cx="20" cy="20" r="19.25" fill="#E20520"\/>/.test(all.join('')) && new Set([...all.join('').matchAll(/class="chip ucl-own" style="--chip-bg:([^"]+)"/g)].map(m => m[1])).size === 8);
+  check('P30 an address with a tab it does not know draws the Table, and nothing throws on the way', tableRows(page.render('nope')).length === 8 && tableRows(page.render('')).length === 8);
+
+  /* you, the official badge, the season switch: other phones and other builds */
+  { const Y = await bootApp({ demo: true, you: 3 }), ry = tableRows(Y.page.render('table')), me = Y.teams[2];
+    check('P31 your own row wears the app\'s mine tint and white for its lane and its chips; the other seven wear their lanes, eight different colours', ry.filter(r => r.cls.indexOf('you') > -1).length === 1 && ry.filter(r => r.cls.indexOf('you') > -1)[0].team === me && /--mc:var\(--you\)/.test(ry.filter(r => r.team === me)[0].style) && new Set(ry.map(r => (/--mc:([^"]+)"/.exec(r.style) || [])[1])).size === 8 && ry.every(r => /--mc:/.test(r.style)) && /ucl-sq k-lane you/.test(Y.page.render('draft')) && Y.sheet.render('mgr:' + me).indexOf('<span class="chip">You</span>') > -1); }
+  { const O = await bootApp({ clean: false, images: 'official' }), h = O.page.render('table');
+    const img = /<span class="sk-cb im ucl-cb[^"]*" style="width:22px;height:22px" data-ucl-crest="(\d+)"[^>]*><img decoding="async" style="height:16px" src="https:\/\/a\.espncdn\.com\/i\/teamlogos\/soccer\/500\/(\d+)\.png" alt=""><\/span>/.exec(h);
+    check('P32 with brand.images official the crest is ESPN\'s badge for the club\'s id on the app\'s light circle, 24 of them on the Table', !!img && img[1] === img[2] && count(h, /a\.espncdn\.com\/i\/teamlogos\/soccer\/500\/\d+\.png/g) === 24 && !/class="ucl-cm"/.test(h));
+    /* a badge that fails: our mark in its place, and at once from then on */
+    const box = { attrs: { 'data-ucl-crest': img[1] }, cls: new Set(['sk-cb', 'im', 'ucl-cb']), innerHTML: '', getAttribute(k) { return this.attrs[k]; }, hasAttribute(k) { return k in this.attrs; }, classList: { remove: (...c) => c.forEach(x => box.cls.delete(x)), add: (...c) => c.forEach(x => box.cls.add(x)) } };
+    const src = 'https://a.espncdn.com/i/teamlogos/soccer/500/' + img[1] + '.png', did = O.M.marks.failed({ target: { tagName: 'IMG', parentNode: box, getAttribute: () => src } }, O.M.model.view().clubs);
+    check('P33 a badge that fails to load gives way to our own mark in its circle, and that club is drawn as the mark at once for the rest of the session', did === true && box.cls.has('ucl-cm') && !box.cls.has('sk-cb') && /^<svg class="crest cm/.test(box.innerHTML) && count(O.page.render('table'), /a\.espncdn\.com/g) === 23 && O.M.marks.failed({ target: { tagName: 'DIV' } }, {}) === false);
+    const W = await bootApp({ clean: false, images: 'own' });
+    check('P34 with brand.images own no picture is asked of any other site: our marks alone', !/<img/.test(W.page.render('table') + W.page.render('matches') + W.page.render('favourites')) && count(W.page.render('table'), /class="ucl-cm/g) === 24);
+    /* the league's own app has two seasons */
+    const hh = O.page.render('table');
+    check('P35 the league\'s app offers two seasons, this one and last season\'s replay, and opens on the replay while no real draft is on the phone; the demo has the replay alone and shows its label, no switch', same(O.M.model.seasons().map(s => s.label), ['2026/27', '2025/26']) && /data-ucl-season="2026-27" aria-selected="false"[^>]*>2026\/27</.test(hh) && /data-ucl-season="2025-26" aria-selected="true"[^>]*>2025\/26</.test(hh) && same(M.model.seasons().map(s => s.id), ['2025-26']) && !/data-ucl-season/.test(open) && /<b class="ucl-season t-lab">2025\/26<\/b>/.test(open));
+    O.M.model.setSeason('2026-27');
+    const live = O.page.render('table'), lt = plain(live), mon = d => new Date(d + 'T12:00:00Z').toLocaleDateString(undefined, { month: 'short', timeZone: 'UTC' });
+    const want = ['League phase ends 27 ' + mon('2027-01-27'), 'Play-off draw 29 ' + mon('2027-01-29'), 'Play-offs 16 and 17 ' + mon('2027-02-16') + ', 23 and 24 ' + mon('2027-02-23'), 'Round of 16 9 and 10 ' + mon('2027-03-09') + ', 16 and 17 ' + mon('2027-03-16'), 'Quarter-finals 6 and 7 ' + mon('2027-04-06') + ', 13 and 14 ' + mon('2027-04-13'), 'Semi-finals 27 and 28 ' + mon('2027-04-27') + ', 4 and 5 ' + mon('2027-05-04'), 'The final 5 ' + mon('2027-06-05') + ', Madrid'];
+    check('P36 this season before its draft: the Table says there is no draft yet and gives UEFA\'s dates from the config (the league phase ends 27 Jan 2027, the final 5 Jun in Madrid), marked as subject to change; no stepper, no replay pill', /No draft yet/.test(lt) && want.every(w => lt.indexOf(w) > -1) && /Dates 2027/.test(lt) && /subject to change/.test(lt) && !/data-ucl-step/.test(live) && !/REPLAY/.test(live) && !/data-ucl-play/.test(live) && !/Sample draft/.test(live), lt.slice(0, 600));
+  }
+  { const K = M.kit, bar = K.appBar({ title: 'T' }), none = K.appBar({ title: 'T', state: '' });
+    check('P37 the kit\'s top row takes a page\'s own state in place of the gameweek\'s pill, and is as it was for every page that passes none', /data-k-pill/.test(bar) && /<span class="k-sp"><\/span>/.test(none) && !/data-k-pill/.test(none) && K.appBar({ title: 'T', state: '<i>x</i>' }).indexOf('<span class="k-sp"><i>x</i></span>') > -1); }
+
+  later();
+})().catch(e => { console.error(e); console.log('1 FAILED (the page threw)'); process.exit(1); });
+
+function later() {
+  /* ---------- K the night skin ---------- */
+  console.log('--- K the night skin');
+  const PAL = rd('src/css/03-palettes.css'), UCSS = rd('src/css/63-ucl.css'), CSSDIR = path.join(MW, 'src', 'css');
+  const decl = body => { const o = {}; TK.strip(body).split(';').forEach(d => { const i = d.indexOf(':'); if (i > 0 && d.slice(0, i).trim().startsWith('--')) o[d.slice(0, i).trim()] = d.slice(i + 1).trim(); }); return o; };
+  const scope = [...TK.strip(UCSS).matchAll(/(?<=^|\})\s*body\[data-page="ucl"\]\{([^}]*)\}/g)].map(m => decl(m[1]));
+  const MID = TK.blocks(PAL, 'html[data-pal="matchnight"]'), DAY = TK.blocks(PAL, 'html[data-pal][data-theme="light"]'), NIGHT = TK.blocks(UCSS, 'body[data-page="ucl"]');
+  check('K1 the page\'s scope opens with Midnight\'s own block, token for token (' + Object.keys(MID).length + ' tokens), so the page is dark in both themes', scope.length === 2 && same(Object.keys(scope[0]).sort(), Object.keys(MID).sort()) && Object.keys(MID).every(k => scope[0][k] === MID[k]) && /color-scheme:dark/.test(TK.strip(UCSS).split('}')[0]), Object.keys(MID).filter(k => scope[0] && scope[0][k] !== MID[k]).join(' '));
+  check('K2 every token Daylight changes is set again under the page\'s scope: nothing of the light theme reaches the page, its tabs, the bottom bar or a sheet over it', Object.keys(DAY).every(k => k in NIGHT), Object.keys(DAY).filter(k => !(k in NIGHT)).join(' '));
+  const OWN = Object.keys(scope[1] || {}).filter(k => k.indexOf('--ucl-') === 0), MOVED = Object.keys(scope[1] || {}).filter(k => k.indexOf('--ucl-') !== 0);
+  check('K3 the night changes the ground, the surfaces, the lines, the accent and the elevation, and adds tokens of its own; the text colours and the status colours stay Midnight\'s (white, the one grey, green, amber, red)', same(MOVED.sort(), ['--acc', '--acc-ct', '--acc-tx', '--bar', '--base', '--card', '--chrome-hair', '--disc-tx', '--el-card', '--el-hero', '--el-raised', '--el-sheet', '--hair', '--hairline', '--hue', '--line', '--lit', '--mine-bg', '--mine-line', '--p500', '--p900', '--pal-scrim', '--raised', '--scrim', '--top', '--wash-s']) && same(OWN.sort(), ['--ucl-edge', '--ucl-flood', '--ucl-royal', '--ucl-royal-hi', '--ucl-silver']) && ['--tx', '--tx2', '--tx3', '--tx4', '--num2', '--win', '--loss', '--doubt', '--gold', '--live', '--you'].every(k => NIGHT[k] === MID[k]), MOVED.sort().join(' '));
+  const rgb = h => CL.parseColor(h).slice(0, 3), cr = (a, b) => CL.contrast(rgb(a), rgb(b));
+  const SURF = ['--base', '--bar', '--card', '--raised', '--top'];
+  check('K4 a figure reads 7:1 in white and in the one grey on every surface of the night up to the strongest, a status colour too; the quiet grey 4.5:1', SURF.every(s => cr(NIGHT['--tx'], NIGHT[s]) >= 7 && cr(NIGHT['--tx2'], NIGHT[s]) >= 7 && cr(NIGHT['--tx4'], NIGHT[s]) >= 4.5 && ['--win', '--loss', '--doubt', '--gold'].every(k => cr(NIGHT[k], NIGHT[s]) >= 7)), SURF.map(s => s + ' ' + cr(NIGHT['--tx2'], NIGHT[s]).toFixed(2)).join(', '));
+  check('K5 royal blue is the active state: white on it reads 7:1 (a season\'s label is a number), it is the fill of the accent and of a button, and neither it nor any surface is the app\'s purple', cr(NIGHT['--acc-tx'], NIGHT['--acc']) >= 7 && NIGHT['--acc'] === NIGHT['--ucl-royal'] && NIGHT['--p500'] === NIGHT['--ucl-royal'] && NIGHT['--acc-tx'] === '#FFFFFF' && !CL.isPurple(rgb(NIGHT['--acc'])) && !CL.isPurple(rgb(NIGHT['--ucl-royal-hi'])) && SURF.every(s => !CL.isPurple(rgb(NIGHT[s]))) && (h => h >= 215 && h <= 235)(CL.hsl(rgb(NIGHT['--acc'])).h), cr(NIGHT['--acc-tx'], NIGHT['--acc']).toFixed(2));
+  check('K6 the ground is a near black navy and each surface a step above the one before', (L => L[0] < 0.006 && L.every((v, i) => i === 0 || v > L[i - 1]))(['--base', '--bar', '--card', '--raised', '--top', '--line'].map(s => CL.luminance(rgb(NIGHT[s])))) && rgb(NIGHT['--base'])[2] > rgb(NIGHT['--base'])[0] * 3);
+  /* nothing leaks: every rule of the stylesheet is the page's own */
+  const sels = [...TK.strip(UCSS).replace(/@media[^{]*\{/g, '').matchAll(/([^{}]+)\{/g)].map(m => m[1].trim()).filter(Boolean);
+  const stray = [].concat(...sels.map(x => x.split(',').map(y => y.trim()))).filter(x => !/^body\[data-page="ucl"\]/.test(x) && !/^\.ucl[-\w]*/.test(x) && !/^\.sheet\.sk-ucl\b/.test(x) && !/^\.(chip|btn)\.ucl-/.test(x));
+  const others = fs.readdirSync(CSSDIR).filter(f => /\.css$/.test(f) && f !== '63-ucl.css');
+  check('K7 every rule of the stylesheet is the page\'s own (' + sels.length + ' rules under body[data-page="ucl"], .ucl and its sheet), it names no theme and no palette, and no other stylesheet styles the page', stray.length === 0 && !/data-theme|data-pal/.test(UCSS) && others.every(f => !/\.ucl-|data-page="ucl"|sk-ucl/.test(fs.readFileSync(path.join(CSSDIR, f), 'utf8'))) && fs.readdirSync(CSSDIR).filter(f => /\.css$/.test(f)).sort().pop() === '65-stats.css', stray.slice(0, 5).join(' | '));
+  check('K8 the page\'s tokens are set on the element the router marks (body[data-page="ucl"], which src/main.js writes from the address) and the ground is the page\'s: a floodlight from the top, gone within 240 px', /document\.body\.dataset\.page = r\.page/.test(rd('src/main.js')) && /body\[data-page="ucl"\] #app\{background:radial-gradient\(ellipse \d+% 240px at 50% 0,rgba\(var\(--ucl-flood\),\.\d+\) 0,[^}]*rgba\(var\(--ucl-flood\),0\) 100%\),var\(--base\)\}/.test(UCSS));
+  check('K9 nothing twinkles and one thing moves: the stylesheet has no animation and no keyframes (the wheel turns on a transition)', !/@keyframes|animation\s*:/.test(TK.strip(UCSS)));
+  {
+    const P2 = pure('palette.js'), lanesOf = Object.keys(P2.SLOTS.matchnight).filter(k => k !== 'light').map(k => P2.SLOTS.matchnight[k][3] || P2.SLOTS.matchnight[k][1]);
+    check('K10 a manager\'s colour is ownership: his name in the night\'s navy reads 4.5:1 on each of the eight lanes and on white (you), and no lane is the app\'s purple', lanesOf.length === 8 && lanesOf.concat('#FFFFFF').every(c => cr(NIGHT['--base'], c) >= 4.5) && lanesOf.every(c => !CL.isPurple(rgb(c))) && /\.chip\.ucl-own\{--chip-tx:var\(--base\)\}/.test(UCSS), lanesOf.map(c => c + ' ' + cr(NIGHT['--base'], c).toFixed(2)).join(', '));
+    const MK = pure('ucl/marks.js'), clubs = REC.clubs.concat(SNAP.clubs);
+    const marks = clubs.map(c => ({ c, m: MK.markColours(c) }));
+    check('K11 our own club mark is the app\'s club mark drawing with the club\'s two colours: for all ' + clubs.length + ' clubs of the two files the letters read 4.5:1 on the fill, and a club ESPN gives no colour wears the neutral mark', marks.every(x => x.m && MK.contrast(x.m.letters, x.m.fill) >= 4.5 && /^#[0-9A-F]{6}$/.test(x.m.fill) && /^#[0-9A-F]{6}$/.test(x.m.ring)) && MK.markColours({}) === null && /class="crest cm cm-x"/.test(MK.clubMark({ abbr: 'ABC' })) && /class="crest cm cm4"[^>]*>.*textLength="26"/.test(MK.clubMark({ abbr: 'BODO', color: 'fcee33', alt: 'ffffff' })) && /svg\.cm \.cm-t\{font-family:var\(--f-num\)/.test(rd('src/css/16-marks.css')), marks.filter(x => !x.m || MK.contrast(x.m.letters, x.m.fill) < 4.5).map(x => x.c.abbr).join(' '));
+  }
+
+  /* ---------- N never in the product, linked from nowhere ---------- */
+  console.log('--- N hidden, and never in the product');
+  const MAIN = rd('src/main.js'), SRC = path.join(MW, 'src');
+  const walk = d => [].concat(...fs.readdirSync(d, { withFileTypes: true }).map(e => (e.isDirectory() ? walk(path.join(d, e.name)) : /\.js$/.test(e.name) ? [path.join(d, e.name)] : [])));
+  const MINE = f => /[\\/]src[\\/]ucl[\\/]|[\\/]pages[\\/]ucl\.js$/.test(f), JS = walk(SRC);
+  check('N1 the page and its sheet are registered in one place, inside the product flag\'s own test, after the app\'s pages', /\nif \(typeof __MW_PRODUCT__ === 'undefined' \|\| !__MW_PRODUCT__\) \{ PAGES\.ucl = ucl; SHEETS\.ucl = uclSheet; \}\n/.test(MAIN) && count(MAIN, /PAGES\.ucl\b/g) === 1 && count(MAIN, /SHEETS\.ucl\b/g) === 1 && /const PAGES = \{ matchday, team, league, stats, article \};/.test(MAIN) && MAIN.indexOf('PAGES.ucl = ucl') > MAIN.indexOf('const PAGES ='));
+  const linkers = JS.filter(f => !MINE(f)).filter(f => { const s = bare(fs.readFileSync(f, 'utf8')); return /#\/ucl\b|['"`]ucl[:'"`]|pages\/ucl|\/ucl\//.test(f === path.join(SRC, 'main.js') ? s.replace(/^import ucl from '\.\/pages\/ucl\.js';.*$/m, '').replace(/^import uclSheet from '\.\/ucl\/sheet\.js';.*$/m, '') : s); });
+  check('N2 hidden: nothing in the app links to it or opens its sheets (no address of it, no import of its modules outside its own files and the router\'s two lines); the bottom bar has no tab for it', linkers.length === 0 && !/ucl/.test(rd('src/ui.js')) && !/ucl/i.test(rd('index.template.html')) && !/ucl/i.test(rd('sw.template.js')), linkers.map(f => path.relative(SRC, f)).join(' '));
+  check('N3 the product build leaves the page\'s stylesheet out by name, and takes every other stylesheet', same(PB.CSS_SKIP, ['63-ucl.css']) && /filter\(f => f\.endsWith\('\.css'\) && CSS_SKIP\.indexOf\(f\) < 0\)/.test(rd('tools/product.js')) && fs.existsSync(path.join(CSSDIR, '63-ucl.css')));
+  /* nothing runs when a module of the club draft loads, so a bundle that never reaches the page drops it whole. Each
+     module's top level is run here against globals and imports that refuse to be used: binding a name is fine (an
+     import, a function, a literal), and anything that calls, constructs or reads a property while loading is caught */
+  const POISON = new Proxy(function () { }, { get(t, k) { if (typeof k === 'symbol') return undefined; throw new Error('reads .' + String(k) + ' while loading'); }, apply() { throw new Error('calls a function while loading'); }, construct() { throw new Error('constructs an object while loading'); } });
+  const BOUND = new Proxy({}, { get: () => POISON });
+  const GLOBALS = ['Object', 'Array', 'JSON', 'Math', 'String', 'Number', 'Boolean', 'Date', 'RegExp', 'Map', 'Set', 'WeakMap', 'Symbol', 'Promise', 'Reflect', 'Intl', 'parseInt', 'parseFloat', 'isNaN', 'isFinite', 'document', 'window', 'localStorage', 'navigator', 'location', 'matchMedia', 'crypto', 'fetch', 'setTimeout', 'setInterval', 'console', 'history', 'MutationObserver', 'getComputedStyle', 'TEAMS', 'LEAGUE', 'D'];
+  const loads = f => { const sb = {}; GLOBALS.forEach(g => { sb[g] = POISON; }); try { vm.runInContext(modFn(fs.readFileSync(f, 'utf8')), vm.createContext(sb), { filename: f })(() => BOUND); return ''; } catch (e) { return path.relative(SRC, f) + ': ' + String(e && e.message).slice(0, 80); } };
+  const noisy = JS.filter(MINE).map(loads).filter(Boolean);
+  check('N4 nothing runs when a module of the club draft loads (' + JS.filter(MINE).length + ' modules, each loaded against globals and imports that refuse to be used), so a build that never reaches the page can drop it whole', JS.filter(MINE).length >= 9 && noisy.length === 0 && /while loading/.test(loads(path.join(SRC, 'main.js'))), noisy.slice(0, 4).join(' | '));
+  const ESB = path.join(MW, 'node_modules', '.bin', 'esbuild');
+  if (!fs.existsSync(ESB)) console.log('SKIP N5 to N7, the bundles themselves (esbuild not installed: npm ci in fplgg/tools/matchweek)');
+  else {
+    const tmp = fs.mkdtempSync(path.join(os.tmpdir(), 'ucl-bundle-'));
+    const bundle = (name, defs) => { const out = path.join(tmp, name + '.js'), r = spawnSync(ESB, ['src/main.js', '--bundle', '--minify-whitespace', '--minify-syntax', '--format=iife', '--target=es2020', '--log-level=warning', '--legal-comments=none', '--outfile=' + out].concat(defs.map(d => '--define:' + d + '=true')), { cwd: MW, encoding: 'utf8' }); return r.status === 0 ? fs.readFileSync(out, 'utf8') : ''; };
+    PB.productApp(path.join(tmp, 'product.js'));
+    const prod = fs.readFileSync(path.join(tmp, 'product.js'), 'utf8'), own = bundle('own', []), demo = bundle('demo', ['__MW_DEMO__']), prev = bundle('preview', ['__MW_PREVIEW__']);
+    const MARKS = ['European Nights', 'ucl-', 'ucl:', 'Sample draft', 'espncdn', 'Galatasaray', REC.matches[0].id, 'How points work', 'emt-ucl', 'Play-off', '2026/27'];
+    check('N5 the product\'s bundle carries nothing of the club draft: no route, no code, no data (' + MARKS.length + ' marks looked for, none found)', prod.length > 100000 && MARKS.every(k => prod.indexOf(k) < 0), MARKS.filter(k => prod.indexOf(k) > -1).join(', '));
+    check('N6 the league\'s own bundle, the preview\'s and the demo\'s carry all of it (the same marks, every one found)', [own, prev, demo].every(b => b.length > 100000 && MARKS.every(k => b.indexOf(k) > -1)), [own, prev, demo].map(b => MARKS.filter(k => b.indexOf(k) < 0).join(',')).join(' / '));
+    const css = PB.stripCss(fs.readdirSync(CSSDIR).filter(f => f.endsWith('.css') && PB.CSS_SKIP.indexOf(f) < 0).sort().map(f => fs.readFileSync(path.join(CSSDIR, f), 'utf8')).join(''));
+    check('N7 the product\'s stylesheet has no rule of the page', css.length > 100000 && !/ucl-|data-page="ucl"|sk-ucl/.test(css) && own.length > prod.length);
+    fs.rmSync(tmp, { recursive: true, force: true });
+  }
+
+  /* ---------- G the words of the source ---------- */
+  console.log('--- G the source\'s words');
+  const FILES = JS.filter(MINE).concat([path.join(CSSDIR, '63-ucl.css'), __filename, path.join(__dirname, 'fixtures', 'ucl-fixtures.js')]);
+  const dirty = FILES.filter(f => { const s = fs.readFileSync(f, 'utf8'); return DASH.test(s) || /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(s); });
+  check('G1 no em or en dash and no emoji in anything the club draft is written in (' + FILES.length + ' files: the modules, the stylesheet, this suite and its fixtures)', dirty.length === 0, dirty.map(f => path.basename(f)).join(' '));
+  const cupWord = JS.filter(MINE).filter(f => !/engine\.js$/.test(f) && /trophy/i.test(fs.readFileSync(f, 'utf8').replace(/R\.final\.trophy/g, '')));
+  check('G2 the config\'s key for the cup is the brief\'s and stays a key: the page calls it the cup, in the log ("Won the cup") and in How points work, and the key is read in the engine and in How points work alone', cupWord.length === 0 && count(bare(ENGINE), /trophy/g) >= 2 && /case 'cup': return e\.pens \? 'Won the cup on penalties, '/.test(ENGINE) && /The cup/.test(rd('src/ucl/sheet.js')), cupWord.map(f => path.basename(f)).join(' '));
+  check('G3 the page keeps what it keeps under one key through UI.lsKey, reads no other storage, and nothing of the club draft writes anywhere but the phone', count(JS.filter(MINE).map(f => bare(fs.readFileSync(f, 'utf8'))).join('\n'), /localStorage\.(get|set|remove)Item\(/g) === count(bare(rd('src/ucl/store.js')), /localStorage\.(get|set|remove)Item\(UI\.lsKey\(KEY\)/g) && JS.filter(MINE).every(f => !/method:\s*['"](POST|PUT|PATCH|DELETE)|sendBeacon|XMLHttpRequest/.test(fs.readFileSync(f, 'utf8'))));
+
+  console.log(fails ? fails + ' FAILED' : 'ALL PASS');
+  process.exit(fails ? 1 : 0);
+}

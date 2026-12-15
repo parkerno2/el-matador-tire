@@ -1,0 +1,216 @@
+/* European Nights: the club draft (wave 17, 15 Dec 2026; the owner: "Build the Champions League club draft as a hidden
+   page ... the wheel for the pick order, the pick board, standings, matches with owners, the bracket, favourites, and a
+   replay of last season's knockouts so I can see it working now. Keep it unlinked until I approve screenshots").
+   A hidden page: its address is typed, nothing in the app links to it, and the product build does not carry it
+   (src/main.js registers it outside __MW_PRODUCT__; tests/app-ucl.js holds that).
+
+   Five tabs, each with its address: table, matches, bracket, favourites, draft. Over them the page's head: the title,
+   a state pill (REPLAY, MOCK or LIVE), the season switch (this season and last season's replay; the demo has the replay
+   alone), the night sky over a rail of ten lights, one a stop of the knockouts, and under it the stop's name between a
+   back and a forward arrow. Play walks the replay from where it stands (from the first stop when it stands at the
+   last) to the last, PLAY_MS a stop; any tap stops it, and with reduced motion asked for it is not offered. Every tab
+   shows the season as it stood at the stop (ucl/model.js view()).
+
+   Always night: the page wears its own tokens in Midnight and in Daylight (src/css/63-ucl.css, under
+   body[data-page="ucl"], which the router sets), so the tabs, the bottom bar, the strip under the status bar and a sheet
+   opened over the page wear them too, and all of them return to the theme when the router shows another page. The
+   browser's own bar is the one thing CSS cannot reach: mount() gives it the night's ground, and the watcher below gives
+   it back to the theme on the way out.
+
+   A tap that redraws the page at once stops there (stopPropagation, the lesson of src/pages/team.js, wave 16): the
+   router's own click handler would otherwise look for its link in a page that has just been replaced. */
+import * as UI from '../ui.js';
+import * as K from '../kit.js';
+import * as Pal from '../palette.js';
+import * as E from '../ucl/engine.js';
+import * as M from '../ucl/marks.js';
+import { ST, view, seasons, setSeason } from '../ucl/model.js';
+import { tableTab, matchesTab, bracketTab, favouritesTab, liveStop } from '../ucl/views.js';
+import { draftTab, mountDraft } from '../ucl/draft.js';
+
+export const TITLE = 'European Nights';
+export const SUBS = [{ id: 'table', label: 'Table' }, { id: 'matches', label: 'Matches' }, { id: 'bracket', label: 'Bracket' }, { id: 'favourites', label: 'Favourites' }, { id: 'draft', label: 'Draft' }];
+export const PLAY_MS = 1500;
+const esc = s => UI.esc(s);
+const still = () => { try { return matchMedia('(prefers-reduced-motion: reduce)').matches; } catch (e) { return false; } };
+const redraw = () => { if (typeof window !== 'undefined' && window.MW) window.MW.render({ keepScroll: true }); };
+const onPage = () => typeof document !== 'undefined' && document.body.dataset.page === 'ucl';
+
+/* ---------- the night sky ----------
+   Points of light on a jittered grid, the same every draw (a seeded generator: nothing twinkles): about half the
+   cells hold one, small and faint. No figure and no label ever stands over them: the sky is the band above the rail
+   and the strip at the page's foot, and neither holds a word. */
+const SKIES = {};
+export function sky(name, w, h, cols, rows, seed) {
+  if (SKIES[name]) return SKIES[name];
+  const next = E.mulberry32(seed), r = () => next() / 4294967296;
+  let dots = '';
+  for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) {
+    const keep = r() < 0.52, x = (i + 0.12 + r() * 0.76) * w / cols, y = (j + 0.12 + r() * 0.76) * h / rows, big = r() < 0.16, a = 0.22 + r() * 0.5;
+    if (keep) dots += '<circle cx="' + x.toFixed(1) + '" cy="' + y.toFixed(1) + '" r="' + (big ? 1.1 : 0.6 + r() * 0.3).toFixed(2) + '" opacity="' + (big ? Math.min(0.9, a + 0.25) : a).toFixed(2) + '"/>';
+  }
+  return (SKIES[name] = '<svg class="ucl-stars" viewBox="0 0 ' + w + ' ' + h + '" preserveAspectRatio="xMidYMid slice" aria-hidden="true" focusable="false">' + dots + '</svg>');
+}
+
+/* ---------- the head ---------- */
+/* the state pill of the top row: the replay says so; this season says LIVE while a match is in play and MOCK on a
+   draft that is thrown away when the real 24 are known */
+function pill(V, tab) {
+  if (V.replay) return '<span class="state k-pill ucl-pill">REPLAY</span>';
+  if ((V.season.matches || []).some(m => m.state === 'in')) return '<span class="state k-pill live ucl-pill" role="img" aria-label="A match is being played"><i></i>LIVE</span>';
+  if (tab === 'draft' && !V.season.poolFinal && V.season.loaded) return '<span class="state k-pill ucl-pill">MOCK</span>';
+  return '';
+}
+const KIND = { sample: 'Sample draft', own: 'Your draft' };
+function rail(V) {
+  const at = V.replay ? V.at : liveStop(V);
+  return '<div class="ucl-rail">' + V.stops.map((s, i) => '<i' + (i < at ? ' class="past"' : i === at ? ' class="now"' : '') + '></i>').join('') + '</div>';
+}
+function hero(V) {
+  const all = seasons();
+  const sw = all.length > 1 ? K.seg(all.map(s => ({ id: s.id, label: s.label, on: s.id === V.id })), { attr: 'ucl-season', label: 'Season', cls: 'ucl-seasons' })
+    : '<b class="ucl-season t-lab">' + esc(all[0].label) + '</b>';
+  const kind = KIND[V.kind] ? '<span class="chip ucl-kind">' + KIND[V.kind] + '</span>' : '';
+  const play = V.replay && !still() ? '<button type="button" class="btn ucl-play" data-ucl-play aria-pressed="' + !!ST.playing + '">' + UI.icon(ST.playing ? 'pause' : 'play', 12) + '<span>' + (ST.playing ? 'Stop' : 'Play') + '</span></button>' : '';
+  let step;
+  if (V.replay) {
+    const first = V.at <= 0, last = V.at >= V.stops.length - 1;
+    step = '<div class="ucl-step" role="group" aria-label="Replay, stop ' + (V.at + 1) + ' of ' + V.stops.length + '">'
+      + '<button type="button" class="ucl-sb" data-ucl-step="-1" aria-label="Back one stop"' + (first ? ' disabled' : '') + '>' + UI.icon('back', 18, 'currentColor', 2.4) + '</button>'
+      + '<b class="ucl-sn t-lab">' + esc(V.stop.name) + '</b>'
+      + '<button type="button" class="ucl-sb" data-ucl-step="1" aria-label="Forward one stop"' + (last ? ' disabled' : '') + '>' + UI.icon('chev', 18, 'currentColor', 2.4) + '</button></div>';
+  } else {
+    const at = liveStop(V);
+    step = '<div class="ucl-step now"><b class="ucl-sn t-lab">' + esc(at < 0 ? 'League phase' : V.stops[at].name) + '</b></div>';
+  }
+  return '<section class="ucl-hero" aria-label="Season">'
+    + '<div class="ucl-h1">' + sw + kind + '</div>'
+    + '<div class="ucl-sky">' + sky('hero', 390, 28, 13, 2, 1955) + rail(V) + play + '</div>'
+    + step + '</section>';
+}
+/* what a source that did not answer leaves on the page: which one, and the time of the copy on show */
+function notes(V) {
+  const err = V.season.err || {}, at = V.season.at || {}, out = [];
+  [['espn', 'ESPN'], ['odds', 'Polymarket']].forEach(([k, name]) => { if (err[k]) out.push(name + ' did not answer.' + (at[k] ? ' Showing the copy from ' + UI.dayHm(new Date(at[k])) + '.' : ' Nothing to show from it yet.')); });
+  return out.length ? '<p class="ucl-note t-meta" role="status">' + out.map(esc).join(' ') + '</p>' : '';
+}
+
+/* ---------- Play ---------- */
+let TIMER = 0, STOPPED = 0, REFOCUS = '', WATCH = null, TAPS = false;
+function stopPlay() { clearTimeout(TIMER); TIMER = 0; ST.playing = false; }
+function tick() {
+  TIMER = 0;
+  if (!ST.playing) return;
+  if (!onPage()) { stopPlay(); return; }
+  const V = view();
+  if (!V.replay || ST.stop >= V.stops.length - 1) { stopPlay(); redraw(); return; }
+  ST.stop++; ST.round = '';
+  if (ST.stop >= V.stops.length - 1) ST.playing = false;   /* the last stop: Play has arrived */
+  else TIMER = setTimeout(tick, PLAY_MS);
+  redraw();
+}
+function play() {
+  const V = view();
+  if (!V.replay || still()) return;
+  if (ST.stop >= V.stops.length - 1) ST.stop = 0;   /* from the first stop when it stands at the last */
+  ST.round = ''; ST.playing = true;
+  clearTimeout(TIMER); TIMER = setTimeout(tick, PLAY_MS);
+  redraw();
+}
+/* any tap stops Play: the button is put back as it was in place (no redraw under the finger, so the tap still lands
+   on what it touched), and the Play button's own click, a moment later, is this same tap and starts nothing */
+function tapStops() {
+  if (!ST.playing) return;
+  stopPlay(); STOPPED = Date.now();
+  const b = document.querySelector('#ucl [data-ucl-play]');
+  if (b) { b.setAttribute('aria-pressed', 'false'); b.innerHTML = UI.icon('play', 12) + '<span>Play</span>'; }
+}
+
+/* ---------- the page ---------- */
+function body(V, tab) {
+  switch (tab) {
+    case 'matches': return matchesTab(V);
+    case 'bracket': return bracketTab(V);
+    case 'favourites': return favouritesTab(V);
+    case 'draft': return draftTab(V);
+    default: return tableTab(V);
+  }
+}
+/* the browser's bar: the night's ground while the page is open, the theme's again once the router shows another page */
+function nightBar() {
+  try {
+    const m = document.querySelector('meta[name="theme-color"]'), c = getComputedStyle(document.body).getPropertyValue('--base').trim();
+    if (m && c) m.setAttribute('content', c);
+    const sb = document.querySelector('meta[name="apple-mobile-web-app-status-bar-style"]'); if (sb) sb.setAttribute('content', 'black-translucent');
+  } catch (e) { }
+}
+function leave() {
+  stopPlay();
+  if (WATCH) { try { WATCH.disconnect(); } catch (e) { } WATCH = null; }
+  try { Pal.applyTheme(Pal.themePick()); } catch (e) { }
+}
+
+export default {
+  title: TITLE,
+  subs: SUBS,
+  settle: true,
+  render(sub) {
+    const V = view(), tab = SUBS.some(s => s.id === sub) ? sub : SUBS[0].id;
+    let main;
+    try { main = body(V, tab); }
+    catch (e) { console.error(e); main = '<div class="err">Something went wrong drawing this tab. ' + esc(e.message) + '</div>'; }
+    return '<div class="ucl" id="ucl">' + K.appBar({ title: TITLE, search: false, state: pill(V, tab) }) + hero(V) + notes(V)
+      + UI.pills(SUBS.map(s => ({ label: s.label, href: '#/ucl/' + s.id, on: s.id === tab })))
+      + '<main class="ucl-main ucl-' + tab + '">' + main + '</main>'
+      + '<div class="ucl-end" aria-hidden="true">' + sky('end', 390, 96, 11, 4, 1992) + '</div></div>';
+  },
+  mount(root, sub) {
+    const el = root.querySelector('#ucl'); if (!el) return;
+    nightBar();
+    if (!WATCH && typeof MutationObserver !== 'undefined') {
+      WATCH = new MutationObserver(() => { if (!onPage()) leave(); });
+      WATCH.observe(document.body, { attributes: true, attributeFilter: ['data-page'] });
+    }
+    if (!TAPS) { TAPS = true; document.addEventListener('pointerdown', tapStops, true); }
+    UI.showOn(root);
+    el.addEventListener('error', e => { M.failed(e, view().clubs); }, true);
+    el.addEventListener('click', e => {
+      const t = e.target; let b;
+      if ((b = t.closest('[data-ucl-play]'))) {
+        e.stopPropagation();
+        if (ST.playing) { stopPlay(); REFOCUS = '[data-ucl-play]'; redraw(); }
+        else if (Date.now() - STOPPED > 700) { REFOCUS = '[data-ucl-play]'; play(); }
+        return;
+      }
+      if ((b = t.closest('[data-ucl-step]'))) {
+        e.stopPropagation();
+        const V = view(), to = ST.stop + (+b.getAttribute('data-ucl-step') || 0);
+        if (!V.replay || to < 0 || to >= V.stops.length) return;
+        stopPlay(); ST.stop = to; ST.round = '';
+        REFOCUS = '[data-ucl-step="' + b.getAttribute('data-ucl-step') + '"]'; redraw();
+        return;
+      }
+      if ((b = t.closest('[data-ucl-season]'))) {
+        e.stopPropagation();
+        stopPlay(); setSeason(b.getAttribute('data-ucl-season'));
+        REFOCUS = '[data-ucl-season="' + b.getAttribute('data-ucl-season') + '"]'; redraw();
+        return;
+      }
+      if ((b = t.closest('[data-ucl-round]'))) {
+        e.stopPropagation();
+        ST.round = b.getAttribute('data-ucl-round');
+        REFOCUS = '[data-ucl-round="' + ST.round + '"]'; redraw();
+        return;
+      }
+    });
+    if (sub === 'draft') mountDraft(el, view());
+    /* the control that was pressed is a new element after the redraw: the keyboard stays on it (its neighbour when it
+       has just gone off at an end of the replay) */
+    if (REFOCUS) {
+      const sel = REFOCUS; REFOCUS = '';
+      let f = el.querySelector(sel);
+      if (f && f.disabled) f = el.querySelector('[data-ucl-step]:not([disabled])');
+      if (f) try { f.focus({ preventScroll: true }); } catch (e) { }
+    }
+  },
+};
