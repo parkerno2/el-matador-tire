@@ -240,6 +240,9 @@
 .ps-side.me b{color:var(--tx)}
 .ps-mid > b{font:700 28px/1 var(--f-num)}
 .ps-mid .live-dot,.ps-live .live-dot{font:600 13px/1.35 var(--f-ui);letter-spacing:0}
+/* sent off (19 Dec 2026): the words in the status red where On the pitch stood, the strip no longer live green */
+.ps-gw .ps-live.sent{background:none}
+.ps-live .ps-sent{font:600 13px/1.35 var(--f-ui);color:var(--loss)}
 .ps-bd{align-items:baseline}
 .ps-bd span{font:400 13px/1.35 var(--f-ui);color:var(--tx2)}
 .ps-bd b,.ps-bd.tot b{font:600 17px/1.1 var(--f-num);color:var(--tx)}

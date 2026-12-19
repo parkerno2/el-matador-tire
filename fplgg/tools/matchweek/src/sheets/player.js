@@ -170,7 +170,8 @@ function gwBlock(x) {
       const L = hpLive(x.eng);
       if (L.state !== 'done' && L.state !== 'blank') {
         const rm = Math.round(L.rem * 10) / 10;
-        live = '<div class="ps-live"><span class="live-dot"><i></i>' + esc(L.state === 'bench' && rm <= 0 ? 'Did not start' : (L.sent ? 'Sent off' : PSX_STATE[L.state]) || 'Live') + '</span>'
+        /* a man sent off is not live: the words in the status red, no pulse and no green strip (19 Dec 2026) */
+        live = (L.sent ? '<div class="ps-live sent"><span class="ps-sent">Sent off</span>' : '<div class="ps-live"><span class="live-dot"><i></i>' + esc(L.state === 'bench' && rm <= 0 ? 'Did not start' : PSX_STATE[L.state] || 'Live') + '</span>')
           + '<span class="sub">Projected final <b class="n">' + K.f1(L.pts) + '</b> · still to come <b class="n">' + sgnX(rm) + '</b></span></div>';
       }
     }

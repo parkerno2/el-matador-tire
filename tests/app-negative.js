@@ -170,6 +170,10 @@ const hyphened = h => texts(h).filter(t => GL.hyphenMinus(t));
       check('R7 no hyphen written as a minus sign anywhere on Home, the Matchup page or the Gameweek screen (the gallery\'s rule, fplgg/tools/gallery/lib.js hyphenMinus)', hy.length === 0, JSON.stringify(hy).slice(0, 300));
     }
 
+    {
+      const PS = rd('src/sheets/player.js'), SCSS = rd('src/css/60-sheets.css');
+      check('R8 his sheet says "Sent off" in the status red where "On the pitch" stood: no live pulse and no live green strip (a man sent off is not live)', /\(L\.sent \? '<div class="ps-live sent"><span class="ps-sent">Sent off<\/span>' : '<div class="ps-live"><span class="live-dot"><i><\/i>'/.test(PS) && /\.ps-gw \.ps-live\.sent\{background:none\}/.test(SCSS) && /\.ps-live \.ps-sent\{font:600 13px\/1\.35 var\(--f-ui\);color:var\(--loss\)\}/.test(SCSS));
+    }
     console.log('--- S a team below zero (' + man.Team + ': ' + man.Player + ' on -2, the rest of the eleven on nought, nothing from the Sheet yet)');
     const B = await boot(withMan(true, true), man.Team), MB = B.mods.model;
     const f = B.g('D').fx.find(r => +r.GW === gw && (r.Home === man.Team || r.Away === man.Team)), homeSide = f.Home === man.Team, other = homeSide ? f.Away : f.Home;
