@@ -1,6 +1,6 @@
 {
- "taken": "2026-12-17T13:41:59.578Z",
- "build": "20261217134205",
+ "taken": "2026-12-19T12:42:06.133Z",
+ "build": "20261219124211",
  "tabs": {
   "Rosters": 120,
   "Standings": 8,
@@ -9,9 +9,9 @@
   "Club Fixtures": 380,
   "Clubs": 20,
   "Specials": 2,
-  "Transactions": 83,
-  "Predictions": 9988,
-  "GW Stats": 4918,
+  "Transactions": 94,
+  "Predictions": 10671,
+  "GW Stats": 5050,
   "Players": 683,
   "GW Log": 1800,
   "Fixture BPS": 0,
