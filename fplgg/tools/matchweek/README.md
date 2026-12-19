@@ -58,6 +58,15 @@ any El Matador name in its output (the demo's leak check, `tools/product.js`). `
 for the Worker and Supabase, so `tests/app-product.js`, the contrast audit and the gallery (`--product`) can run it on a
 synthetic league (`fplgg/tools/demo/synth.js --teams 10 --out DIR`, then `product-build.sh DIR/app`).
 
+## European Nights, the club draft (wave 17)
+
+A hidden page of this app, the preview and the demo (its address alone opens it, `#/ucl/<tab>`): a Champions League
+knockout club draft for the league's managers, with last season's knockouts as a replay and this season read in the
+browser from ESPN and Polymarket. The page is `src/pages/ucl.js` with its modules in `src/ucl/`, its stylesheet
+`src/css/63-ucl.css` and its recorded football data in `data/ucl/`. The product build does not carry it, and the demo
+carries the replay alone and asks no other site for anything. `docs/ARCHITECTURE.md` has the pieces, `docs/DESIGN.md`
+(section 9) the night skin, and `tests/app-ucl.js` and `tools/check-ucl.js` the checks.
+
 ## Deploying
 
 Push a change under `fplgg/tools/matchweek/` to `main`. The **Build Matchweek app** workflow (`.github/workflows/matchweek.yml`) runs `npm ci` and `ci-build.sh` here and commits the six root files as el-matador-build (`build: matchweek app from <sha>`). Actions tab → Build Matchweek app → Run workflow rebuilds without a source change. `?v=BUILD` busts the caches, and the new SW clears old caches when it activates. A phone that had the old app open may need one pull-to-refresh.

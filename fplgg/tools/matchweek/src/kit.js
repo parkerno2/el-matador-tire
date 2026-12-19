@@ -195,11 +195,13 @@ export function section(title, opt = {}) {
 export function statePill(opt) { return UI.statePill(opt); }
 
 /* ---------- AppBar ---------- */
+/* opt.state (wave 17): a page that has a state of its own hands over its own pill's HTML in place of the gameweek's
+   ('' for none); every other page leaves it out and gets the gameweek's pill as before */
 export function appBar(opt = {}) {
   const me = UI.you();
   return '<header class="phead k-bar' + (opt.back ? ' k-pushed' : '') + '"><div class="abar">'
     + '<div class="pt">' + (opt.back ? '<a class="k-back" href="' + esc(opt.back) + '" aria-label="Back">' + CHEV_L + '</a>' : '') + '<h1 class="pt-t">' + esc(opt.title || '') + '</h1></div>'
-    + '<span class="k-sp">' + statePill(opt.pill) + '</span>'
+    + '<span class="k-sp">' + (opt.state == null ? statePill(opt.pill) : opt.state) + '</span>'
     + (opt.search === false ? '' : '<button class="ib" data-open="search" aria-label="Search players">' + UI.icon('search', 16, 'var(--tx2)', 2.2) + '</button>')
     + '<button class="me" data-open="menu" aria-label="' + (me ? esc(me) + ', settings' : 'Settings') + '">' + (me ? UI.crest(me, 32) : '<span class="ib">' + UI.icon('gear', 16, 'var(--tx2)') + '</span>') + '</button>'
     + '</div></header>';

@@ -36,11 +36,16 @@
    --out DIR), and the local stub (fplgg/tools/matchweek/tools/product-stub.js) composes /l/<id>/ from them and answers
    the app's Supabase requests from data/. The followed team is written under the product's key for that league, and
    no request may go to the Sheet (docs.google.com, script.google.com); after the sheets the walk photographs Switch
-   team, then the first open of the same league before its first ingest: "Which team is yours?" and "Setting up". */
+   team, then the first open of the same league before its first ingest: "Which team is yours?" and "Setting up".
+   European Nights, the club draft (wave 17, 15 Dec 2026): a hidden page of the league's app and of the demo, walked after
+   the sheets by fplgg/tools/matchweek/tools/ucl-walk.js, the module the contrast audit walks it with (every tab, the
+   replay at three stops, the sheets, the wheel before and after a draw, the board); never under --product, whose
+   bundle does not carry the page. Its screens are in the type checks' scope (lib.js TYPE_SCOPE). */
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http');
 const L = require('./lib.js');
 const ROOT = path.resolve(__dirname, '..', '..', '..');
+const UCL = require(path.join(ROOT, 'fplgg', 'tools', 'matchweek', 'tools', 'ucl-walk.js'));   /* the club draft's screens, shared with the contrast audit */
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.mp3': 'audio/mpeg' };
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > -1 ? process.argv[i + 1] : d; };
 const dbg = m => { if (process.env.MWG_DEBUG) console.error('  [' + new Date().toISOString().slice(11, 19) + '] ' + m); };
@@ -331,6 +336,8 @@ function collectSrc(rootSel) {
         await sheet('search', async () => { await page.evaluate(() => window.MW.openSheet('search')); await page.waitForSelector('.sheet.in', { timeout: 8000 }); await page.evaluate(() => { const i = document.querySelector('.sk-search input'); if (i) { i.value = 'sa'; i.dispatchEvent(new Event('input', { bubbles: true })); } }); await page.waitForTimeout(500); });
         await page.evaluate(() => window.MW.openSheet('identity')); await page.waitForTimeout(300);
         if (await page.$('.sheet')) await sheet('club identity', async () => { });
+        /* wave 17: European Nights, the club draft (a hidden page: its address alone opens it; the product has none) */
+        if (!product && only !== 'sheets') { await closeSheets(); await UCL.walk({ page, go, scan, sheetOpen, closeSheets, fail: (name, why) => find('screen', name, bname, st, why) }); }
         /* the product's own screens (wave 13): Switch team, then the first open of the league before its first ingest */
         if (product) {
           await closeSheets();

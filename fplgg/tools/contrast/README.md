@@ -47,6 +47,12 @@ clipped to its own element's overflow (an ellipsised line's hidden tail is not r
 a scroll settles for 350 ms before the covers are read, so a sticky bar that appears through an observer matches the
 photograph.
 
+European Nights, the club draft (wave 17, 15 Dec 2026; a hidden page of the league's app and of the demo) is read
+after the sheets through `fplgg/tools/matchweek/tools/ucl-walk.js`, the module the gallery walks it with (every tab,
+the replay at three stops, the sheets, the wheel before and after a draw, the board). The page is always night, so its
+text is read against the night under `--theme light` too. The names on the wheel are SVG text, which the audit does not
+read: `tests/app-ucl.js` measures them (white on every segment at 4.5:1, for any colour). Not read under `--product`.
+
 ## In CI
 
 - `.github/workflows/preview.yml`: after the gate, the demo is built from the preview branch's source on the committed

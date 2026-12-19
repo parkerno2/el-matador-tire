@@ -26,13 +26,18 @@
    --out DIR), and the local stub (fplgg/tools/matchweek/tools/product-stub.js) composes /l/<id>/ from them and answers
    the app's Supabase requests from data/. The followed team is the product's key for that league; after the sheets the
    walk reads two screens only the product has: "Which team is yours?" on a first open, and "Setting up" (the same
-   league before its first ingest). */
+   league before its first ingest).
+   European Nights, the club draft (wave 17, 15 Dec 2026): a hidden page of the league's app and of the demo, read after
+   the sheets through fplgg/tools/matchweek/tools/ucl-walk.js, the module the gallery walks it with (every tab, the
+   replay at three stops, the sheets, the wheel before and after a draw, the board). The page is always night, so its
+   text is read against the night in --theme light too; never under --product, whose bundle does not carry it. */
 'use strict';
 const fs = require('fs'), path = require('path'), http = require('http');
 /* the Stats tab's groups and their stats, in the order of src/pages/stats/board.js GROUPS (wave 8) */
 const STAT_GROUPS = [['results', ['pf', 'ap', 'luck', 'close']], ['positions', ['GKP', 'DEF', 'MID', 'FWD']], ['scoring', ['goals', 'assists', 'cs', 'bonus', 'defcon', 'cards']], ['decisions', ['bench', 'noshow', 'moves']]];
 const L = require('./lib.js');
 const ROOT = path.resolve(__dirname, '..', '..', '..');
+const UCL = require(path.join(ROOT, 'fplgg', 'tools', 'matchweek', 'tools', 'ucl-walk.js'));   /* the club draft's screens, shared with the gallery */
 const MIME = { '.html': 'text/html; charset=utf-8', '.js': 'text/javascript', '.css': 'text/css', '.json': 'application/json', '.png': 'image/png', '.jpg': 'image/jpeg', '.svg': 'image/svg+xml', '.webmanifest': 'application/manifest+json', '.mp3': 'audio/mpeg' };
 const arg = (k, d) => { const i = process.argv.indexOf(k); return i > -1 ? process.argv[i + 1] : d; };
 const dbg = m => { if (process.env.MWA_DEBUG) console.error('  [' + new Date().toISOString().slice(11, 19) + '] ' + m); };
@@ -390,6 +395,8 @@ const gradientColors = s => (String(s).match(/#[0-9a-fA-F]{3,8}\b|rgba?\([^)]*\)
   await page.evaluate(() => window.MW.openSheet('menu', 'how')); await sheetOpen(); await scan('menu, how it works', { sheet: true }); await closeSheets();
   await page.evaluate(() => window.MW.openSheet('search')); await sheetOpen(); await page.evaluate(() => { const i = document.querySelector('.sk-search input'); if (i) { i.value = 'sa'; i.dispatchEvent(new Event('input', { bubbles: true })); } }); await page.waitForTimeout(500); await scan('search', { sheet: true }); await closeSheets();
   await page.evaluate(() => window.MW.openSheet('identity')); await page.waitForTimeout(300); if (await page.$('.sheet')) { await sheetOpen(); await scan('club identity', { sheet: true }); await closeSheets(); }
+  /* wave 17: European Nights, the club draft (a hidden page: its address alone opens it; the product has none) */
+  if (!product && only !== 'sheets') { await closeSheets(); await UCL.walk({ page, go, scan, sheetOpen, closeSheets, fail: (name, why) => check(name + ': ' + why, false) }); }
   /* the product's own screens (wave 13): Switch team from the menu, then the first open of the same league before its
      first ingest: "Which team is yours?", and once answered, "Setting up" */
   if (product) {
