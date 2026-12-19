@@ -145,7 +145,7 @@ function formOf(team){
      already carries it (D.st, provOver), so the form dots carry it the same way, scored as the table scores it */
   const res=[],provFx=f=>D.provOver&&num(f.GW)===D.gw&&!fin(f.Finished);
   D.fx.filter(f=>(fin(f.Finished)||provFx(f))&&(f.Home===team||f.Away===team)).sort((a,b)=>num(a.GW)-num(b.GW)).forEach(f=>{
-    const p=provFx(f),hs=p?Math.max(num(f['Home pts']),liveScoreOf(f.Home)):num(f['Home pts']),as2=p?Math.max(num(f['Away pts']),liveScoreOf(f.Away)):num(f['Away pts']);
+    const p=provFx(f),hs=p?openPts(num(f['Home pts']),f.Home):num(f['Home pts']),as2=p?openPts(num(f['Away pts']),f.Away):num(f['Away pts']);
     const me=f.Home===team?hs:as2,op=f.Home===team?as2:hs;
     res.push(me>op?'W':me<op?'L':'D')});
   let s=(LAST_TAIL[team]||'')+res.join('');s=s.slice(-5);while(s.length<5)s='-'+s;return s;

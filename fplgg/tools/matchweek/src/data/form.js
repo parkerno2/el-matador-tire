@@ -347,7 +347,10 @@ export function teamForm(team, n = 5) {
   /* formOf's own filter, order and scoring (core.js, src-prod/v10.js) */
   const provFx = f => D.provOver && num(f.GW) === D.gw && !fin(f.Finished);
   const all = (D.fx || []).filter(f => (fin(f.Finished) || provFx(f)) && (f.Home === team || f.Away === team)).sort((a, b) => num(a.GW) - num(b.GW)).map(f => {
-    const p = provFx(f), hs = p ? Math.max(num(f['Home pts']), liveScoreOf(f.Home)) : num(f['Home pts']), as2 = p ? Math.max(num(f['Away pts']), liveScoreOf(f.Away)) : num(f['Away pts']);
+    /* scored as the table scores it: the engine's openPts (the larger of the Sheet's figure and the live sum; the live
+       sum alone, below zero or not, while the Sheet has none: 19 Dec 2026) */
+    const open = (raw, t) => (typeof openPts === 'function' ? openPts(raw, t) : Math.max(raw, liveScoreOf(t)));
+    const p = provFx(f), hs = p ? open(num(f['Home pts']), f.Home) : num(f['Home pts']), as2 = p ? open(num(f['Away pts']), f.Away) : num(f['Away pts']);
     const home = f.Home === team, me = home ? hs : as2, op = home ? as2 : hs;
     return { gw: num(f.GW), res: me > op ? 'W' : me < op ? 'L' : 'D', me, op, opp: home ? f.Away : f.Home, prov: !!p, prior: false };
   });

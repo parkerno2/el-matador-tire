@@ -17,7 +17,46 @@ export const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '
 export const $ = (s, r = document) => r.querySelector(s);
 export const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 export const n = v => num(v);
-export const f1 = v => (Math.round(v * 10) / 10).toFixed(1);
+/* ---------- how a number is written on screen: one home for it (Parker, 19 Dec 2026, with two players sent off in his
+   league: "we don't have a proper system for negative points"). Before this, ten modules each wrote numbers their own
+   way: a signed figure (luck, transfers net) carried the minus sign, a points figure carried a hyphen.
+
+   The rules, for every figure the app draws:
+     1. A number below zero carries the minus sign (U+2212), never the hyphen. The hyphen is the score's separator
+        ("18-0", "4-0-11") and the blank ("-"), so "-2" beside either read as neither.
+     2. A figure that rounds to nothing is "0" or "0.0", never "-0".
+     3. A written figure below zero says so itself: isNeg(txt). The kit puts the one red on it (.neg, the token
+        --loss-on2 on text; a Plate's bubble goes red whole, .pts.neg), so nobody decides case by case.
+     4. A written figure is read back with val(txt): parseFloat stops at the minus sign.
+
+   The facts the phone sends to the backend are numbers and never pass through here (src/feed). Every module reads
+   these through UI (model.js, kit.js, the sheets and the pages hand them on under their old names). ---------- */
+export const MINUS = '\u2212';
+/* a figure already written with a hyphen, written properly: "-2" is "−2", "-0.0" is "0.0"; the blank "-" stays */
+export const minus = s => {
+  s = String(s);
+  if (!/^-\d/.test(s)) return s;
+  const body = s.slice(1);
+  return /^[0.]+$/.test(body) ? body : MINUS + body;
+};
+/* a whole number */
+export const int = v => minus(String(Math.round(v)));
+/* one decimal */
+export const f1 = v => minus((Math.round(v * 10) / 10).toFixed(1));
+/* a signed figure: + above zero, the minus sign below, zero alone ("+1.2", "−1.1", "0.0"; d decimals) */
+export const sgn = (v, d = 1) => {
+  const p = Math.pow(10, d), r = Math.round(v * p) / p;
+  return (r > 0 ? '+' : r < 0 ? MINUS : '') + Math.abs(r).toFixed(d);
+};
+/* is this written figure below zero */
+export const isNeg = s => String(s == null ? '' : s).charAt(0) === MINUS;
+/* a written figure as a number again (NaN for a blank) */
+export const val = s => parseFloat(String(s == null ? '' : s).replace(MINUS, '-'));
+/* the class a figure wears: ' neg' below zero, else nothing */
+export const negCls = s => (isNeg(s) ? ' neg' : '');
+/* a sentence with figures in it (a label read aloud, a line of meta): every "-2" in it takes the minus sign; a score
+   ("3-1"), a record, a range and a date are left as they are. The same rule the gallery reads a page by */
+export const spoken = s => String(s == null ? '' : s).replace(/(^|[\s(+:,])-(?=\d)/g, '$1' + MINUS);
 export const pct = (v, lt = 1) => { const x = v * 100; return x > 0 && x < lt ? '<' + lt + '%' : Math.round(x) + '%'; };
 export const TEAM_NAMES = () => Object.keys(TEAMS);
 export const short = t => (SHORTOF && SHORTOF[t]) || t;
@@ -258,7 +297,7 @@ export function plate(p, w = 100, opt = {}) {
    his live points while it is on (live), else his projection (proj; a dash when there is none, never a fake 0.0) */
 export function plateNum(p) {
   if (!p) return { st: 'proj', txt: '-' };
-  if (typeof fxStarted === 'function' && fxStarted(p.Club)) return { st: fxFinished(p.Club) ? 'bk' : 'live', txt: String(Math.round(num(p['GW pts']))) };
+  if (typeof fxStarted === 'function' && fxStarted(p.Club)) return { st: fxFinished(p.Club) ? 'bk' : 'live', txt: int(num(p['GW pts'])) };
   const e = D.hasEP ? epOf(p.Code) : null;
   return { st: 'proj', txt: e === null ? '-' : f1(e) };
 }
@@ -266,7 +305,9 @@ export function plateNum(p) {
    PTS once it is over; XP in the xP view. b: { st: 'proj'|'live'|'bk'|'xp', txt, cls? } (plateNum, or the matchup page's own) */
 export function plateBubble(b) {
   const st = b.st === 'pj' ? 'proj' : b.st === 'lv' ? 'live' : b.st;
-  const extra = b.cls ? ' ' + b.cls : '';
+  /* a figure below zero turns the bubble red, live or banked (src/ui.js, 19 Dec 2026): the figure says so itself, so
+     every Plate in the app agrees and no caller decides */
+  const extra = (b.cls ? ' ' + b.cls : '') + (st !== 'proj' ? negCls(b.txt) : '');
   if (st === 'proj') return '<span class="pts proj' + extra + '"><b>' + esc(b.txt) + '</b><i>PROJ</i></span>';
   if (st === 'xp') return '<span class="pts' + (b.live ? ' live' : '') + extra + '"><b>' + esc(b.txt) + '</b><i>XP</i></span>';
   return '<span class="pts' + (st === 'live' ? ' live' : '') + extra + '"><b>' + esc(b.txt) + '</b><i>' + (st === 'live' ? 'LIVE' : 'PTS') + '</i></span>';

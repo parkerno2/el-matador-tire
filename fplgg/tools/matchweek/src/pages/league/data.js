@@ -64,7 +64,7 @@ export const FINAL = PAY.places.reduce((a, b) => a + b, 0);
 export const NTEAMS = Object.keys(TEAMS).length;
 export const ord = n => n + (n % 10 === 1 && n % 100 !== 11 ? 'st' : n % 10 === 2 && n % 100 !== 12 ? 'nd' : n % 10 === 3 && n % 100 !== 13 ? 'rd' : 'th');
 export const money = v => '$' + Math.round(v).toLocaleString('en-US');
-export const sgn = (v, d = 1) => { const r = +(Math.round(v * Math.pow(10, d)) / Math.pow(10, d)).toFixed(d); return r > 0 ? '+' + r.toFixed(d) : r < 0 ? '−' + Math.abs(r).toFixed(d) : (0).toFixed(d); };
+export const sgn = UI.sgn;   /* one home for a written number (ui.js, 19 Dec 2026) */
 export const teams = () => Object.keys(TEAMS);
 export const perName = p => String(p[0]).replace(' & ', '-');
 export const words = n => ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven', 'twelve', 'thirteen', 'fourteen', 'fifteen'][n] || String(n);

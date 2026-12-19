@@ -117,9 +117,9 @@ function todoStrip(team) {
 function toolbar(team, L) {
   let val;
   if (!L.st) val = '<span class="sub">No match</span>';
-  else if (L.st.st === 'pred') val = '<span class="sub">' + 'Projected' + ' <b class="n">' + L.st.me + '</b></span>';
-  else if (L.st.st === 'live') val = '<span class="sub"><span class="live-c">Live</span> <b class="n">' + L.st.me + '</b> · proj <b class="n sm">' + f1(projOfTeam(team)) + '</b></span>';
-  else val = '<span class="sub">' + (L.st.st === 'prov' ? 'Provisional' : 'Final') + ' <b class="n">' + L.st.me + '</b></span>';
+  else if (L.st.st === 'pred') val = '<span class="sub">' + 'Projected' + ' <b class="n">' + UI.minus(L.st.me) + '</b></span>';
+  else if (L.st.st === 'live') val = '<span class="sub"><span class="live-c">Live</span> <b class="n' + UI.negCls(UI.minus(L.st.me)) + '">' + UI.minus(L.st.me) + '</b> · proj <b class="n sm">' + f1(projOfTeam(team)) + '</b></span>';
+  else val = '<span class="sub">' + (L.st.st === 'prov' ? 'Provisional' : 'Final') + ' <b class="n' + UI.negCls(UI.minus(L.st.me)) + '">' + UI.minus(L.st.me) + '</b></span>';
   let chip = '';
   if (L.doubts.length) {
     const ch = [...new Set(L.doubts.map(chanceOf))];

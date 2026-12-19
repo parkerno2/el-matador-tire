@@ -63,7 +63,8 @@ function token(x, T, c = chip(x), evLine = false) {
   const badge = UI.plateStatus(x.p, mark, { title, flag: !x.started, dnp: !!st.dnp });
   const label = x.p.Player + ', ' + (b.cls === 'pj' ? 'projected ' + b.txt : b.txt + ' points') + (badge ? ', ' + badge.t : '') + (c.say ? ', ' + c.say : '');
   /* a double-figure haul turns the bubble gold, a banked blank goes quiet */
-  const pv = parseFloat(b.txt), tone = (b.cls === 'bk' || b.cls === 'lv') && pv >= 10 ? 'haul' : b.cls === 'bk' && pv <= 1 ? 'blank' : '';
+  /* below zero is neither: the bubble goes red by its own figure (UI.plateBubble, src/ui.js) */
+  const pv = UI.val(b.txt), tone = (b.cls === 'bk' || b.cls === 'lv') && pv >= 10 ? 'haul' : b.cls === 'bk' && pv <= 1 && pv >= 0 ? 'blank' : '';
   return '<span class="md-tk" data-open="player:' + esc(x.code) + '" role="button" tabindex="0" aria-label="' + esc(label) + '"><span class="md-ph">'
     + UI.plateMini(x.p, 64, { noOpen: true, mark, title, flag: !x.started, dnp: !!st.dnp, bubble: { st: b.cls, txt: b.txt, cls: tone, live: x.live } }) + '</span>'
     + c.html + (evLine ? '<span class="md-ev">' + c.marks + '</span>' : '') + '</span>';
@@ -112,7 +113,7 @@ export function lineSum(m, list) {
 export function lineRest(m, list) {
   if (m.ph === 'pre' || m.ph === 'locked') return '';
   const todo = list.filter(x => x && !x.started && !x.blank && x.proj !== null);
-  return todo.length ? M.f1(todo.reduce((s, x) => s + parseFloat(M.f1(x.proj)), 0)) : '';
+  return todo.length ? M.f1(todo.reduce((s, x) => s + UI.val(M.f1(x.proj)), 0)) : '';
 }
 export const sameMatch = (a, b) => !!(a && b && a.fx && a.fx === b.fx && a.club !== b.club);
 /* one side of a row. opt.mark: the sub mark his card wears (in, inl on the pitch; out, outl on the bench) */
@@ -304,7 +305,7 @@ export function render(args) {
   const pitchOn = ST.view === 'pitch', sc = !(m.ph === 'pre' || m.ph === 'locked');
   const controls = '<div class="md-ctl">' + K.seg([{ id: 'h2h', label: 'Head to head', on: !pitchOn }, { id: 'pitch', label: 'Pitch', on: pitchOn }], { attr: 'md-view', label: 'View' })
     /* the side switch carries each side's score once a ball is kicked ("Dec 16", "Ravi 17"; the second review) */
-    + (!pitchOn ? '' : K.seg([{ id: 'L', label: FIRSTOF(m.L) + (sc ? ' ' + m.sl : ''), lead: UI.crest(m.L, 16), on: ST.side !== 'R' }, { id: 'R', label: FIRSTOF(m.R) + (sc ? ' ' + m.sr : ''), lead: UI.crest(m.R, 16), on: ST.side === 'R' }], { attr: 'md-side', label: 'Team', cls: 'md-sides' })) + '</div>';
+    + (!pitchOn ? '' : K.seg([{ id: 'L', label: FIRSTOF(m.L) + (sc ? ' ' + UI.int(m.sl) : ''), lead: UI.crest(m.L, 16), on: ST.side !== 'R' }, { id: 'R', label: FIRSTOF(m.R) + (sc ? ' ' + UI.int(m.sr) : ''), lead: UI.crest(m.R, 16), on: ST.side === 'R' }], { attr: 'md-side', label: 'Team', cls: 'md-sides' })) + '</div>';
   /* the one colour rule: the two lanes on the page, so every bar between the sides reads them (20-matchday.css) */
   const ln = [['--mcL', K.lane(m.L)], ['--mcR', K.lane(m.R)]].filter(x => x[1]).map(x => x[0] + ':' + x[1] + ';').join('');
   return '<div class="md-mu"' + (ln ? ' style="' + ln + '"' : '') + '>' + head + controls

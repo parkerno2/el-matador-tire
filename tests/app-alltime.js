@@ -71,6 +71,7 @@ function engine(opt = {}) {
     short: t => SHORTOF[t] || t, first: t => FIRST[t] || t, you: () => names[0], lsKey: k => k, crest: (t, px) => '<i class="cr" data-t="' + t + '" data-px="' + px + '"></i>',
     icon: (n, px) => '<svg data-icon="' + n + '" width="' + px + '"></svg>', sh: (t, o = {}) => '<div class="sh"><h2>' + t + '</h2>' + (o.aside ? '<span class="aside">' + o.aside + '</span>' : '') + '</div>', empty: (t, s) => '<div class="empty"><b>' + t + '</b>' + (s || '') + '</div>',
   };
+  Object.assign(ctx.UI, require('./fixtures/num.js'));   /* the app's own number helpers (ui.js, 19 Dec 2026) */
   vm.createContext(ctx);
   vm.runInContext(strip(rd('src/alltime.js')), ctx);
   const tap = "const tap = (team, label) => ' data-open=\"manager:' + UI.esc(team) + '\" role=\"button\" tabindex=\"0\" aria-label=\"' + UI.esc(label) + '\"';\n";

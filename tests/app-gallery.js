@@ -25,6 +25,10 @@ check('D5 the blank value alone is noted', L.dashKind('–') === 'noted' && L.da
 check('D6 no dash: nothing', L.dashKind('3-1-1') === '' && L.dashKind('') === '' && L.dashKind(null) === '');
 check('D7 a figure beside prose still fails on the prose dash', L.dashKind('14–29 – and counting') === 'fail');
 
+/* the minus rule (19 Dec 2026): a number below zero carries the minus sign (src/ui.js); a hyphen written as one fails */
+check('M1 a hyphen written as a minus sign is caught: alone, after a name, in a bracket, after a plus', L.hyphenMinus('-2') && L.hyphenMinus('Robinson -2') && L.hyphenMinus('(-0.5)') && L.hyphenMinus('+ -1') && L.hyphenMinus('Total: -4') && L.hyphenMinus('-0.0'));
+check('M2 a score, a record, a range and a date are not minus signs, nor the blank, nor the minus sign itself', !L.hyphenMinus('18-0') && !L.hyphenMinus('4-0-11') && !L.hyphenMinus('GW1-15') && !L.hyphenMinus('2026-12-19') && !L.hyphenMinus('FT 1-4') && !L.hyphenMinus('-') && !L.hyphenMinus('W-D-L') && !L.hyphenMinus('\u22122') && !L.hyphenMinus('Robinson \u22122') && !L.hyphenMinus('') && !L.hyphenMinus(null));
+
 console.log('--- T a player twice in one team view');
 check('T1 the surfaces are the Matchup pitch, head to head and bench, the Lineup pitch, bench and list, the manager sheet\'s pitch and bench', L.TEAM_VIEW_SEL === '.md-pitch, .md-bench, .md-hh, .tm-pitch, .tm-bench, .tm-list, .ms-pitch, .ms-bench');
 const dup = L.duplicates([{ code: '1', where: 'md-pitch' }, { code: '2', where: 'md-pitch' }, { code: '1', where: 'md-bench' }, { code: 3, where: 'md-bench' }, { code: '3', where: 'md-bench' }]);
@@ -53,6 +57,7 @@ check('I5 findings on top with the readable list, the verdict red', /3 findings/
 
 console.log('--- G the walker and the CI wiring');
 const G = rd('fplgg/tools/gallery/gallery.js'), PREV = rd('.github/workflows/preview.yml'), BUILD = rd('.github/workflows/matchweek.yml');
+check('M3 the gallery reads every visible text for it and fails the run on one (a finding of its own kind, named in the report)', /if \(hyphenMinus\(text\)\) out\.minus\.push\(\{ sel: sig\(el\), text \}\);/.test(G) && /\(r\.minus \|\| \[\]\)\.forEach\(d => find\('minus', name, bname, st,/.test(G) && L.KIND_WORDS.minus === 'a hyphen written as a minus sign' && typeof L.PAGE_FNS.hyphenMinus === 'function' && L.PAGE_FNS.HYPHEN_MINUS_RE instanceof RegExp);
 check('G1 the walker runs both browsers by default, two states where the data allows, and photographs as jpeg', /arg\('--browsers', 'chromium,webkit'\)/.test(G) && /STATES\.pre = /.test(G) && /type: 'jpeg'/.test(G));
 check('G2 the walker visits the same screens as the contrast audit (every matchup, the team pages, the League tabs, the Stats groups and stat sheets (wave 8), the sheets; the Feed\'s tabs and post sheet went with it, 5 Dec 2026)', /matchup ' \+ \(i \+ 1\) \+ ' pitch/.test(G) && /'matchday gameweek'/.test(G) && /\['squad', 'season', 'fixtures'\]/.test(G) && /\['overview', 'results', 'derbies', 'alltime'\]/.test(G) && /\['positions', 'scoring', 'decisions'\]/.test(G) && /openSheet\('stat', /.test(G) && !/#\/feed/.test(G) && /'player sheet, owned'/.test(G) && /'manager sheet'/.test(G) && /'menu'/.test(G) && /'search'/.test(G) && /'club identity'/.test(G) && !/'feed post'/.test(G));
 check('G3 the checks: duplicates, the words, the dashes, overflow, clipped text, console errors, EA assets, a sheet that shows no text', /L\.duplicates\(r\.codes\)/.test(G) && /badWords\(text\)/.test(G) && /dashKind\(text\)/.test(G) && /find\('overflow'/.test(G) && /find\('clipped'/.test(G) && /find\('console'/.test(G) && /find\('ea'/.test(G) && /find\('sheet'/.test(G) && /EA_RE = \/\\\/faces\\\/\|fc27\|ea\[-_\]\?map\/i/.test(G));
