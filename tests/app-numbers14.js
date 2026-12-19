@@ -188,10 +188,13 @@ async function boot(state, me) {
       const page = A.M['pages/team'].default.render('overview', []);
       const rows = page.match(/<div class="k-row k-lane tm-hr"[\s\S]*?<\/b><\/span><\/div>/g) || [];
       rows.forEach(r => {
-        const m = /<span class="n">(-?[\d.]+)<\/span> lately, <span class="n">(-?[\d.]+)<\/span> usually[\s\S]*?<b class="t-sfig tm-hd [^"]*">([+\u2212])([\d.]+)<\/b>/.exec(r);
+        /* a figure below zero carries the minus sign (ui.js, 19 Dec 2026): read with the app's own val() */
+        const m = /<span class="n">([-\u2212]?[\d.]+)<\/span> lately, <span class="n">([-\u2212]?[\d.]+)<\/span> usually[\s\S]*?<b class="t-sfig tm-hd [^"]*">([+\u2212])([\d.]+)<\/b>/.exec(r);
         if (!m) return bad.push(t + ': ' + text(r));
         n++;
-        const gap = r1(+m[1] - +m[2]), shownGap = (m[3] === '+' ? 1 : -1) * +m[4];
+        if (/^-/.test(m[1]) || /^-/.test(m[2])) return bad.push(t + ': a hyphen for a minus sign, ' + m[1] + ' lately, ' + m[2] + ' usually');
+        const NUMV = require('./fixtures/num.js').val;
+        const gap = r1(NUMV(m[1]) - NUMV(m[2])), shownGap = (m[3] === '+' ? 1 : -1) * +m[4];
         if (Math.abs(gap - shownGap) > 1e-9) bad.push(t + ': ' + m[1] + ' lately, ' + m[2] + ' usually, ' + m[3] + m[4]);
       });
       /* the rows behind them: the shown figures and the gap between them, largest first in each lane */

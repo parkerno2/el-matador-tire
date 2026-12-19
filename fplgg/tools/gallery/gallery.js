@@ -73,7 +73,7 @@ const STAT_GROUPS = [['results', ['pf', 'ap', 'luck', 'close']], ['positions', [
 function collectSrc(rootSel) {
   return PAGE_SRC + `
   const root = ${JSON.stringify(rootSel || '')} ? document.querySelector(${JSON.stringify(rootSel || '')}) : document.body;
-  const out = { texts: 0, bad: [], dashes: [], codes: [], clipped: [], broken: [], overflow: null, base: [], roles: [] };
+  const out = { texts: 0, bad: [], dashes: [], minus: [], codes: [], clipped: [], broken: [], overflow: null, base: [], roles: [] };
   if (!root) return out;
   /* type: one line, one baseline, and the five roles (lib.js), read from what is drawn */
   try {
@@ -98,6 +98,7 @@ function collectSrc(rootSel) {
     const text = t.trim().replace(/\\s+/g, ' ').slice(0, 80);
     const w = badWords(text); if (w) out.bad.push({ sel: sig(el), text, word: w });
     const dk = dashKind(text); if (dk) out.dashes.push({ sel: sig(el), text, kind: dk });
+    if (hyphenMinus(text)) out.minus.push({ sel: sig(el), text });   /* a number below zero carries the minus sign (src/ui.js) */
   }
   /* the team views: every player code shown on an XI or bench surface, with where */
   const counted = new Set();
@@ -224,6 +225,7 @@ function collectSrc(rootSel) {
         if (!opt.sheet && r.texts < (opt.min == null ? 5 : opt.min)) find('screen', name, bname, st, 'the page shows ' + r.texts + ' pieces of text');
         if (r.overflow) find('overflow', name, bname, st, r.overflow);
         r.bad.forEach(b => find('text', name, bname, st, '"' + b.word + '" in ' + b.sel + ': "' + b.text + '"'));
+        (r.minus || []).forEach(d => find('minus', name, bname, st, d.sel + ': "' + d.text + '"'));
         r.dashes.forEach(d => { if (d.kind === 'fail') find('dash', name, bname, st, d.sel + ': "' + d.text + '"'); else noted.push({ screen: name + ' [' + bname + ', ' + st + ']', detail: d.sel + ': "' + d.text + '"' }); });
         L.duplicates(r.codes).forEach(d => { const nm = (r.codes.find(c => String(c.code) === d.code) || {}).name; find('duplicate', name, bname, st, 'code ' + d.code + (nm ? ' (' + nm + ')' : '') + ' on ' + d.where.join(' and ')); });
         (r.broken || []).forEach(b => find('broken', name, bname, st, b.sel + ': "' + b.text + '" on ' + b.lines + ' lines'));

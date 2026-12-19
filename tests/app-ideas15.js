@@ -182,7 +182,7 @@ const same = (a, b) => a.length === b.length && a.every((s, i) => String(s.inn.C
   /* ---------- L: the code ---------- */
   console.log('--- L Lineup\'s To do, the code');
   check('L1 the page hands the finder the eleven and the bench it draws and the reader of the cards\' own figure; before the deadline only', /import \{ benchSwaps \} from '\.\.\/\.\.\/data\/bench\.js';/.test(LINEUP) && /export function swapList\(team\) \{\n  if \(UI\.weekState\(\) !== 'pre'\) return \[\];\n  const as = asOf\(team, true\), on = new Set\(as\.subs\.map\(s => String\(s\.inn\.Code\)\)\);/.test(LINEUP) && /xi: as\.xi, bench: benchOf\(team\)\.filter\(p => !on\.has\(String\(p\.Code\)\)\), proj: shownProj,/.test(LINEUP) && /flagged: p => String\(p\.Status \|\| 'a'\) !== 'a', blank: p => !!gwFix\(p\)\.blank,/.test(LINEUP));
-  check('L2 that reader is the card\'s number itself (UI.plateNum, the Plate\'s bubble and the list\'s number): no second projection is worked out', /export function shownProj\(p\) \{\n  const n = UI\.plateNum\(p\);\n  if \(!n \|\| n\.st !== 'proj'\) return null;\n  const v = parseFloat\(n\.txt\);\n  return isFinite\(v\) \? v : null;\n\}/.test(BITS) && !/epOf|hpPlayer|teamProj/.test(BENCH_SRC.replace(/\/\*[\s\S]*?\*\//g, '')) && !/epOf\(/.test(LINEUP.slice(LINEUP.indexOf('export function swapList'), LINEUP.indexOf('function todoStrip'))));
+  check('L2 that reader is the card\'s number itself (UI.plateNum, the Plate\'s bubble and the list\'s number): no second projection is worked out', /export function shownProj\(p\) \{\n  const n = UI\.plateNum\(p\);\n  if \(!n \|\| n\.st !== 'proj'\) return null;\n  const v = val\(n\.txt\);\n  return isFinite\(v\) \? v : null;\n\}/.test(BITS) && !/epOf|hpPlayer|teamProj/.test(BENCH_SRC.replace(/\/\*[\s\S]*?\*\//g, '')) && !/epOf\(/.test(LINEUP.slice(LINEUP.indexOf('export function swapList'), LINEUP.indexOf('function todoStrip'))));
   check('L3 the row and the foot link out to FPL Draft\'s own lineup page in a new tab; Matchweek writes nothing', LINEUP.includes("export const DRAFT_TEAM = '" + DRAFT_TEAM + "';") && /cls: 'tm-tdr tm-tdb', href: DRAFT_TEAM,/.test(LINEUP) && /\.replace\('<a class="k-row', '<a target="_blank" rel="noopener" class="k-row'\)/.test(LINEUP) && /foot: swaps\.length \? '<a class="tm-ext t-lab" href="' \+ DRAFT_TEAM \+ '" target="_blank" rel="noopener">'/.test(LINEUP) && !/fetch\(|method: 'POST'|XMLHttpRequest/.test(LINEUP + BENCH_SRC));
   check('L4 the stylesheet adds one rule for the row (the chip after the name), tokens only', /\.tm-tdb \.k-row-i > b \.chip\{margin-left:8px;vertical-align:1px\}/.test(TCSS) && (TCSS.replace(/\/\*[\s\S]*?\*\//g, '').match(/\.tm-tdb[^{]*\{[^}]*\}/g) || []).length === 1);
   check('L5 no em or en dash and no emoji in the new module, the page, its helpers, the Stats page or this test', ![BENCH_SRC, LINEUP, BITS, PAGE, fs.readFileSync(__filename, 'utf8')].some(s => DASH.test(s) || /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u.test(s)));
@@ -243,7 +243,10 @@ const same = (a, b) => a.length === b.length && a.every((s, i) => String(s.inn.C
     const set = (p, v) => { A.ctx.__fix[String(p.Code)] = v; };
     return { A, LU, page, b, x, set, draw: () => { LU.VIEW.lineup = 'pitch'; return page.render('lineup', []); } };
   };
-  const level = K => { K.A.g('autoSubs')(craft.team, true).xi.forEach(p => K.set(p, 5.0)); K.A.g('benchOf')(craft.team).forEach(p => K.set(p, 1.0)); };
+  /* the bench first, then the eleven: a bench man the app already expects on for a flagged starter (a likely auto-sub)
+     is in both lists, and he plays, so he is levelled with the eleven (19 Dec 2026: with one such sub in the snapshot
+     he was left at 1.0 and became the starter the row quoted) */
+  const level = K => { K.A.g('benchOf')(craft.team).forEach(p => K.set(p, 1.0)); K.A.g('autoSubs')(craft.team, true).xi.forEach(p => K.set(p, 5.0)); };
   check('L11 the demo has a manager with a fit bench outfielder to build the cases on', cands.length > 0);
   if (cands.length) {
     /* before the deadline the eleven is the likely one, and where last week's eleven has left the squad the app fills

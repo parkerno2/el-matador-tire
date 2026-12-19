@@ -130,7 +130,8 @@ function fxMid(f, club) {
   const tp = K.timeParts(K.kickoff(f));
   return '<div class="ps-mid"><b class="n">' + esc(tp.t) + '</b><span class="sub">' + (tp.m ? esc(tp.m) + ' · ' : '') + (f.Home === club ? 'home' : 'away') + '</span></div>';
 }
-function cell(v, lab, cls) { return '<div class="ps-cell' + (cls ? ' ' + cls : '') + '"><b class="n">' + v + '</b><span>' + lab + '</span></div>'; }
+/* the first cell is his points: below zero it wears the one red (src/ui.js); the quiet cells (xP, minutes) never do */
+function cell(v, lab, cls) { v = UI.minus(v); return '<div class="ps-cell' + (cls ? ' ' + cls : '') + '"><b class="n' + (cls ? '' : UI.negCls(v)) + '">' + v + '</b><span>' + lab + '</span></div>'; }
 function thisMatch(x) {
   const club = x.club, code = x.code;
   const fs = gwFixtures(club, D.gw), g = D.gw;
@@ -140,7 +141,7 @@ function thisMatch(x) {
   let cells;
   if (done) {
     const r = gwsRow(code), pb = (D.pbonus || {})[code] || 0, pts = Math.round(num(x.eng['GW pts'])) + pb;
-    cells = cell(pts, pb ? 'points, ' + pb + ' bonus provisional' : 'points') + cell(r ? K.f1(xpOf(r)) : '-', 'xP', 'mute') + cell(Math.round(num(x.eng['GW mins'])), 'minutes', 'mute');
+    cells = cell(UI.int(pts), pb ? 'points, ' + pb + ' bonus provisional' : 'points') + cell(r ? K.f1(xpOf(r)) : '-', 'xP', 'mute') + cell(Math.round(num(x.eng['GW mins'])), 'minutes', 'mute');
   } else {
     const L = hpLive(x.eng), so = L.pts - L.rem;
     cells = cell(K.f1(so).replace(/\.0$/, ''), 'points so far') + cell(K.f1(L.pts), 'projected final', 'mute') + cell(Math.round(num(x.eng['GW mins'])) + '’', 'minutes', 'mute');
@@ -151,8 +152,8 @@ function thisMatch(x) {
 }
 
 /* ---------- overview: this gameweek, itemised ---------- */
-const sgnPts = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
-const sgnX = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1);
+const sgnPts = v => UI.sgn(v, 0);
+const sgnX = v => UI.sgn(v, 1);
 const PSX_STATE = { live: 'On the pitch', bench: 'On the bench, a cameo still possible', off: 'Subbed off', pre: 'Kicking off', done: 'Full time' };
 function gwBlock(x) {
   const club = x.club, code = x.code;
@@ -169,7 +170,8 @@ function gwBlock(x) {
       const L = hpLive(x.eng);
       if (L.state !== 'done' && L.state !== 'blank') {
         const rm = Math.round(L.rem * 10) / 10;
-        live = '<div class="ps-live"><span class="live-dot"><i></i>' + esc(L.state === 'bench' && rm <= 0 ? 'Did not start' : PSX_STATE[L.state] || 'Live') + '</span>'
+        /* a man sent off is not live: the words in the status red, no pulse and no green strip (19 Dec 2026) */
+        live = (L.sent ? '<div class="ps-live sent"><span class="ps-sent">Sent off</span>' : '<div class="ps-live"><span class="live-dot"><i></i>' + esc(L.state === 'bench' && rm <= 0 ? 'Did not start' : PSX_STATE[L.state] || 'Live') + '</span>')
           + '<span class="sub">Projected final <b class="n">' + K.f1(L.pts) + '</b> · still to come <b class="n">' + sgnX(rm) + '</b></span></div>';
       }
     }
@@ -183,7 +185,7 @@ function gwBlock(x) {
     const cs = r.Mins >= 60 && x.pos !== 'FWD' ? ' · clean-sheet odds ' + Math.round(Math.exp(-r.xGC) * 100) + '%' : '';
     return K.box('Gameweek ' + D.gw, '<div class="ps-gw">' + live
       + '<div class="ps-bd hd"><span></span><b>PTS</b><b class="xv">xP</b></div>' + body + pbRow
-      + '<div class="ps-bd tot"><span>Total</span><b class="n">' + (Math.round(r.Pts) + (r.Bonus ? 0 : pb)) + '</b><b class="n xv">' + K.f1(xp) + '</b></div>'
+      + '<div class="ps-bd tot"><span>Total</span><b class="n' + UI.negCls(UI.int(Math.round(r.Pts) + (r.Bonus ? 0 : pb))) + '">' + UI.int(Math.round(r.Pts) + (r.Bonus ? 0 : pb)) + '</b><b class="n xv">' + K.f1(xp) + '</b></div>'
       + '<div class="foot">xG ' + r.xG.toFixed(2) + ' · xA ' + r.xA.toFixed(2) + cs + '</div></div>', { aside: done ? 'full time' : 'live' });
   }
   const h = hpPlayer(x.eng, D.gw);
@@ -191,7 +193,7 @@ function gwBlock(x) {
   const P = psxProjParts(h), fpl = fplEpOf(code);
   const list = P.rows.length
     ? P.rows.map(r => '<div class="ps-bd two"><span>' + esc(r.l) + '</span><b class="n xv">' + sgnX(r.v) + '</b></div>').join('')
-      + '<div class="ps-bd two tot"><span>Projected total</span><b class="n xv">' + P.tot.toFixed(1) + '</b></div>'
+      + '<div class="ps-bd two tot"><span>Projected total</span><b class="n xv">' + UI.f1(P.tot) + '</b></div>'
     : '<div class="ps-bd two none"><span>Not expected to play' + (x.news ? ': ' + esc(x.news) : '') + '</span></div>';
   /* one row, closed by default (Parker, 10 Oct 2026): "Projected 4.4"; a tap opens the breakdown */
   const head = '<div class="ps-bd two"><span>Start chance</span><b class="n">' + Math.round(h.pStart * 100) + '%</b></div><div class="ps-bd two"><span>Expected minutes</span><b class="n">' + Math.round(h.eMin) + '</b></div>'
@@ -269,7 +271,7 @@ function moreBlock(x) {
   const l3 = all.slice(-3).reduce((s, a) => s + a.r.Pts, 0);
   const dr = x.own ? String(x.own.Drafted || '') : 'FA', m = /^R(\d+)\.(\d+)$/.exec(dr);
   const draft = m ? 'round ' + m[1] + ', pick ' + m[2] : dr === 'WV' ? 'waiver add' : 'free agent';
-  const row = (l, v) => v === null || v === undefined || v === '' ? '' : '<div class="ps-bd two"><span>' + l + '</span><b class="n">' + v + '</b></div>';
+  const row = (l, v) => v === null || v === undefined || v === '' ? '' : '<div class="ps-bd two"><span>' + l + '</span><b class="n">' + UI.minus(v) + '</b></div>';
   const rate = v => v === null || v === undefined || !(v > 0) ? null : v.toFixed(2);
   const body = row('Minutes', S.M + (S.ap ? ' <small>' + Math.round(S.M / S.ap) + ' a game</small>' : ''))
     + row('Bonus', S.B + (S.bg.length === 1 ? ' <small>GW' + S.bg[0] + '</small>' : S.bg.length ? ' <small>in ' + S.bg.length + ' games</small>' : ''))
@@ -380,7 +382,7 @@ export const shareW = pc => pc >= 50 ? 'Top ' + Math.max(1, 100 - pc) + '%' : 'B
 export function leagueRows(s, pg, pgs) {
   const small = s.n < PLACE_UNDER;
   const pgPl = pg === null ? null : { at: 1 + pgs.filter(v => v > pg).length, tie: pgs.filter(v => v === pg).length, of: pgs.length };
-  const line = (l, v, shown, pc, pl) => '<div class="ps-lp"><span>' + l + '</span><b class="n">' + shown + '</b><i>' + (v !== null && v > 0 ? '<u style="width:' + Math.max(2, pc) + '%"></u>' : '') + '</i>'
+  const line = (l, v, shown, pc, pl) => '<div class="ps-lp"><span>' + l + '</span><b class="n' + (l === 'Points' || l === 'Per game' ? UI.negCls(UI.minus(shown)) : '') + '">' + UI.minus(shown) + '</b><i>' + (v !== null && v > 0 ? '<u style="width:' + Math.max(2, pc) + '%"></u>' : '') + '</i>'
     + '<em>' + (v === null ? '' : small ? placeW(pl) : shareW(pc)) + '</em></div>';
   return line('Points', s.pts, s.pts, s.pc.pts, s.pl.pts)
     + line('Per game', pg, pg === null ? '-' : K.f1(pg), pg === null ? 0 : pctRank(pg, pgs), pgPl)

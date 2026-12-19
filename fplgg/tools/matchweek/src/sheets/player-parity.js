@@ -26,7 +26,7 @@ import * as K from './kit.js';
 const esc = UI.esc;
 export const LAST_GW = 38;
 const has = v => v !== undefined && v !== null && v !== '';
-const sgnPts = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v);
+const sgnPts = v => UI.sgn(v, 0);
 const fx2 = v => (+v || 0).toFixed(2), fx1 = v => (+v || 0).toFixed(1);
 
 /* ---------- Upcoming: every fixture still to play, to GW38 ---------- */
@@ -97,14 +97,14 @@ export const explainAddsUp = (E, pts) => !!E && Math.abs(E.sum - (+pts || 0)) < 
 export function explainHTML(r) {
   const E = parseExplain(r && r.Explain); if (!E) return '';
   const two = E.fx.length > 1, ok = explainAddsUp(E, r.Pts);
-  const v = x => String(Math.round(x * 100) / 100);
+  const v = x => UI.minus(String(Math.round(x * 100) / 100));
   let h = '<div class="ps-bd hd"><span></span><b>VALUE</b><b>PTS</b></div>';
   E.fx.forEach((l, i) => {
     if (two) h += '<div class="ps-bd fxh"><span>Match ' + (i + 1) + '</span></div>';
     h += l.map(it => '<div class="ps-bd"><span>' + esc(it.label) + '</span><b class="n v">' + v(it.v) + '</b><b class="n">' + sgnPts(it.pts) + '</b></div>').join('');
   });
   if (!ok) h += '<div class="ps-bd off"><span>Breakdown</span><b></b><b class="n">' + v(E.sum) + '</b></div>';
-  return h + '<div class="ps-bd tot"><span>' + (ok ? 'Total' : UI.say('FPL total', 'Official total')) + '</span><b></b><b class="n">' + Math.round(+r.Pts || 0) + '</b></div>';
+  return h + '<div class="ps-bd tot"><span>' + (ok ? 'Total' : UI.say('FPL total', 'Official total')) + '</span><b></b><b class="n' + UI.negCls(UI.int(+r.Pts || 0)) + '">' + UI.int(+r.Pts || 0) + '</b></div>';
 }
 /* the match rows open by the reader, per player, kept across a live refresh (the panel is drawn again every 90 s) */
 const OPEN = new Map();
@@ -127,7 +127,7 @@ export function statItems(r, pos) {
   else if (has(r.DefCon)) out.push(['DefCon', String(Math.round(+r.DefCon || 0))]);
   return out;
 }
-export const chips = items => items.map(([l, v]) => '<span class="ps-st">' + esc(l) + ' <b class="n">' + esc(v) + '</b></span>').join('');
+export const chips = items => items.map(([l, v]) => '<span class="ps-st">' + esc(l) + ' <b class="n">' + esc(UI.minus(v)) + '</b></span>').join('');
 export function statLine(r, pos) { const s = statItems(r, pos); return s.length ? '<div class="l3">' + chips(s) + '</div>' : ''; }
 
 /* ---------- season totals ---------- */

@@ -38,8 +38,10 @@ function fresh() {
 export function memo(key, fn) { fresh(); if (!MEMO.has(key)) MEMO.set(key, fn()); return MEMO.get(key); }
 
 /* ---------- small formatting ---------- */
-export const f1 = v => (Math.round(v * 10) / 10).toFixed(1);
-export const int = v => String(Math.round(v));
+/* one home for a written number (ui.js, 19 Dec 2026): the minus sign below zero */
+export const f1 = UI.f1;
+export const int = UI.int;
+const sgn = UI.sgn, minus = UI.minus;
 const sameDay = (a, b) => a && b && a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 export const tTime = d => UI.hm(d);
 export const tWd = d => UI.wd(d);
@@ -95,6 +97,7 @@ export function pl(p) {
       final: started ? hl.pts : (e === null ? 0 : e), /* contribution to PROJ FINAL (= projOf) */
       rem: started ? hl.rem : (e === null ? 0 : e),
       st: hl ? hl.state : (fxs.length ? 'pre' : 'blank'),
+      sent: !!(hl && hl.sent),                     /* shown a red card while his match is on: off the pitch, nothing more to earn (hpLive, 19 Dec 2026) */
       xp: started && row ? (num(row.Mins) > 0 ? xpOf(row) : 0) : null, /* 0 minutes deserves 0 (xpOf alone would add expected DefCon) */
       minute: now ? Math.round(num(now.Mins)) : null,
       ko: nextUp ? koOf(nextUp) : (fxs[0] ? koOf(fxs[0]) : null),
@@ -123,7 +126,7 @@ export function statusLine(x, compact) {
   /* a suspended player is not on the bench waiting: he cannot play (the first-look review, 7 Dec 2026) */
   if ((x.st === 'bench' || (x.mins <= 0 && x.minute !== null)) && x.status === 's') return { t: 'suspended', live: false };
   if (x.st === 'bench' || (x.mins <= 0 && x.minute !== null)) return { t: 'not on yet', live: true };
-  if (x.st === 'off') return { t: 'off · ' + x.mins + '’', live: false };
+  if (x.st === 'off') return { t: (x.sent ? 'sent off · ' : 'off · ') + x.mins + '’', live: false, sent: !!x.sent };
   if (x.st === 'pre') return { t: compact ? tShort(x.ko) : tKo(x.ko), live: false }; /* second leg of a double still to come */
   return { t: (x.minute !== null ? x.minute : x.mins) + '’', live: true };
 }
@@ -245,7 +248,9 @@ export const oppOf = x => { const f = x && x.fx; return !f ? '' : x.club === f.H
 export function events(x) {
   if (!x || !x.started || !x.row || !(x.mins > 0)) return null;
   const r = x.row, cs = num(r.CS) > 0 && (CSPTS[x.pos] || 0) > 0;
-  return { g: num(r.G), a: num(r.A), cs, hold: !cs && x.live && (CSPTS[x.pos] || 0) >= 4 && num(r.GC) === 0,
+  /* holding one: only while he is on the pitch. A man sent off (or taken off) before the hour cannot earn it, and the
+     mark beside a red card read as points still coming (19 Dec 2026) */
+  return { g: num(r.G), a: num(r.A), cs, hold: !cs && x.live && x.st === 'live' && (CSPTS[x.pos] || 0) >= 4 && num(r.GC) === 0,
     b: num(r.Bonus) || x.pb || 0, yc: num(r.YC), rc: num(r.RC) };
 }
 /* the average team's side of a card (an odd league): "Average" on a card, "League average" as the full name, no manager
@@ -261,7 +266,7 @@ export function rowData(m) {
   /* a team name longer than FPL's 20 letters (a league's own long name, wave 12) goes by its short name in the header,
      as in the table, so it keeps to two lines at 360 */
   const side = t => (UI.isAvgT(t) ? avgSide(t) : { team: t, name: FIRSTOF(t), full: t.length > 20 ? UI.short(t) : t, mgr: FIRSTOF(t), you: m.me === t });
-  const n = pre ? (hasProj() ? { l: f1(m.tl.proj), r: f1(m.tr.proj), kind: 'proj' } : { kind: 'vs' }) : { l: String(m.sl), r: String(m.sr), kind: m.final ? 'final' : 'live' };
+  const n = pre ? (hasProj() ? { l: f1(m.tl.proj), r: f1(m.tr.proj), kind: 'proj' } : { kind: 'vs' }) : { l: minus(String(m.sl)), r: minus(String(m.sr)), kind: m.final ? 'final' : 'live' };
   const fz = m.final ? [frozenProj(m.tl), frozenProj(m.tr)] : null;
   return { i: m.i, href: '#/matchday/matchup/' + m.i, mine: m.mine, kicker: m.derby || '', L: side(m.L), R: side(m.R), num: n, ph: m.ph,
     win: m.win ? { l: m.win.l, d: m.win.d, r: m.win.r } : null,
@@ -327,7 +332,6 @@ function topOf(T) {
   const xs = T.players.filter(x => x.started && x.pts > 0).sort((a, b) => b.pts - a.pts || bpsOf(b) - bpsOf(a) || String(a.p.Player).localeCompare(String(b.p.Player)));
   return xs.length ? [Object.assign(plOf(xs[0]), { fig: String(xs[0].pts) })] : [];
 }
-const sgn = v => (v > 0 ? '+' : v < 0 ? '\u2212' : '') + (Math.round(Math.abs(v) * 10) / 10).toFixed(1);
 export function moreRows(m) {
   /* the average team has no players: its side of a player row is null, drawn empty (never "None"), and a row only it
      would fill is left out */
@@ -335,7 +339,7 @@ export function moreRows(m) {
   const ofT = fn => T => (T.avg ? null : fn(T));
   const pre = m.ph === 'pre' || m.ph === 'locked';
   if (pre) {
-    const form = ofT(T => inForm(T.xi.map(p => p.Code), { n: FORM_N, limit: 2 }).map(o => ({ name: o.name, fig: String(o.pts), code: String(o.code), club: o.club })));
+    const form = ofT(T => inForm(T.xi.map(p => p.Code), { n: FORM_N, limit: 2 }).map(o => ({ name: o.name, fig: minus(String(o.pts)), code: String(o.code), club: o.club })));
     const big = ofT(T => { const xs = T.players.filter(y => y.proj !== null && !y.blank).sort((a, b) => b.proj - a.proj || String(a.p.Player).localeCompare(String(b.p.Player))); return xs.length ? [Object.assign(plOf(xs[0]), { fig: f1(xs[0].proj) })] : []; });
     const dbt = ofT(T => doubts(T.xiL.map(pl)).map(o => Object.assign(plOf(o.x), { role: o.role })));
     const a = two(form(m.tl), form(m.tr)); if (a) rows.inform = Object.assign(a, { label: 'In form · last ' + FORM_N });   /* the figure is his points over them */
