@@ -1,6 +1,6 @@
 {
- "taken": "2026-12-19T12:42:06.133Z",
- "build": "20261219124211",
+ "taken": "2026-12-20T12:47:51.187Z",
+ "build": "20261220124757",
  "tabs": {
   "Rosters": 120,
   "Standings": 8,
@@ -11,10 +11,10 @@
   "Specials": 2,
   "Transactions": 94,
   "Predictions": 10671,
-  "GW Stats": 5050,
+  "GW Stats": 5137,
   "Players": 683,
   "GW Log": 1800,
-  "Fixture BPS": 0,
+  "Fixture BPS": 154,
   "Managers": 1,
   "Social": 2,
   "Posts": 39
