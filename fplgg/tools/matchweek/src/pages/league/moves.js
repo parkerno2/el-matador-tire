@@ -150,17 +150,45 @@ function draftCode(r) {
   const pick = all.filter(p => p.Pos === r.pos), one = l => (l.length === 1 ? String(l[0].Code) : '');
   return one(pick) || one(pick.filter(p => p.Club === r.club)) || one(all) || '';
 }
+/* ---------- picks kept (Parker, 22 Dec 2026: "when you go and look at the draft, how many players from the original
+   draft everyone still has"). A pick is kept while the player is in the squad of the team that drafted him: the
+   Rosters tab, by his code, or by his name and position when the board's name fits no one code. A player let go and
+   signed again by the same team is in the squad, so he counts. Nothing is said before the squads are in. ---------- */
+const tap = (team, label) => ' data-open="manager:' + esc(team) + '" role="button" tabindex="0" aria-label="' + esc(label) + '"';
+/* the team that holds a pick's player now: '' for a free agent */
+export function holderOf(r) {
+  const c = draftCode(r);
+  const row = (D.ro || []).find(p => (c ? String(p.Code) === c : p.Player === r.player && (!r.pos || p.Pos === r.pos)));
+  return row ? String(row.Team || '') : '';
+}
+/* a line a drafting team: its picks in draft order, each kept or not; most kept first, then the earlier first pick */
+export function keptOf(rows) {
+  if (!(D.ro || []).length) return [];
+  const by = {};
+  rows.forEach(r => { if (!TEAMS[r.team]) return; const o = by[r.team] || (by[r.team] = { team: r.team, picks: [], kept: 0, first: r.overall }); const k = holderOf(r) === r.team; o.picks.push(k); if (k) o.kept++; });
+  return Object.values(by).sort((a, b) => b.kept - a.kept || a.first - b.first);
+}
+function keptBox(rows, me) {
+  const ks = keptOf(rows); if (!ks.length) return '';
+  const all = ks.reduce((s, k) => s + k.picks.length, 0), kept = ks.reduce((s, k) => s + k.kept, 0);
+  const body = ks.map(k => '<div class="lg-dk k-lane' + (k.team === me ? ' you' : '') + '"' + K.tab(k.team) + tap(k.team, UI.first(k.team) + ', ' + k.kept + ' of ' + k.picks.length + ' draft picks still in the squad') + '>' + UI.crest(k.team, 28)
+    + '<span class="who"><b class="t-lab nm">' + esc(UI.first(k.team)) + '</b><span class="pips" aria-hidden="true">' + k.picks.map(on => '<i' + (on ? ' class="on"' : '') + '></i>').join('') + '</span></span>'
+    + '<span class="fg"><b class="t-sfig">' + k.kept + '</b><span class="t-meta">of ' + k.picks.length + '</span></span></div>').join('');
+  return K.box({ title: 'Draft picks kept', aside: '<span class="n">' + kept + '</span> of <span class="n">' + all + '</span>', body, cls: 'lg-dkb' });
+}
 export function draftBoard() {
   draftWanted();
   if (DB.rows === null) return K.section('Draft') + '<p class="lg-cap">Loading the draft board…</p>';
   const rows = DB.rows, me = UI.you();
   if (!rows.length) return K.box({ title: 'Draft', body: UI.empty('No draft board yet', UI.say('Every round and pick shows here once FPL Draft’s board is in.', 'Every round and pick shows here once the draft board is in.')) });
   const rounds = [...new Set(rows.map(r => r.round))].sort((a, b) => a - b);
-  const POS = { GKP: 'GK', DEF: 'DEF', MID: 'MID', FWD: 'FWD' };
-  return K.section('Draft', { aside: '<span class="n">' + rounds.length + '</span> round' + (rounds.length === 1 ? '' : 's') + ', <span class="n">' + rows.length + '</span> pick' + (rows.length === 1 ? '' : 's') }) + rounds.map(rd => K.box({ title: 'Round ' + rd, cls: 'lg-dr', body: rows.filter(r => r.round === rd).map(r => {
+  const POS = { GKP: 'GK', DEF: 'DEF', MID: 'MID', FWD: 'FWD' }, squads = (D.ro || []).length > 0;
+  return keptBox(rows, me) + K.section('Draft', { aside: '<span class="n">' + rounds.length + '</span> round' + (rounds.length === 1 ? '' : 's') + ', <span class="n">' + rows.length + '</span> pick' + (rows.length === 1 ? '' : 's') }) + rounds.map(rd => K.box({ title: 'Round ' + rd, cls: 'lg-dr', body: rows.filter(r => r.round === rd).map(r => {
     const c = draftCode(r), tm = TEAMS[r.team] ? r.team : null, p = c ? UI.player(c) : null;
-    const meta = esc(r.club) + (r.pos ? ' · ' + esc(POS[r.pos] || r.pos) : '');
-    return '<div class="r k-lane' + (tm && tm === me ? ' you' : '') + '"' + (tm ? K.tab(tm) : '') + (c ? ' data-open="player:' + esc(c) + '" role="button" tabindex="0" aria-label="' + esc('Pick ' + r.overall + ', ' + r.player + ', ' + (tm || r.team)) + '"' : '') + '>'
+    /* a pick that has left the team that made it reads quieter and says where he is now */
+    const at = squads && tm ? holderOf(r) : null, gone = at !== null && at !== tm;
+    const meta = esc(r.club) + (r.pos ? ' · ' + esc(POS[r.pos] || r.pos) : '') + (gone ? ' · ' + (at && TEAMS[at] ? 'now ' + esc(UI.first(at)) : 'free agent') : '');
+    return '<div class="r k-lane' + (tm && tm === me ? ' you' : '') + (gone ? ' gone' : '') + '"' + (tm ? K.tab(tm) : '') + (c ? ' data-open="player:' + esc(c) + '" role="button" tabindex="0" aria-label="' + esc('Pick ' + r.overall + ', ' + r.player + ', ' + (tm || r.team) + (gone ? (at && TEAMS[at] ? ', now with ' + UI.first(at) : ', now a free agent') : '')) + '"' : '') + '>'
       + '<span class="o t-sfig">' + r.overall + '</span>' + UI.face(p || { Code: c, Player: r.player }, 30)
       + '<span class="nm"><b class="t-lab">' + esc(r.player) + '</b><span class="t-meta">' + meta + '</span></span>'
       + '<span class="by t-meta">' + (tm ? UI.crest(tm, 18) : '') + '<span>' + esc(tm ? UI.first(tm) : r.team) + '</span></span></div>';
