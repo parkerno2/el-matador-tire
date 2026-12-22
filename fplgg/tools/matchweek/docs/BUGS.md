@@ -41,6 +41,8 @@ How to use it:
 
 ## Closed
 
+- **#62 P2 (22 Dec 2026, Build Matchweek app run 51096443130, the merge of PR #40): the gallery at 360 px stopped the build on a name cut in My team > Lineup, List.** "Fernandez-Pardo" lost 20 px beside a bench slot (the name's column is 86 px wide there), in Chromium and WebKit; the league leader's squad, which the gallery follows, had just become the one that holds him. The same row measured the same on the build before the merge, so nothing of PR #40 caused it; it would have stopped the daily build too, and the league stayed on the build of 21 Dec. **Fixed 22 Dec 2026 (the commit "Lineup list: a long name wraps, never cut"):** the list's name wraps at a space or a hyphen onto a second line (`30-team.css`), and a single word of twelve letters or more, which has nowhere to wrap, steps down to the 13 px role (`nameCls` in `src/pages/team/lineup.js`). `tests/app-crests.js`; the gallery at 360 and 390 px following that squad finds nothing.
+
 - **#60 P1 (Parker, 19 Dec 2026, GW16 live, a defender and a keeper of the league sent off): "Somehow we don't have a proper system for negative points".** Three things were wrong on the phone, and one more in the tests.
   - No one way to write a number below zero: ten modules each built a sign for themselves, a points figure took a hyphen (the mark between the halves of a score, and the blank) and a signed difference the minus sign, so one player sheet read both; and a figure below zero looked like any other: the defender's stood in the green LIVE ring, the keeper's banked one took the dim of a blank.
   - A team below zero read 0: the engine took the larger of the Sheet's figure and its own live sum in five places, and the Sheet holds a nought until FPL writes a total.
