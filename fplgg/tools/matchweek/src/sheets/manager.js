@@ -32,7 +32,7 @@ import { fdGrid, fdLegend } from '../pages/team/bits.js';   /* the one difficult
 
 const esc = UI.esc;
 const gwFx = g => (D.fx || []).filter(f => num(f.GW) === g);
-const n = v => '<span class="n">' + v + '</span>';
+const n = v => '<span class="n">' + UI.minus(v) + '</span>';   /* one home for a written number (ui.js) */
 
 /* ---------- data ---------- */
 function curFixture(team) { return gwFx(D.gw).find(f => f.Home === team || f.Away === team) || null; }
@@ -193,10 +193,12 @@ export function squadFig(p) {
     start: matches ? starts / matches : null, pts: seasonTot(p), gw, gwk,
   };
 }
-const SQ_FMT = { ict: v => v.toFixed(1), form: v => v.toFixed(1), min: v => String(v), start: v => Math.round(v * 100) + '%', pts: v => String(v) };
+const SQ_FMT = { ict: v => v.toFixed(1), form: v => UI.f1(v), min: v => String(v), start: v => Math.round(v * 100) + '%', pts: v => UI.int(v) };
+/* the columns that are points (his season's, his last five's a gameweek): one below zero wears the one red */
+const SQ_PTS = { form: 1, pts: 1 };
 /* this gameweek's figure on his meta line, as the squad row's bubble had it: the projection before his match, his points
    once it has started */
-const gwText = r => (r.gw === null ? '' : ' · GW' + D.gw + ' ' + (r.gwk === 'pj' ? 'proj ' + n(r.gw.toFixed(1)) : n(r.gw) + (r.gwk === 'lv' ? ' pts live' : ' pts')));
+const gwText = r => (r.gw === null ? '' : ' · GW' + D.gw + ' ' + (r.gwk === 'pj' ? 'proj ' + n(UI.f1(r.gw)) : n(UI.int(r.gw)) + (r.gwk === 'lv' ? ' pts live' : ' pts')));
 /* the rows in the order on show: the sorted column most first (or least, turned round); a player without the figure
    last either way; ties by season points, then name */
 export function sortSquad(rows, key, dir) {
@@ -217,7 +219,7 @@ export function squadTable(team) {
     return '<span role="columnheader"' + (on ? ' aria-sort="' + (SQ.dir < 0 ? 'descending' : 'ascending') + '"' : '') + '><button type="button" class="t-th msq-s' + (on ? ' on' : '') + '" data-ms-sort="' + k + '" aria-label="Sort by ' + esc(w) + '">' + label + '</button></span>';
   }).join('') + '</div>';
   const body = rows.map(r => {
-    const cells = SQ_COLS.map(([k]) => '<b class="t-cell' + (k === SQ.key ? '' : ' q') + '" role="cell">' + (r[k] === null ? '-' : SQ_FMT[k](r[k], r)) + '</b>').join('');
+    const cells = SQ_COLS.map(([k]) => '<b class="t-cell' + (k === SQ.key ? '' : ' q') + (r[k] !== null && SQ_PTS[k] ? UI.negCls(SQ_FMT[k](r[k], r)) : '') + '" role="cell">' + (r[k] === null ? '-' : SQ_FMT[k](r[k], r)) + '</b>').join('');
     const label = r.p.Player + ': ' + SQ_COLS.map(([k, l, w]) => w + ' ' + (r[k] === null ? 'none' : SQ_FMT[k](r[k], r))).join(', ') + gwText(r).replace(/<[^>]+>/g, '').replace(' · ', ', ');
     /* line one: the name (and his RoleTag when he is an exception) and the five figures on its baseline; line two, the
        whole row wide: position, club, XI or bench, the card rating and this gameweek's figure */
@@ -254,7 +256,7 @@ function resultsPanel(team) {
     const rows = rs.slice().reverse().map(r => {
       const lv = r.live && !D.provOver; if (!lv) T[r.res.toLowerCase()]++; T.pf += r.my; T.pa += r.their;
       /* a result opens its matchup (wave 14): the sheet closes and the page opens, this gameweek's or a past one's */
-      const go = matchupHref(r.f), lab = 'Gameweek ' + r.g + ', ' + (r.home ? 'v ' : 'at ') + shortName(r.opp) + ', ' + (lv ? '' : { W: 'won ', L: 'lost ', D: 'drew ' }[r.res]) + r.my + '-' + r.their + (r.pos ? ', ' + K.ord(r.pos) + ' after' : '') + (r.xp === null ? '' : ', xP ' + K.f1(r.xp)) + ', open the matchup';
+      const go = matchupHref(r.f), lab = 'Gameweek ' + r.g + ', ' + (r.home ? 'v ' : 'at ') + shortName(r.opp) + ', ' + (lv ? '' : { W: 'won ', L: 'lost ', D: 'drew ' }[r.res]) + UI.int(r.my) + ' to ' + UI.int(r.their) + (r.pos ? ', ' + K.ord(r.pos) + ' after' : '') + (r.xp === null ? '' : ', xP ' + K.f1(r.xp)) + ', open the matchup';
       return '<div class="ms-r k-lane' + (r.live ? ' lv' : '') + '"' + tab(r.opp) + (go ? ' data-go="' + esc(go) + '" role="button" tabindex="0" aria-label="' + esc(lab) + '"' : '') + '><span class="gw t-cell q">GW' + r.g + '</span>' + UI.crest(r.opp, 24)
         + '<div class="ms-ro"><b class="t-lab">' + (r.home ? 'v ' : 'at ') + esc(shortName(r.opp)) + '</b>' + (r.nm ? '<span class="t-meta">' + esc(r.nm) + '</span>' : '') + '</div>'
         + K.res(r.res, r.my + '-' + r.their, lv) + '<span class="ms-rp t-cell q">' + (r.pos ? K.ord(r.pos) : '') + '</span><span class="ms-rx t-cell q">' + (r.xp === null ? '-' : K.f1(r.xp)) + '</span></div>';
@@ -290,7 +292,7 @@ function chartBlock(team) {
   const axis = gws.map((g, i) => '<text x="' + x(i) + '" y="' + (H - 6) + '" class="ax" text-anchor="middle">' + g + '</text>').join('');
   const hit = gws.map((g, i) => '<rect class="hit" data-g="' + g + '" x="' + (x(i) - (W - PL - PR) / Math.max(1, n - 1) / 2) + '" y="0" width="' + ((W - PL - PR) / Math.max(1, n - 1)) + '" height="' + H + '"><title>GW' + g + ': actual ' + K.f1(A[g].act) + ', xP ' + K.f1(A[g].x) + '</title></rect>').join('');
   const L = gws[n - 1], la = A[L].act, lx = A[L].x, sep = Math.abs(y(la) - y(lx)) < 12 ? (la >= lx ? [-6, 6] : [6, -6]) : [0, 0];
-  const lab = '<text x="' + (x(n - 1) + 8) + '" y="' + (y(la) + 4 + sep[0]) + '" class="dl act">' + Math.round(la) + '</text><text x="' + (x(n - 1) + 8) + '" y="' + (y(lx) + 4 + sep[1]) + '" class="dl xpe">' + K.f1(lx) + '</text>';
+  const lab = '<text x="' + (x(n - 1) + 8) + '" y="' + (y(la) + 4 + sep[0]) + '" class="dl act">' + UI.int(la) + '</text><text x="' + (x(n - 1) + 8) + '" y="' + (y(lx) + 4 + sep[1]) + '" class="dl xpe">' + K.f1(lx) + '</text>';
   const tot = K.luck()[team] || { act: 0, x: 0 };
   return K.box('Actual v expected', '<div class="ms-ch"><div class="ms-lg t-meta"><span><i class="act"></i>Actual, bonus excluded</span><span><i class="xpe"></i>Expected (xP)</span></div>'
     + '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Actual points without bonus against expected points, by gameweek">' + grid
@@ -313,10 +315,10 @@ export function alltimePanel(team) {
   /* records */
   const row = (l, v, c) => '<div class="ms-sn"><div><b class="t-lab">' + l + '</b><span class="t-meta">' + esc(c) + '</span></div><span class="ms-snv"><b class="t-sfig">' + v + '</b></span></div>';
   let rec = '';
-  if (m.hi) rec += row('Highest score', m.hi.v, whenAt(m.hi.season, m.hi.gw) + ' v ' + nameOf(m.hi.opp));
-  if (m.lo) rec += row('Lowest score', m.lo.v, whenAt(m.lo.season, m.lo.gw) + ' v ' + nameOf(m.lo.opp));
-  if (m.bigWin) rec += row('Biggest win', m.bigWin.my + '-' + m.bigWin.their, 'by ' + m.bigWin.m + ', ' + whenAt(m.bigWin.season, m.bigWin.gw) + ' v ' + nameOf(m.bigWin.opp));
-  if (m.bigLoss) rec += row('Heaviest defeat', m.bigLoss.my + '-' + m.bigLoss.their, 'by ' + m.bigLoss.m + ', ' + whenAt(m.bigLoss.season, m.bigLoss.gw) + ' v ' + nameOf(m.bigLoss.opp));
+  if (m.hi) rec += row('Highest score', UI.int(m.hi.v), whenAt(m.hi.season, m.hi.gw) + ' v ' + nameOf(m.hi.opp));
+  if (m.lo) rec += row('Lowest score', UI.int(m.lo.v), whenAt(m.lo.season, m.lo.gw) + ' v ' + nameOf(m.lo.opp));
+  if (m.bigWin) rec += row('Biggest win', UI.int(m.bigWin.my) + '-' + UI.int(m.bigWin.their), 'by ' + m.bigWin.m + ', ' + whenAt(m.bigWin.season, m.bigWin.gw) + ' v ' + nameOf(m.bigWin.opp));
+  if (m.bigLoss) rec += row('Heaviest defeat', UI.int(m.bigLoss.my) + '-' + UI.int(m.bigLoss.their), 'by ' + m.bigLoss.m + ', ' + whenAt(m.bigLoss.season, m.bigLoss.gw) + ' v ' + nameOf(m.bigLoss.opp));
   if (m.winRun) rec += row('Longest winning run', m.winRun.n, whenAt(m.winRun.from.season, m.winRun.from.gw) + ' to ' + whenAt(m.winRun.to.season, m.winRun.to.gw));
   if (m.lossRun) rec += row('Longest losing run', m.lossRun.n, whenAt(m.lossRun.from.season, m.lossRun.from.gw) + ' to ' + whenAt(m.lossRun.to.season, m.lossRun.to.gw));
   /* W-D-L like every record in the app (Parker, 6 Dec 2026: "why is it win loss draw and not wdl"): a tie is a draw */

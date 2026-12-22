@@ -173,7 +173,7 @@ export function box(opt = {}) {
 }
 export function boxRow(o = {}) {
   const tag = o.href ? 'a' : 'div';
-  const attrs = (o.href ? ' href="' + esc(o.href) + '"' : o.open ? ' data-open="' + esc(o.open) + '" role="button" tabindex="0"' : '') + (o.label ? ' aria-label="' + esc(o.label) + '"' : '');
+  const attrs = (o.href ? ' href="' + esc(o.href) + '"' : o.open ? ' data-open="' + esc(o.open) + '" role="button" tabindex="0"' : '') + (o.label ? ' aria-label="' + esc(spoken(o.label)) + '"' : '');
   const fig = o.figHTML != null ? o.figHTML : o.fig != null && o.fig !== '' ? '<b class="' + (o.small ? 't-sfig' : 't-fig') + (o.lost ? ' lost' : '') + '">' + esc(o.fig) + '</b>' : '';
   const style = (o.team ? (lane(o.team) ? '--mc:' + lane(o.team) + ';' : '') : '') + (o.figW ? '--k-fw:' + (+o.figW) + 'px;' : '');
   return '<' + tag + ' class="k-row k-lane' + (o.you ? ' you' : '') + (o.cls ? ' ' + o.cls : '') + '"' + (style ? ' style="' + style + '"' : '') + attrs + '>'
@@ -259,9 +259,13 @@ export function recOf(team) {
 /* design D (7 Dec 2026; Parker: "if I lost to Owen 37 to 60, my 37 should not be bold"): in a result (final, or
    provisional) the losing score is regular weight (.lost), the winner's bold, both white; a draw is bold on both sides.
    A live score is not a result yet: both bold */
-const lostL = n => (n.kind === 'final' || n.kind === 'prov') && +n.l < +n.r, lostR = n => (n.kind === 'final' || n.kind === 'prov') && +n.r < +n.l;
-const numHTML = n => n.kind === 'vs' ? '<span class="k-vs">v</span>'
-  : '<span' + (lostL(n) ? ' class="lost"' : '') + '>' + esc(n.l) + '</span><i>-</i><span' + (lostR(n) ? ' class="lost"' : '') + '>' + esc(n.r) + '</span>';
+const lostL = n => (n.kind === 'final' || n.kind === 'prov') && val(n.l) < val(n.r), lostR = n => (n.kind === 'final' || n.kind === 'prov') && val(n.r) < val(n.l);
+/* one half of a score: regular weight when it lost, the one red when it is below zero (src/ui.js, 19 Dec 2026; a team
+   whose only man on the pitch has been sent off is on \u22122, and the hyphen between the halves is not its sign) */
+const halfCls = (n, lost, txt) => { const c = (lost ? 'lost' : '') + (n.kind !== 'proj' ? negCls(txt) : ''); return c ? ' class="' + c.trim() + '"' : ''; };
+/* the kit writes the figure itself (minus): a caller that hands it a raw "-3" is drawn like every other */
+const numHTML = n => { if (n.kind === 'vs') return '<span class="k-vs">v</span>'; const l = minus(n.l), r = minus(n.r);
+  return '<span' + halfCls(n, lostL(n), l) + '>' + esc(l) + '</span><i>-</i><span' + halfCls(n, lostR(n), r) + '>' + esc(r) + '</span>'; };
 /* Parker's change 4 (7 Dec 2026): once the week is over (provisional or final) each score is joined by what was
    projected for him at the deadline, light grey, so a glance says who beat his projection; it stays until the next
    gameweek takes over. d.frozen: { l, r } (model.js frozenProj), or null */
@@ -269,8 +273,8 @@ const frozenOn = d => !!(d.frozen && (d.num.kind === 'final' || d.num.kind === '
 /* the full row (the Gameweek screen) says it where the live line was, under each side: "proj 39.4" (a record that wraps
    under its name would otherwise share a line with a projection under the score) */
 const frozenLine = (d, k) => '<span class="k-lv t-meta' + (k ? ' r' : '') + '">proj <b>' + esc(k ? d.frozen.r : d.frozen.l) + '</b></span>';
-const frozenHTML = d => (frozenOn(d) ? '<span class="k-fz" aria-label="' + esc('projected ' + d.frozen.l + ' to ' + d.frozen.r) + '"><b>' + esc(d.frozen.l) + '</b><em>proj</em><b>' + esc(d.frozen.r) + '</b></span>' : '');
-const numLabel = d => d.num.kind === 'vs' ? '' : (d.num.kind === 'proj' ? 'projected ' : '') + d.num.l + ' to ' + d.num.r;
+const frozenHTML = d => (frozenOn(d) ? '<span class="k-fz" aria-label="' + esc('projected ' + minus(d.frozen.l) + ' to ' + minus(d.frozen.r)) + '"><b>' + esc(minus(d.frozen.l)) + '</b><em>proj</em><b>' + esc(minus(d.frozen.r)) + '</b></span>' : '');
+const numLabel = d => d.num.kind === 'vs' ? '' : (d.num.kind === 'proj' ? 'projected ' : '') + minus(d.num.l) + ' to ' + minus(d.num.r);
 /* a score's figures: a projection quiet (pj), a live or final score a figure */
 const numCls = n => 'n' + (n.kind === 'proj' ? ' pj' : '');
 /* one meta line: the numbers in the sentence's own font at 600, so nothing jumps off the baseline ("proj 43.7 · 7 to play") */
@@ -323,7 +327,7 @@ export const MORE_ORDER = {
 export const MORE_LABEL = { inform: 'In form', proj: 'Biggest projection', doubts: 'Doubts', series: 'Series', playing: 'Playing now', toCome: 'Still to come', top: 'Top scorer', bench: 'Bench points', vsProj: 'Score v projection' };
 /* the week's state for a card: pre (deadline ahead or locked), live, final (provisional or final) */
 export const moreState = d => (d.ph === 'live' ? 'live' : d.ph === 'prov' || d.ph === 'ft' || (d.num && (d.num.kind === 'final' || d.num.kind === 'prov')) ? 'final' : 'pre');
-const sgn = v => (v > 0 ? '+' : v < 0 ? '\u2212' : '') + (Math.round(Math.abs(v) * 10) / 10).toFixed(1);
+const sgn = UI.sgn, val = UI.val, minus = UI.minus, int = UI.int, negCls = UI.negCls, spoken = UI.spoken;   /* one home for a written number (ui.js, 19 Dec 2026) */
 /* what a card can say from its own data (rowData), before model.js hands it the rest */
 export function moreOf(d) {
   const x = d.xt || {}, st = moreState(d), rows = {};
@@ -332,14 +336,16 @@ export function moreOf(d) {
     if (x.playing) rows.playing = { l: String(x.playing[0]), r: String(x.playing[1]) };
     if (d.live) rows.toCome = { l: String(d.live.toPlay[0]), r: String(d.live.toPlay[1]) };
   }
-  if (x.bench && st !== 'pre') rows.bench = { l: String(x.bench[0]), r: String(x.bench[1]) };
-  if (st === 'final' && d.frozen && d.num && d.num.kind !== 'vs' && d.num.kind !== 'proj') rows.vsProj = { l: sgn(+d.num.l - +d.frozen.l), r: sgn(+d.num.r - +d.frozen.r) };
+  if (x.bench && st !== 'pre') rows.bench = { l: minus(String(x.bench[0])), r: minus(String(x.bench[1])), pts: true };   /* points: below zero they wear the one red */
+  if (st === 'final' && d.frozen && d.num && d.num.kind !== 'vs' && d.num.kind !== 'proj') rows.vsProj = { l: sgn(val(d.num.l) - val(d.frozen.l)), r: sgn(val(d.num.r) - val(d.frozen.r)) };
   return { rows };
 }
-const cmpRow = (label, a, b, cls) => {
-  const x = parseFloat(String(a).replace('\u2212', '-')), y = parseFloat(String(b).replace('\u2212', '-'));
+const cmpRow = (label, a, b, cls, pts) => {
+  const x = val(a), y = val(b);
   const lo = (v, o) => (!isNaN(v) && !isNaN(o) && v < o ? ' lo' : '');
-  return '<span class="k-xr' + (cls ? ' ' + cls : '') + '"><b class="n' + lo(x, y) + '">' + esc(a) + '</b><em>' + esc(label) + '</em><b class="n' + lo(y, x) + '">' + esc(b) + '</b></span>';
+  /* pts: the two figures are points (Bench points), so one below zero wears the one red; a signed difference never does */
+  const ng = v => (pts ? negCls(v) : '');
+  return '<span class="k-xr' + (cls ? ' ' + cls : '') + '"><b class="n' + lo(x, y) + ng(a) + '">' + esc(a) + '</b><em>' + esc(label) + '</em><b class="n' + lo(y, x) + ng(b) + '">' + esc(b) + '</b></span>';
 };
 /* one side's players: a line each, his club's badge, the name (a label) and its figure (a small figure), mirrored on the
    right, the badge at the card's edge as the fixture bands carry theirs; p.role (a playerRole) puts the role's chip
@@ -351,7 +357,7 @@ const cmpRow = (label, a, b, cls) => {
 export const MORE_BADGE = 18;
 const clubOfP = p => p.club || (p.code && typeof UI.player === 'function' ? (UI.player(p.code) || {}).Club : '') || '';
 const morePl = (list, r) => '<span class="k-xs' + (r ? ' r' : '') + '">' + (list === null ? '' : (list || []).length ? list.map(p => {
-  const f = p.role ? roleTag(p.role) : '<b class="t-sfig">' + esc(p.fig == null ? '' : p.fig) + '</b>';
+  const fg = p.fig == null ? '' : minus(p.fig), f = p.role ? roleTag(p.role) : '<b class="t-sfig' + negCls(fg) + '">' + esc(fg) + '</b>';
   const c = clubOfP(p), bd = c ? clubBadge(c, MORE_BADGE) : '', nm = '<b class="t-lab">' + esc(p.name) + '</b>';
   const who = '<span class="k-xpn">' + (r ? nm + bd : bd + nm) + '</span>';
   return '<span class="k-xp"' + (p.code ? ' data-open="player:' + esc(p.code) + '" role="button" tabindex="0"' : '') + '>' + (r ? f + who : who + f) + '</span>'; }).join('') : '<span class="k-xn t-meta">None</span>') + '</span>';
@@ -359,7 +365,7 @@ function moreRow(id, row, st) {
   const label = row.label || (id === 'top' && st === 'live' ? 'Top scorer so far' : MORE_LABEL[id] || id);
   if (row.text != null) return '<span class="k-xr ln one" data-more="' + esc(id) + '"><em>' + esc(label) + '</em><b class="t-meta">' + esc(row.text) + '</b></span>';
   if (Array.isArray(row.l) || Array.isArray(row.r)) return '<span class="k-xr ln pl" data-more="' + esc(id) + '">' + morePl(row.l, 0) + '<em>' + esc(label) + '</em>' + morePl(row.r, 1) + '</span>';
-  return cmpRow(label, row.l, row.r, 'ln').replace('<span class="k-xr ln">', '<span class="k-xr ln" data-more="' + esc(id) + '">');
+  return cmpRow(label, row.l, row.r, 'ln', !!row.pts).replace('<span class="k-xr ln">', '<span class="k-xr ln" data-more="' + esc(id) + '">');
 }
 /* the base rows: to play and projected while it is live, the win chance (and its bar) while it is open */
 function cmpBase(d) {
@@ -511,8 +517,8 @@ export function formChips(code, opt = {}) {
   if (!f.gws.length) return '';
   const chips = [];
   for (let i = f.gws.length; i < FORM_N; i++) chips.push('<i class="e"></i>');
-  f.gws.forEach(g => chips.push(g.played ? '<i class="n ' + ptsCls(g.pts) + '">' + g.pts + '</i>' : '<i class="z">-</i>'));
-  return '<span class="k-fc' + (opt.sm ? ' sm' : '') + '" role="img" aria-label="' + esc('Last ' + f.gws.length + ': ' + f.gws.map(g => g.played ? g.pts : 'did not play').join(', ')) + '">' + chips.join('') + '</span>';
+  f.gws.forEach(g => chips.push(g.played ? '<i class="n ' + ptsCls(g.pts) + '">' + int(g.pts) + '</i>' : '<i class="z">-</i>'));
+  return '<span class="k-fc' + (opt.sm ? ' sm' : '') + '" role="img" aria-label="' + esc('Last ' + f.gws.length + ': ' + f.gws.map(g => g.played ? int(g.pts) : 'did not play').join(', ')) + '">' + chips.join('') + '</span>';
 }
 
 /* ---------- event marks ----------
@@ -540,7 +546,7 @@ export function eventMarks(ev) {
   if (ev.rc > 0) { out.push(EV.rc); say.push('red card'); } else if (ev.yc > 0) { out.push(EV.yc); say.push('yellow card'); }
   return out.length ? '<span class="k-ev" role="img" aria-label="' + esc(say.join(', ')) + '">' + out.join('') + '</span>' : '';
 }
-export const bubble = b => (b ? '<span class="pb ' + b.cls + (b.tone ? ' ' + b.tone : '') + '">' + esc(b.txt) + '</span>' : '');
+export const bubble = b => { if (!b) return ''; const t = minus(b.txt); return '<span class="pb ' + b.cls + (b.tone ? ' ' + b.tone : '') + (b.cls !== 'pj' ? negCls(t) : '') + '">' + esc(t) + '</span>'; };
 
 /* ---------- PlayerRow, the two-sided cell and row ---------- */
 const openP = p => ' data-open="player:' + esc(p.Code) + '" role="button" tabindex="0"';
@@ -571,23 +577,23 @@ export const LIVE_DOT = '<i class="k-ld" aria-hidden="true"></i>';
 const LINK = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M10 14a5 5 0 0 0 7.1 0l3-3a5 5 0 0 0-7.1-7.1l-1.2 1.2"/><path d="M14 10a5 5 0 0 0-7.1 0l-3 3a5 5 0 0 0 7.1 7.1l1.2-1.2"/></svg>';
 function h2hSide(s, r) {
   if (!s) { const c = '<span class="k-hh-c"><i class="k-hh-e"></i></span>', i = '<span class="k-hh-i"></span>'; return '<div class="k-hh-s none' + (r ? ' r' : '') + '">' + (r ? i + c : c + i) + '</div>'; }   /* the blank sits where that side's card sits */
-  const f = s.fig || { txt: '-', kind: 'pj' };
+  const f = s.fig || { txt: '-', kind: 'pj' }, ft = minus(f.txt);
   /* the figure on a 28 px strut, so the two sides of a row share one baseline whatever their figures' sizes; under it
      the opponent and the minute or FT, meta lines (a number in them at 600) */
-  const info = '<span class="k-hh-i"><span class="k-hh-fl"><b class="n k-hh-f ' + esc(f.kind) + '">' + esc(f.txt) + '</b></span>'
+  const info = '<span class="k-hh-i"><span class="k-hh-fl"><b class="n k-hh-f ' + esc(f.kind) + (f.kind !== 'pj' ? negCls(ft) : '') + '">' + esc(ft) + '</b></span>'
     + (s.opp ? '<span class="k-hh-o t-meta">' + clubBadge(s.opp.club, 14) + '<span>' + esc(s.opp.text) + '</span></span>' : s.none ? '<span class="k-hh-o t-meta">' + esc(s.none) + '</span>' : '')
     + (s.when || s.marks ? '<span class="k-hh-t t-meta' + (s.when && s.when.live ? ' lv' : '') + '">' + (s.when ? (/\d/.test(s.when.t) ? (s.when.live ? LIVE_DOT : '') + '<b>' + esc(s.when.t) + '</b>' : '<span>' + esc(s.when.t) + '</span>') : '') + (s.marks || '') + '</span>' : '')
     + (s.tag || '') + '</span>';
   const card = '<span class="k-hh-c">' + s.card + '</span>';
-  return '<div class="k-hh-s' + (r ? ' r' : '') + '" data-open="player:' + esc(s.code) + '" role="button" tabindex="0" aria-label="' + esc(s.label || '') + '">' + (r ? info + card : card + info) + '</div>';
+  return '<div class="k-hh-s' + (r ? ' r' : '') + '" data-open="player:' + esc(s.code) + '" role="button" tabindex="0" aria-label="' + esc(spoken(s.label || '')) + '">' + (r ? info + card : card + info) + '</div>';
 }
 export function h2hRow(d) {
   return '<div class="k-hh' + (d.cls ? ' ' + d.cls : '') + '">' + h2hSide(d.l) + '<span class="k-hh-p">' + (d.pos ? '<b>' + esc(d.pos) + '</b>' : '')
     + (d.link ? '<i class="k-hh-l" role="img" title="' + esc(d.link) + '" aria-label="' + esc(d.link) + '">' + LINK + '</i>' : '') + '</span>' + h2hSide(d.r, 1) + '</div>';
 }
 export function h2hHead(label, a, b, opt = {}) {
-  const has = a != null && b != null, x = parseFloat(a), y = parseFloat(b);
-  const fig = (v, lead) => (has ? '<span class="k-hh-hf"><b class="t-sfig' + (opt.pj ? ' pj' : '') + (lead ? ' lead' : '') + '">' + esc(v) + '</b></span>' : '<b></b>');
+  const has = a != null && b != null, x = val(a), y = val(b);
+  const fig = (v, lead) => (has ? '<span class="k-hh-hf"><b class="t-sfig' + (opt.pj ? ' pj' : '') + (lead ? ' lead' : '') + (opt.pj ? '' : negCls(minus(v))) + '">' + esc(minus(v)) + '</b></span>' : '<b></b>');
   return '<div class="k-hh-h"><span class="k-hh-hs"><span class="k-hh-hn t-sec">' + esc(label) + '</span>' + fig(a, x >= y) + '</span><span class="k-hh-v">' + (has ? 'v' : '') + '</span><span class="k-hh-hs r">' + fig(b, y >= x) + '<span class="k-hh-hn"></span></span></div>';
 }
 
@@ -605,7 +611,7 @@ export function fixtureRow(fx, opt = {}) {
 
 /* ---------- CompareRow ---------- */
 export function compareRow(label, a, b, opt = {}) {
-  const f = opt.fmt || (v => String(Math.round(v)));
+  const f = opt.fmt || int;
   const lead = a === b ? 0 : (opt.lowWins ? (a < b ? -1 : 1) : (a > b ? -1 : 1));
   const t = Math.abs(a) + Math.abs(b) || 1, wa = (100 * Math.abs(a) / t).toFixed(1), wb = (100 * Math.abs(b) / t).toFixed(1);
   /* a quiet chart: you (or the leader) white, the other #6F82B5; the figures small, the leader's white */

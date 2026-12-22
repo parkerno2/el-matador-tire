@@ -86,7 +86,7 @@ export function trendLane(rows, up, head) {
 }
 
 /* the figure column: the season's points, or the rating when the squad is sorted by it */
-const figOf = (p, S) => S === 'ovr' ? String(dynOvr(p)) : String(seasonPts(p));
+const figOf = (p, S) => S === 'ovr' ? String(dynOvr(p)) : UI.int(seasonPts(p));
 function sqRow(p, S, bench) {
   const st = UI.statusChip(p);
   return K.boxRow({
@@ -94,8 +94,8 @@ function sqRow(p, S, bench) {
     /* his one status chip on the meta line, which has the room (the name never shares its line with it) */
     name: p.Player,
     sub: POSN[p.Pos] + ' · ' + esc(p.Club) + st + (bench ? '<span class="chip mute">BENCH</span>' : ''),
-    figHTML: lastFive(p.Code) + '<b class="t-fig tm-sp">' + esc(figOf(p, S)) + '</b>',
-    label: p.Player + ', ' + POSN[p.Pos] + ', ' + p.Club + ', ' + (S === 'ovr' ? 'rating ' + dynOvr(p) : seasonPts(p) + ' points this season'),
+    figHTML: lastFive(p.Code) + '<b class="t-fig tm-sp' + UI.negCls(figOf(p, S)) + '">' + esc(figOf(p, S)) + '</b>',
+    label: p.Player + ', ' + POSN[p.Pos] + ', ' + p.Club + ', ' + (S === 'ovr' ? 'rating ' + dynOvr(p) : UI.int(seasonPts(p)) + ' points this season'),
   });
 }
 /* a lane's head inside the box: its name (Likely XI, Bench) on the left and, over the first lane, the column heads over

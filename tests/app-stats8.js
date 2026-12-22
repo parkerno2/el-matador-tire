@@ -17,6 +17,7 @@
 //   B  the open rows (wave 11b): every row opens in place to what his figure is made of, and the lines add up to it.
 //   node tests/app-stats8.js
 const fs = require('fs'), vm = require('vm'), path = require('path');
+const NUMF = require('./fixtures/num.js');   /* the app's own number helpers (ui.js, 19 Dec 2026): a figure below zero carries the minus sign */
 let fails = 0;
 const check = (label, cond, info) => { if (!cond) fails++; console.log((cond ? 'PASS ' : 'FAIL ') + label + (!cond && info ? '  ' + info : '')); };
 const ROOT = path.join(__dirname, '..'), MW = path.join(ROOT, 'fplgg/tools/matchweek');
@@ -376,22 +377,22 @@ check('K15 the league\'s average: its label and notch above the bars, no line th
        season start % etc."): one row a rostered player, every figure recomputed here from the tabs */
     const PF = M['data/form'].playerForm;
     const sq = g('squadOf')(other), plr = g('D.plr'), gws = g('D.gwsByGw');
-    const rowsOfSq = h => [...h.matchAll(/<div class="msq-r" role="row" data-open="player:(\d+)"[^>]*>[\s\S]*?<\/span>((?:<b class="t-cell[^"]*" role="cell">[^<]*<\/b>){5})/g)].map(m => ({ code: m[1], cells: [...m[2].matchAll(/<b class="t-cell( q)?" role="cell">([^<]*)<\/b>/g)].map(c => ({ on: !c[1], v: c[2] })) }));
+    const rowsOfSq = h => [...h.matchAll(/<div class="msq-r" role="row" data-open="player:(\d+)"[^>]*>[\s\S]*?<\/span>((?:<b class="t-cell[^"]*" role="cell">[^<]*<\/b>){5})/g)].map(m => ({ code: m[1], cells: [...m[2].matchAll(/<b class="t-cell( q)?( neg)?" role="cell">([^<]*)<\/b>/g)].map(c => ({ on: !c[1], neg: !!c[2], v: c[3] })) }));
     MS.SQ.key = 'ict'; MS.SQ.dir = -1;
     let tbl = MS.squadTable(other), rs = rowsOfSq(tbl);
     const want = code => {
       const P = plr.find(x => String(x.Code) === code), f5 = PF(code, 5), all = PF(code, 38);
       const ict = P && P.ICT !== '' && P.ICT != null ? (+P.ICT).toFixed(1) : null;
       const m = all.gws.reduce((t, x) => t + x.matches, 0), st = all.gws.reduce((t, x) => t + Math.min(x.starts, x.matches), 0);
-      return [ict || '-', f5.gws.length ? (f5.gws.reduce((t, x) => t + x.pts, 0) / f5.gws.length).toFixed(1) : '-', f5.gws.length ? String(f5.gws.reduce((t, x) => t + x.mins, 0)) : '-', m ? Math.round(st / m * 100) + '%' : '-', String(g('seasonTot')(sq.find(p => String(p.Code) === code)))];
+      return [ict || '-', f5.gws.length ? NUMF.f1(f5.gws.reduce((t, x) => t + x.pts, 0) / f5.gws.length) : '-', f5.gws.length ? String(f5.gws.reduce((t, x) => t + x.mins, 0)) : '-', m ? Math.round(st / m * 100) + '%' : '-', NUMF.int(g('seasonTot')(sq.find(p => String(p.Code) === code)))];
     };
     const badSq = rs.filter(r => r.cells.map(c => c.v).join('|') !== want(r.code).join('|')).map(r => r.code + ': ' + r.cells.map(c => c.v).join('|') + ' v ' + want(r.code).join('|'));
     const ictV = rs.map(r => r.cells[0].v === '-' ? -1 : +r.cells[0].v);
     check('M5 the Squad table: every rostered player once, ICT index, form (points a gameweek over his last five), minutes over the last five, the share of his club\'s matches he started, season points, as the tabs have them; ICT most first by default, its column white and the rest grey',
-      !!PF && rs.length === sq.length && new Set(rs.map(r => r.code)).size === sq.length && badSq.length === 0 && ictV.every((v, i) => !i || v <= ictV[i - 1]) && rs.every(r => r.cells[0].on && r.cells.slice(1).every(c => !c.on)) && /aria-sort="descending"><button type="button" class="t-th msq-s on" data-ms-sort="ict"/.test(tbl), badSq.slice(0, 2).join(' | '));
+      !!PF && rs.length === sq.length && new Set(rs.map(r => r.code)).size === sq.length && badSq.length === 0 && ictV.every((v, i) => !i || v <= ictV[i - 1]) && rs.every(r => r.cells[0].on && r.cells.slice(1).every(c => !c.on) && r.cells.every((c, k) => c.neg === ((k === 1 || k === 4) && NUMF.isNeg(c.v)))) && /aria-sort="descending"><button type="button" class="t-th msq-s on" data-ms-sort="ict"/.test(tbl), badSq.slice(0, 2).join(' | '));
     MS.SQ.key = 'form'; MS.SQ.dir = -1; tbl = MS.squadTable(other); rs = rowsOfSq(tbl);
-    const fv = rs.map(r => r.cells[1].v === '-' ? -Infinity : +r.cells[1].v);
-    MS.SQ.dir = 1; const up = rowsOfSq(MS.squadTable(other)), fu = up.map(r => r.cells[1].v).filter(v => v !== '-').map(Number);
+    const fv = rs.map(r => r.cells[1].v === '-' ? -Infinity : NUMF.val(r.cells[1].v));
+    MS.SQ.dir = 1; const up = rowsOfSq(MS.squadTable(other)), fu = up.map(r => r.cells[1].v).filter(v => v !== '-').map(NUMF.val);
     check('M6 a column\'s head sorts by it, most first, and again the other way; a player without the figure last either way; every head a button with what it sorts by',
       fv.every((v, i) => !i || v <= fv[i - 1]) && rs.every(r => r.cells[1].on && !r.cells[0].on) && fu.every((v, i) => !i || v >= fu[i - 1]) && (up.length && (up[up.length - 1].cells[1].v !== '-' || up.slice(-1).every(r => r.cells[1].v === '-')))
       && ['ict', 'form', 'min', 'start', 'pts'].every(k => tbl.includes('data-ms-sort="' + k + '" aria-label="Sort by ')), fv.join(','));

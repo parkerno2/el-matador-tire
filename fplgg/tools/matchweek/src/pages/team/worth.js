@@ -27,8 +27,8 @@ export const OPEN = new Set();
 /* a row's key: the free agent and the player of yours in it */
 export const pairKey = c => c.code + '-' + c.out.code;
 
-const n = v => '<span class="n">' + v + '</span>';
-const f1 = v => (Math.round(v * 10) / 10).toFixed(1);
+const n = v => '<span class="n">' + UI.minus(v) + '</span>';
+const f1 = UI.f1;   /* one home for a written number (ui.js) */
 const f2 = v => (Math.round(v * 100) / 100).toFixed(2);
 const pts = v => n(v) + (v === 1 ? ' pt' : ' pts');
 const CHEV = '<svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"/></svg>';

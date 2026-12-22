@@ -154,7 +154,7 @@ function hpLive(p){
   if(!fx.length)return {pts:so,rem:0,state:'blank'};
   if(fx.every(f=>fin(f.Finished)))return {pts:so,rem:0,state:'done'};
   const C=hpCtx(D.gw),mins=num(row.Mins!==undefined?row.Mins:p['GW mins']),starts=num(row.Starts);
-  let rem=0,state='pre';
+  let rem=0,state='pre',sent=false;
   fx.forEach(f=>{
     if(fin(f.Finished))return;
     if(!fin(f.Started)){rem+=pre.pts/Math.max(1,fx.length);return;}   /* second leg of a double not started yet */
@@ -163,6 +163,16 @@ function hpLive(p){
     const aF=(C.dfn[opp]||1)*ha,cLam=C.lg*(C.dfn[club]||1)*(C.att[opp]||1)/ha;
     const conc=num(home?f['Away goals']:f['Home goals']);
     const R=pre.r||{xg:0,xa:0,bon:0,yc:0,sv:0,dc:0};
+    /* sent off (19 Dec 2026): he is off the pitch whatever the clock says. A red card in first-half stoppage time read
+       "on the pitch" all through half time, his minutes level with the match's, with a second appearance point, a clean
+       sheet and his usual returns still to come. Nothing more can be earned; FPL goes on taking a point for every two
+       goals his club concedes without him, and a clean sheet he had banked goes with the first of them. */
+    if(num(row.RC)>0){
+      state='off';sent=true;
+      const lam0=cLam*left;
+      if(CSPTS[pos]&&conc===0&&mins>=60)rem-=CSPTS[pos]*(1-hpP0(lam0));
+      if(pos==='GKP'||pos==='DEF'){let e=0;for(let k=1;k<8;k++){const pk=Math.exp(-lam0)*Math.pow(lam0,k)/hpFact(k);e+=pk*(Math.floor((conc+k)/2)-Math.floor(conc/2));}rem-=e;}
+      return;}
     if(mins<=0){
       if(m<3){rem+=pre.pts/Math.max(1,fx.length);state='pre';return;}  /* kickoff flagged but no minutes logged yet */
       /* did not start: a cameo is still possible */
@@ -188,7 +198,7 @@ function hpLive(p){
       g-=e;}
     rem+=g;
   });
-  return {pts:so+rem,rem,state};
+  return {pts:so+rem,rem,state,sent};
 }
 function hpFact(k){let f=1;for(let i=2;i<=k;i++)f*=i;return f}
 function hpSd(mu){return mu<=0?0:Math.min(3.8,1.41+.49*mu)*Math.min(1,mu/.6)} /* per-player spread vs projection, GW2-5 */

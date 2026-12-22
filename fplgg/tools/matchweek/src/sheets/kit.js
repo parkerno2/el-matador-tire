@@ -53,8 +53,9 @@ export const effXi = team => memo('exi|' + team, () => effXiOf(team));
 
 /* ---------- formatting ---------- */
 export const ord = n => (typeof ORD === 'function' ? ORD(n) : n + 'th');
-export const sgn = (v, d = 1) => { const r = Math.round(v * Math.pow(10, d)) / Math.pow(10, d); return (r > 0 ? '+' : r < 0 ? '−' : '') + Math.abs(r).toFixed(d); };
-export const f1 = v => (Math.round(v * 10) / 10).toFixed(1);
+/* one home for a written number (ui.js, 19 Dec 2026): the minus sign below zero */
+export const sgn = UI.sgn;
+export const f1 = UI.f1;
 export const plural = (n, w, ws) => n + ' ' + (n === 1 ? w : (ws || w + 's'));
 export const POSNAME = { GKP: 'Goalkeeper', DEF: 'Defender', MID: 'Midfielder', FWD: 'Forward' };
 export const POSPL = { GKP: 'Goalkeepers', DEF: 'Defenders', MID: 'Midfielders', FWD: 'Forwards' };
@@ -93,7 +94,7 @@ export function cb(club, px = 28) {
 /* points chip (Parker, 10 Oct 2026): green 6 points or more (p3), amber 3 to 5 (p2), red 0 to 2 (p1), grey for no minutes (z) */
 export function ptsCls(v, dnp) { return dnp ? 'z' : v >= 6 ? 'p3' : v >= 3 ? 'p2' : 'p1'; }
 export function pc(v, opt = {}) {
-  return '<span class="sk-pc ' + (opt.live ? 'lv' : ptsCls(v, opt.dnp)) + '"' + (opt.w ? ' style="width:' + opt.w + 'px;height:' + (opt.h || 30) + 'px"' : '') + '>' + v + '</span>';
+  return '<span class="sk-pc ' + (opt.live ? 'lv' : ptsCls(v, opt.dnp)) + '"' + (opt.w ? ' style="width:' + opt.w + 'px;height:' + (opt.h || 30) + 'px"' : '') + '>' + UI.minus(String(v)) + '</span>';
 }
 /* a result with the score: the FormStrip's circle (the app's one form indicator, 5 Dec 2026) and the score beside it;
    a match still on is the green LIVE chip */
@@ -103,10 +104,13 @@ export function res(r, score, live) {
 /* a result's score, "39-42": the winner's figure bold, the loser's regular weight, both white (Parker, 7 Dec 2026: "if I
    lost to Owen 37 to 60, my 37 should not be bold"); a draw bold on both sides; a live score is not a result yet */
 export function scoreHTML(score, live) {
-  const m = /^(\d+)-(\d+)$/.exec(String(score));
-  if (!m || live) return esc(score);
+  /* the halves may be below zero ("-2-15": src/ui.js writes the minus sign and the one red), and the hyphen between
+     them is a mark of its own, never the second half's sign (19 Dec 2026) */
+  const m = /^(-?\d+(?:\.\d+)?)-(-?\d+(?:\.\d+)?)$/.exec(String(score));
+  if (!m) return esc(score);
   const a = +m[1], b = +m[2];
-  return (a < b ? '<span class="lost">' + a + '</span>' : a) + '-' + (b < a ? '<span class="lost">' + b + '</span>' : b);
+  const half = (v, lost) => { const t = UI.minus(String(v)), c = ((lost ? 'lost' : '') + UI.negCls(t)).trim(); return c ? '<span class="' + c + '">' + t + '</span>' : t; };
+  return half(a, !live && a < b) + '<i>-</i>' + half(b, !live && b < a);
 }
 /* fixture difficulty in the three standard colours (Parker, 10 Oct 2026): 1 and 2 green, 3 amber, 4 and 5 red */
 export function fdrColor(n) { return n <= 2 ? 'var(--win)' : n === 3 ? 'var(--doubt)' : 'var(--loss)'; }
