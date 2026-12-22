@@ -1,25 +1,25 @@
 {
- "at": "2026-12-15T20:33:51.518Z",
- "snapshot": "2026-12-15T02:33:51.692Z",
+ "at": "2026-12-19T18:06:31.381Z",
+ "snapshot": "2026-12-19T12:42:06.133Z",
  "width": 390,
  "browsers": [
   "chromium"
  ],
  "states": {
-  "pre": "Before kick-off (2 h before the deadline of 2026-12-12 13:30 UTC), GW15",
-  "snap": "At the snapshot (2026-12-15 02:33 UTC), GW15"
+  "pre": "Before kick-off (2 h before the deadline of 2026-12-19 11:00 UTC), GW16",
+  "snap": "At the snapshot (2026-12-19 12:42 UTC), GW16"
  },
  "screens": [
   "matchday home",
   "matchday home, every matchup open",
-  "matchup 1 pitch (Lighthouse Albion v Quayside Wanderers)",
+  "matchup 1 pitch (Kingsmere Athletic v Lighthouse Albion)",
   "matchup 1 pitch, the other side",
   "matchup 1 head to head",
   "matchup 1 head to head, the numbers open",
-  "matchup 2 pitch (Tidewater Town v Kingsmere Athletic)",
-  "matchup 3 pitch (The Expected Goals Collective v Ashbourne United)",
-  "matchup 4 pitch (Fenwick Forest v Northgate Rovers)",
-  "matchup 5 pitch (Clockwork Orange County v Bramley Borough)",
+  "matchup 2 pitch (Quayside Wanderers v The Expected Goals Collective)",
+  "matchup 3 pitch (Northgate Rovers v Tidewater Town)",
+  "matchup 4 pitch (Ashbourne United v Clockwork Orange County)",
+  "matchup 5 pitch (Bramley Borough v Fenwick Forest)",
   "matchday gameweek",
   "matchday gameweek, every matchup open",
   "matchday gameweek, players shown",
@@ -103,7 +103,7 @@
   "setting up"
  ],
  "shots": 178,
- "texts": 33145,
+ "texts": 33328,
  "findings": [],
  "noted": [],
  "typeScope": [
@@ -115,8 +115,7 @@
   "stats",
   "manager sheet",
   "menu",
-  "search",
-  "european nights"
+  "search"
  ],
  "type": [
   {
@@ -146,7 +145,7 @@
    }
   },
   {
-   "screen": "matchup 1 pitch (Lighthouse Albion v Quayside Wanderers)",
+   "screen": "matchup 1 pitch (Kingsmere Athletic v Lighthouse Albion)",
    "browser": "chromium",
    "state": "pre",
    "baseline": 0,
@@ -198,7 +197,7 @@
    }
   },
   {
-   "screen": "matchup 2 pitch (Tidewater Town v Kingsmere Athletic)",
+   "screen": "matchup 2 pitch (Quayside Wanderers v The Expected Goals Collective)",
    "browser": "chromium",
    "state": "pre",
    "baseline": 0,
@@ -211,7 +210,7 @@
    }
   },
   {
-   "screen": "matchup 3 pitch (The Expected Goals Collective v Ashbourne United)",
+   "screen": "matchup 3 pitch (Northgate Rovers v Tidewater Town)",
    "browser": "chromium",
    "state": "pre",
    "baseline": 0,
@@ -224,7 +223,7 @@
    }
   },
   {
-   "screen": "matchup 4 pitch (Fenwick Forest v Northgate Rovers)",
+   "screen": "matchup 4 pitch (Ashbourne United v Clockwork Orange County)",
    "browser": "chromium",
    "state": "pre",
    "baseline": 0,
@@ -237,7 +236,7 @@
    }
   },
   {
-   "screen": "matchup 5 pitch (Clockwork Orange County v Bramley Borough)",
+   "screen": "matchup 5 pitch (Bramley Borough v Fenwick Forest)",
    "browser": "chromium",
    "state": "pre",
    "baseline": 0,
@@ -1329,7 +1328,7 @@
    }
   },
   {
-   "screen": "matchup 1 pitch (Lighthouse Albion v Quayside Wanderers)",
+   "screen": "matchup 1 pitch (Kingsmere Athletic v Lighthouse Albion)",
    "browser": "chromium",
    "state": "snap",
    "baseline": 0,
@@ -1381,7 +1380,7 @@
    }
   },
   {
-   "screen": "matchup 2 pitch (Tidewater Town v Kingsmere Athletic)",
+   "screen": "matchup 2 pitch (Quayside Wanderers v The Expected Goals Collective)",
    "browser": "chromium",
    "state": "snap",
    "baseline": 0,
@@ -1394,7 +1393,7 @@
    }
   },
   {
-   "screen": "matchup 3 pitch (The Expected Goals Collective v Ashbourne United)",
+   "screen": "matchup 3 pitch (Northgate Rovers v Tidewater Town)",
    "browser": "chromium",
    "state": "snap",
    "baseline": 0,
@@ -1407,7 +1406,7 @@
    }
   },
   {
-   "screen": "matchup 4 pitch (Fenwick Forest v Northgate Rovers)",
+   "screen": "matchup 4 pitch (Ashbourne United v Clockwork Orange County)",
    "browser": "chromium",
    "state": "snap",
    "baseline": 0,
@@ -1420,7 +1419,7 @@
    }
   },
   {
-   "screen": "matchup 5 pitch (Clockwork Orange County v Bramley Borough)",
+   "screen": "matchup 5 pitch (Bramley Borough v Fenwick Forest)",
    "browser": "chromium",
    "state": "snap",
    "baseline": 0,
