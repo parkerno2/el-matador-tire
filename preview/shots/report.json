@@ -1,6 +1,6 @@
 {
- "at": "2026-12-19T17:53:57.238Z",
- "snapshot": "2026-12-19T12:42:06.133Z",
+ "at": "2026-12-22T17:33:15.955Z",
+ "snapshot": "2026-12-21T16:04:44.196Z",
  "width": 390,
  "browsers": [
   "chromium",
@@ -8,7 +8,7 @@
  ],
  "states": {
   "pre": "Before kick-off (2 h before the deadline of 2026-12-19 11:00 UTC), GW16",
-  "snap": "At the snapshot (2026-12-19 12:42 UTC), GW16"
+  "snap": "At the snapshot (2026-12-21 16:04 UTC), GW16"
  },
  "screens": [
   "matchday home",
@@ -101,7 +101,7 @@
   "club identity"
  ],
  "shots": 344,
- "texts": 58250,
+ "texts": 59650,
  "findings": [],
  "noted": [],
  "typeScope": [
