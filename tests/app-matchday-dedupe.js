@@ -198,7 +198,20 @@ const block = (h, cls) => { const i = h.indexOf('class="' + cls); if (i < 0) ret
         const sum = (T, pos) => T.players.filter(x => x.pos === pos).reduce((a, x) => a + (pre2 ? (x.proj === null ? 0 : x.proj) : (x.started ? x.pts : 0)), 0);
         const subOk = POSN.map(([pos]) => { const got = headOf(NAME[pos]); return Math.max(cnt(m.tl, pos), cnt(m.tr, pos)) < 2 ? got.length === 0 : got.length === 2 && got[0] === (pre2 ? f1(sum(m.tl, pos)) : M.int(sum(m.tl, pos))) && got[1] === (pre2 ? f1(sum(m.tr, pos)) : M.int(sum(m.tr, pos))); });
         check(tag + ' M8a a subtotal over each line: the sum of its rows, a side (' + (pre2 ? 'projections' : 'points so far') + '); a line of one row carries none', heads.length === 4 && subOk.every(Boolean), POSN.map(([pos]) => NAME[pos] + ' ' + headOf(NAME[pos]).join(' v ')).join(', '));
-        if (!pre2) check('live h2h M8b the lines\' points add up to the score in the header, each side', POSN.reduce((a, [pos]) => a + sum(m.tl, pos), 0) === m.sl && POSN.reduce((a, [pos]) => a + sum(m.tr, pos), 0) === m.sr, m.sl + '-' + m.sr);
+        if (!pre2) {
+          /* the header's score is the confirmed eleven's (xiL: a bench man in FPL's order holds a place until his own
+             match ends without him); the rows are the eleven drawn (xi), where a likely sub stands in when that bench
+             man is flagged (model.js subReason, BUGS #37). Where the two elevens are one, the lines add up to the header;
+             where they differ, they differ by exactly those players' points (BUGS #61; the snapshot of 21 Dec 2026 was
+             the first to carry the case) */
+          const got = p => { const x = M.pl(p); return x.started ? x.pts : 0; }, has = (l, p) => l.some(q => String(q.Code) === String(p.Code));
+          const gap = T => T.xi.filter(p => !has(T.xiL, p)).reduce((s, p) => s + got(p), 0) - T.xiL.filter(p => !has(T.xi, p)).reduce((s, p) => s + got(p), 0);
+          const lines = T => POSN.reduce((a, [pos]) => a + sum(T, pos), 0), conf = T => T.xiL.reduce((s, p) => s + got(p), 0);
+          const stand = [m.tl, m.tr].reduce((n2, T) => n2 + T.xi.filter(p => !has(T.xiL, p)).length, 0);
+          check('live h2h M8b the header\'s score is the confirmed eleven\'s points, each side, and the lines add up to it; a likely sub standing in for the confirmed one (' + stand + ' here) is the whole of any difference',
+            conf(m.tl) === m.sl && conf(m.tr) === m.sr && lines(m.tl) - gap(m.tl) === m.sl && lines(m.tr) - gap(m.tr) === m.sr && (stand > 0 || (lines(m.tl) === m.sl && lines(m.tr) === m.sr)),
+            m.sl + '-' + m.sr + ' lines ' + lines(m.tl) + '-' + lines(m.tr) + ' gap ' + gap(m.tl) + ',' + gap(m.tr));
+        }
         const links = rows.filter(r => /class="k-hh-l"/.test(r.html)), linkWant = want.filter(w => { const a = all.find(x => x.code === w.l), b = all.find(x => x.code === w.r); return MU.sameMatch(a, b); });
         check(tag + ' M8c the link mark on the spine: only where the two players of a row meet in one Premier League match (' + linkWant.length + ')', links.length === linkWant.length && links.every(r => linkWant.some(w => w.l === r.l && w.r === r.r) && r.html.includes('title="Same match: a goal for one can cost the other"')));
       }
