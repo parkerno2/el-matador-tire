@@ -151,8 +151,9 @@
 /* labels: Archivo 15/700 */
 .tm .tm-lm b{font-family:var(--f-ui);font-size:15px;font-weight:600;letter-spacing:0}
 /* a name in the Lineup list is never cut (22 Dec 2026): it wraps at a space or a hyphen onto a second line, and a
-   single word of twelve letters or more steps down to the 13 px role (lineup.js nameCls) */
-.tm .tm-lm b.ell{white-space:normal;text-overflow:clip;overflow-wrap:normal;word-break:keep-all;line-height:1.2}
+   single word of twelve letters or more steps down to the 13 px role (lineup.js nameCls). No word-break: keep-all
+   here: under it WebKit wraps at spaces only, so a hyphenated name stayed on one line and was cut */
+.tm .tm-lm b.ell{white-space:normal;text-overflow:clip;overflow-wrap:normal;word-break:normal;line-height:1.2}
 .tm .tm-lm b.ell.l{font-size:13px}
 /* a narrow column's head and a slot 11/800 (.t-th) */
 .tm .tm-gh span,.tm .tm-lslot,.tm .tm-bl{font-family:var(--f-ui);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2)}
