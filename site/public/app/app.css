@@ -419,6 +419,14 @@ body::before{content:"";position:fixed;top:0;left:0;right:0;height:calc(var(--sa
 [role=button][data-open]{cursor:pointer}
 .tm-tdf:active,.tm-tds [data-open]:active,.lg-step[data-open]:active,.md-gt[data-open]:active,.md-nx .md-mt:active,.tm-tx[data-open]:active{opacity:.7}
 
+:root{--neg-fill:#A81C28;--neg-ln:#FF8A8D;--neg-on:#FFFFFF;--neg-glow:rgba(255,138,141,.3)}
+.neg{color:var(--loss)!important}
+.pb.neg{background:var(--neg-fill)!important;color:var(--neg-on)!important;box-shadow:none!important}
+.fc .pts.neg{background:var(--neg-fill)!important;border:1.6px solid var(--neg-ln)!important;box-shadow:0 0 0 1.2px var(--neg-glow),0 2px 5px rgba(var(--fc-shade),.25)!important}
+.fc .pts.neg b,.fc .pts.neg i,.fc.mini .pts.neg b{color:var(--neg-on)!important}
+
+.sk-res > b > i{font-style:normal}
+
 html[data-pal="royal"]{
   --base:#0C091A; --card:#151327; --raised:#1E1B33; --top:#282540; --line:#363355; --hair:#1E1B33; --bar:#100D20;
   --tx:#FFFFFF; --tx2:#CBC9E3; --tx3:#A7A4C6; --tx4:#9390B4; --num2:#CBC9E3;
@@ -1753,6 +1761,9 @@ button.sx-r:focus-visible{outline:2px solid var(--tx);outline-offset:-2px}
 .tm .tm-gcl .sub .bn{color:var(--tx2)}
 
 .tm .tm-lm b{font-family:var(--f-ui);font-size:15px;font-weight:600;letter-spacing:0}
+
+.tm .tm-lm b.ell{white-space:normal;text-overflow:clip;overflow-wrap:normal;word-break:normal;line-height:1.2}
+.tm .tm-lm b.ell.l{font-size:13px}
 
 .tm .tm-gh span,.tm .tm-lslot,.tm .tm-bl{font-family:var(--f-ui);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2)}
 
@@ -3156,6 +3167,9 @@ html.gs-on{overflow:hidden}
 .ps-side.me b{color:var(--tx)}
 .ps-mid > b{font:700 28px/1 var(--f-num)}
 .ps-mid .live-dot,.ps-live .live-dot{font:600 13px/1.35 var(--f-ui);letter-spacing:0}
+
+.ps-gw .ps-live.sent{background:none}
+.ps-live .ps-sent{font:600 13px/1.35 var(--f-ui);color:var(--loss)}
 .ps-bd{align-items:baseline}
 .ps-bd span{font:400 13px/1.35 var(--f-ui);color:var(--tx2)}
 .ps-bd b,.ps-bd.tot b{font:600 17px/1.1 var(--f-num);color:var(--tx)}

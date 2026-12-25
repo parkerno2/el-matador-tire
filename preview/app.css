@@ -2165,6 +2165,11 @@ button.sx-r:focus-visible{outline:2px solid var(--tx);outline-offset:-2px}
 .tm .tm-gcl .sub .bn{color:var(--tx2)}
 /* labels: Archivo 15/700 */
 .tm .tm-lm b{font-family:var(--f-ui);font-size:15px;font-weight:600;letter-spacing:0}
+/* a name in the Lineup list is never cut (22 Dec 2026): it wraps at a space or a hyphen onto a second line, and a
+   single word of twelve letters or more steps down to the 13 px role (lineup.js nameCls). No word-break: keep-all
+   here: under it WebKit wraps at spaces only, so a hyphenated name stayed on one line and was cut */
+.tm .tm-lm b.ell{white-space:normal;text-overflow:clip;overflow-wrap:normal;word-break:normal;line-height:1.2}
+.tm .tm-lm b.ell.l{font-size:13px}
 /* a narrow column's head and a slot 11/800 (.t-th) */
 .tm .tm-gh span,.tm .tm-lslot,.tm .tm-bl{font-family:var(--f-ui);font-size:11px;font-weight:700;letter-spacing:.08em;text-transform:uppercase;color:var(--tx2)}
 /* figures: a row's one figure 28/700; the rating, a lineup's points and a form change 17/600 */
@@ -2814,6 +2819,18 @@ button.sx-r:focus-visible{outline:2px solid var(--tx);outline-offset:-2px}
 .lg-dr .nm{display:flex;flex-direction:column;gap:2px;min-width:0}
 .lg-dr .nm b{overflow-wrap:normal;word-break:keep-all}
 .lg-dr .by{display:flex;align-items:center;justify-content:flex-end;gap:6px;text-align:right}
+.lg-dr .r.gone .nm b{color:var(--tx2)}
+/* Draft picks kept (22 Dec 2026): a row a manager, a pip a pick in draft order (lit while that player is still in his
+   squad), the count; a row opens the manager */
+.lg-dk{display:grid;grid-template-columns:28px minmax(0,1fr) auto;column-gap:10px;align-items:center;min-height:58px;padding:9px 14px 9px 12px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.lg-dk + .lg-dk{border-top:var(--hairline)}
+.lg-dk:active,.lg-dk.you{background:color-mix(in srgb,var(--tx) 4%,transparent)}
+.lg-dk .who{display:flex;flex-direction:column;gap:8px;min-width:0}
+.lg-dk .nm{overflow-wrap:normal;word-break:keep-all}
+.lg-dk .pips{display:flex;gap:4px}
+.lg-dk .pips i{width:8px;height:8px;border-radius:50%;background:var(--raised);box-shadow:var(--el-in)}
+.lg-dk .pips i.on{background:var(--mc,var(--bar-lead));box-shadow:none}
+.lg-dk .fg{display:inline-flex;align-items:baseline;gap:5px;white-space:nowrap}
 /* the Show all button under the moves */
 .lg-plmore{display:flex;width:calc(100% - 2 * var(--gutter));margin:10px var(--gutter) 0}
 .lg-mvsw{padding:0 16px 8px}
