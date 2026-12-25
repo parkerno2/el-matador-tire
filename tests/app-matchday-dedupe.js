@@ -120,11 +120,13 @@ const block = (h, cls) => { const i = h.indexOf('class="' + cls); if (i < 0) ret
     const todo = mods.home.todo(m), todoHTML = block(home, 'md-todo');
     if (st === 'pre') {
       const want = m.tl.players.filter(x => { const r = F.playerRole(x.code); return r && r.key !== 'starter'; });
+      /* with nobody of yours in doubt the row is either absent or, when the other side has a doubt, there with "None" on
+         your side (the snapshot of 25 Dec 2026 was the first with a followed eleven of plain starters) */
       /* wave 11 (Parker: "let's just have this be the space to see the matchups, nothing else"): no To do on Home; todo()
          still lists them for My team's Lineup, and your card's More carries the Doubts row: the XI as picked, each with
          the role's chip */
       const picked = m.tl.xiL.map(M.pl).filter(x => { const r = F.playerRole(x.code); return r && r.key !== 'starter'; }), dRow = (hero.match(/<span class="k-xr ln pl" data-more="doubts">[^]*?<em>Doubts<\/em>/) || [''])[0];
-      check('pre H7 no To do on Home (it is My team\'s); todo() still lists your starters who are not plain starters; your card\'s Doubts row names the XI as picked whose role is not a plain starter, each with the role\'s chip', todo.length === want.length && !todoHTML && !/To do/.test(text(home)) && (picked.length ? picked.every(x => dRow.includes('data-open="player:' + x.code + '"') && dRow.includes('>' + K.roleWord(F.playerRole(x.code)) + '</span>')) && n(dRow, /class="k-xp"/g) === picked.length : !dRow), picked.map(x => x.p.Player + ' ' + K.roleWord(F.playerRole(x.code))).join(', ') || 'none');
+      check('pre H7 no To do on Home (it is My team\'s); todo() still lists your starters who are not plain starters; your card\'s Doubts row names the XI as picked whose role is not a plain starter, each with the role\'s chip', todo.length === want.length && !todoHTML && !/To do/.test(text(home)) && (picked.length ? picked.every(x => dRow.includes('data-open="player:' + x.code + '"') && dRow.includes('>' + K.roleWord(F.playerRole(x.code)) + '</span>')) && n(dRow, /class="k-xp"/g) === picked.length : (!dRow || (/<span class="k-xn t-meta">None<\/span>/.test(dRow) && n(dRow, /class="k-xp"/g) === 0))), picked.map(x => x.p.Player + ' ' + K.roleWord(F.playerRole(x.code))).join(', ') || 'none');
       check('pre H8 no live blocks before kick-off', !/Playing now|If it ended now/.test(text(home)));
     } else {
       const pn = mods.home.playingNow(m);

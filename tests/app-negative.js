@@ -131,7 +131,10 @@ const hyphened = h => texts(h).filter(t => GL.hyphenMinus(t));
         if (String(r.Code) === String(man.Code)) { r['GW pts'] = red ? '-2' : '1'; r['GW mins'] = minute; }
         else if (zeroRest && r.Team === man.Team) { r['GW pts'] = '0'; }
       });
-      if (zeroRest) rows.forEach(r => { if (+r.GW === gw && r.Owner === man.Team && String(r.Code) !== String(man.Code)) { r.Pts = '0'; r.Bonus = '0'; } });
+      /* nought means nought: no bonus points, and nothing for the engine's provisional bonus to hand out at full time
+         either (it ranks a finished match's players by BPS; the snapshot of 25 Dec 2026 gave one of them two that way,
+         which lifted the team back to nought and left the case with nothing to show) */
+      if (zeroRest) rows.forEach(r => { if (+r.GW === gw && r.Owner === man.Team) { r.BPS = '-99'; if (String(r.Code) !== String(man.Code)) { r.Pts = '0'; r.Bonus = '0'; } } });
       return st;
     };
     console.log('--- R a red card (' + man.Player + ', ' + man.Club + ', sent off after ' + minute + ' minutes, the match at half time)');

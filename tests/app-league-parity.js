@@ -93,7 +93,7 @@ function engine(opt = {}) {
   ctx.K = vm.runInContext(require('./fixtures/kit-box.js')(), ctx);   /* the kit's box, section and lane (wave 11) */
   /* each module in its own scope (they share names such as esc), its exports put on the context */
   const load = (f, names) => vm.runInContext('(function () {\n' + strip(rd(f)) + '\n;Object.assign(globalThis, { ' + names + ' });\n})();', ctx);
-  load('src/pages/league/moves.js', 'names, isTrade, result, moveRows, codeFor, tradeOther, moveRow, DB, BOARD_COLS, boardOf, draftWanted, draftBoard, movesPage, mountMoves');
+  load('src/pages/league/moves.js', 'names, isTrade, result, moveRows, codeFor, tradeOther, moveRow, DB, BOARD_COLS, boardOf, draftWanted, draftBoard, holderOf, keptOf, movesPage, mountMoves');
   load('src/usage.js', 'HIT_KEY, countOpen, U, usageWanted, usageHTML');
   ctx.__posts = posts; ctx.__authPosts = authPosts; ctx.__session = session; ctx.__store = store;
   return ctx;
@@ -169,6 +169,43 @@ const Bo = engine({ board: BOARD });
 Bo.movesPage(['draft']); await tick(); await tick();
 Hd = Bo.movesPage(['draft']);
 check('B8 the board: every round, every pick in order, the picking club, the player opening his sheet, yours marked', /<span class="n">2<\/span> rounds, <span class="n">3<\/span> picks/.test(Hd) && Hd.indexOf('<h2 class="t-sec">Round 1</h2>') > 0 && Hd.indexOf('<h2 class="t-sec">Round 1</h2>') < Hd.indexOf('<h2 class="t-sec">Round 2</h2>') && Hd.indexOf('>Midfield<') < Hd.indexOf('>Striker<') && /data-open="player:3"/.test(Hd) && /data-open="player:4"/.test(Hd) && count(Hd, /<div class="r k-lane you"/g) === 1 && !HOLE.test(Hd.replace(/data-[a-z0-9]+="[^"]*"/g, '')));
+/* picks kept (Parker, 22 Dec 2026: "when you go and look at the draft, how many players from the original draft everyone
+   still has"): a pick is kept while the player is in the squad of the team that drafted him */
+{
+  const B2 = BOARD.concat([
+    { Overall: '4', Round: '2', Pick: '2', Team: 'Alpha FC', Player: 'Back', Pos: 'DEF', Club: 'LIV' },
+    { Overall: '5', Round: '3', Pick: '1', Team: 'Alpha FC', Player: 'Bench', Pos: 'MID', Club: 'LIV' },
+    { Overall: '6', Round: '3', Pick: '2', Team: 'Beta United', Player: 'Nobody Known', Pos: 'DEF', Club: 'MCI' },
+    { Overall: '7', Round: '4', Pick: '1', Team: 'Somebody Else', Player: 'Stranger', Pos: 'DEF', Club: 'MCI' },
+  ]);
+  const code = n => String((PLR.find(p => p.Player === n) || {}).Code || '');
+  /* Alpha drafted Midfield, Back and Bench: Midfield is still his, Back is at Beta now, Bench is nobody's. Beta drafted
+     Striker, Keeper and a name the Players tab does not know: Striker and Keeper are still his, and the unknown name is
+     found on his squad by name and position */
+  const RO = [
+    { Team: 'Alpha FC', Player: 'Midfield', Pos: 'MID', Code: code('Midfield') },
+    { Team: 'Beta United', Player: 'Back', Pos: 'DEF', Code: code('Back') },
+    { Team: 'Beta United', Player: 'Striker', Pos: 'FWD', Code: code('Striker') },
+    { Team: 'Beta United', Player: 'Keeper', Pos: 'GKP', Code: code('Keeper') },
+    { Team: 'Beta United', Player: 'Nobody Known', Pos: 'DEF', Code: '9999' },
+  ];
+  const Bk = engine({ board: B2, ro: RO });
+  Bk.movesPage(['draft']); await tick(); await tick();
+  const rows = Bk.DB.rows, ks = Bk.keptOf(rows), H = Bk.movesPage(['draft']);
+  check('K1 keptOf: a line a drafting team of the league, its picks in draft order each kept or not; most kept first; a team the league does not have is left out', ks.length === 2 && ks[0].team === 'Beta United' && ks[0].kept === 3 && ks[0].picks.join() === 'true,true,true' && ks[1].team === 'Alpha FC' && ks[1].kept === 1 && ks[1].picks.join() === 'true,false,false', JSON.stringify(ks));
+  check('K2 who holds a pick now: his squad by the player\'s code; by name and position when the board\'s name fits no code; nobody for a free agent', Bk.holderOf(rows[0]) === 'Alpha FC' && Bk.holderOf(rows.find(r => r.player === 'Back')) === 'Beta United' && Bk.holderOf(rows.find(r => r.player === 'Bench')) === '' && Bk.holderOf(rows.find(r => r.player === 'Nobody Known')) === 'Beta United');
+  const box = (H.match(/<section class="k-box lg-dkb">[^]*?<\/section>/) || [''])[0], rowOf = t => (box.match(new RegExp('<div class="lg-dk k-lane[^"]*"[^>]*data-open="manager:' + t + '"[^]*?</div>')) || [''])[0];
+  check('K3 the box stands above the board: "Draft picks kept" with the league\'s total, a row a manager, most kept first, yours marked, a row opening the manager', H.indexOf('lg-dkb') > 0 && H.indexOf('lg-dkb') < H.indexOf('<h2 class="t-sec">Draft</h2>') && /<h2 class="t-sec">Draft picks kept<\/h2><span class="k-box-s t-meta"><span class="n">4<\/span> of <span class="n">6<\/span><\/span>/.test(box) && count(box, /class="lg-dk k-lane/g) === 2 && box.indexOf('manager:Beta United') < box.indexOf('manager:Alpha FC') && /class="lg-dk k-lane you"/.test(rowOf('Alpha FC')) && !/ you"/.test(rowOf('Beta United')), box.slice(0, 500));
+  check('K4 a row: the manager\'s first name, a pip a pick in draft order (lit while kept), the count, and the same said aloud', /<b class="t-lab nm">MAlpha<\/b><span class="pips" aria-hidden="true"><i class="on"><\/i><i><\/i><i><\/i><\/span>/.test(rowOf('Alpha FC')) && /<span class="fg"><b class="t-sfig">1<\/b><span class="t-meta">of 3<\/span><\/span>/.test(rowOf('Alpha FC')) && /aria-label="MAlpha, 1 of 3 draft picks still in the squad"/.test(rowOf('Alpha FC')) && /<i class="on"><\/i><i class="on"><\/i><i class="on"><\/i>/.test(rowOf('Beta United')) && /<b class="t-sfig">3<\/b><span class="t-meta">of 3<\/span>/.test(rowOf('Beta United')), rowOf('Alpha FC'));
+  const pick = n => (H.match(new RegExp('<div class="r k-lane[^"]*"[^>]*>(?:(?!<div class="r k-lane)[^])*?<b class="t-lab">' + n + '</b>[^]*?</div>')) || [''])[0];
+  check('K5 on the board a pick that has left reads quieter and says where he is now (the manager\'s first name, or free agent), aloud too; a pick still there is as it was', /class="r k-lane you gone"/.test(pick('Back')) && /LIV · DEF · now MBeta<\/span>/.test(pick('Back')) && /aria-label="Pick 4, Back, Alpha FC, now with MBeta"/.test(pick('Back')) && /class="r k-lane you gone"/.test(pick('Bench')) && /LIV · MID · free agent<\/span>/.test(pick('Bench')) && /now a free agent"/.test(pick('Bench')) && /class="r k-lane you"/.test(pick('Midfield')) && /<span class="t-meta">ARS · MID<\/span>/.test(pick('Midfield')) && !/gone/.test(pick('Striker')) && !/gone|now /.test(pick('Stranger')), [pick('Back'), pick('Bench'), pick('Midfield')].join('\n').slice(0, 900));
+  const Bn = engine({ board: B2, ro: [] });
+  Bn.movesPage(['draft']); await tick(); await tick();
+  const Hn = Bn.movesPage(['draft']);
+  check('K6 before the squads are in nothing is claimed: no box, no pick marked as gone', Bn.keptOf(Bn.DB.rows).length === 0 && !/lg-dkb/.test(Hn) && !/ gone"/.test(Hn) && /<span class="n">4<\/span> rounds, <span class="n">7<\/span> picks/.test(Hn));
+  const CSS = rd('src/css/40-league.css');
+  check('K7 the styles: a pip lit in the manager\'s own colour, an unlit one a recessed well, the count on one baseline, a gone pick\'s name in the one grey; no raw colour', /\.lg-dk \.pips i\.on\{background:var\(--mc,var\(--bar-lead\)\);box-shadow:none\}/.test(CSS) && /\.lg-dk \.pips i\{[^}]*background:var\(--raised\);box-shadow:var\(--el-in\)\}/.test(CSS) && /\.lg-dk \.fg\{display:inline-flex;align-items:baseline;/.test(CSS) && /\.lg-dr \.r\.gone \.nm b\{color:var\(--tx2\)\}/.test(CSS) && !/#[0-9a-fA-F]{3,6}/.test((CSS.match(/\/\* Draft picks kept[^]*?\.lg-dk \.fg\{[^}]*\}/) || ['#000'])[0]));
+}
 /* the switch shows only once there is a board to show: Transfers reads it, and a board that lands brings the switch */
 const Bs = engine({ board: BOARD }); Bs.document.body.dataset.sub = 'transfers';
 const s0 = Bs.movesPage([]); await tick(); await tick(); const s1 = Bs.movesPage([]);

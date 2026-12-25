@@ -96,7 +96,7 @@ check('E4 no periods: an empty list, not a crash', engine(Object.assign(clone(ba
 /* the all-play lens on a league of nine: every manager plays each gameweek (four matchups and one against the average
    team), each score counted against the eight other managers', never against the average team's */
 const nine = SY.build(9, { data: DATA, pot: 0 });
-const E9 = engine(nine.cfg); E9.D.fx = E9.avgFixtures(nine.tabs['H2H Fixtures'].rows.filter(f => f.Finished === 'TRUE')); E9.D.gw = 15; E9.D.dlPassed = false; E9.D.ro = []; E9.D.gwsByGw = {}; E9.D.cf = [];
+const E9 = engine(nine.cfg); E9.D.fx = E9.avgFixtures(nine.tabs['H2H Fixtures'].rows.filter(f => f.Finished === 'TRUE')); E9.D.gw = Math.max.apply(null, E9.D.fx.map(f => +f.GW)); /* the last finished week of the data (it read 15, one day's value) */ E9.D.dlPassed = false; E9.D.ro = []; E9.D.gwsByGw = {}; E9.D.cf = [];
 let sl = null; try { sl = E9.schedLuck(); } catch (e) { sl = String(e); }
 const weeks = new Set(E9.D.fx.map(f => f.GW)).size;
 check('E5 schedLuck on nine managers: every finished week counts for all nine, the rivals each week the eight other managers (never the average team), so every all-play is out of 8 a week', sl && typeof sl === 'object' && Object.keys(sl).length === 9 && Object.keys(sl).every(t => t in nine.cfg.teams) && Object.values(sl).every(o => o.opp === 8 * o.gws && o.gws === weeks), JSON.stringify(sl).slice(0, 300));
