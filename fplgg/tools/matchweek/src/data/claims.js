@@ -124,8 +124,11 @@ export function gapOf(team) {
   if (!TEAMS[team]) return null;
   const P = positions(), T = P.teams[team];
   if (!T || !P.gws.length) return null;
-  let g = null;
-  POS.forEach(([k]) => { const d = T.v[k] - P.avg[k]; if (d < 0 && (!g || d < g.d)) g = { pos: k, v: T.v[k], avg: P.avg[k], d: Math.round(d * 10) / 10 }; });
+  /* like with like: the unrounded gaps are compared (the rounded one is only what is shown). It compared the next
+     position's unrounded gap with the leader's rounded one, so two positions level at -4.3 went to the later one on
+     a rounding crumb (the snapshot of 25 Dec 2026); level now stays with the first */
+  let g = null, low = 0;
+  POS.forEach(([k]) => { const d = T.v[k] - P.avg[k]; if (d < 0 && (!g || d < low)) { low = d; g = { pos: k, v: T.v[k], avg: P.avg[k], d: Math.round(d * 10) / 10 }; } });
   return g;
 }
 

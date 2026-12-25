@@ -28,6 +28,14 @@ function dashKind(text) {
   return /\u2013/.test(rest) ? 'fail' : 'noted';
 }
 
+/* the minus rule (src/ui.js, 19 Dec 2026; Parker: "we don't have a proper system for negative points"): a number below
+   zero carries the minus sign (U+2212). A hyphen written as one fails: at the start of a text, or after a space, a
+   bracket, a colon, a comma or a plus, with a figure straight after it ("-2", "Robinson -2", "(-0.5)"). A hyphen between
+   figures or letters is a score, a record, a range or a date ("18-0", "4-0-11", "GW1-15", "2026-12-19") and passes, as
+   the blank ("-") does. */
+const HYPHEN_MINUS_RE = /(^|[\s(+:,])-(?=\d)/;
+function hyphenMinus(text) { return HYPHEN_MINUS_RE.test(String(text || '')); }
+
 /* ---------- the duplicate rule ---------- */
 /* the surfaces that show a team's XI and bench: the Matchup pitch, head to head and bench, My team > Lineup's pitch, bench and
    list, the manager sheet's pitch and bench. A highlight strip (the Matchup's decisive players, the manager sheet's top
@@ -46,7 +54,7 @@ function duplicates(codes) {
 /* ---------- the findings ---------- */
 /* a finding: { kind, screen, browser, state, detail }; kinds: duplicate, text, dash, overflow, clipped, broken, console, ea, thirdparty, sheet, screen, baseline, type */
 const KIND_WORDS = {
-  duplicate: 'a player twice in one team view', text: 'NaN, undefined or null shown', dash: 'an em or en dash in UI text',
+  duplicate: 'a player twice in one team view', text: 'NaN, undefined or null shown', dash: 'an em or en dash in UI text', minus: 'a hyphen written as a minus sign',
   overflow: 'horizontal overflow', clipped: 'clipped text', broken: 'a word broken across lines', console: 'a console error', ea: 'an EA asset requested', thirdparty: 'a picture from another site under brand.images own',
   sheet: 'a sheet that did not render', screen: 'a screen that did not render', 'sheet-read': 'a request to the Sheet in the product build',
   baseline: 'one line on two baselines (more than 1 px apart)', type: 'text outside the five roles',
@@ -261,7 +269,7 @@ function inTypeScope(screen, scope) {
 
 /* ---------- in the page ---------- */
 /* the functions injected into the page by gallery.js (as source): they use only each other */
-const PAGE_FNS = { BAD_WORD_RE, badWords, dashKind, TEAM_VIEW_SEL, BASE_TOL, BASE_GAP, CHROME_SEL, CENTRED_SEL, LAYER_SEL, TILE_SEL, BASELINE_ALLOW, ROLES, ROLE_COLOURS, ROLE_COLOURS_LIGHT, SEP_RE, SEP_COLOUR, SEP_COLOUR_LIGHT, roleOf, baselineMisses, typePieces, roleMisses };
+const PAGE_FNS = { BAD_WORD_RE, badWords, dashKind, HYPHEN_MINUS_RE, hyphenMinus, TEAM_VIEW_SEL, BASE_TOL, BASE_GAP, CHROME_SEL, CENTRED_SEL, LAYER_SEL, TILE_SEL, BASELINE_ALLOW, ROLES, ROLE_COLOURS, ROLE_COLOURS_LIGHT, SEP_RE, SEP_COLOUR, SEP_COLOUR_LIGHT, roleOf, baselineMisses, typePieces, roleMisses };
 
-module.exports = { BAD_WORD_RE, badWords, dashKind, TEAM_VIEW_SEL, duplicates, KIND_WORDS, lines, indexHtml, esc, PAGE_FNS,
+module.exports = { BAD_WORD_RE, badWords, dashKind, HYPHEN_MINUS_RE, hyphenMinus, TEAM_VIEW_SEL, duplicates, KIND_WORDS, lines, indexHtml, esc, PAGE_FNS,
   BASE_TOL, BASE_GAP, TYPE_SCOPE, ROLES, ROLE_COLOURS, ROLE_COLOURS_LIGHT, SEP_RE, SEP_COLOUR, SEP_COLOUR_LIGHT, CHROME_SEL, CENTRED_SEL, LAYER_SEL, TILE_SEL, BASELINE_ALLOW, roleOf, baselineMisses, typePieces, roleMisses, inTypeScope };

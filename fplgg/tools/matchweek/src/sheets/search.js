@@ -47,10 +47,10 @@ function findClub(q) {
 
 function playerRow(p) {
   const own = ownerOf(p), status = (D.plr || []).find(x => String(x.Code) === String(p.Code)) || p;
-  return '<button type="button" class="sr-r" data-open="player:' + esc(p.Code) + '" data-rk="p" data-rv="' + esc(p.Code) + '" aria-label="' + esc(p.Player + ', ' + (own ? UI.first(own) + '\u2019s' : 'free agent') + ', ' + Math.round(num(p['Season pts'])) + ' points') + '">' + UI.face(p, 40)
+  return '<button type="button" class="sr-r" data-open="player:' + esc(p.Code) + '" data-rk="p" data-rv="' + esc(p.Code) + '" aria-label="' + esc(p.Player + ', ' + (own ? UI.first(own) + '\u2019s' : 'free agent') + ', ' + UI.int(num(p['Season pts'])) + ' points') + '">' + UI.face(p, 40)
     + '<span class="sr-m"><b class="t-lab">' + esc(p.Player) + '</b><span class="sr-m2">' + UI.statusChip(status) + '<span class="t-meta">' + esc(p.Pos) + ' · ' + esc(K.clubName(p.Club)) + '</span></span></span>'
     + (own ? '<span class="sr-o" title="' + esc(own) + '">' + UI.crest(own, 20) + '<i class="t-meta">' + esc(UI.first(own)) + '</i></span>' : '<span class="chip free">FREE</span>')
-    + '<span class="sr-p"><b class="t-sfig">' + Math.round(num(p['Season pts'])) + '</b><i class="t-meta">pts</i></span></button>';
+    + '<span class="sr-p"><b class="t-sfig' + UI.negCls(UI.int(num(p['Season pts']))) + '">' + UI.int(num(p['Season pts'])) + '</b><i class="t-meta">pts</i></span></button>';
 }
 function teamRow(t) {
   const s = K.standOf(t);

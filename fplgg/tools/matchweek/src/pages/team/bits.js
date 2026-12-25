@@ -41,8 +41,10 @@ export function frame(team) {
 
 /* ---------- words and numbers ---------- */
 export const ord = n => ORD(n);
-export const f1 = v => (Math.round(v * 10) / 10).toFixed(1);
-export const sgn = (v, d = 1) => { const r = Math.round(v * Math.pow(10, d)) / Math.pow(10, d); return (r > 0 ? '+' : r < 0 ? '−' : '') + Math.abs(r).toFixed(d); };
+/* one home for a written number (ui.js, 19 Dec 2026): the minus sign below zero */
+export const f1 = UI.f1;
+export const sgn = UI.sgn;
+const int = UI.int, val = UI.val;
 const NUMW = ['no', 'one', 'two', 'three', 'four', 'five', 'six', 'seven', 'eight', 'nine', 'ten', 'eleven'];
 export const words = n => NUMW[n] || String(n);
 export const list = a => a.length < 2 ? a.join('') : a.slice(0, -1).join(', ') + ' and ' + a[a.length - 1];
@@ -75,8 +77,8 @@ export const chanceTxt = p => { const c = chanceOf(p); return c === null ? 'doub
 export function lastFive(code) {
   const f = playerForm(code, 5), cells = [];
   for (let i = f.gws.length; i < 5; i++) cells.push('<i class="e"></i>');
-  f.gws.forEach(g => cells.push(g.played ? '<i>' + g.pts + '</i>' : '<i class="z">-</i>'));
-  const label = f.gws.length ? 'Last ' + f.gws.length + ': ' + f.gws.map(g => g.played ? g.pts : 'did not play').join(', ') : 'No games yet';
+  f.gws.forEach(g => cells.push(g.played ? '<i' + (g.pts < 0 ? ' class="neg"' : '') + '>' + int(g.pts) + '</i>' : '<i class="z">-</i>'));
+  const label = f.gws.length ? 'Last ' + f.gws.length + ': ' + f.gws.map(g => g.played ? int(g.pts) : 'did not play').join(', ') : 'No games yet';
   return '<span class="tm-l5" role="img" aria-label="' + esc(label) + '">' + cells.join('') + '</span>';
 }
 /* the Last 5 sort: the same five's points */
@@ -132,7 +134,7 @@ export function gwFix(p) {
 export function shownProj(p) {
   const n = UI.plateNum(p);
   if (!n || n.st !== 'proj') return null;
-  const v = parseFloat(n.txt);
+  const v = val(n.txt);
   return isFinite(v) ? v : null;
 }
 

@@ -32,13 +32,13 @@ import * as I from '../../data/insights.js';
 const esc = UI.esc;
 const ORDN = v => (typeof ORD === 'function' ? ORD(v) : v + 'th');
 export const first = t => UI.first(t);
-const MINUS = '−';
+/* one home for a written number (ui.js, 19 Dec 2026): nm, sgn and f1 hand on UI's */
 /* a whole number as shown: the minus sign, never a hyphen */
-export const nm = v => (v < 0 ? MINUS + Math.abs(v) : String(v));
+export const nm = v => UI.minus(String(v));
 /* a signed figure: + above, the minus sign below, 0 alone */
-export const sgn = (v, d = 0) => { const p = Math.pow(10, d), r = Math.round(v * p) / p; return r > 0 ? '+' + r.toFixed(d) : r < 0 ? MINUS + Math.abs(r).toFixed(d) : (0).toFixed(d); };
+export const sgn = (v, d = 0) => UI.sgn(v, d);
 /* one decimal, the minus sign */
-export const f1 = v => { const r = (Math.round(v * 10) / 10).toFixed(1); return r.charAt(0) === '-' ? (r === '-0.0' ? '0.0' : MINUS + r.slice(1)) : r; };
+export const f1 = UI.f1;
 export const rec = o => o.w + '-' + o.d + '-' + o.l;
 export const pct = v => Math.round(v * 100) + '%';
 /* points with their unit: "137 pts", "1 pt", "−27 pts"; signed: "+68 pts" */
@@ -47,7 +47,7 @@ export const spts = v => sgn(v) + (Math.abs(Math.round(v)) === 1 ? ' pt' : ' pts
 export function span(gws) { return !gws.length ? '' : gws.length === 1 ? 'GW' + gws[0] : 'GW' + gws[0] + '-' + gws[gws.length - 1]; }
 /* "Ravi", "Ravi and Owen", "Ravi, Owen and Callum" */
 export function names(list) { const f = list.map(first); return f.length < 2 ? f.join('') : f.slice(0, -1).join(', ') + ' and ' + f[f.length - 1]; }
-const n = v => '<span class="n">' + v + '</span>';
+const n = v => '<span class="n">' + UI.minus(v) + '</span>';
 const RESW = { W: 'won', D: 'drew', L: 'lost' };
 const POSW = { GKP: 'goalkeepers', DEF: 'defenders', MID: 'midfielders', FWD: 'forwards' };
 

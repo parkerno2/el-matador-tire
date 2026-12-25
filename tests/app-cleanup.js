@@ -49,7 +49,7 @@ console.log('--- 4. the Squad list labels its numbers');
 /* wave 11 (the audit: three-line rows with seven figures): one line of figures under column heads, the season's points
    (head Season) or, sorted by rating, the rating (head Rating); no rating beside the points, no box */
 check('Squad\'s figure column follows the sort: the season\'s points under Season, the rating under Rating when sorted by it; no rating box, no pts suffix',
-  /const figOf = \(p, S\) => S === 'ovr' \? String\(dynOvr\(p\)\) : String\(seasonPts\(p\)\);/.test(SQUAD) && /\(S === 'ovr' \? 'Rating' : 'Season'\)/.test(SQUAD)
+  /const figOf = \(p, S\) => S === 'ovr' \? String\(dynOvr\(p\)\) : UI\.int\(seasonPts\(p\)\);/.test(SQUAD) && /\(S === 'ovr' \? 'Rating' : 'Season'\)/.test(SQUAD)
   && !/tm-ovr|tm-spt|<small>pts/.test(SQUAD) && !/\.tm-ovr|\.tm-spt/.test(TEAMCSS));
 
 console.log('--- 5. explainer copy gone, data states kept');

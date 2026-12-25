@@ -30,6 +30,7 @@ const DASH = /[\u2013\u2014]/, EMOJI = /[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/u
 const text = h => String(h).replace(/<svg[^]*?<\/svg>/g, ' ').replace(/ (aria-label|title|onerror)="[^"]*"/g, '').replace(/<[^>]+>/g, ' ').replace(/&#39;/g, "'").replace(/&amp;/g, '&').replace(/\s+/g, ' ');
 const near = (a, b, e = 0.005) => Math.abs(a - b) <= e;
 const MINUS = '\u2212';
+const NUMV = require('./fixtures/num.js').val;   /* a figure as the app writes it, read back (below zero: the minus sign; ui.js, 19 Dec 2026) */
 const signed1 = v => (v > 0 ? '+' : v < 0 ? MINUS : '') + Math.abs(v).toFixed(1);
 
 /* ---------- C the code ---------- */
@@ -58,7 +59,7 @@ const bareC = CLAIMS.replace(/\/\*[\s\S]*?\*\//g, '');
 check('C8 claims.js imports form.js and insights.js only, and touches no DOM or storage', (CLAIMS.match(/^import .*$/gm) || []).join('|') === "import { playerForm, playerRole, posRank, ROLE } from './form.js';|import { positions, POS } from './insights.js';" && !/document\.|window\.|localStorage|innerHTML/.test(bareC));
 check('C9 claims.js documents its contract, its five rules and its score', ['claims(team) -> { list: [C], gap: G | null, pool }', 'THE RULES', '1. A free agent', '2. Available', '3. Secure minutes', '4. Trending up', '5. Worth the claim', 'score = ppg + (ppg - seasonPpg) / 2 + 2 x (xgi - seasonXgi) + (3 - fdr)'].every(s => CLAIMS.includes(s)));
 check('C10 Season reads its numbers from insights alone: no engine sum of its own', /import \* as I from '\.\.\/\.\.\/data\/insights\.js';/.test(SEASON) && !/luckAgg|schedLuck|tsxCalc|xiPtsMap|benchByGw|effPtsOf|mpxRecord|resFixtures/.test(SEASON) && ['I.results()', 'I.tables()', 'I.sources()', 'I.positions()', 'I.players()', 'I.moves()'].every(s => SEASON.includes(s)));
-check('C11 Luck is League > Table\'s: the same name, the same signed figure (the minus sign), and its one-line definition', /export const luckTxt = v => \(v > 0 \? '\+' : v < 0 \? '\u2212' : ''\) \+ Math\.abs\(v\)\.toFixed\(1\);/.test(SEASON) && /cell\('Luck', luckTxt\(X\.luck\.sched\)/.test(SEASON) && /Luck is table points minus all-play points: what the fixture list has given or taken\./.test(SEASON) && /lk = X\.luck\.sched/.test(rd('src/pages/league/overview.js')));
+check('C11 Luck is League > Table\'s: the same name, the same signed figure (the minus sign), and its one-line definition', /export const luckTxt = v => UI\.sgn\(v, 1\);/.test(SEASON) && require('./fixtures/num.js').sgn(-1.14, 1) === '\u22121.1' && require('./fixtures/num.js').sgn(1.2, 1) === '+1.2' && require('./fixtures/num.js').sgn(0, 1) === '0.0' && /cell\('Luck', luckTxt\(X\.luck\.sched\)/.test(SEASON) && /Luck is table points minus all-play points: what the fixture list has given or taken\./.test(SEASON) && /lk = X\.luck\.sched/.test(rd('src/pages/league/overview.js')));
 check('C12 the section heads are the kit\'s (.t-sec): no UI.sh left in My team', !/UI\.sh\(/.test(['team.js', 'team/overview.js', 'team/squad.js', 'team/lineup.js', 'team/fixtures.js', 'team/season.js', 'team/worth.js'].map(f => rd('src/pages/' + f)).join('\n')));
 check('C13 Season and Worth a claim write the five text roles', ['t-sec', 't-lab', 't-meta', 't-fig', 't-sfig'].every(c => (SEASON + WORTH + rd('src/kit.js')).includes('class="' + c) || (SEASON + WORTH).includes(c)) && /class="t-fig/.test(SEASON) && /class="t-sfig/.test(SEASON) && /t-lab/.test(WORTH) && /t-meta/.test(WORTH));
 const W8 = CSS.slice(CSS.indexOf('/* ===== wave 8'));
@@ -388,9 +389,9 @@ function claimsByHand(A, team) {
       if (/Luck is table points minus all-play points/.test(h) || /tm-sdef[^>]*>Luck/.test(h)) err('luck line');
       /* results: newest first, both scores, the result's circle, where a row goes */
       /* design D (7 Dec 2026): the opponent's colour tab, and the losing score regular weight (.lost) */
-      const rows = [...h.matchAll(/<(a|button) class="tm-rw" ([^>]*?)(?: style="--mc:#[0-9A-Fa-f]{6}")? aria-label="[^"]*"><span class="tm-rwl"><span class="t-sfig tm-rwg">GW(\d+)<\/span>[\s\S]*?<b class="t-fig(?: lost)?">(\d+)<\/b><b class="t-fig tm-rwd">-<\/b><b class="t-fig(?: lost)?">(\d+)<\/b><\/span><i class="k-rd ([wdl])"/g)];
+      const rows = [...h.matchAll(/<(a|button) class="tm-rw" ([^>]*?)(?: style="--mc:#[0-9A-Fa-f]{6}")? aria-label="[^"]*"><span class="tm-rwl"><span class="t-sfig tm-rwg">GW(\d+)<\/span>[\s\S]*?<b class="t-fig(?: lost)?(?: neg)?">(\u2212?\d+)<\/b><b class="t-fig tm-rwd">-<\/b><b class="t-fig(?: lost)?(?: neg)?">(\u2212?\d+)<\/b><\/span><i class="k-rd ([wdl])"/g)];
       const want = R.weeks.slice().reverse();
-      if (rows.length !== want.length || rows.some((m, i) => +m[3] !== want[i].gw || +m[4] !== want[i].me || +m[5] !== want[i].op || m[6] !== want[i].res.toLowerCase())) err('results ' + rows.length + ' v ' + want.length);
+      if (rows.length !== want.length || rows.some((m, i) => +m[3] !== want[i].gw || NUMV(m[4]) !== want[i].me || NUMV(m[5]) !== want[i].op || m[6] !== want[i].res.toLowerCase())) err('results ' + rows.length + ' v ' + want.length);
       rows.forEach((m, i) => {
         const w = want[i]; if (!w) return;
         /* wave 14: an earlier week's result opens its past matchup page (#/matchday/matchup/<gw>/<i>), this week's the Matchup page */
@@ -400,13 +401,13 @@ function claimsByHand(A, team) {
       });
       /* highs and lows */
       const hl = k => { const m = new RegExp('<b class="t-lab">' + k + '</b><b class="t-fig">([^<]*)</b>').exec(h); return m ? m[1] : null; };
-      if (hl('Highest score') !== String(R.hi.me) || hl('Lowest score') !== String(R.lo.me) || (R.bigWin && hl('Biggest win') !== '+' + R.bigWin.margin) || (R.bigLoss && hl('Heaviest defeat') !== MINUS + Math.abs(R.bigLoss.margin)) || hl('Close games') !== rec(R.close)) err('highs');
+      if (NUMV(hl('Highest score')) !== R.hi.me || NUMV(hl('Lowest score')) !== R.lo.me || (R.bigWin && hl('Biggest win') !== '+' + R.bigWin.margin) || (R.bigLoss && hl('Heaviest defeat') !== MINUS + Math.abs(R.bigLoss.margin)) || hl('Close games') !== rec(R.close)) err('highs');
       /* against each manager, in the table's order */
       const vs = [...h.matchAll(/class="tm-vs" data-open="manager:([^"]+)"[\s\S]*?<span class="n">(\d+)-(\d+)<\/span><\/span><b class="t-sfig tm-vsr">([^<]+)<\/b>/g)].map(m => [m[1].replace(/&amp;/g, '&'), +m[2], +m[3], m[4]]);
       const vsWant = TB.order.real.filter(o => o !== t && R.h2h[o]).map(o => [o, R.h2h[o].pf, R.h2h[o].pa, rec(R.h2h[o])]);
       if (JSON.stringify(vs) !== JSON.stringify(vsWant)) err('against ' + JSON.stringify(vs).slice(0, 80));
       /* your points v the league: the four positions and FPL's six, yours, the average, your rank */
-      const pv = [...h.matchAll(/<div class="tm-pv" role="img" aria-label="([^:]+): (-?\d+) points, league average (-?[\d.]+), (\d+\w\w)">/g)].map(m => [m[1], +m[2], +m[3], m[4]]);
+      const pv = [...h.matchAll(/<div class="tm-pv" role="img" aria-label="([^:]+): (\u2212?\d+) points, league average (\u2212?[\d.]+), (\d+\w\w)">/g)].map(m => [m[1], NUMV(m[2]), NUMV(m[3]), m[4]]);
       const PO = I.positions(), SO = I.sources(), lab = {}; SO.cats.forEach(([k, l]) => { lab[k] = l; });
       const pvWant = [['GK', 'GKP'], ['DEF', 'DEF'], ['MID', 'MID'], ['FWD', 'FWD']].map(([l, k]) => [l, PO.teams[t].v[k], Math.round(PO.avg[k] * 10) / 10, ORD(PO.teams[t].rank[k])])
         .concat(season.SRC_SHOWN.map(k => [lab[k], SO.teams[t].v[k], Math.round(SO.avg[k] * 10) / 10, ORD(SO.teams[t].rank[k])]));
@@ -447,8 +448,10 @@ function claimsByHand(A, team) {
         const srows = [...sq.matchAll(/<div class="k-row k-lane tm-sr" data-open="player:([^"]+)"[^>]*>[\s\S]*?<span class="tm-l5" role="img" aria-label="[^"]*">([\s\S]*?)<\/span><b class="t-fig tm-sp">([^<]+)<\/b><\/span><\/div>/g)];
         if (srows.length !== mineSq.length) badW.push(t + ': squad rows ' + srows.length + ' v ' + mineSq.length);
         srows.forEach(m => {
-          const f = F0.playerForm(m[1], 5), cells = [...m[2].matchAll(/<i(?: class="(e|z)")?>([^<]*)<\/i>/g)].map(x => x[1] === 'e' ? '' : x[2]);
-          const want5 = Array(5 - f.gws.length).fill('').concat(f.gws.map(g => g.played ? String(g.pts) : '-'));
+          /* a week below zero carries the minus sign and the one red (ui.js, 19 Dec 2026): <i class="neg">, written by the app's own int() */
+          const f = F0.playerForm(m[1], 5), cells = [...m[2].matchAll(/<i(?: class="(e|z|neg)")?>([^<]*)<\/i>/g)].map(x => x[1] === 'e' ? '' : x[2]);
+          const want5 = Array(5 - f.gws.length).fill('').concat(f.gws.map(g => g.played ? require('./fixtures/num.js').int(g.pts) : '-'));
+          if ([...m[2].matchAll(/<i(?: class="(neg)")?>([^<]*)<\/i>/g)].some(x => (x[1] === 'neg') !== /^\u2212/.test(x[2]))) badW.push(t + ': ' + m[1] + ' a week below zero without the one red, or the red on a week that is not');
           if (cells.join() !== want5.join()) badW.push(t + ': ' + m[1] + ' last five ' + cells.join() + ' v ' + want5.join());
           const p0 = mineSq.find(p => String(p.Code) === m[1]);
           if (!p0 || +m[3] !== tot(p0)) badW.push(t + ': ' + m[1] + ' season ' + m[3] + ' v ' + (p0 && tot(p0)));
@@ -460,9 +463,10 @@ function claimsByHand(A, team) {
       const cl = [...sq.matchAll(/<div class="tm-cl"><div class="tm-clh" data-open="player:([^"]+)"[^>]*>[\s\S]*?<span class="tm-cl1">([\s\S]*?)<\/span><span class="t-meta tm-clw">([\s\S]*?)<\/span><\/div><button type="button" class="tm-clm t-meta" data-sc-more="([^"]+)" aria-expanded="false" aria-controls="tm-cx-[^"]+"><span>Read more<\/span>[\s\S]*?<\/button><div class="tm-cx" id="tm-cx-[^"]+" hidden>([\s\S]*?)<\/div><\/div>(?=<div class="tm-cl">|<\/div>)/g)];
       /* the summary says why he is the one (rule 7, 7 Dec 2026): out long term in FPL's words, out of the side in his
          role's line, else both totals and the season that does not hold him */
-      const one = v => (Math.round(v * 10) / 10).toFixed(1);
+      /* figures as the app writes them (ui.js, 19 Dec 2026): a man on minus four over the last four reads with the minus sign */
+      const NUMF = require('./fixtures/num.js'), one = v => NUMF.f1(v), wr = v => NUMF.minus(String(v));
       const sum = c => 'In for ' + c.out.name + ', ' + (c.out.why === 'out' ? c.out.long.words : c.out.why === 'fringe' ? c.out.roleWhy.charAt(0).toLowerCase() + c.out.roleWhy.slice(1)
-        : c.pts4 + (c.pts4 === 1 ? ' pt' : ' pts') + ' to ' + c.out.pts4 + ' in the last 4 gameweeks, ' + (Math.round(c.out.ppg * 10) < Math.round(c.seasonPpg * 10) ? one(c.seasonPpg) + ' a game to ' + one(c.out.ppg) : c.mins + ' minutes to ' + c.out.mins) + ' this season');
+        : wr(c.pts4) + (c.pts4 === 1 ? ' pt' : ' pts') + ' to ' + wr(c.out.pts4) + ' in the last 4 gameweeks, ' + (Math.round(c.out.ppg * 10) < Math.round(c.seasonPpg * 10) ? one(c.seasonPpg) + ' a game to ' + one(c.out.ppg) : c.mins + ' minutes to ' + c.out.mins) + ' this season');
       if ((D.dlPassed ? sq.indexOf('>Transfer scout<') < sq.indexOf('<h2 class="t-sec">Squad</h2>') : sq.indexOf('>Transfer scout<') > sq.indexOf('<h2 class="t-sec">Squad</h2>')) || cl.length !== wl.length || cl.length > 5 || cl.some((m, i) => m[1] !== wl[i].code || m[4] !== wl[i].code + '-' + wl[i].out.code || (/FILLS YOUR GAP/.test(m[2]) || (wl.length > 1 && wl.every(c => c.gap) && /<footer class="k-box-f t-meta">Every one fills your gap: (goal|defence|midfield|attack)<\/footer>/.test(sq))) !== wl[i].gap || m[3].replace(/<[^>]+>/g, '').replace(/&#39;/g, "'").replace(/&amp;/g, '&') !== sum(wl[i]) || !/Form[\s\S]*Starts[\s\S]*xG \+ xA[\s\S]*Next \d[\s\S]*Standing[\s\S]*Opens FPL Draft/.test(m[5]) || m[5].replace(/<[^>]+>/g, ' ').replace(/&#39;/g, "'").replace(/&amp;/g, '&').indexOf(wl[i].out.name) < 0)) badW.push(t + ': ' + cl.length + ' v ' + wl.length);
       if (/\bNaN\b|\bundefined\b|\bnull\b/.test(text(sq)) || DASH.test(text(sq))) holes.push('squad ' + t);
       /* Overview: the claim window in To do */

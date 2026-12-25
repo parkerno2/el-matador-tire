@@ -1,25 +1,25 @@
 {
- "at": "2026-12-12T04:50:16.614Z",
- "snapshot": "2026-12-11T23:52:47.172Z",
+ "at": "2026-12-22T17:46:19.637Z",
+ "snapshot": "2026-12-21T16:04:44.196Z",
  "width": 390,
  "browsers": [
   "chromium"
  ],
  "states": {
-  "pre": "Before kick-off (2 h before the deadline of 2026-12-05 11:00 UTC), GW15",
-  "snap": "At the snapshot (2026-12-11 23:52 UTC), GW15"
+  "pre": "Before kick-off (2 h before the deadline of 2026-12-19 11:00 UTC), GW16",
+  "snap": "At the snapshot (2026-12-21 16:04 UTC), GW16"
  },
  "screens": [
   "matchday home",
   "matchday home, every matchup open",
-  "matchup 1 pitch (Lighthouse Albion v Quayside Wanderers)",
+  "matchup 1 pitch (Kingsmere Athletic v Lighthouse Albion)",
   "matchup 1 pitch, the other side",
   "matchup 1 head to head",
   "matchup 1 head to head, the numbers open",
-  "matchup 2 pitch (Tidewater Town v Kingsmere Athletic)",
-  "matchup 3 pitch (The Expected Goals Collective v Ashbourne United)",
-  "matchup 4 pitch (Fenwick Forest v Northgate Rovers)",
-  "matchup 5 pitch (Clockwork Orange County v Bramley Borough)",
+  "matchup 2 pitch (Quayside Wanderers v The Expected Goals Collective)",
+  "matchup 3 pitch (Northgate Rovers v Tidewater Town)",
+  "matchup 4 pitch (Ashbourne United v Clockwork Orange County)",
+  "matchup 5 pitch (Bramley Borough v Fenwick Forest)",
   "matchday gameweek",
   "matchday gameweek, every matchup open",
   "matchday gameweek, players shown",
@@ -30,7 +30,6 @@
   "team overview",
   "team lineup pitch",
   "team lineup list",
-  "team lineup, a bench call",
   "team lineup, plan mode, a player picked",
   "team lineup, your plan",
   "matchup, your plan, head to head",
@@ -103,8 +102,8 @@
   "team picker, first open",
   "setting up"
  ],
- "shots": 184,
- "texts": 33356,
+ "shots": 178,
+ "texts": 34052,
  "findings": [],
  "noted": [],
  "typeScope": [
@@ -146,7 +145,7 @@
    }
   },
   {
-   "screen": "matchup 1 pitch (Lighthouse Albion v Quayside Wanderers)",
+   "screen": "matchup 1 pitch (Kingsmere Athletic v Lighthouse Albion)",
    "browser": "chromium",
    "state": "pre",
    "baseline": 0,
@@ -198,7 +197,7 @@
    }
   },
   {
-   "screen": "matchup 2 pitch (Tidewater Town v Kingsmere Athletic)",
+   "screen": "matchup 2 pitch (Quayside Wanderers v The Expected Goals Collective)",
    "browser": "chromium",
    "state": "pre",
    "baseline": 0,
@@ -211,7 +210,7 @@
    }
   },
   {
-   "screen": "matchup 3 pitch (The Expected Goals Collective v Ashbourne United)",
+   "screen": "matchup 3 pitch (Northgate Rovers v Tidewater Town)",
    "browser": "chromium",
    "state": "pre",
    "baseline": 0,
@@ -224,7 +223,7 @@
    }
   },
   {
-   "screen": "matchup 4 pitch (Fenwick Forest v Northgate Rovers)",
+   "screen": "matchup 4 pitch (Ashbourne United v Clockwork Orange County)",
    "browser": "chromium",
    "state": "pre",
    "baseline": 0,
@@ -237,7 +236,7 @@
    }
   },
   {
-   "screen": "matchup 5 pitch (Clockwork Orange County v Bramley Borough)",
+   "screen": "matchup 5 pitch (Bramley Borough v Fenwick Forest)",
    "browser": "chromium",
    "state": "pre",
    "baseline": 0,
@@ -368,19 +367,6 @@
   },
   {
    "screen": "team lineup list",
-   "browser": "chromium",
-   "state": "pre",
-   "baseline": 0,
-   "roles": 0,
-   "combos": 0,
-   "scope": true,
-   "detail": {
-    "base": [],
-    "roles": []
-   }
-  },
-  {
-   "screen": "team lineup, a bench call",
    "browser": "chromium",
    "state": "pre",
    "baseline": 0,
@@ -1342,7 +1328,7 @@
    }
   },
   {
-   "screen": "matchup 1 pitch (Lighthouse Albion v Quayside Wanderers)",
+   "screen": "matchup 1 pitch (Kingsmere Athletic v Lighthouse Albion)",
    "browser": "chromium",
    "state": "snap",
    "baseline": 0,
@@ -1394,7 +1380,7 @@
    }
   },
   {
-   "screen": "matchup 2 pitch (Tidewater Town v Kingsmere Athletic)",
+   "screen": "matchup 2 pitch (Quayside Wanderers v The Expected Goals Collective)",
    "browser": "chromium",
    "state": "snap",
    "baseline": 0,
@@ -1407,7 +1393,7 @@
    }
   },
   {
-   "screen": "matchup 3 pitch (The Expected Goals Collective v Ashbourne United)",
+   "screen": "matchup 3 pitch (Northgate Rovers v Tidewater Town)",
    "browser": "chromium",
    "state": "snap",
    "baseline": 0,
@@ -1420,7 +1406,7 @@
    }
   },
   {
-   "screen": "matchup 4 pitch (Fenwick Forest v Northgate Rovers)",
+   "screen": "matchup 4 pitch (Ashbourne United v Clockwork Orange County)",
    "browser": "chromium",
    "state": "snap",
    "baseline": 0,
@@ -1433,7 +1419,7 @@
    }
   },
   {
-   "screen": "matchup 5 pitch (Clockwork Orange County v Bramley Borough)",
+   "screen": "matchup 5 pitch (Bramley Borough v Fenwick Forest)",
    "browser": "chromium",
    "state": "snap",
    "baseline": 0,
@@ -1564,71 +1550,6 @@
   },
   {
    "screen": "team lineup list",
-   "browser": "chromium",
-   "state": "snap",
-   "baseline": 0,
-   "roles": 0,
-   "combos": 0,
-   "scope": true,
-   "detail": {
-    "base": [],
-    "roles": []
-   }
-  },
-  {
-   "screen": "team lineup, a bench call",
-   "browser": "chromium",
-   "state": "snap",
-   "baseline": 0,
-   "roles": 0,
-   "combos": 0,
-   "scope": true,
-   "detail": {
-    "base": [],
-    "roles": []
-   }
-  },
-  {
-   "screen": "team lineup, plan mode, a player picked",
-   "browser": "chromium",
-   "state": "snap",
-   "baseline": 0,
-   "roles": 0,
-   "combos": 0,
-   "scope": true,
-   "detail": {
-    "base": [],
-    "roles": []
-   }
-  },
-  {
-   "screen": "team lineup, your plan",
-   "browser": "chromium",
-   "state": "snap",
-   "baseline": 0,
-   "roles": 0,
-   "combos": 0,
-   "scope": true,
-   "detail": {
-    "base": [],
-    "roles": []
-   }
-  },
-  {
-   "screen": "matchup, your plan, head to head",
-   "browser": "chromium",
-   "state": "snap",
-   "baseline": 0,
-   "roles": 0,
-   "combos": 0,
-   "scope": true,
-   "detail": {
-    "base": [],
-    "roles": []
-   }
-  },
-  {
-   "screen": "matchup, your plan, pitch",
    "browser": "chromium",
    "state": "snap",
    "baseline": 0,

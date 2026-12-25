@@ -207,7 +207,34 @@ almost black". Midnight (section 7) is the dark theme; Daylight is its light twi
 - **Checks in both themes**: the contrast audit and the gallery take `--theme light|dark`; both run in both themes at 390
   and 360. The gallery's roles check reads each text in its own theme (its computed `color-scheme`).
 
-## 9. The night skin: European Nights (wave 17, 15 Dec 2026)
+## 9. A figure below zero (19 Dec 2026)
+
+Parker, GW16, with a defender and a keeper of his league sent off: "Somehow we don't have a proper system for negative
+points". A red card costs three points and a keeper sent off after four goals stood on minus four, so a player, a
+bench and a team can all stand below zero.
+
+- One home for a written number: `src/ui.js` (`int`, `f1`, `sgn`, `minus`, `spoken`, read back with `val`). No module
+  builds a sign for itself; each hands on these under its own names. The engine's own card writes through `negTxt`
+  (`core.gen.js` and `src-prod/base.js`), the same rule.
+- Below zero is the minus sign (U+2212), never the hyphen: the hyphen is the mark between the two halves of a score
+  ("18-0") and the blank ("-"). A figure that rounds to nothing is "0", never a signed zero. A label that is read aloud
+  takes the same sign (`spoken`).
+- One red, by the figure itself: a points figure below zero wears `.neg` (`02-components.css`), the status red the
+  app already has (`--loss`, 7:1 on the base, a card, a raised row and your matchup's tint in every palette and in
+  Daylight; one of the type roles' colours, so no new colour of text). A filled points chip and a Plate's bubble go red
+  whole instead, the figure white, live or banked, and the green LIVE ring gives way to it. A signed difference (Luck,
+  a transfer's net, a line of the points breakdown) carries its sign and no colour, and a projection is never red.
+- The kit writes what it is handed (`kit.js`: a score's halves, the points chip, the head to head figure, a line's
+  head, a comparison): a page that passes a raw figure with a hyphen is drawn like every other.
+- A matchup still open scores what the eleven have scored, below zero or not (`openPts` in the engine): the Sheet
+  holds a nought until FPL writes a total, and the larger of the two read a team on minus two as 0.
+- A player shown a red card is off the pitch (`hpLive`: state `off`, `sent`): no live dot, no minute ticking, no clean
+  sheet in hand, not counted in Playing now, nothing more to earn. What is left is the goals his club still concedes,
+  which FPL keeps counting against a keeper or a defender. The line under him says "sent off" and his minutes.
+- `tests/app-negative.js` holds all of it; the gallery fails a screen that writes a hyphen as a minus sign
+  (`hyphenMinus` in `fplgg/tools/gallery/lib.js`).
+
+## 10. The night skin: European Nights (wave 17, 15 Dec 2026)
 
 The club draft's page is always night, in Midnight and in Daylight, and is the one page with a skin of its own
 (`63-ucl.css`; the owner's words: "European nights, deep navy and silver, a star field").
@@ -248,7 +275,7 @@ The club draft's page is always night, in Midnight and in Daylight, and is the o
   Matchup pitch, list and bench, the Lineup pitch, bench and list, the manager sheet's pitch and bench), no NaN,
   undefined or null shown, no horizontal overflow of the page or a sheet, no clipped text on a primary line (a name, a
   team, a figure; a secondary line may give way), no word broken across lines (a surname on two lines, the Q4 review of
-  11 Oct 2026), zero console errors, no EA asset requested, no em dash and no en dash
+  11 Oct 2026), zero console errors, no EA asset requested, no hyphen written as a minus sign (section 9), no em dash and no en dash
   in prose (an en dash inside a figure is BUGS.md #43, noted until Parker decides). Both workflows run it at 390 px and
   again at 360 px (the preview's `shots/360/`, linked from the shots page), with the followed team written before the
   page's first script runs, so Chromium and WebKit photograph the same state. Runs in CI on the preview build and

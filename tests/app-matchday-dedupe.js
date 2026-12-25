@@ -120,11 +120,13 @@ const block = (h, cls) => { const i = h.indexOf('class="' + cls); if (i < 0) ret
     const todo = mods.home.todo(m), todoHTML = block(home, 'md-todo');
     if (st === 'pre') {
       const want = m.tl.players.filter(x => { const r = F.playerRole(x.code); return r && r.key !== 'starter'; });
+      /* with nobody of yours in doubt the row is either absent or, when the other side has a doubt, there with "None" on
+         your side (the snapshot of 25 Dec 2026 was the first with a followed eleven of plain starters) */
       /* wave 11 (Parker: "let's just have this be the space to see the matchups, nothing else"): no To do on Home; todo()
          still lists them for My team's Lineup, and your card's More carries the Doubts row: the XI as picked, each with
          the role's chip */
       const picked = m.tl.xiL.map(M.pl).filter(x => { const r = F.playerRole(x.code); return r && r.key !== 'starter'; }), dRow = (hero.match(/<span class="k-xr ln pl" data-more="doubts">[^]*?<em>Doubts<\/em>/) || [''])[0];
-      check('pre H7 no To do on Home (it is My team\'s); todo() still lists your starters who are not plain starters; your card\'s Doubts row names the XI as picked whose role is not a plain starter, each with the role\'s chip', todo.length === want.length && !todoHTML && !/To do/.test(text(home)) && (picked.length ? picked.every(x => dRow.includes('data-open="player:' + x.code + '"') && dRow.includes('>' + K.roleWord(F.playerRole(x.code)) + '</span>')) && n(dRow, /class="k-xp"/g) === picked.length : !dRow), picked.map(x => x.p.Player + ' ' + K.roleWord(F.playerRole(x.code))).join(', ') || 'none');
+      check('pre H7 no To do on Home (it is My team\'s); todo() still lists your starters who are not plain starters; your card\'s Doubts row names the XI as picked whose role is not a plain starter, each with the role\'s chip', todo.length === want.length && !todoHTML && !/To do/.test(text(home)) && (picked.length ? picked.every(x => dRow.includes('data-open="player:' + x.code + '"') && dRow.includes('>' + K.roleWord(F.playerRole(x.code)) + '</span>')) && n(dRow, /class="k-xp"/g) === picked.length : (!dRow || (/<span class="k-xn t-meta">None<\/span>/.test(dRow) && n(dRow, /class="k-xp"/g) === 0))), picked.map(x => x.p.Player + ' ' + K.roleWord(F.playerRole(x.code))).join(', ') || 'none');
       check('pre H8 no live blocks before kick-off', !/Playing now|If it ended now/.test(text(home)));
     } else {
       const pn = mods.home.playingNow(m);
@@ -159,7 +161,7 @@ const block = (h, cls) => { const i = h.indexOf('class="' + cls); if (i < 0) ret
         const chips = T.players.map(x => ({ x, c: mods.matchup.chip(x), role: F.playerRole(x.code) }));
         const words = ['ROTATION', 'FRINGE', 'DOUBT', 'OUT', 'STARTER'], played = chips.filter(o => !o.x.blank);
         /* one line since 5 Dec 2026: the badge and code with h or a (before and after his match), the minute in their place while he is on, "not on" (the badge alone) while his match is on without him */
-        const oppOk = o => { const f = o.x.fx, home = o.x.club === f.Home, oc = home ? f.Away : f.Home, h2 = o.c.html; const badge = h2.includes('class="sk-cb') && h2.includes('<em>' + oc + '</em>'); if (/class="md-sl no"/.test(h2)) return badge && /<i>not on<\/i>/.test(h2); return badge && h2.includes('<b>' + oc + '</b>') && (!/class="md-sl( ft)?"/.test(h2) || h2.includes('<i>' + (home ? 'h' : 'a') + '</i>')); };
+        const oppOk = o => { const f = o.x.fx, home = o.x.club === f.Home, oc = home ? f.Away : f.Home, h2 = o.c.html; const badge = h2.includes('class="sk-cb') && h2.includes('<em>' + oc + '</em>'); if (/class="md-sl no"/.test(h2)) return badge && /<i>not on<\/i>/.test(h2); /* taken off or sent off while his match is on: the badge and code, then "off" where h or a was (19 Dec 2026: the snapshot's live state had one, and the check knew only the other chips) */ if (o.x.st === 'off' && !o.x.finished) return badge && h2.includes('<b>' + oc + '</b>') && /<span class="md-sl-t"><i>off<\/i><\/span>/.test(h2); return badge && h2.includes('<b>' + oc + '</b>') && (!/class="md-sl( ft)?"/.test(h2) || h2.includes('<i>' + (home ? 'h' : 'a') + '</i>')); };
         check(tag + ' M7 the chip under a card: the opponent club\'s badge and code with h or a, never a role word or a kick-off time (Parker, 4 Dec)', played.every(o => oppOk(o) && pitch.includes(o.c.html)) && !words.some(w => new RegExp('class="md-sl[^"]*"[^>]*>[^]*?' + w + '[^]*?</span></span>').test(played.map(o => o.c.html).join(''))) && !played.some(o => /\d(am|pm)/.test(o.c.html)), played.length + ' chips ' + JSON.stringify(played.slice(0,2).map(o => o.c.html)).slice(0, 600) + ' ' + played.map(o => [oppOk(o), pitch.includes(o.c.html)].join('/')).join(','));
         if (st === 'live') {
           const done = chips.filter(o => o.x.finished), on2 = chips.filter(o => o.x.live && o.x.st === 'live');
@@ -198,7 +200,20 @@ const block = (h, cls) => { const i = h.indexOf('class="' + cls); if (i < 0) ret
         const sum = (T, pos) => T.players.filter(x => x.pos === pos).reduce((a, x) => a + (pre2 ? (x.proj === null ? 0 : x.proj) : (x.started ? x.pts : 0)), 0);
         const subOk = POSN.map(([pos]) => { const got = headOf(NAME[pos]); return Math.max(cnt(m.tl, pos), cnt(m.tr, pos)) < 2 ? got.length === 0 : got.length === 2 && got[0] === (pre2 ? f1(sum(m.tl, pos)) : M.int(sum(m.tl, pos))) && got[1] === (pre2 ? f1(sum(m.tr, pos)) : M.int(sum(m.tr, pos))); });
         check(tag + ' M8a a subtotal over each line: the sum of its rows, a side (' + (pre2 ? 'projections' : 'points so far') + '); a line of one row carries none', heads.length === 4 && subOk.every(Boolean), POSN.map(([pos]) => NAME[pos] + ' ' + headOf(NAME[pos]).join(' v ')).join(', '));
-        if (!pre2) check('live h2h M8b the lines\' points add up to the score in the header, each side', POSN.reduce((a, [pos]) => a + sum(m.tl, pos), 0) === m.sl && POSN.reduce((a, [pos]) => a + sum(m.tr, pos), 0) === m.sr, m.sl + '-' + m.sr);
+        if (!pre2) {
+          /* the header's score is the confirmed eleven's (xiL: a bench man in FPL's order holds a place until his own
+             match ends without him); the rows are the eleven drawn (xi), where a likely sub stands in when that bench
+             man is flagged (model.js subReason, BUGS #37). Where the two elevens are one, the lines add up to the header;
+             where they differ, they differ by exactly those players' points (BUGS #61; the snapshot of 21 Dec 2026 was
+             the first to carry the case) */
+          const got = p => { const x = M.pl(p); return x.started ? x.pts : 0; }, has = (l, p) => l.some(q => String(q.Code) === String(p.Code));
+          const gap = T => T.xi.filter(p => !has(T.xiL, p)).reduce((s, p) => s + got(p), 0) - T.xiL.filter(p => !has(T.xi, p)).reduce((s, p) => s + got(p), 0);
+          const lines = T => POSN.reduce((a, [pos]) => a + sum(T, pos), 0), conf = T => T.xiL.reduce((s, p) => s + got(p), 0);
+          const stand = [m.tl, m.tr].reduce((n2, T) => n2 + T.xi.filter(p => !has(T.xiL, p)).length, 0);
+          check('live h2h M8b the header\'s score is the confirmed eleven\'s points, each side, and the lines add up to it; a likely sub standing in for the confirmed one (' + stand + ' here) is the whole of any difference',
+            conf(m.tl) === m.sl && conf(m.tr) === m.sr && lines(m.tl) - gap(m.tl) === m.sl && lines(m.tr) - gap(m.tr) === m.sr && (stand > 0 || (lines(m.tl) === m.sl && lines(m.tr) === m.sr)),
+            m.sl + '-' + m.sr + ' lines ' + lines(m.tl) + '-' + lines(m.tr) + ' gap ' + gap(m.tl) + ',' + gap(m.tr));
+        }
         const links = rows.filter(r => /class="k-hh-l"/.test(r.html)), linkWant = want.filter(w => { const a = all.find(x => x.code === w.l), b = all.find(x => x.code === w.r); return MU.sameMatch(a, b); });
         check(tag + ' M8c the link mark on the spine: only where the two players of a row meet in one Premier League match (' + linkWant.length + ')', links.length === linkWant.length && links.every(r => linkWant.some(w => w.l === r.l && w.r === r.r) && r.html.includes('title="Same match: a goal for one can cost the other"')));
       }

@@ -30,8 +30,8 @@ function gridCard() {
       if (!c) return '<td><span class="c none">-</span></td>';
       const hi = !live && c.p === G.top[g], lo = !live && c.p === G.bot[g];
       const showRes = !live || prov;
-      const lab = 'GW' + g + ': ' + c.p + ' against ' + c.opp + ' ' + c.op + (showRes ? ', ' + RES[c.r].toLowerCase() : ', live') + (hi ? ', top score of the week' : lo ? ', lowest score of the week' : '');
-      return '<td aria-label="' + esc(lab) + '"><span class="c ' + (showRes ? c.r : 'lv') + (hi ? ' hi' : '') + (lo ? ' lo' : '') + '"><b class="n">' + c.p + '</b>' + (showRes ? '<i>' + c.r.toUpperCase() + '</i>' : '') + '</span></td>';
+      const lab = 'GW' + g + ': ' + UI.int(c.p) + ' against ' + c.opp + ' ' + UI.int(c.op) + (showRes ? ', ' + RES[c.r].toLowerCase() : ', live') + (hi ? ', top score of the week' : lo ? ', lowest score of the week' : '');
+      return '<td aria-label="' + esc(lab) + '"><span class="c ' + (showRes ? c.r : 'lv') + (hi ? ' hi' : '') + (lo ? ' lo' : '') + '"><b class="n' + UI.negCls(UI.int(c.p)) + '">' + UI.int(c.p) + '</b>' + (showRes ? '<i>' + c.r.toUpperCase() + '</i>' : '') + '</span></td>';
     }).join('');
     /* the crest lane on the sticky name cell (a shadow, so the cell stays sticky) */
     return '<tr class="' + (t === me ? 'you' : '') + '"><th scope="row" class="tm"' + (K.lane(t) ? ' style="--mc:' + K.lane(t) + '"' : '') + tap(t, t + ', open the team') + '>' + UI.crest(t, 18) + '<span>' + esc(UI.first(t)) + '</span></th>' + tds + '<td class="pf n">' + r.pf + '</td><td class="pf pa n">' + r.pa + '</td></tr>';
@@ -54,7 +54,7 @@ function gwCards() {
     let top = '';
     if (!live && G.top[g] != null) {
       const who = Object.keys(TEAMS).filter(t => (G.cell[t + '|' + g] || {}).p === G.top[g]);
-      top = 'Top score <span class="n">' + G.top[g] + '</span> · ' + esc(who.map(UI.first).join(', '));
+      top = 'Top score <span class="n">' + UI.int(G.top[g]) + '</span> · ' + esc(who.map(UI.first).join(', '));
     } else top = prov ? 'Full time, provisional' : 'Live now';
     const rows = fs.map(f => {
       const s = scoreOf(f), hw = s.h > s.a, aw = s.a > s.h, nm = derbyName(f.Home, f.Away);
@@ -64,7 +64,7 @@ function gwCards() {
       /* the score opens the matchup: this gameweek's Matchup page, an earlier one's past matchup page (wave 14) */
       const go = K.matchupHref(f);
       const sc = '<span class="sc' + (live && !prov ? ' lv' : '') + '"' + (go ? ' data-go="' + go + '" role="button" tabindex="0" aria-label="Open the matchup"' : '') + '>'
-        + '<b class="n' + (done && aw ? ' dim' : '') + '">' + s.h + '</b><i>-</i><b class="n' + (done && hw ? ' dim' : '') + '">' + s.a + '</b>'
+        + '<b class="n' + (done && aw ? ' dim' : '') + UI.negCls(UI.int(s.h)) + '">' + UI.int(s.h) + '</b><i>-</i><b class="n' + (done && hw ? ' dim' : '') + UI.negCls(UI.int(s.a)) + '">' + UI.int(s.a) + '</b>'
         + '</span>';
       const ln = [K.lane(f.Home), K.lane(f.Away)];
       return '<div class="lg-rp' + (nm ? ' dby' : '') + '"' + (ln[0] || ln[1] ? ' style="' + (ln[0] ? '--mcL:' + ln[0] + ';' : '') + (ln[1] ? '--mcR:' + ln[1] + ';' : '') + '"' : '') + '><div class="lg-res">' + side(f.Home, hw, 'h') + sc + side(f.Away, aw, 'a') + '</div>' + (nm ? '<div class="lg-dn">' + esc(nm) + '</div>' : '') + '</div>';

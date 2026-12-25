@@ -117,9 +117,9 @@ function todoStrip(team) {
 function toolbar(team, L) {
   let val;
   if (!L.st) val = '<span class="sub">No match</span>';
-  else if (L.st.st === 'pred') val = '<span class="sub">' + 'Projected' + ' <b class="n">' + L.st.me + '</b></span>';
-  else if (L.st.st === 'live') val = '<span class="sub"><span class="live-c">Live</span> <b class="n">' + L.st.me + '</b> · proj <b class="n sm">' + f1(projOfTeam(team)) + '</b></span>';
-  else val = '<span class="sub">' + (L.st.st === 'prov' ? 'Provisional' : 'Final') + ' <b class="n">' + L.st.me + '</b></span>';
+  else if (L.st.st === 'pred') val = '<span class="sub">' + 'Projected' + ' <b class="n">' + UI.minus(L.st.me) + '</b></span>';
+  else if (L.st.st === 'live') val = '<span class="sub"><span class="live-c">Live</span> <b class="n' + UI.negCls(UI.minus(L.st.me)) + '">' + UI.minus(L.st.me) + '</b> · proj <b class="n sm">' + f1(projOfTeam(team)) + '</b></span>';
+  else val = '<span class="sub">' + (L.st.st === 'prov' ? 'Provisional' : 'Final') + ' <b class="n' + UI.negCls(UI.minus(L.st.me)) + '">' + UI.minus(L.st.me) + '</b></span>';
   let chip = '';
   if (L.doubts.length) {
     const ch = [...new Set(L.doubts.map(chanceOf))];
@@ -223,6 +223,12 @@ function benchBlock(L, asList) {
    The crests (Parker, 8 Oct 2026) are the PL badges the Plates wear (UI.badge over the engine's badgeImg); one that fails
    to load hides itself and the short name stays, so a row never shows a broken image. */
 const CREST = 16, OPP_CREST = 14;
+/* a name in the list is never cut (22 Dec 2026: "Fernandez-Pardo" lost 20 px beside a bench slot on a 360 px phone,
+   and the gallery stopped the build): it wraps at a space or a hyphen (30-team.css), and a single word of twelve
+   letters or more, which has nowhere to wrap, steps down to the 13 px role. The hyphen carries a <wbr>: WebKit was
+   still cutting the name after the first fix (it breaks a line at a hyphen less readily than Chromium), and a <wbr>
+   is a place to wrap in every browser */
+export const nameCls = n => (String(n == null ? '' : n).replace(/-/g, '- ').split(/\s+/).some(w => w.length >= 12) ? ' l' : '');
 function listRow(p, L, lab, off) {
   const g = gwFix(p);
   let opp = '<span class="tm-fd blank">BLANK</span>', pts;
@@ -239,7 +245,7 @@ function listRow(p, L, lab, off) {
   return '<div class="row tap tm-lr' + (off ? ' off' : '') + at + '>'
     + (lab ? '<span class="tm-lslot n">' + esc(off ? 'Off' : lab) + '</span>' : '')
     + UI.face(p, 36, p.Status === 'd' ? { ring: 'var(--doubt)' } : flaggedOut(p) ? { ring: 'var(--loss)' } : {})
-    + '<span class="tm-lm"><b class="ell">' + esc(p.Player) + '</b><span class="sub tm-lmeta">' + POSN[p.Pos] + ' · ' + UI.badge(p.Club, CREST) + esc(p.Club) + tag + '</span></span>'
+    + '<span class="tm-lm"><b class="ell' + nameCls(p.Player) + '">' + esc(p.Player).replace(/-/g, '-<wbr>') + '</b><span class="sub tm-lmeta">' + POSN[p.Pos] + ' · ' + UI.badge(p.Club, CREST) + esc(p.Club) + tag + '</span></span>'
     + '<span class="tm-lopp">' + opp + '</span>' + pts + '</div>';
 }
 

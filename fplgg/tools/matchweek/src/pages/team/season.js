@@ -27,11 +27,11 @@ const WHO_N = 5, MOVE_N = 5;
 const first = t => UI.first(t);
 const RESW = { W: 'won', D: 'drew', L: 'lost' };
 const rec = o => o.w + '-' + o.d + '-' + o.l;
-const n = v => '<span class="n">' + v + '</span>';
-const minus = v => (v < 0 ? '−' + Math.abs(v) : String(v));
+const n = v => '<span class="n">' + UI.minus(v) + '</span>';
+const minus = v => UI.minus(String(v));
 /* signed, as League > Table writes luck: +1.2, −1.1, 0.0 (the minus sign, never a dash) */
-export const luckTxt = v => (v > 0 ? '+' : v < 0 ? '−' : '') + Math.abs(v).toFixed(1);
-const signed = v => (v > 0 ? '+' + v : v < 0 ? '−' + Math.abs(v) : '0');
+export const luckTxt = v => UI.sgn(v, 1);
+const signed = v => (v > 0 ? '+' : '') + minus(v);
 const span = gws => (!gws.length ? '' : gws.length === 1 ? 'GW' + gws[0] : 'GW' + gws[0] + '-' + gws[gws.length - 1]);
 const chev = () => UI.icon('chev', 14, 'currentColor', 2.2);
 export const LUCK_DEF = 'Luck is table points minus all-play points: what the fixture list has given or taken.';
@@ -74,14 +74,14 @@ export function topScorer(team, g) {
 }
 function resultRow(team, w) {
   const v = homeAt(team, w.gw) ? 'v' : 'at', top = topScorer(team, w.gw);
-  const label = 'Gameweek ' + w.gw + ', ' + v + ' ' + first(w.opp) + ', ' + RESW[w.res] + ' ' + w.me + ' to ' + w.op + (top ? ', your top scorer ' + top.names.join(' and ') + ' ' + top.pts : '');
+  const label = 'Gameweek ' + w.gw + ', ' + v + ' ' + first(w.opp) + ', ' + RESW[w.res] + ' ' + minus(w.me) + ' to ' + minus(w.op) + (top ? ', your top scorer ' + top.names.join(' and ') + ' ' + minus(top.pts) : '');
   const o = openOf(team, w), mc = K.lane(w.opp);
   /* the winning score bold, the losing one regular, both white; a draw bold both sides (Parker's change 6). Wave 11: a
      52 px row (design D's height) of two lines, the name over your top scorer; the gameweek, the crest, the score and the
      result centre on the row, the gameweek and its v or at on one baseline */
   return '<' + o.tag + ' class="tm-rw" ' + o.attrs + (mc ? ' style="--mc:' + mc + '"' : '') + ' aria-label="' + esc(label) + '"><span class="tm-rwl"><span class="t-sfig tm-rwg">GW' + w.gw + '</span><span class="t-meta tm-rwv">' + v + '</span></span>'
     + UI.crest(w.opp, 24) + '<b class="t-lab tm-rwn">' + esc(first(w.opp)) + '</b>'
-    + '<span class="tm-rwf"><b class="t-fig' + (w.res === 'L' ? ' lost' : '') + '">' + w.me + '</b><b class="t-fig tm-rwd">-</b><b class="t-fig' + (w.res === 'W' ? ' lost' : '') + '">' + w.op + '</b></span>' + K.resultDot(w.res)
+    + '<span class="tm-rwf"><b class="t-fig' + (w.res === 'L' ? ' lost' : '') + UI.negCls(minus(w.me)) + '">' + minus(w.me) + '</b><b class="t-fig tm-rwd">-</b><b class="t-fig' + (w.res === 'W' ? ' lost' : '') + UI.negCls(minus(w.op)) + '">' + minus(w.op) + '</b></span>' + K.resultDot(w.res)
     + (top ? '<span class="t-meta tm-rwt">Top scorer ' + esc(top.names.join(', ')) + ' <b>' + minus(top.pts) + '</b></span>' : '') + '</' + o.tag + '>';
 }
 function results(team, RS) {
@@ -96,8 +96,8 @@ function hrow(label, fig, meta) {
 function highs(team, RS) {
   const R = RS.teams[team], when = w => 'GW' + w.gw + ' v ' + esc(first(w.opp));
   const rows = [
-    R.hi ? hrow('Highest score', String(R.hi.me), when(R.hi) + ', ' + RESW[R.hi.res] + ' ' + n(R.hi.me + '-' + R.hi.op)) : '',
-    R.lo ? hrow('Lowest score', String(R.lo.me), when(R.lo) + ', ' + RESW[R.lo.res] + ' ' + n(R.lo.me + '-' + R.lo.op)) : '',
+    R.hi ? hrow('Highest score', minus(R.hi.me), when(R.hi) + ', ' + RESW[R.hi.res] + ' ' + n(R.hi.me + '-' + R.hi.op)) : '',
+    R.lo ? hrow('Lowest score', minus(R.lo.me), when(R.lo) + ', ' + RESW[R.lo.res] + ' ' + n(R.lo.me + '-' + R.lo.op)) : '',
     R.bigWin ? hrow('Biggest win', '+' + R.bigWin.margin, when(R.bigWin) + ', ' + n(R.bigWin.me + '-' + R.bigWin.op)) : '',
     R.bigLoss ? hrow('Heaviest defeat', minus(R.bigLoss.margin), when(R.bigLoss) + ', ' + n(R.bigLoss.me + '-' + R.bigLoss.op)) : '',
     hrow('Close games', rec(R.close), 'Decided by ' + n(RS.close) + ' or fewer · ' + n(R.close.n) + ' game' + (R.close.n === 1 ? '' : 's')),
@@ -127,7 +127,7 @@ function bar(v, avg, mx) {
 }
 function pvRow(label, v, avg, rank, mx) {
   const a = Math.round(avg * 10) / 10;
-  return '<div class="tm-pv" role="img" aria-label="' + esc(label + ': ' + v + ' points, league average ' + a + ', ' + ord(rank)) + '">'
+  return '<div class="tm-pv" role="img" aria-label="' + esc(label + ': ' + minus(v) + ' points, league average ' + minus(a) + ', ' + ord(rank)) + '">'
     + '<span class="tm-pv1"><b class="t-lab tm-pvl">' + esc(label) + '</b><b class="t-sfig tm-pvv">' + minus(v) + '</b><span class="t-meta tm-pva">avg ' + n(minus(a)) + '</span><span class="t-sfig tm-pvr">' + ord(rank) + '</span></span>'
     + bar(v, avg, mx) + '</div>';
 }

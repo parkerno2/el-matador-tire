@@ -29,13 +29,13 @@ function card(r, me) {
   const side = (t, cls) => '<span class="sd ' + cls + (t === me ? ' me' : '') + '"' + tap(t, t) + '>' + (cls === 'l' ? UI.crest(t, 28) + '<b class="t-lab">' + esc(UI.first(t)) + '</b>' : '<b class="t-lab">' + esc(UI.first(t)) + '</b>' + UI.crest(t, 28)) + '</span>';
   const meta = [];
   /* this season: the meetings so far, each score in the row's order */
-  const meets = r.playedFx.map(f => { const flip = f.Home !== r.a, h = num(f['Home pts']), a = num(f['Away pts']); return 'GW' + num(f.GW) + ' <span class="n">' + (flip ? a + '-' + h : h + '-' + a) + '</span>'; });
+  const meets = r.playedFx.map(f => { const flip = f.Home !== r.a, h = num(f['Home pts']), a = num(f['Away pts']); return 'GW' + num(f.GW) + ' <span class="n">' + (flip ? UI.int(a) + '-' + UI.int(h) : UI.int(h) + '-' + UI.int(a)) + '</span>'; });
   meta.push('<span class="m"><em>This season</em>' + (r.played ? meets.join(', ') : 'no meetings yet' + (r.n ? ', <span class="n">' + r.n + '</span> to play' : '')) + '</span>');
   if (r.thisGw) {
     const sc = scoreOf(r.thisGw), flip = r.thisGw.Home !== r.a, l = flip ? sc.a : sc.h, rt = flip ? sc.h : sc.a;
     const wm = UI.week().mode, mode = wm === 'final' ? 'Full time' : wm === 'prov' ? 'Full time, provisional' : wm === 'live' ? 'Live' : null;
     let txt;
-    if (mode) txt = '<span class="n">' + l + '-' + rt + '</span> <span class="' + (wm === 'live' ? 'live-c' : '') + '">' + mode.toLowerCase() + '</span>';
+    if (mode) txt = '<span class="n">' + UI.int(l) + '-' + UI.int(rt) + '</span> <span class="' + (wm === 'live' ? 'live-c' : '') + '">' + mode.toLowerCase() + '</span>';
     else { const w = mpxWinPct(winOf(r.thisGw)), pa = flip ? w.a : w.h, pb = flip ? w.h : w.a; txt = 'GW' + D.gw + ' · win chance <span class="n">' + pa + '%</span> v <span class="n">' + pb + '%</span>'; }   /* in the row's order, the left manager's first */
     meta.push('<span class="m now"><em>This week</em>' + txt + '</span>');
   } else if (r.next) {
@@ -45,7 +45,7 @@ function card(r, me) {
   /* the biggest win of all time (6 Dec 2026), an earlier season's with its season; a shared one is one Biggest win row
      with every win a line of its own, the newest first (the hands-on review, 8 Dec 2026: "Joint biggest win" broke in
      its column into a JOINT row above a BIGGEST WIN row, one win beside each, which read as two records) */
-  const win = w => esc(UI.first(w.w)) + ' by ' + w.m + ', <span class="n">' + w.ws + '-' + w.ls + '</span> in ' + when(w);
+  const win = w => esc(UI.first(w.w)) + ' by ' + w.m + ', <span class="n">' + UI.int(w.ws) + '-' + UI.int(w.ls) + '</span> in ' + when(w);
   if (r.big && r.big.joint) meta.push('<span class="m jt"><em>Biggest win</em>' + r.big.wins.map(w => '<span class="l">' + win(w) + '</span>').join('') + '</span>');
   else if (r.big) meta.push('<span class="m"><em>Biggest win</em>' + win(r.big.wins[0]) + '</span>');
   else if (r.ever.length) meta.push('<span class="m"><em>Biggest win</em>none yet, all square</span>');
@@ -72,10 +72,10 @@ export function seasonRecords() {
     return { one: ks.length === 1 ? ks[0] : null, html: ks.slice(0, 3).map(t => '<span class="lg-hw">' + UI.crest(t, 16) + '<span>' + esc(UI.first(t)) + ' · ' + by[t].map(fmt).join(', ') + '</span></span>').join('') + (ks.length > 3 ? '<span class="lg-hw more">and ' + (ks.length - 3) + ' more</span>' : '') };
   };
   const row = (lab, fig, w) => K.boxRow({ team: w.one, cls: 'lg-rec', name: lab, sub: w.html, fig });
-  const vs = x => '<span class="n">' + x.s + '-' + x.os + '</span> v ' + esc(UI.first(x.o)) + ', GW' + x.g;
+  const vs = x => '<span class="n">' + UI.int(x.s) + '-' + UI.int(x.os) + '</span> v ' + esc(UI.first(x.o)) + ', GW' + x.g;
   return K.box({ title: 'Season records', cls: 'lg-recs', id: 'lg-recs', foot: 'Finished gameweeks only.', body:
-    row('Highest score', String(R.hi.v), who(R.hi.who, x => 'GW' + x.g))
-    + row('Lowest score', String(R.lo.v), who(R.lo.who, x => 'GW' + x.g))
+    row('Highest score', UI.int(R.hi.v), who(R.hi.who, x => 'GW' + x.g))
+    + row('Lowest score', UI.int(R.lo.v), who(R.lo.who, x => 'GW' + x.g))
     + (R.big ? row('Biggest win', '+' + R.big.v, who(R.big.who, vs)) : '')
     + (R.close ? row('Closest win', '+' + R.close.v, who(R.close.who, vs)) : '') });
 }

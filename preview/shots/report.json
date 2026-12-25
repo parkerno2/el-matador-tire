@@ -1,35 +1,35 @@
 {
- "at": "2026-12-12T04:37:10.867Z",
- "snapshot": "2026-12-11T23:52:47.172Z",
+ "at": "2026-12-22T17:33:15.955Z",
+ "snapshot": "2026-12-21T16:04:44.196Z",
  "width": 390,
  "browsers": [
   "chromium",
   "webkit"
  ],
  "states": {
-  "pre": "Before kick-off (2 h before the deadline of 2026-12-05 11:00 UTC), GW15",
-  "snap": "At the snapshot (2026-12-11 23:52 UTC), GW15"
+  "pre": "Before kick-off (2 h before the deadline of 2026-12-19 11:00 UTC), GW16",
+  "snap": "At the snapshot (2026-12-21 16:04 UTC), GW16"
  },
  "screens": [
   "matchday home",
   "matchday home, every matchup open",
-  "matchup 1 pitch (Haaland Oates v Wirtz Case Scenario)",
+  "matchup 1 pitch (Wirtz Case Scenario v Isak Newton)",
   "matchup 1 pitch, the other side",
   "matchup 1 head to head",
   "matchup 1 head to head, the numbers open",
-  "matchup 2 pitch (Rice Rice Baby v Palmer Violets)",
-  "matchup 3 pitch (The Gakpo Gang v Saka Potatoes)",
-  "matchup 4 pitch (Isak Newton v Bruno Mars FC)",
+  "matchup 2 pitch (Bruno Mars FC v The Gakpo Gang)",
+  "matchup 3 pitch (Saka Potatoes v Rice Rice Baby)",
+  "matchup 4 pitch (Palmer Violets v Haaland Oates)",
   "matchday gameweek",
   "matchday gameweek, every matchup open",
   "matchday gameweek, players shown",
   "matchday gameweek, the one before",
   "matchup, a finished one of an earlier gameweek",
+  "matchup, a finished one with an automatic substitution",
   "matchday gameweek, the next",
   "team overview",
   "team lineup pitch",
   "team lineup list",
-  "team lineup, a bench call",
   "team lineup, plan mode, a player picked",
   "team lineup, your plan",
   "matchup, your plan, head to head",
@@ -100,8 +100,8 @@
   "search",
   "club identity"
  ],
- "shots": 352,
- "texts": 57704,
+ "shots": 344,
+ "texts": 59650,
  "findings": [],
  "noted": [],
  "typeScope": [
@@ -143,7 +143,7 @@
    }
   },
   {
-   "screen": "matchup 1 pitch (Haaland Oates v Wirtz Case Scenario)",
+   "screen": "matchup 1 pitch (Wirtz Case Scenario v Isak Newton)",
    "browser": "chromium",
    "state": "pre",
    "baseline": 0,
@@ -195,7 +195,7 @@
    }
   },
   {
-   "screen": "matchup 2 pitch (Rice Rice Baby v Palmer Violets)",
+   "screen": "matchup 2 pitch (Bruno Mars FC v The Gakpo Gang)",
    "browser": "chromium",
    "state": "pre",
    "baseline": 0,
@@ -208,7 +208,7 @@
    }
   },
   {
-   "screen": "matchup 3 pitch (The Gakpo Gang v Saka Potatoes)",
+   "screen": "matchup 3 pitch (Saka Potatoes v Rice Rice Baby)",
    "browser": "chromium",
    "state": "pre",
    "baseline": 0,
@@ -221,7 +221,7 @@
    }
   },
   {
-   "screen": "matchup 4 pitch (Isak Newton v Bruno Mars FC)",
+   "screen": "matchup 4 pitch (Palmer Violets v Haaland Oates)",
    "browser": "chromium",
    "state": "pre",
    "baseline": 0,
@@ -299,6 +299,19 @@
    }
   },
   {
+   "screen": "matchup, a finished one with an automatic substitution",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
    "screen": "matchday gameweek, the next",
    "browser": "chromium",
    "state": "pre",
@@ -339,19 +352,6 @@
   },
   {
    "screen": "team lineup list",
-   "browser": "chromium",
-   "state": "pre",
-   "baseline": 0,
-   "roles": 0,
-   "combos": 0,
-   "scope": true,
-   "detail": {
-    "base": [],
-    "roles": []
-   }
-  },
-  {
-   "screen": "team lineup, a bench call",
    "browser": "chromium",
    "state": "pre",
    "baseline": 0,
@@ -1287,7 +1287,7 @@
    }
   },
   {
-   "screen": "matchup 1 pitch (Haaland Oates v Wirtz Case Scenario)",
+   "screen": "matchup 1 pitch (Wirtz Case Scenario v Isak Newton)",
    "browser": "chromium",
    "state": "snap",
    "baseline": 0,
@@ -1339,7 +1339,7 @@
    }
   },
   {
-   "screen": "matchup 2 pitch (Rice Rice Baby v Palmer Violets)",
+   "screen": "matchup 2 pitch (Bruno Mars FC v The Gakpo Gang)",
    "browser": "chromium",
    "state": "snap",
    "baseline": 0,
@@ -1352,7 +1352,7 @@
    }
   },
   {
-   "screen": "matchup 3 pitch (The Gakpo Gang v Saka Potatoes)",
+   "screen": "matchup 3 pitch (Saka Potatoes v Rice Rice Baby)",
    "browser": "chromium",
    "state": "snap",
    "baseline": 0,
@@ -1365,7 +1365,7 @@
    }
   },
   {
-   "screen": "matchup 4 pitch (Isak Newton v Bruno Mars FC)",
+   "screen": "matchup 4 pitch (Palmer Violets v Haaland Oates)",
    "browser": "chromium",
    "state": "snap",
    "baseline": 0,
@@ -1443,6 +1443,19 @@
    }
   },
   {
+   "screen": "matchup, a finished one with an automatic substitution",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
    "screen": "matchday gameweek, the next",
    "browser": "chromium",
    "state": "snap",
@@ -1483,71 +1496,6 @@
   },
   {
    "screen": "team lineup list",
-   "browser": "chromium",
-   "state": "snap",
-   "baseline": 0,
-   "roles": 0,
-   "combos": 0,
-   "scope": true,
-   "detail": {
-    "base": [],
-    "roles": []
-   }
-  },
-  {
-   "screen": "team lineup, a bench call",
-   "browser": "chromium",
-   "state": "snap",
-   "baseline": 0,
-   "roles": 0,
-   "combos": 0,
-   "scope": true,
-   "detail": {
-    "base": [],
-    "roles": []
-   }
-  },
-  {
-   "screen": "team lineup, plan mode, a player picked",
-   "browser": "chromium",
-   "state": "snap",
-   "baseline": 0,
-   "roles": 0,
-   "combos": 0,
-   "scope": true,
-   "detail": {
-    "base": [],
-    "roles": []
-   }
-  },
-  {
-   "screen": "team lineup, your plan",
-   "browser": "chromium",
-   "state": "snap",
-   "baseline": 0,
-   "roles": 0,
-   "combos": 0,
-   "scope": true,
-   "detail": {
-    "base": [],
-    "roles": []
-   }
-  },
-  {
-   "screen": "matchup, your plan, head to head",
-   "browser": "chromium",
-   "state": "snap",
-   "baseline": 0,
-   "roles": 0,
-   "combos": 0,
-   "scope": true,
-   "detail": {
-    "base": [],
-    "roles": []
-   }
-  },
-  {
-   "screen": "matchup, your plan, pitch",
    "browser": "chromium",
    "state": "snap",
    "baseline": 0,
@@ -2431,7 +2379,7 @@
    }
   },
   {
-   "screen": "matchup 1 pitch (Haaland Oates v Wirtz Case Scenario)",
+   "screen": "matchup 1 pitch (Wirtz Case Scenario v Isak Newton)",
    "browser": "webkit",
    "state": "pre",
    "baseline": 0,
@@ -2483,7 +2431,7 @@
    }
   },
   {
-   "screen": "matchup 2 pitch (Rice Rice Baby v Palmer Violets)",
+   "screen": "matchup 2 pitch (Bruno Mars FC v The Gakpo Gang)",
    "browser": "webkit",
    "state": "pre",
    "baseline": 0,
@@ -2496,7 +2444,7 @@
    }
   },
   {
-   "screen": "matchup 3 pitch (The Gakpo Gang v Saka Potatoes)",
+   "screen": "matchup 3 pitch (Saka Potatoes v Rice Rice Baby)",
    "browser": "webkit",
    "state": "pre",
    "baseline": 0,
@@ -2509,7 +2457,7 @@
    }
   },
   {
-   "screen": "matchup 4 pitch (Isak Newton v Bruno Mars FC)",
+   "screen": "matchup 4 pitch (Palmer Violets v Haaland Oates)",
    "browser": "webkit",
    "state": "pre",
    "baseline": 0,
@@ -2587,6 +2535,19 @@
    }
   },
   {
+   "screen": "matchup, a finished one with an automatic substitution",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
    "screen": "matchday gameweek, the next",
    "browser": "webkit",
    "state": "pre",
@@ -2627,19 +2588,6 @@
   },
   {
    "screen": "team lineup list",
-   "browser": "webkit",
-   "state": "pre",
-   "baseline": 0,
-   "roles": 0,
-   "combos": 0,
-   "scope": true,
-   "detail": {
-    "base": [],
-    "roles": []
-   }
-  },
-  {
-   "screen": "team lineup, a bench call",
    "browser": "webkit",
    "state": "pre",
    "baseline": 0,
@@ -3575,7 +3523,7 @@
    }
   },
   {
-   "screen": "matchup 1 pitch (Haaland Oates v Wirtz Case Scenario)",
+   "screen": "matchup 1 pitch (Wirtz Case Scenario v Isak Newton)",
    "browser": "webkit",
    "state": "snap",
    "baseline": 0,
@@ -3627,7 +3575,7 @@
    }
   },
   {
-   "screen": "matchup 2 pitch (Rice Rice Baby v Palmer Violets)",
+   "screen": "matchup 2 pitch (Bruno Mars FC v The Gakpo Gang)",
    "browser": "webkit",
    "state": "snap",
    "baseline": 0,
@@ -3640,7 +3588,7 @@
    }
   },
   {
-   "screen": "matchup 3 pitch (The Gakpo Gang v Saka Potatoes)",
+   "screen": "matchup 3 pitch (Saka Potatoes v Rice Rice Baby)",
    "browser": "webkit",
    "state": "snap",
    "baseline": 0,
@@ -3653,7 +3601,7 @@
    }
   },
   {
-   "screen": "matchup 4 pitch (Isak Newton v Bruno Mars FC)",
+   "screen": "matchup 4 pitch (Palmer Violets v Haaland Oates)",
    "browser": "webkit",
    "state": "snap",
    "baseline": 0,
@@ -3731,6 +3679,19 @@
    }
   },
   {
+   "screen": "matchup, a finished one with an automatic substitution",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
    "screen": "matchday gameweek, the next",
    "browser": "webkit",
    "state": "snap",
@@ -3771,71 +3732,6 @@
   },
   {
    "screen": "team lineup list",
-   "browser": "webkit",
-   "state": "snap",
-   "baseline": 0,
-   "roles": 0,
-   "combos": 0,
-   "scope": true,
-   "detail": {
-    "base": [],
-    "roles": []
-   }
-  },
-  {
-   "screen": "team lineup, a bench call",
-   "browser": "webkit",
-   "state": "snap",
-   "baseline": 0,
-   "roles": 0,
-   "combos": 0,
-   "scope": true,
-   "detail": {
-    "base": [],
-    "roles": []
-   }
-  },
-  {
-   "screen": "team lineup, plan mode, a player picked",
-   "browser": "webkit",
-   "state": "snap",
-   "baseline": 0,
-   "roles": 0,
-   "combos": 0,
-   "scope": true,
-   "detail": {
-    "base": [],
-    "roles": []
-   }
-  },
-  {
-   "screen": "team lineup, your plan",
-   "browser": "webkit",
-   "state": "snap",
-   "baseline": 0,
-   "roles": 0,
-   "combos": 0,
-   "scope": true,
-   "detail": {
-    "base": [],
-    "roles": []
-   }
-  },
-  {
-   "screen": "matchup, your plan, head to head",
-   "browser": "webkit",
-   "state": "snap",
-   "baseline": 0,
-   "roles": 0,
-   "combos": 0,
-   "scope": true,
-   "detail": {
-    "base": [],
-    "roles": []
-   }
-  },
-  {
-   "screen": "matchup, your plan, pitch",
    "browser": "webkit",
    "state": "snap",
    "baseline": 0,

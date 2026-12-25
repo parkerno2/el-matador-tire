@@ -198,6 +198,11 @@ function histRow(code,pos){
 }
 const projLbl=s=>s.replace(/^(Goals|Assists) \d+ /,'$1 ').replace('No clean sheet ','Clean sheet ');
 const fmt1=n=>(Math.round(n*10)/10).toFixed(1).replace(/\.0$/,'');
+/* a figure below zero on the engine's own card (19 Dec 2026; the app's home for a written number is src/ui.js, and
+   tests/app-negative.js holds the two the same): the minus sign, never the hyphen, and the bubble says so (.neg) */
+const NEGSIGN='\u2212';
+function negTxt(s){s=String(s);if(!/^-\d/.test(s))return s;const b=s.slice(1);return /^[0.]+$/.test(b)?b:NEGSIGN+b}
+const negBub=s=>String(s).charAt(0)===NEGSIGN?' neg':'';
 function gwsRow(code,gw){ // normalized GW Stats row for a player+GW
   const m=(gw===undefined||gw===D.gw)?D.gwsCur:(D.gwsByGw[gw]||{});
   return m[String(code)]||null;
@@ -504,11 +509,11 @@ function __card_base(p,i){
    +(fd?'<span class="fdar '+(fd>0?'up':'dn')+'">'+(fd>0?'▲':'▼')+Math.abs(fd)+'</span>':'')+'</span>'
    +(D.xpview
      ?(fxStarted(p.Club)
-       ?'<span class="pts'+(fxFinished(p.Club)?'':' live')+'"><b>'+fmt1(xpOf(gwsRow(p.Code)))+'</b><i>XP</i></span>'
+       ?'<span class="pts'+(fxFinished(p.Club)?'':' live')+negBub(negTxt(fmt1(xpOf(gwsRow(p.Code)))))+'"><b>'+negTxt(fmt1(xpOf(gwsRow(p.Code))))+'</b><i>XP</i></span>'
        :'<span class="pts proj"><b>'+projBubble(p)+'</b><i>PROJ</i></span>')
      :(fxStarted(p.Club)
        /* v5.5: LIVE (green ring + LIVE label) while his match is on, solid PTS once it's finished */
-       ?'<span class="pts'+(fxFinished(p.Club)?'':' live')+'"><b>'+Math.round(num(p['GW pts']))+'</b><i>'+(fxFinished(p.Club)?'PTS':'LIVE')+'</i></span>'
+       ?'<span class="pts'+(fxFinished(p.Club)?'':' live')+negBub(negTxt(Math.round(num(p['GW pts']))))+'"><b>'+negTxt(Math.round(num(p['GW pts'])))+'</b><i>'+(fxFinished(p.Club)?'PTS':'LIVE')+'</i></span>'
        /* pre-match: the player's own prediction, labeled PROJ — hollow dashed bubble so it can't be mistaken for banked points (v5.5) */
        :'<span class="pts proj"><b>'+projBubble(p)+'</b><i>PROJ</i></span>'))
    +'<span class="face">'+faceImgHTML(p)+'</span>'
@@ -602,9 +607,16 @@ function computeProvBonus(curFx){
   return pb;
 }
 function liveScoreOf(team){return effXiOf(team).reduce((s,p)=>s+num(p['GW pts'])+((D.pbonus||{})[String(p.Code)]||0),0)}
+/* a matchup still open (19 Dec 2026; Parker, with two players sent off in his league: "we don't have a proper system
+   for negative points"). The score is the larger of the Sheet's figure and the engine's live sum, as it always was,
+   once FPL has written a figure of its own. Until then the Sheet holds a zero, and a zero is not a score: read as one
+   it turned a team on -2 into 0. So while the Sheet has nothing, the live sum stands as soon as it has something to
+   say (one of the eleven has minutes or points this week), below zero or not. */
+function liveHas(team){const on=t=>effXiOf(t).some(p=>num(p['GW mins'])>0||num(p['GW pts'])!==0);return isAvg(team)?Object.keys(TEAMS).some(on):on(team)}
+function openPts(raw,team){const live=liveScoreOf(team);return raw<=0&&liveHas(team)?live:Math.max(raw,live)}
 function effPtsOf(f,team){ // a fixture's score for one team, live-corrected exactly like the scoreboard (analysis must agree with it)
   const raw=f.Home===team?num(f['Home pts']):num(f['Away pts']);
-  if(num(f.GW)===D.gw&&!fin(f.Finished)&&(D.dlPassed||raw>0))return Math.max(raw,liveScoreOf(team));
+  if(num(f.GW)===D.gw&&!fin(f.Finished)&&(D.dlPassed||raw>0))return openPts(raw,team);
   return raw;
 }
 function inEffXi(team,code){return effXiOf(team).some(p=>String(p.Code)===String(code))}
@@ -632,7 +644,7 @@ function gwDeadline(g){const w=D.mw.find(x=>num(x.GW)===g);return w?dt(w['Deadli
 function mscore(f){
   const hp=num(f['Home pts']),ap=num(f['Away pts']);
   const done=fin(f.Finished),liveNow=!done&&(hp+ap>0||D.dlPassed);
-  const hs=done?hp:Math.max(hp,liveScoreOf(f.Home)),as2=done?ap:Math.max(ap,liveScoreOf(f.Away));
+  const hs=done?hp:openPts(hp,f.Home),as2=done?ap:openPts(ap,f.Away);
   return{done,liveNow,hs,as2,score:(done||liveNow)?(hs+'-'+as2):'vs'};
 }
 function luckAgg(){ /* per owner: per-GW actual (excl. bonus) vs xP, from GW Stats history */
@@ -882,7 +894,7 @@ function formOf(team){
      already carries it (D.st, provOver), so the form dots carry it the same way, scored as the table scores it */
   const res=[],provFx=f=>D.provOver&&num(f.GW)===D.gw&&!fin(f.Finished);
   D.fx.filter(f=>(fin(f.Finished)||provFx(f))&&(f.Home===team||f.Away===team)).sort((a,b)=>num(a.GW)-num(b.GW)).forEach(f=>{
-    const p=provFx(f),hs=p?Math.max(num(f['Home pts']),liveScoreOf(f.Home)):num(f['Home pts']),as2=p?Math.max(num(f['Away pts']),liveScoreOf(f.Away)):num(f['Away pts']);
+    const p=provFx(f),hs=p?openPts(num(f['Home pts']),f.Home):num(f['Home pts']),as2=p?openPts(num(f['Away pts']),f.Away):num(f['Away pts']);
     const me=f.Home===team?hs:as2,op=f.Home===team?as2:hs;
     res.push(me>op?'W':me<op?'L':'D')});
   let s=(LAST_TAIL[team]||'')+res.join('');s=s.slice(-5);while(s.length<5)s='-'+s;return s;
@@ -1243,7 +1255,7 @@ function hpLive(p){
   if(!fx.length)return {pts:so,rem:0,state:'blank'};
   if(fx.every(f=>fin(f.Finished)))return {pts:so,rem:0,state:'done'};
   const C=hpCtx(D.gw),mins=num(row.Mins!==undefined?row.Mins:p['GW mins']),starts=num(row.Starts);
-  let rem=0,state='pre';
+  let rem=0,state='pre',sent=false;
   fx.forEach(f=>{
     if(fin(f.Finished))return;
     if(!fin(f.Started)){rem+=pre.pts/Math.max(1,fx.length);return;}   /* second leg of a double not started yet */
@@ -1252,6 +1264,16 @@ function hpLive(p){
     const aF=(C.dfn[opp]||1)*ha,cLam=C.lg*(C.dfn[club]||1)*(C.att[opp]||1)/ha;
     const conc=num(home?f['Away goals']:f['Home goals']);
     const R=pre.r||{xg:0,xa:0,bon:0,yc:0,sv:0,dc:0};
+    /* sent off (19 Dec 2026): he is off the pitch whatever the clock says. A red card in first-half stoppage time read
+       "on the pitch" all through half time, his minutes level with the match's, with a second appearance point, a clean
+       sheet and his usual returns still to come. Nothing more can be earned; FPL goes on taking a point for every two
+       goals his club concedes without him, and a clean sheet he had banked goes with the first of them. */
+    if(num(row.RC)>0){
+      state='off';sent=true;
+      const lam0=cLam*left;
+      if(CSPTS[pos]&&conc===0&&mins>=60)rem-=CSPTS[pos]*(1-hpP0(lam0));
+      if(pos==='GKP'||pos==='DEF'){let e=0;for(let k=1;k<8;k++){const pk=Math.exp(-lam0)*Math.pow(lam0,k)/hpFact(k);e+=pk*(Math.floor((conc+k)/2)-Math.floor(conc/2));}rem-=e;}
+      return;}
     if(mins<=0){
       if(m<3){rem+=pre.pts/Math.max(1,fx.length);state='pre';return;}  /* kickoff flagged but no minutes logged yet */
       /* did not start: a cameo is still possible */
@@ -1277,7 +1299,7 @@ function hpLive(p){
       g-=e;}
     rem+=g;
   });
-  return {pts:so+rem,rem,state};
+  return {pts:so+rem,rem,state,sent};
 }
 function hpFact(k){let f=1;for(let i=2;i<=k;i++)f*=i;return f}
 function hpSd(mu){return mu<=0?0:Math.min(3.8,1.41+.49*mu)*Math.min(1,mu/.6)}
@@ -1812,7 +1834,7 @@ function __loadBase(quiet){
     if(D.provOver){
       const eff={};st.forEach(s=>{eff[s.Team]={...s}});
       fx.filter(f=>num(f.GW)===D.gw&&!fin(f.Finished)).forEach(f=>{
-        const hs=Math.max(num(f['Home pts']),liveScoreOf(f.Home)),as2=Math.max(num(f['Away pts']),liveScoreOf(f.Away));
+        const hs=openPts(num(f['Home pts']),f.Home),as2=openPts(num(f['Away pts']),f.Away);
         if(!eff[f.Home]&&!eff[f.Away])return;const H=eff[f.Home]||{},A=eff[f.Away]||{};   /* the average's side counts for nobody */
         H['Pts For']=num(H['Pts For'])+hs;H['Pts Against']=num(H['Pts Against'])+as2;
         A['Pts For']=num(A['Pts For'])+as2;A['Pts Against']=num(A['Pts Against'])+hs;

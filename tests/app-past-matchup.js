@@ -27,6 +27,7 @@
 // demo's frozen tabs and on fplgg/tools/demo/synth.js leagues; the CSS and the other pages read as text.
 //   node tests/app-past-matchup.js
 const fs = require('fs'), vm = require('vm'), path = require('path');
+const NUMF = require('./fixtures/num.js');   /* the app's own number helpers (ui.js) */
 let fails = 0;
 const check = (label, cond, info) => { if (!cond) fails++; console.log((cond ? 'PASS ' : 'FAIL ') + label + (cond || info === undefined ? '' : '  ' + info)); };
 const ROOT = path.join(__dirname, '..'), MW = path.join(ROOT, 'fplgg/tools/matchweek'), DATA = path.join(ROOT, 'site/public/demo/data');
@@ -85,8 +86,9 @@ async function boot(engine, tabs, now, team) {
 function sides(html) {
   return html.split('<div class="k-hh-s').slice(1).map(c => {
     const m = /^( r)?" data-open="player:(\d+)"/.exec(c); if (!m) return null;
-    const f = /<b class="n k-hh-f bk">(-?\d+)<\/b>/.exec(c);
-    return { r: !!m[1], code: m[2], fig: f ? +f[1] : null, chunk: c };
+    /* a figure below zero is written with the minus sign and wears .neg (src/ui.js, 19 Dec 2026): read back with the app's own val() */
+    const f = /<b class="n k-hh-f bk( neg)?">(\u2212?\d+)<\/b>/.exec(c);
+    return { r: !!m[1], code: m[2], fig: f && !!f[1] === (NUMF.val(f[2]) < 0) ? NUMF.val(f[2]) : null, chunk: c };
   }).filter(Boolean);
 }
 /* the Auto subs box as drawn: '' when the page has none, else its rows [{ code (the man who came on), label, fig, lane, crest }] */
@@ -261,7 +263,7 @@ function walk(A, label) {
     const first = mine[0], row0 = rows[0];
     check('S1 a finished matchup of yours with a sub on each side (GW' + pick.g + '): the Auto subs box sits between Head to head and Bench, its header "Auto subs" in the section role', /<section class="k-box md-bx md-subs"><header class="k-box-h"><h2 class="t-sec">Auto subs<\/h2><\/header>/.test(h) && h.indexOf('md-bx md-xi') < h.indexOf('md-bx md-subs') && h.indexOf('md-bx md-subs') < h.indexOf('md-bx md-bn') && h.indexOf('md-bx md-top') < h.indexOf('md-bx md-xi'));
     check('S2 one row a sub, yours first then theirs (' + mine.length + ' and ' + theirs.length + '): "<In> on for <Out>", the two names the row\'s label and "on for" meta between them (two of the five roles, no style of its own)', rows.length === mine.length + theirs.length && rows.slice(0, mine.length).every(r => / you /.test(' ' + r.cls + ' ')) && rows.slice(mine.length).every(r => !/ you /.test(' ' + r.cls + ' ')) && row0.name === B.mods.ui.esc(first.inn.Player) + ' <span class="t-meta">on for</span> ' + B.mods.ui.esc(first.out.Player) && !/md-sub/.test(MCSS));
-    check('S3 the figure is what the man who came on scored that week (his GW pts in the log), a figure in its own column; the label says it in words', row0.fig === num(first.inn['GW pts']) && row0.label === first.inn.Player + ' on for ' + first.out.Player + ', ' + num(first.inn['GW pts']) + (num(first.inn['GW pts']) === 1 ? ' point' : ' points') && rows.every(r => r.fig !== null));
+    check('S3 the figure is what the man who came on scored that week (his GW pts in the log), a figure in its own column; the label says it in words', row0.fig === num(first.inn['GW pts']) && row0.label === first.inn.Player + ' on for ' + first.out.Player + ', ' + NUMF.int(num(first.inn['GW pts'])) + (num(first.inn['GW pts']) === 1 ? ' point' : ' points') && rows.every(r => r.fig !== null));
     /* the lane's colour comes from the palette (kit.js lane(), none in this vm: tools/gallery reads it in a browser); here the row is the kit's own, handed the team */
     check('S4 the kit\'s crest-lane row (boxRow with the team: its lane tab, the "you" row yours), the manager\'s crest leading it, and a tap opens the sub\'s sheet', rows.every(r => /(^| )md-sub( |$)/.test(r.cls) && r.crest) && subsBox(h).split('<div class="k-row k-lane').length - 1 === rows.length && rows.map(r => r.code).join() === mine.concat(theirs).map(p => String(p.inn.Code)).join() && /K\.boxRow\(\{ team: s\.t, you: s\.t === m\.me, cls: 'md-sub', lead: UI\.crest\(s\.t, 24\)/.test(PAST) && /open: 'player:' \+ s\.inn\.code/.test(PAST));
     const hh = sides(block(h, 'md-hh')), chip = hh.filter(x => /md-subc/.test(x.chunk));

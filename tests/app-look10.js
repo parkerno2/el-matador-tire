@@ -132,7 +132,7 @@ const one = (h, re) => (h.match(re) || [])[0] || '';
       if (m.ph === 'live') want.push(['Playing now', String(m.tl.playing.length), String(m.tr.playing.length)], ['Still to come', '+' + M.f1(Math.max(0, m.tl.split.rem)), '+' + M.f1(Math.max(0, m.tr.split.rem))]);
       if (!pre && (top(m.tl)[0] !== 'None' || top(m.tr)[0] !== 'None')) want.push([m.ph === 'live' ? 'Top scorer so far' : 'Top scorer', top(m.tl), top(m.tr)]);
       if (m.final && d.frozen) want.push(['Score v projection', sg(m.sl - +d.frozen.l), sg(m.sr - +d.frozen.r)]);
-      if (m.ph === 'live' || m.final) want.push(['Bench points', String(Math.round(M.benchPts(m.tl))), String(Math.round(M.benchPts(m.tr)))]);
+      if (m.ph === 'live' || m.final) want.push(['Bench points', M.int(M.benchPts(m.tl)), M.int(M.benchPts(m.tr))]);   /* written as the app writes a figure: a bench below zero carries the minus sign (ui.js, 19 Dec 2026) */
       if (m.ph !== 'live' && M.seriesLine(m)) want.push(['Series', M.seriesLine(m)]);
       check(st + ' H4 matchup ' + (i + 1) + (i === yi ? ' (yours)' : '') + ': its table is the Matchup page\'s own figures, in order (to play, projected, win chance), then More\'s rows by the week\'s state, then Full matchup', JSON.stringify(rows) === JSON.stringify(want) && c.includes('<a class="k-xf" href="#/matchday/matchup/' + i + '"><span>Full matchup</span>') && c.includes('<a class="k-mc-top" href="#/matchday/matchup/' + i + '"'), JSON.stringify(rows) + ' v ' + JSON.stringify(want));
       /* change 4: the frozen projection at provisional and full time, never before */

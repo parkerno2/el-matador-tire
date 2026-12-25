@@ -75,13 +75,20 @@ function rowCtx(g) {
     POSN: { GKP: 'GK', DEF: 'DEF', MID: 'MID', FWD: 'FWD' }, flaggedOut: () => false, gwFix: () => g, oppChip: B.oppChip,
   };
   vm.createContext(ctx);
-  vm.runInContext(lift(LINEUP, 'CREST') + lift(LINEUP, 'listRow') + ';this.__row = listRow;', ctx);
+  vm.runInContext(lift(LINEUP, 'CREST') + lift(LINEUP, 'nameCls') + lift(LINEUP, 'listRow') + ';this.__row = listRow; this.__nameCls = nameCls;', ctx);
+  ctx.__row.nameCls = ctx.__nameCls;
   return ctx.__row;
 }
 const raya = { Code: '1', Player: 'Raya', Pos: 'GKP', Club: 'ARS', Status: 'a' }, L = { marks: {} };
 const crests = html => [...html.matchAll(/<img class="crest" style="height:(\d+)px"[^>]*src="[^"]*\/t(\d+)\.png" alt="([A-Z]+)"[^>]*onerror="CMFAIL\(this\)">/g)].map(m => m[3] + ':' + m[2] + '@' + m[1]);
 {
   check('listRow sizes the crests at 16 px (the club) and 14 px (the opponent)', /^const CREST = 16, OPP_CREST = 14;$/m.test(LINEUP));
+  /* a name in the list is never cut (22 Dec 2026: the build of the merge of PR #40 stopped on "Fernandez-Pardo", 20 px
+     short beside a bench slot at 360 px): it wraps at a space or a hyphen, and one long word steps down a size */
+  const row0 = rowCtx({ blank: true }), NC = row0.nameCls;
+  check('a name with a hyphen or a space keeps its size and wraps there; a single word of twelve letters or more, which cannot wrap, steps down; a short name is as it was', NC('Fernandez-Pardo') === '' && NC('Williams-Barnett') === '' && NC('Borges Rodrigues') === '' && NC('Arrizabalaga') === ' l' && NC('Schlotterbeck') === ' l' && NC('Hutchinson-Arrizabalaga') === ' l' && NC('Raya') === '' && NC('Calvert-Lewin') === '' && NC(null) === '');
+  check('the row writes the class on the name, and a place to wrap after a hyphen (a <wbr>: every browser wraps there)', /<b class="ell l">Arrizabalaga<\/b>/.test(row0({ Code: '9', Player: 'Arrizabalaga', Pos: 'GKP', Club: 'ARS', Status: 'a' }, L, 'GK')) && /<b class="ell">Fernandez-<wbr>Pardo<\/b>/.test(row0({ Code: '8', Player: 'Fernandez-Pardo', Pos: 'FWD', Club: 'NEW', Status: 'a' }, L, '2nd')));
+  check('the styles: the list\'s name wraps (never one line with an ellipsis, never a break inside a word, and no keep-all, under which WebKit wraps at spaces only), and the long word is the 13 px role; no lookbehind in the helper (old iPhones cannot parse one)', /\.tm \.tm-lm b\.ell\{white-space:normal;text-overflow:clip;overflow-wrap:normal;word-break:normal;line-height:1\.2\}/.test(TEAMCSS) && /\.tm \.tm-lm b\.ell\.l\{font-size:13px\}/.test(TEAMCSS) && !/\(\?<[=!]/.test(LINEUP));
   const up = rowCtx({ f: fx, home: true, opp: 'LEE', started: false, done: false, sc: '', min: 0, dbl: false })(raya, L);
   check('upcoming: the club\'s crest before its short name in the meta line ("GK · [crest] ARS") and the opponent\'s inside the difficulty chip', crests(up).join(' ') === 'ARS:3@16 LEE:2@14' && /<span class="sub tm-lmeta">GK · <img class="crest" style="height:16px"[^>]*alt="ARS"[^>]*>ARS<\/span>/.test(up) && /<span class="tm-lopp"><span class="tm-fd fd-n"[^>]*><img class="crest" style="height:14px"[^>]*alt="LEE"[^>]*><b>LEE<\/b><i>H<\/i><\/span><\/span>/.test(up), up);
   const live = rowCtx({ f: fx, home: true, opp: 'LEE', started: true, done: false, sc: '2–1', min: 67, dbl: false })(raya, L);

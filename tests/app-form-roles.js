@@ -37,8 +37,11 @@ check('C6 formOf is unchanged and the same in core.gen.js and src-prod/v10.js', 
 const squash = s => s.replace(/\s+/g, '');
 check('C7 teamForm filters, orders and scores exactly as formOf (the provisional test and the higher of sheet and live points)',
   ["provFx=f=>D.provOver&&num(f.GW)===D.gw&&!fin(f.Finished)", "(fin(f.Finished)||provFx(f))&&(f.Home===team||f.Away===team)).sort((a,b)=>num(a.GW)-num(b.GW))",
-    "hs=p?Math.max(num(f['Homepts']),liveScoreOf(f.Home)):num(f['Homepts'])", "p?Math.max(num(f['Awaypts']),liveScoreOf(f.Away)):num(f['Awaypts'])", "me>op?'W':me<op?'L':'D'"]
-    .every(k => squash(coreForm).includes(k) && squash(lift(SRC.replace(/^export function /gm, 'function '), 'teamForm')).includes(k)));
+    "me>op?'W':me<op?'L':'D'"]
+    .every(k => squash(coreForm).includes(k) && squash(lift(SRC.replace(/^export function /gm, 'function '), 'teamForm')).includes(k))
+  /* 19 Dec 2026: an open score is the engine's openPts in both (the larger of the Sheet's figure and the live sum; the live sum alone while the Sheet has none) */
+  && squash(coreForm).includes("hs=p?openPts(num(f['Homepts']),f.Home):num(f['Homepts'])") && squash(coreForm).includes("p?openPts(num(f['Awaypts']),f.Away):num(f['Awaypts'])")
+  && squash(lift(SRC.replace(/^export function /gm, 'function '), 'teamForm')).includes("hs=p?open(num(f['Homepts']),f.Home):num(f['Homepts'])") && /typeof openPts === 'function' \? openPts\(raw, t\) : Math\.max\(raw, liveScoreOf\(t\)\)/.test(SRC));
 
 /* ---------- U: the stub engine ---------- */
 console.log('--- U a stub engine');
@@ -49,8 +52,9 @@ function stubCtx() {
     num: v => { const n = parseFloat(typeof v === 'string' ? v.replace(/,/g, '') : v); return isNaN(n) ? 0 : n; },
     fin: v => v === true || v === 'TRUE', clubName: c => CLUBS[c] || c };
   ctx.liveScoreOf = t => ctx.LIVE[t] || 0;
+  ctx.liveHas = t => (ctx.LIVE[t] || 0) !== 0;   /* the live sum has something to say (the engine reads the eleven's minutes and points) */
   vm.createContext(ctx);
-  vm.runInContext(coreForm, ctx);
+  vm.runInContext((CORE.match(/^function openPts\(.*$/m) || [''])[0] + '\n' + coreForm, ctx);
   ctx.F = vm.runInContext(moduleCode(), ctx);
   return ctx;
 }
