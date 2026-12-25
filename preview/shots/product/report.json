@@ -1,25 +1,25 @@
 {
- "at": "2026-12-22T17:46:19.637Z",
- "snapshot": "2026-12-21T16:04:44.196Z",
+ "at": "2026-12-25T23:11:11.934Z",
+ "snapshot": "2026-12-25T14:14:17.978Z",
  "width": 390,
  "browsers": [
   "chromium"
  ],
  "states": {
-  "pre": "Before kick-off (2 h before the deadline of 2026-12-19 11:00 UTC), GW16",
-  "snap": "At the snapshot (2026-12-21 16:04 UTC), GW16"
+  "pre": "Before kick-off (2 h before the deadline of 2026-12-19 11:00 UTC), GW17",
+  "snap": "At the snapshot (2026-12-25 14:14 UTC), GW17"
  },
  "screens": [
   "matchday home",
   "matchday home, every matchup open",
-  "matchup 1 pitch (Kingsmere Athletic v Lighthouse Albion)",
+  "matchup 1 pitch (Lighthouse Albion v The Expected Goals Collective)",
   "matchup 1 pitch, the other side",
   "matchup 1 head to head",
   "matchup 1 head to head, the numbers open",
-  "matchup 2 pitch (Quayside Wanderers v The Expected Goals Collective)",
-  "matchup 3 pitch (Northgate Rovers v Tidewater Town)",
-  "matchup 4 pitch (Ashbourne United v Clockwork Orange County)",
-  "matchup 5 pitch (Bramley Borough v Fenwick Forest)",
+  "matchup 2 pitch (Kingsmere Athletic v Northgate Rovers)",
+  "matchup 3 pitch (Clockwork Orange County v Quayside Wanderers)",
+  "matchup 4 pitch (Tidewater Town v Bramley Borough)",
+  "matchup 5 pitch (Fenwick Forest v Ashbourne United)",
   "matchday gameweek",
   "matchday gameweek, every matchup open",
   "matchday gameweek, players shown",
@@ -30,6 +30,7 @@
   "team overview",
   "team lineup pitch",
   "team lineup list",
+  "team lineup, a bench call",
   "team lineup, plan mode, a player picked",
   "team lineup, your plan",
   "matchup, your plan, head to head",
@@ -102,8 +103,8 @@
   "team picker, first open",
   "setting up"
  ],
- "shots": 178,
- "texts": 34052,
+ "shots": 184,
+ "texts": 34322,
  "findings": [],
  "noted": [],
  "typeScope": [
@@ -115,7 +116,8 @@
   "stats",
   "manager sheet",
   "menu",
-  "search"
+  "search",
+  "european nights"
  ],
  "type": [
   {
@@ -145,7 +147,7 @@
    }
   },
   {
-   "screen": "matchup 1 pitch (Kingsmere Athletic v Lighthouse Albion)",
+   "screen": "matchup 1 pitch (Lighthouse Albion v The Expected Goals Collective)",
    "browser": "chromium",
    "state": "pre",
    "baseline": 0,
@@ -197,7 +199,7 @@
    }
   },
   {
-   "screen": "matchup 2 pitch (Quayside Wanderers v The Expected Goals Collective)",
+   "screen": "matchup 2 pitch (Kingsmere Athletic v Northgate Rovers)",
    "browser": "chromium",
    "state": "pre",
    "baseline": 0,
@@ -210,7 +212,7 @@
    }
   },
   {
-   "screen": "matchup 3 pitch (Northgate Rovers v Tidewater Town)",
+   "screen": "matchup 3 pitch (Clockwork Orange County v Quayside Wanderers)",
    "browser": "chromium",
    "state": "pre",
    "baseline": 0,
@@ -223,7 +225,7 @@
    }
   },
   {
-   "screen": "matchup 4 pitch (Ashbourne United v Clockwork Orange County)",
+   "screen": "matchup 4 pitch (Tidewater Town v Bramley Borough)",
    "browser": "chromium",
    "state": "pre",
    "baseline": 0,
@@ -236,7 +238,7 @@
    }
   },
   {
-   "screen": "matchup 5 pitch (Bramley Borough v Fenwick Forest)",
+   "screen": "matchup 5 pitch (Fenwick Forest v Ashbourne United)",
    "browser": "chromium",
    "state": "pre",
    "baseline": 0,
@@ -367,6 +369,19 @@
   },
   {
    "screen": "team lineup list",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "team lineup, a bench call",
    "browser": "chromium",
    "state": "pre",
    "baseline": 0,
@@ -1328,7 +1343,7 @@
    }
   },
   {
-   "screen": "matchup 1 pitch (Kingsmere Athletic v Lighthouse Albion)",
+   "screen": "matchup 1 pitch (Lighthouse Albion v The Expected Goals Collective)",
    "browser": "chromium",
    "state": "snap",
    "baseline": 0,
@@ -1380,7 +1395,7 @@
    }
   },
   {
-   "screen": "matchup 2 pitch (Quayside Wanderers v The Expected Goals Collective)",
+   "screen": "matchup 2 pitch (Kingsmere Athletic v Northgate Rovers)",
    "browser": "chromium",
    "state": "snap",
    "baseline": 0,
@@ -1393,7 +1408,7 @@
    }
   },
   {
-   "screen": "matchup 3 pitch (Northgate Rovers v Tidewater Town)",
+   "screen": "matchup 3 pitch (Clockwork Orange County v Quayside Wanderers)",
    "browser": "chromium",
    "state": "snap",
    "baseline": 0,
@@ -1406,7 +1421,7 @@
    }
   },
   {
-   "screen": "matchup 4 pitch (Ashbourne United v Clockwork Orange County)",
+   "screen": "matchup 4 pitch (Tidewater Town v Bramley Borough)",
    "browser": "chromium",
    "state": "snap",
    "baseline": 0,
@@ -1419,7 +1434,7 @@
    }
   },
   {
-   "screen": "matchup 5 pitch (Bramley Borough v Fenwick Forest)",
+   "screen": "matchup 5 pitch (Fenwick Forest v Ashbourne United)",
    "browser": "chromium",
    "state": "snap",
    "baseline": 0,
@@ -1550,6 +1565,71 @@
   },
   {
    "screen": "team lineup list",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "team lineup, a bench call",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "team lineup, plan mode, a player picked",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "team lineup, your plan",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchup, your plan, head to head",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchup, your plan, pitch",
    "browser": "chromium",
    "state": "snap",
    "baseline": 0,

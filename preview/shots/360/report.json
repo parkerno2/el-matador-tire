@@ -1,25 +1,25 @@
 {
- "at": "2026-12-22T17:39:02.129Z",
- "snapshot": "2026-12-21T16:04:44.196Z",
+ "at": "2026-12-25T23:03:29.549Z",
+ "snapshot": "2026-12-25T14:14:17.978Z",
  "width": 360,
  "browsers": [
   "chromium",
   "webkit"
  ],
  "states": {
-  "pre": "Before kick-off (2 h before the deadline of 2026-12-19 11:00 UTC), GW16",
-  "snap": "At the snapshot (2026-12-21 16:04 UTC), GW16"
+  "pre": "Before kick-off (2 h before the deadline of 2026-12-19 11:00 UTC), GW17",
+  "snap": "At the snapshot (2026-12-25 14:14 UTC), GW17"
  },
  "screens": [
   "matchday home",
   "matchday home, every matchup open",
-  "matchup 1 pitch (Wirtz Case Scenario v Isak Newton)",
+  "matchup 1 pitch (Rice Rice Baby v Wirtz Case Scenario)",
   "matchup 1 pitch, the other side",
   "matchup 1 head to head",
   "matchup 1 head to head, the numbers open",
-  "matchup 2 pitch (Bruno Mars FC v The Gakpo Gang)",
-  "matchup 3 pitch (Saka Potatoes v Rice Rice Baby)",
-  "matchup 4 pitch (Palmer Violets v Haaland Oates)",
+  "matchup 2 pitch (The Gakpo Gang v Haaland Oates)",
+  "matchup 3 pitch (Isak Newton v Palmer Violets)",
+  "matchup 4 pitch (Bruno Mars FC v Saka Potatoes)",
   "matchday gameweek",
   "matchday gameweek, every matchup open",
   "matchday gameweek, players shown",
@@ -98,10 +98,30 @@
   "menu",
   "menu, how it works",
   "search",
-  "club identity"
+  "club identity",
+  "european nights table, the final",
+  "european nights manager sheet",
+  "european nights how points work",
+  "european nights matches, the final",
+  "european nights bracket, the final",
+  "european nights bracket, the last 16",
+  "european nights favourites",
+  "european nights draft, the sample",
+  "european nights table, the draft",
+  "european nights matches, the draft",
+  "european nights bracket, the draft",
+  "european nights table, a middle stop",
+  "european nights matches, a middle stop",
+  "european nights bracket, a middle stop",
+  "european nights wheel, before a draw",
+  "european nights wheel, after a draw",
+  "european nights the order drawn",
+  "european nights board",
+  "european nights club sheet",
+  "european nights board, mid-draft"
  ],
- "shots": 344,
- "texts": 59646,
+ "shots": 432,
+ "texts": 64264,
  "findings": [],
  "noted": [],
  "typeScope": [
@@ -113,7 +133,8 @@
   "stats",
   "manager sheet",
   "menu",
-  "search"
+  "search",
+  "european nights"
  ],
  "type": [
   {
@@ -143,7 +164,7 @@
    }
   },
   {
-   "screen": "matchup 1 pitch (Wirtz Case Scenario v Isak Newton)",
+   "screen": "matchup 1 pitch (Rice Rice Baby v Wirtz Case Scenario)",
    "browser": "chromium",
    "state": "pre",
    "baseline": 0,
@@ -195,7 +216,7 @@
    }
   },
   {
-   "screen": "matchup 2 pitch (Bruno Mars FC v The Gakpo Gang)",
+   "screen": "matchup 2 pitch (The Gakpo Gang v Haaland Oates)",
    "browser": "chromium",
    "state": "pre",
    "baseline": 0,
@@ -208,7 +229,7 @@
    }
   },
   {
-   "screen": "matchup 3 pitch (Saka Potatoes v Rice Rice Baby)",
+   "screen": "matchup 3 pitch (Isak Newton v Palmer Violets)",
    "browser": "chromium",
    "state": "pre",
    "baseline": 0,
@@ -221,7 +242,7 @@
    }
   },
   {
-   "screen": "matchup 4 pitch (Palmer Violets v Haaland Oates)",
+   "screen": "matchup 4 pitch (Bruno Mars FC v Saka Potatoes)",
    "browser": "chromium",
    "state": "pre",
    "baseline": 0,
@@ -1261,6 +1282,266 @@
    }
   },
   {
+   "screen": "european nights table, the final",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights manager sheet",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights how points work",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights matches, the final",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights bracket, the final",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights bracket, the last 16",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights favourites",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights draft, the sample",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights table, the draft",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights matches, the draft",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights bracket, the draft",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights table, a middle stop",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights matches, a middle stop",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights bracket, a middle stop",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights wheel, before a draw",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights wheel, after a draw",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights the order drawn",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights board",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights club sheet",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights board, mid-draft",
+   "browser": "chromium",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
    "screen": "matchday home",
    "browser": "chromium",
    "state": "snap",
@@ -1287,7 +1568,7 @@
    }
   },
   {
-   "screen": "matchup 1 pitch (Wirtz Case Scenario v Isak Newton)",
+   "screen": "matchup 1 pitch (Rice Rice Baby v Wirtz Case Scenario)",
    "browser": "chromium",
    "state": "snap",
    "baseline": 0,
@@ -1339,7 +1620,7 @@
    }
   },
   {
-   "screen": "matchup 2 pitch (Bruno Mars FC v The Gakpo Gang)",
+   "screen": "matchup 2 pitch (The Gakpo Gang v Haaland Oates)",
    "browser": "chromium",
    "state": "snap",
    "baseline": 0,
@@ -1352,7 +1633,7 @@
    }
   },
   {
-   "screen": "matchup 3 pitch (Saka Potatoes v Rice Rice Baby)",
+   "screen": "matchup 3 pitch (Isak Newton v Palmer Violets)",
    "browser": "chromium",
    "state": "snap",
    "baseline": 0,
@@ -1365,7 +1646,7 @@
    }
   },
   {
-   "screen": "matchup 4 pitch (Palmer Violets v Haaland Oates)",
+   "screen": "matchup 4 pitch (Bruno Mars FC v Saka Potatoes)",
    "browser": "chromium",
    "state": "snap",
    "baseline": 0,
@@ -1496,6 +1777,58 @@
   },
   {
    "screen": "team lineup list",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "team lineup, plan mode, a player picked",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "team lineup, your plan",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchup, your plan, head to head",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchup, your plan, pitch",
    "browser": "chromium",
    "state": "snap",
    "baseline": 0,
@@ -2353,6 +2686,266 @@
    }
   },
   {
+   "screen": "european nights table, the final",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights manager sheet",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights how points work",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights matches, the final",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights bracket, the final",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights bracket, the last 16",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights favourites",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights draft, the sample",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights table, the draft",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights matches, the draft",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights bracket, the draft",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights table, a middle stop",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights matches, a middle stop",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights bracket, a middle stop",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights wheel, before a draw",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights wheel, after a draw",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights the order drawn",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights board",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights club sheet",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights board, mid-draft",
+   "browser": "chromium",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
    "screen": "matchday home",
    "browser": "webkit",
    "state": "pre",
@@ -2379,7 +2972,7 @@
    }
   },
   {
-   "screen": "matchup 1 pitch (Wirtz Case Scenario v Isak Newton)",
+   "screen": "matchup 1 pitch (Rice Rice Baby v Wirtz Case Scenario)",
    "browser": "webkit",
    "state": "pre",
    "baseline": 0,
@@ -2431,7 +3024,7 @@
    }
   },
   {
-   "screen": "matchup 2 pitch (Bruno Mars FC v The Gakpo Gang)",
+   "screen": "matchup 2 pitch (The Gakpo Gang v Haaland Oates)",
    "browser": "webkit",
    "state": "pre",
    "baseline": 0,
@@ -2444,7 +3037,7 @@
    }
   },
   {
-   "screen": "matchup 3 pitch (Saka Potatoes v Rice Rice Baby)",
+   "screen": "matchup 3 pitch (Isak Newton v Palmer Violets)",
    "browser": "webkit",
    "state": "pre",
    "baseline": 0,
@@ -2457,7 +3050,7 @@
    }
   },
   {
-   "screen": "matchup 4 pitch (Palmer Violets v Haaland Oates)",
+   "screen": "matchup 4 pitch (Bruno Mars FC v Saka Potatoes)",
    "browser": "webkit",
    "state": "pre",
    "baseline": 0,
@@ -3497,6 +4090,266 @@
    }
   },
   {
+   "screen": "european nights table, the final",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights manager sheet",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights how points work",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights matches, the final",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights bracket, the final",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights bracket, the last 16",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights favourites",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights draft, the sample",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights table, the draft",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights matches, the draft",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights bracket, the draft",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights table, a middle stop",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights matches, a middle stop",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights bracket, a middle stop",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights wheel, before a draw",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights wheel, after a draw",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights the order drawn",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights board",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights club sheet",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights board, mid-draft",
+   "browser": "webkit",
+   "state": "pre",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
    "screen": "matchday home",
    "browser": "webkit",
    "state": "snap",
@@ -3523,7 +4376,7 @@
    }
   },
   {
-   "screen": "matchup 1 pitch (Wirtz Case Scenario v Isak Newton)",
+   "screen": "matchup 1 pitch (Rice Rice Baby v Wirtz Case Scenario)",
    "browser": "webkit",
    "state": "snap",
    "baseline": 0,
@@ -3575,7 +4428,7 @@
    }
   },
   {
-   "screen": "matchup 2 pitch (Bruno Mars FC v The Gakpo Gang)",
+   "screen": "matchup 2 pitch (The Gakpo Gang v Haaland Oates)",
    "browser": "webkit",
    "state": "snap",
    "baseline": 0,
@@ -3588,7 +4441,7 @@
    }
   },
   {
-   "screen": "matchup 3 pitch (Saka Potatoes v Rice Rice Baby)",
+   "screen": "matchup 3 pitch (Isak Newton v Palmer Violets)",
    "browser": "webkit",
    "state": "snap",
    "baseline": 0,
@@ -3601,7 +4454,7 @@
    }
   },
   {
-   "screen": "matchup 4 pitch (Palmer Violets v Haaland Oates)",
+   "screen": "matchup 4 pitch (Bruno Mars FC v Saka Potatoes)",
    "browser": "webkit",
    "state": "snap",
    "baseline": 0,
@@ -3732,6 +4585,58 @@
   },
   {
    "screen": "team lineup list",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "team lineup, plan mode, a player picked",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "team lineup, your plan",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchup, your plan, head to head",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "matchup, your plan, pitch",
    "browser": "webkit",
    "state": "snap",
    "baseline": 0,
@@ -4583,6 +5488,266 @@
    "roles": 0,
    "combos": 0,
    "scope": false,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights table, the final",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights manager sheet",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights how points work",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights matches, the final",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights bracket, the final",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights bracket, the last 16",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights favourites",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights draft, the sample",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights table, the draft",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights matches, the draft",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights bracket, the draft",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights table, a middle stop",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights matches, a middle stop",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights bracket, a middle stop",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights wheel, before a draw",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights wheel, after a draw",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights the order drawn",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights board",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights club sheet",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
+   "detail": {
+    "base": [],
+    "roles": []
+   }
+  },
+  {
+   "screen": "european nights board, mid-draft",
+   "browser": "webkit",
+   "state": "snap",
+   "baseline": 0,
+   "roles": 0,
+   "combos": 0,
+   "scope": true,
    "detail": {
     "base": [],
     "roles": []

@@ -4457,6 +4457,338 @@ html .sheet .sk-tabs{top:44px}
 
 /* League > All-time: "Pts a game" wraps inside its column instead of running into Avg */
 .at-th button{white-space:normal;line-height:1.15}
+/* 63-ucl.css: European Nights, the club draft's page (wave 17, 15 Dec 2026). A hidden page of the league's own app
+   (src/pages/ucl.js, src/ucl/); the product build leaves this stylesheet out (tools/product.js CSS_SKIP).
+
+   Always night. The page wears its own skin in Midnight and in Daylight: every token the two themes set is set again
+   here under body[data-page="ucl"], the attribute the router writes for the page on show, so the page, its tabs, the
+   bottom bar, the strip under the status bar and a sheet opened over it (a sheet is the body's child) all wear it while
+   the page is open, and all of them are the theme's again on the next page. No rule here names the theme or a palette,
+   and nothing outside this scope changes.
+   - The first block is Midnight's own (03-palettes.css), token for token, so that in Daylight every token the light
+     theme changes is the dark one's here (tests/app-ucl.js holds the two the same). The text colours are Midnight's
+     and stay so: white, and the one grey.
+   - The second block is the night: a near black navy ground, solid navy cards a step above it with a thin cool hairline
+     where Midnight lifts a card on a shadow, royal blue for the active state (white on it reads 7.5:1, so a figure may
+     sit on it), and four tokens of its own: the royal of a lit control (--ucl-royal-hi, never under text), the
+     floodlight (--ucl-flood, r,g,b), the bright silver of a hairline highlight and the wheel's rim (--ucl-silver) and
+     the cool edge (--ucl-edge, r,g,b).
+   The ground: the floodlight falls from the top of the page and is gone within 240 px. The stars are points of light in
+   two places that hold no word (the band over the rail of lights, the foot of the page) and around the wheel; nothing
+   twinkles. A manager's colour is ownership and nothing else: his lane, his chip, his dot on the bracket's map, his
+   segment of the wheel. Type: the five roles of 02-components.css; a section label carries wider tracking here. */
+body[data-page="ucl"]{
+  --base:#060912; --card:#10172A; --raised:#172036; --top:#202A44; --line:#2A3550; --hair:#1A2236; --bar:#0A0F1E;
+  --tx:#FFFFFF; --tx2:#B9C1D0; --tx3:#B9C1D0; --tx4:#8C97B0; --num2:#B9C1D0;
+  --p900:#10172A; --p700:#B9C1D0; --p500:#F2F5FA; --p300:#FFFFFF; --p100:#B9C1D0;
+  --b700:#F2F5FA; --b500:#F2F5FA; --b300:#FFFFFF; --cyan:#04F5FF;
+  --logo:linear-gradient(90deg,#FFFFFF,#FFFFFF);
+  --live:#42DB80; --win:#42DB80; --loss:#FF9C9B; --doubt:#FFC24D; --gold:#FFD23F;
+  --live-bg:#0E2623; --win-bg:#0E2623; --loss-bg:#291E25; --doubt-bg:#29231A; --gold-bg:#292518;
+  --you:#FFFFFF; --opp:#B9C1D0;
+  --acc:#F2F5FA; --acc-tx:#060912; --draw:#B9C1D0;
+  --bar-you:#FFFFFF; --bar-them:#5D6D96; --bar-lead:#FFFFFF; --bar-trail:#5D6D96;
+  --pal-hi:#C9D0DE; --pal-lo:#5D6D96; --lc-rim:#FFFFFF; --pal-scrim:6,9,18;
+  --acc-ct:#060912; --acc-ct-tx:#FFFFFF;
+  --mine-bg:#172036; --mine-line:#2A3550;
+  --res-w:#1A7A4B; --res-l:#B23A41; --res-d:#525E7A; --res-tx:#FFFFFF;
+  --ch-sub:var(--bar-lead); --ch-rest:var(--bar-trail);
+  --el-card:inset 0 1px 0 rgba(255,255,255,.06),0 1px 1px rgba(1,3,10,.55),0 6px 14px -4px rgba(1,3,10,.6);
+  --el-raised:inset 0 1px 0 rgba(255,255,255,.08),0 1px 2px rgba(1,3,10,.6),0 8px 18px -6px rgba(1,3,10,.65);
+  --el-hero:inset 0 1px 0 rgba(255,255,255,.11),0 1px 2px rgba(1,3,10,.6),0 10px 20px -6px rgba(1,3,10,.6),0 26px 48px -14px rgba(1,3,10,.9);
+  --el-sheet:inset 0 1px 0 rgba(255,255,255,.09),0 -12px 44px rgba(1,3,10,.7);
+  --el-in:inset 0 1px 2px rgba(1,3,10,.6),inset 0 0 0 1px rgba(1,3,10,.3);
+  --e1:var(--el-card); --e2:var(--el-hero); --e3:var(--el-sheet); --e-in:var(--el-in);
+  --well:rgba(2,4,12,.36); --lit:linear-gradient(180deg,rgba(255,255,255,.045),rgba(255,255,255,0) 46%); --hairline:1px solid rgba(255,255,255,.07);
+  --sh-1:0 1px 2px rgba(0,0,0,.3); --sh-2:0 10px 28px rgba(0,0,0,.38);
+  --hue-md:#55A6FF; --hue-tm:#948CFF; --hue-lg:#7292FF; --hue-sx:#35D0EA; --wash:15%; --wash2:7%; --wash-s:12%;
+  --glass-strip:1; --glass-tabs:1; --glass-nav:1; --glass-blur:none; --glass-blur-tabs:none; --glass-blur-nav:none; --chrome-hair:.07;
+  --win-fill:var(--win); --doubt-fill:var(--doubt); --loss-fill:var(--loss); --on-status:var(--base);
+  --lift:var(--raised); --el-well:inset 0 1px 0 rgba(1,4,14,.4),inset 0 2px 6px rgba(1,4,14,.25); --mc-wash:7%; --tx-wash:6%;
+  --ink:255,255,255; --glint:255,255,255; --shade:1,3,10; --shade-2:1,4,14; --shade-k:0,0,0; --live-rgb:25,210,122;
+  --win-on:#9FE8BF; --doubt-on:#FFE7B0; --loss-on:#FFD0D2; --loss-on2:#FFB3B5; --win-mk:#5FE09A; --loss-mk:#FF8A8D;
+  --disc:#FFFFFF; --disc-tx:#060912; --knob:#FFFFFF; --ev-ball:#FFFFFF; --ev-patch:#0E0A13; --scrim:rgba(2,5,16,.62);
+  color-scheme:dark;
+}
+/* ---------- the night's own values, over Midnight's ---------- */
+body[data-page="ucl"]{
+  --base:#050A1C; --card:#0C1431; --raised:#131D45; --top:#1B2759; --line:#2A3A72; --hair:#111A3D; --bar:#070D24;
+  --p900:#0C1431; --p500:#2146C8; --acc:#2146C8; --acc-tx:#FFFFFF; --acc-ct:#050A1C;
+  --pal-scrim:5,10,28; --mine-bg:#131D45; --mine-line:#2A3A72; --disc-tx:#050A1C; --scrim:rgba(2,4,14,.66);
+  --el-card:inset 0 1px 0 rgba(221,228,242,.2),inset 0 0 0 1px rgba(150,172,255,.11),0 1px 2px rgba(1,3,12,.5);
+  --el-raised:inset 0 1px 0 rgba(221,228,242,.26),inset 0 0 0 1px rgba(150,172,255,.15),0 2px 6px rgba(1,3,12,.55);
+  --el-hero:inset 0 1px 0 rgba(221,228,242,.34),inset 0 0 0 1px rgba(168,188,255,.17),0 14px 28px -14px rgba(1,3,12,.85);
+  --el-sheet:inset 0 1px 0 rgba(168,188,255,.18),0 -12px 44px rgba(1,3,12,.7);
+  --lit:linear-gradient(180deg,rgba(255,255,255,0),rgba(255,255,255,0)); --hairline:1px solid rgba(150,172,255,.11);
+  --hue:#2E5CE6; --wash-s:30%; --chrome-hair:.09;
+  --ucl-royal:#2146C8; --ucl-royal-hi:#7096FF; --ucl-flood:46,92,230; --ucl-silver:#DDE4F2; --ucl-edge:150,172,255;
+}
+
+/* ---------- the ground: the floodlight from the top of the page, gone within 240 px ---------- */
+body[data-page="ucl"] #app{background:radial-gradient(ellipse 62% 150px at 50% -24px,rgba(var(--ucl-flood),.46) 0,rgba(var(--ucl-flood),.2) 52%,rgba(var(--ucl-flood),0) 100%),radial-gradient(ellipse 110% 240px at 50% 0,rgba(var(--ucl-flood),.4) 0,rgba(var(--ucl-flood),.23) 38%,rgba(var(--ucl-flood),.07) 72%,rgba(var(--ucl-flood),0) 100%),var(--base)}
+body[data-page="ucl"] .pills .on::before{background:var(--ucl-royal-hi)}
+.ucl .t-sec,.sheet.sk-ucl .t-sec{letter-spacing:.14em}
+.ucl-stars{position:absolute;inset:0;display:block;width:100%;height:100%;pointer-events:none}
+.ucl-stars circle{fill:var(--ucl-silver)}
+.ucl-end{position:relative;height:96px;margin-top:18px}
+
+/* ---------- crests: our own mark, or the official badge on the app's light circle ---------- */
+.ucl-cm{display:inline-flex;flex:none;vertical-align:middle}
+.ucl-cm > svg{display:block;width:100%;height:100%}
+.ucl-cb{flex:none}
+.ucl-cm.out,.ucl-cb.out{filter:grayscale(1);opacity:.45}
+/* the owner's chip: the kit's quiet chip, his first name in white, his colour a 3 px bar at its left edge */
+.chip.ucl-own{--mc:var(--tx4);--chip-tx:var(--tx);position:relative;overflow:hidden;padding-left:10px}
+.chip.ucl-own::before{content:'';position:absolute;left:0;top:0;bottom:0;width:3px;background:var(--mc)}
+/* the champion's cup, the app's own (45-alltime.css .tt) */
+.ucl-champ{display:inline-flex;flex:none;align-self:center;color:var(--gold);line-height:0}
+/* A name beside a mark. A row sets its texts on one baseline (a name and a figure of two fonts must share it), which
+   leaves them at the top of the row while the mark is centred in it: the name read high against its mark. So each
+   such row's texts are set down by what brings the name onto the mark's centre (tools/check-ucl.js measures every one
+   of them in the browser and holds them within a pixel). A row with no figure has nothing to share a baseline with
+   and is simply centred. */
+.ucl-fv > .rk,.ucl-fv > .who,.ucl-fv > .fg{margin-top:2px}
+.ucl-ol-i > b{margin-top:2px}
+.ucl-sq-c > b,.ucl-sq-c > .t-meta{margin-top:3px}
+.ucl-ch:not(.pl) > .who,.ucl-ch:not(.pl) > .fg{margin-top:5px}
+.ucl-tie-r:not(.pre):not(.open) > .who,.ucl-tie-r:not(.pre):not(.open) > .ag{margin-top:1.5px}
+.ucl-mx-s > .nm,.ucl-mx-s > .sc{margin-top:1px}
+.ucl-mx.pre .ucl-mx-s > .nm{align-self:center;margin-top:0}
+
+/* ---------- the head ---------- */
+.ucl-hero{position:relative;padding:0 var(--gutter) 4px}
+.ucl-arc{display:block;width:100%;height:12px;margin-top:-4px;color:var(--ucl-silver);opacity:.6;pointer-events:none}
+.ucl-sky{position:relative;display:flex;flex-direction:column;justify-content:space-between;height:106px;margin:0 calc(-1 * var(--gutter));padding:0 var(--gutter)}
+.ucl-sky > .ucl-stars{bottom:20px;height:auto}
+.ucl-sky.bare{height:78px}
+.ucl-sky.bare > .ucl-stars{bottom:0}
+.ucl-h1{position:relative;display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px}
+.ucl-seasons.one{padding:0}
+.ucl-seasons.one > b{display:inline-flex;align-items:center;min-height:28px;padding:0 12px;font-size:13px;font-weight:700;color:var(--tx)}
+.chip.ucl-kind{--chip-bg:var(--raised)}
+.ucl-rl{position:relative;display:flex;align-items:center;gap:14px}
+.ucl-rail{position:relative;flex:1;display:flex;align-items:center;justify-content:space-between;height:32px;padding:0 3px}
+.ucl-rail::before{content:'';position:absolute;left:6px;right:6px;top:50%;height:1px;margin-top:-.5px;background:var(--line)}
+.ucl-rail i{position:relative;display:block;flex:none;width:8px;height:8px;border-radius:50%;background:var(--base);box-shadow:inset 0 0 0 1.5px var(--tx4)}
+.ucl-rail i.past{background:var(--tx2);box-shadow:none}
+.ucl-rail i.now{width:10px;height:10px;margin:0 -1px;background:var(--tx);box-shadow:0 0 0 4px rgba(var(--ucl-flood),.5),0 0 16px 4px rgba(var(--ucl-flood),.7)}
+.btn.ucl-play{position:relative;flex:none;min-height:32px;height:32px;padding:0 14px 0 11px;border-radius:999px;gap:6px;font-size:13px}
+.btn.ucl-play::after{content:'';position:absolute;inset:-6px -2px}
+.btn.ucl-play svg{flex:none}
+.ucl-step{display:grid;grid-template-columns:36px minmax(0,1fr) 36px;align-items:center;column-gap:8px;min-height:46px;margin-top:6px}
+.ucl-step.now{grid-template-columns:minmax(0,1fr)}
+.ucl-sn{text-align:center}
+.ucl-sb{position:relative;display:flex;align-items:center;justify-content:center;width:36px;height:36px;border-radius:50%;background:var(--card);box-shadow:var(--el-card);color:var(--tx)}
+.ucl-sb::after{content:'';position:absolute;inset:-4px}
+.ucl-sb[disabled]{color:var(--tx4);opacity:.5}
+.ucl-note{margin:0 var(--gutter) 6px}
+.ucl-note > span{display:block}
+.ucl-note i{display:inline-block;font-style:normal;white-space:nowrap}
+@media (prefers-reduced-motion:reduce){.ucl-play{display:none}}
+
+/* ---------- the tabs' ground ---------- */
+.ucl-main{padding-top:14px}
+.ucl-main > * + *{margin-top:12px}
+.ucl-row{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:13px 16px}
+.ucl-row + .ucl-row{border-top:var(--hairline)}
+.ucl-row > svg{flex:none;align-self:center}
+.ucl-row[data-open]{align-items:center;min-height:52px;padding:0 12px 0 16px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ucl-row[data-open]:active{background:color-mix(in srgb,var(--tx) 4%,transparent)}
+.ucl-none .k-box-p{display:flex;align-items:center;justify-content:space-between;gap:12px;min-height:56px}
+.ucl-none .btn{min-height:40px}
+.ucl-cal{display:flex;flex-direction:column;gap:2px;padding:10px 16px}
+.ucl-cal + .ucl-cal{border-top:var(--hairline)}
+
+/* ---------- Table: the League table's row (40-league.css .lg-tr) ---------- */
+.ucl-th,.ucl-tr{display:grid;grid-template-columns:16px 28px minmax(0,1fr) 44px;column-gap:8px;padding-left:12px;padding-right:14px}
+.ucl-th.pl,.ucl-tr.pl{grid-template-columns:16px 28px minmax(0,1fr) 40px 64px 40px}
+.ucl-th{align-items:end;padding-top:10px;padding-bottom:6px;font:700 11px/1.25 var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--tx2)}
+.ucl-th > span{white-space:nowrap}
+.ucl-th > span:nth-child(1){text-align:center}
+.ucl-th > span:nth-child(n+4){text-align:right}
+.ucl-tr{--mc:transparent;grid-template-rows:auto auto;row-gap:4px;align-items:baseline;min-height:64px;padding-top:11px;padding-bottom:10px;border-top:var(--hairline);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ucl-tr:active{background:color-mix(in srgb,var(--tx) 4%,transparent)}
+.ucl-tr.you{background:var(--mine-bg)}
+.ucl-tr > .pos{grid-column:1;grid-row:1;text-align:center}
+.ucl-tr > .cr{grid-column:2;grid-row:1 / span 2;align-self:center}
+.ucl-tr > .mg{grid-column:3;grid-row:1;min-width:0}
+.ucl-tr > .cp{grid-column:4;grid-row:1;text-align:right}
+.ucl-tr > .pp{grid-column:5;grid-row:1;text-align:right}
+.ucl-tr > .pts{grid-column:-2;grid-row:1;text-align:right}
+.ucl-tr > .l2{grid-column:3 / -1;grid-row:2;display:flex;align-items:center;justify-content:space-between;gap:10px;min-width:0}
+.ucl-tr .tn{min-width:0}
+.ucl-tr .cl{display:flex;align-items:center;gap:5px;flex:none}
+.ucl-tr .cl > .ucl-champ{margin-left:-2px}
+.ucl-tr .al{margin-left:5px;white-space:nowrap}
+
+/* ---------- Matches ---------- */
+.ucl-mx{display:grid;grid-template-columns:minmax(0,1fr) auto;column-gap:12px;row-gap:10px;padding:13px 16px 12px}
+.ucl-mx + .ucl-mx{border-top:var(--hairline)}
+.ucl-mx-s{grid-column:1 / -1;display:grid;grid-template-columns:24px minmax(0,1fr) auto;column-gap:10px;row-gap:5px;align-items:baseline}
+.ucl-mx.pre .ucl-mx-s{grid-column:1}
+.ucl-mx-s > .ucl-cm,.ucl-mx-s > .ucl-cb{grid-column:1;grid-row:1;align-self:center}
+.ucl-mx-s > .nm{grid-column:2;grid-row:1;min-width:0}
+.ucl-mx-s > .sc{grid-column:3;grid-row:1;min-width:18px;text-align:right;color:var(--tx)}
+.ucl-mx-s > .sc.lost{color:var(--tx2)}
+.ucl-mx-s > .ow{grid-column:2 / -1;grid-row:2;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-height:18px}
+.ucl-mx .tks{display:inline-flex;flex-wrap:wrap;gap:0 9px}
+.ucl-mx .tk b{color:var(--tx)}
+.ucl-mx > .ko{grid-column:2;grid-row:1 / span 2;align-self:center;color:var(--tx);white-space:nowrap}
+.ucl-mx-m{grid-column:1 / -1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0;padding-left:34px}
+.ucl-mx-m .lv{display:inline-flex;align-items:center;gap:5px;color:var(--live)}
+
+/* ---------- Bracket ---------- */
+.ucl-map{display:block;width:100%;max-width:300px;height:auto;margin:0 auto 12px}
+.ucl-map .sel{fill:var(--top)}
+.ucl-map .wires path{fill:none;stroke:var(--line);stroke-width:1}
+.ucl-map circle.open{fill:none;stroke:var(--tx4);stroke-width:1.3}
+.ucl-map circle.held{fill:var(--tx2)}
+.ucl-brk .k-seg{background:var(--card)}
+.ucl-rounds{display:flex;width:100%}
+.ucl-rounds button{flex:1 1 auto;justify-content:center;padding:0 4px}
+.ucl-ties{display:flex;flex-direction:column;gap:14px;margin-left:var(--gutter);margin-right:var(--gutter)}
+.ucl-pair{display:flex;flex-direction:column;gap:3px}
+.ucl-tie{padding:3px 0;border-radius:var(--r-l);background:var(--card);box-shadow:var(--el-card)}
+.ucl-pair > .ucl-tie:first-child{border-radius:var(--r-l) var(--r-l) 6px 6px}
+.ucl-pair > .ucl-tie:last-child{border-radius:6px 6px var(--r-l) var(--r-l)}
+.ucl-tie-r{display:grid;grid-template-columns:22px minmax(0,1fr) auto;column-gap:10px;align-items:baseline;min-height:42px;padding:9px 16px 8px}
+.ucl-tie-r > .ucl-cm,.ucl-tie-r > .ucl-cb,.ucl-tie-r > .ucl-tbd{align-self:center}
+/* a row with a figure sets its name on the figure's baseline; a row without one (a place still open, a tie not yet
+   played) has nothing to line up with and is centred on its mark */
+.ucl-tie-r.open,.ucl-tie-r.pre{align-items:center}
+.ucl-tie-r .who{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0}
+.ucl-tie-r .ag{min-width:16px;text-align:right;color:var(--tx)}
+.ucl-tie-r.lost .who > b,.ucl-tie-r.lost .ag{color:var(--tx2)}
+.ucl-tie-m{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;margin:0;padding:1px 16px 9px 48px}
+.ucl-tbd{display:block;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 1.5px var(--line)}
+
+/* ---------- Favourites ---------- */
+.ucl-fvh{display:flex;align-items:end;gap:10px;padding:10px 16px 6px;font:700 11px/1.25 var(--f-ui);letter-spacing:.08em;text-transform:uppercase;color:var(--tx2)}
+.ucl-fvh > span:nth-child(1){flex:none;width:20px;text-align:center}
+.ucl-fvh > span:nth-child(2){flex:none;width:24px}
+.ucl-fvh > span:nth-child(3){flex:1}
+.ucl-fv{display:flex;align-items:baseline;gap:10px;min-height:48px;padding:11px 16px 10px;border-top:var(--hairline)}
+.ucl-odds .ucl-fv:first-child{border-top:0}
+.ucl-fv > .rk{flex:none;width:20px;text-align:center}
+.ucl-fv > .ucl-cm,.ucl-fv > .ucl-cb{align-self:center}
+.ucl-fv > .who{flex:1;display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0}
+.ucl-fv .tags{display:inline-flex;align-items:center;gap:6px}
+.ucl-fv > .fg{flex:none;min-width:22px;text-align:right}
+.ucl-fv > b.fg{color:var(--tx)}
+.ucl-hw{--mc:transparent;display:flex;align-items:baseline;gap:10px;min-height:62px;padding:11px 16px 10px}
+.ucl-hw + .ucl-hw{border-top:var(--hairline)}
+.ucl-hw.you{background:var(--mine-bg)}
+.ucl-hw > .cr{align-self:center}
+.ucl-hw > .who{flex:1;display:flex;flex-direction:column;gap:2px;min-width:0}
+.ucl-hw > .fg{flex:none}
+.ucl-src{font-weight:600;color:var(--tx);text-decoration:underline;text-decoration-color:var(--tx4);text-underline-offset:3px}
+
+/* ---------- Draft: the squads and the order of the draw ---------- */
+.ucl-sq{--mc:transparent;padding:2px 0 9px}
+.ucl-sq + .ucl-sq{border-top:var(--hairline)}
+.ucl-sq.you{background:var(--mine-bg)}
+.ucl-sq-h{display:grid;grid-template-columns:28px minmax(0,1fr) auto;column-gap:10px;align-items:baseline;min-height:56px;padding:10px 16px 8px 14px;cursor:pointer;-webkit-tap-highlight-color:transparent}
+.ucl-sq-h > .cr{align-self:center}
+.ucl-sq-h .who{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ucl-sq-h .ucl-pk{white-space:nowrap}
+.ucl-sq-c{display:grid;grid-template-columns:24px minmax(0,1fr) auto;column-gap:10px;align-items:baseline;min-height:34px;padding:5px 16px 5px 52px}
+.ucl-sq-c > .ucl-cm,.ucl-sq-c > .ucl-cb{align-self:center}
+.ucl-sq-c > .t-meta{text-align:right}
+.ucl-ol{display:grid;grid-auto-flow:column;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:8px;margin:0;padding:4px 0 6px;list-style:none}
+.ucl-ol-i{display:flex;align-items:baseline;gap:10px;min-height:44px;padding:10px 12px 9px 16px}
+.ucl-ol-i > .cr,.ucl-ol-i > .ucl-tbd{align-self:center}
+.ucl-ol-i > .ucl-tbd{width:24px;height:24px}
+.ucl-ol-i > .t-sfig{flex:none;width:14px;text-align:center}
+/* a row of actions: the one the state is for in royal, the quiet ones beside or under it; a question asks first */
+.ucl-acts{display:flex;gap:10px;margin-left:var(--gutter);margin-right:var(--gutter)}
+.ucl-acts > .btn{flex:1 1 0;min-width:0;padding:0 12px}
+.ucl-acts.quiet{flex-wrap:wrap;justify-content:center;gap:8px}
+.ucl-acts.quiet > .btn{flex:0 1 auto;padding:0 16px;font-size:13px;font-weight:600;background:none;box-shadow:inset 0 0 0 1px rgba(var(--ucl-edge),.26);color:var(--tx2)}
+.ucl-ask{margin-left:var(--gutter);margin-right:var(--gutter);padding:14px 16px 16px;border-radius:var(--r-l);background:var(--card);box-shadow:var(--el-card)}
+.ucl-ask > b{display:block}
+.ucl-ask > .ucl-acts{margin:12px 0 0}
+
+/* ---------- Draft: the wheel, the page's one showpiece ---------- */
+.ucl-stage{position:relative;display:flex;justify-content:center;margin-top:0;padding:10px 0 6px;overflow:hidden}
+.ucl-wheel{position:relative;width:min(300px,80vw)}
+.ucl-wheel::before{content:'';position:absolute;inset:-2.5%;border-radius:50%;background:radial-gradient(closest-side,rgba(var(--ucl-flood),.6) 0,rgba(var(--ucl-flood),.6) 80%,rgba(var(--ucl-flood),.24) 90%,rgba(var(--ucl-flood),0) 100%)}
+.ucl-wh{position:relative;display:block;width:100%;height:auto;overflow:visible}
+.ucl-wh .halo{fill:var(--base)}
+.ucl-wh-d{transform-origin:0 0}
+.ucl-wh .segs path,.ucl-wh .segs circle{fill:var(--raised);stroke:var(--base);stroke-width:2.5;stroke-linejoin:round}
+.ucl-wh .seps path{fill:none;stroke:var(--base);stroke-width:2.5}
+.ucl-wh text{font:700 15px/1 var(--f-ui);fill:var(--tx);text-anchor:middle;dominant-baseline:central}
+.ucl-wh .rim{fill:none;stroke:var(--ucl-silver);stroke-width:3}
+.ucl-wh .hub{fill:var(--base);stroke:var(--ucl-silver);stroke-width:2.5}
+.ucl-wh .pin{fill:var(--ucl-silver)}
+.ucl-wh .ptr{fill:var(--tx);stroke:var(--base);stroke-width:2.5;stroke-linejoin:round}
+
+/* ---------- Draft: the board ---------- */
+.ucl-oc{--mc:transparent;display:flex;align-items:center;gap:12px;padding:12px 16px 10px}
+.ucl-oc.you{background:var(--mine-bg)}
+.ucl-oc .who{display:flex;flex-direction:column;gap:3px;min-width:0}
+.ucl-os{display:flex;gap:8px;padding:4px 16px 16px}
+.ucl-os-r{display:flex;flex:1;gap:3px}
+.ucl-os i{--c:var(--tx4);flex:1;height:14px;border-radius:3px;box-shadow:inset 0 0 0 1.5px var(--c);opacity:.5}
+.ucl-os i.done{background:var(--c);opacity:1}
+.ucl-os i.now{opacity:1;box-shadow:inset 0 0 0 1.5px var(--c),0 0 0 2px var(--lift),0 0 0 3.5px var(--tx)}
+.ucl-pool.sorted .k-box-h{align-items:center;padding-top:8px;padding-bottom:8px}
+/* three tiles a row on a 390 px phone; two on a narrower one, where a club's one-word name (Galatasaray) would run
+   out of a third of the row */
+.ucl-tiles{display:grid;grid-template-columns:repeat(auto-fill,minmax(104px,1fr));gap:8px;padding:12px}
+.ucl-tile{display:grid;grid-template-columns:30px minmax(0,1fr);grid-template-rows:30px auto auto;row-gap:7px;align-content:start;padding:10px 10px 11px;border-radius:var(--r-m);background:var(--raised);box-shadow:var(--el-card);color:var(--tx);text-align:left;-webkit-tap-highlight-color:transparent}
+.ucl-tile:active{background:var(--top)}
+.ucl-tile > .ucl-cm,.ucl-tile > .ucl-cb{grid-column:1;grid-row:1}
+.ucl-tile > .rk{grid-column:2;grid-row:1;justify-self:end;align-self:center}
+.ucl-tile > .nm{grid-column:1 / -1;grid-row:2}
+.ucl-tile > .ft{grid-column:1 / -1;grid-row:3;display:flex;flex-wrap:wrap;align-items:center;gap:4px 6px}
+.ucl-tile > .ft:empty{display:none}
+.ucl-tile.taken{background:none;box-shadow:inset 0 0 0 1px rgba(var(--ucl-edge),.14)}
+.ucl-tile.taken > .nm{color:var(--tx2)}
+
+/* ---------- the club's sheet ---------- */
+.ucl-row.opp{justify-content:flex-start;align-items:center;gap:10px;padding-top:11px;padding-bottom:11px}
+.ucl-row.opp .who{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ucl-row.ucl-retry{align-items:center;padding-top:8px;padding-bottom:8px}
+.ucl-row.ucl-retry > .btn{flex:none;min-height:36px;padding:0 14px;font-size:13px}
+.ucl-find{display:flex;align-items:center;gap:8px;height:44px;margin:12px 12px 6px;padding:0 6px 0 12px;border-radius:12px;background:var(--raised);box-shadow:inset 0 0 0 1.5px var(--top)}
+.ucl-find:focus-within{box-shadow:inset 0 0 0 1.5px var(--ucl-royal-hi)}
+.ucl-find > svg{flex:none}
+.ucl-find-in{flex:1;min-width:0;height:100%;border:0;background:none;color:var(--tx);font:600 16px/1 var(--f-ui);outline:none}
+.ucl-find-in::placeholder{color:var(--tx4);font-weight:500}
+.ucl-find-in::-webkit-search-cancel-button{display:none}
+.ucl-pl{display:flex;align-items:center;justify-content:space-between;gap:12px;width:100%;min-height:52px;padding:9px 16px;text-align:left;-webkit-tap-highlight-color:transparent}
+.ucl-pl + .ucl-pl{border-top:var(--hairline)}
+.ucl-pl[hidden],.ucl-nf[hidden]{display:none}
+.ucl-pl .who{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ucl-rd{flex:none;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--tx4)}
+.ucl-pl[aria-checked="true"] .ucl-rd{background:radial-gradient(circle,var(--tx) 0,var(--tx) 4px,var(--ucl-royal) 5px);box-shadow:inset 0 0 0 2px var(--ucl-royal-hi)}
+.ucl-nf{margin:0;padding:14px 16px}
+/* Pick stays in reach at the sheet's foot: the sheet gives up its own bottom padding to the bar, so nothing of the list shows under it */
+.sheet.sk-ucl:has(.ucl-pickbar){padding-bottom:0}
+.ucl-pickbar{position:sticky;bottom:0;z-index:4;padding:16px var(--gutter) calc(16px + var(--safe-b));background:linear-gradient(180deg,rgba(var(--pal-scrim),0),var(--bar) 30%)}
+
+/* ---------- the sheets ---------- */
+.sheet.sk-ucl > .ucl-sheet{padding-bottom:4px}
+.ucl-sheet > * + *{margin-top:12px}
+.ucl-sh{padding:12px 60px 2px 16px}
+.ucl-sht{margin:0;font:800 24px/1.15 var(--f-ui);letter-spacing:-.01em;color:var(--tx)}
+.ucl-sht .w{display:inline-block;white-space:nowrap}
+.ucl-sh > p{margin:4px 0 0}
+.ucl-mh{display:grid;grid-template-columns:40px minmax(0,1fr);column-gap:12px;row-gap:12px;align-items:center}
+.ucl-mh .who{display:flex;flex-direction:column;gap:2px;min-width:0}
+.ucl-mh .tags{grid-column:1 / -1;display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px}
+.sheet.sk-ucl .fg{color:var(--tx)}
+.ucl-plb .k-box-h{align-items:center;padding-top:8px;padding-bottom:8px}
+.ucl-cb1 .k-box-b{padding:4px 0 10px}
+.ucl-ch{display:grid;grid-template-columns:28px minmax(0,1fr) auto;column-gap:10px;align-items:baseline;min-height:48px;padding:10px 16px 6px}
+.ucl-ch > .ucl-cm,.ucl-ch > .ucl-cb{align-self:center}
+.ucl-ch .who{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;min-width:0}
+.ucl-ch.pl{grid-template-columns:minmax(0,1fr) auto;min-height:40px;margin-top:8px;padding:12px 16px 4px 54px;border-top:var(--hairline)}
+.ucl-ln{display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:3px 16px 3px 54px}
+.ucl-ln > .fg{flex:none}
+.ucl-tot{display:flex;align-items:baseline;justify-content:space-between;gap:12px;margin-left:var(--gutter);margin-right:var(--gutter);padding:14px 16px 13px;border-radius:var(--r-l);background:var(--raised);box-shadow:var(--el-raised)}
+.ucl-tot .who{display:flex;flex-direction:column;gap:3px;min-width:0}
 /* ===== the one-time intro (src/intro.js; P1, 11 Oct 2026) ===== */
 .intro{position:fixed;inset:0;z-index:70;display:flex;align-items:flex-end;justify-content:center;padding:0 12px calc(16px + var(--safe-b));background:rgba(var(--pal-scrim),.74)}
 .intro-p{width:100%;max-width:440px;display:flex;flex-direction:column;gap:14px;padding:20px 18px 16px;border-radius:var(--r-xl);background:var(--card);border:1px solid var(--line);box-shadow:var(--sh-2)}
