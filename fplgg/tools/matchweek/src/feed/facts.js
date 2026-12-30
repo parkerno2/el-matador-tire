@@ -32,7 +32,7 @@ export function startersOf(team, g) {
   if (g < D.gw) {
     return glFor(g, team).filter(r => r.Started === 'XI').map(r => ({ code: String(r.Code), name: r.Player, pts: num(r['GW pts']), mins: num(r['GW mins']), pos: r.Pos, club: r.Club }));
   }
-  return effXiOf(team).map(p => ({ code: String(p.Code), name: p.Player, pts: num(p['GW pts']) + ((D.pbonus || {})[String(p.Code)] || 0), mins: num(p['GW mins']), pos: p.Pos, club: p.Club }));
+  return effXiOf(team, true).map(p => ({ code: String(p.Code), name: p.Player, pts: num(p['GW pts']) + ((D.pbonus || {})[String(p.Code)] || 0), mins: num(p['GW mins']), pos: p.Pos, club: p.Club }));
 }
 function bonusOf(code, g) { return (((D.gwsByGw[g] || {})[String(code)] || {}).Bonus) || 0; }
 export function starMan(f) {
