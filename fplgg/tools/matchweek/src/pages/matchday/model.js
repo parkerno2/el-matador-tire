@@ -152,7 +152,7 @@ export function team(t) {
       /* the engine's own team xP (the full-time line, as the old app showed it) and its xP-or-projection blend */
       xp: D.hasXP ? teamXP(t) : null, xpBlend: D.hasXP ? teamXPBlend(t) : null,
       /* xP of the effective XI players who have actually played (the live "so far" figure) */
-      xpPlayed: D.hasXP ? xiL.map(pl).reduce((s2, x) => s2 + (x.started && x.mins > 0 ? x.xp || 0 : 0), 0) : null,
+      xpPlayed: D.hasXP ? players.reduce((s2, x) => s2 + (x.started && x.mins > 0 ? x.xp || 0 : 0), 0) : null,
       form: formation(xi).replace(/-/g, '-'),
       rec: mpxRecord(t),
     };
@@ -216,6 +216,9 @@ export function featuredIndex() {
 export function subReason(s) {
   const p = s.out, x = pl(p);
   if (x && x.blank) return 'no match this week';
+  /* a suspended starter is out from the deadline (the engine locks his cover then, 30 Dec 2026), so until his match
+     has finished the reason is the ban, not a match that may not have begun */
+  if (p.Status === 's' && x && !(x.mins > 0) && !x.finished) return 'suspended';
   /* a starter whose match finished without him is out whatever the sub's kind (a likely sub can cover him when the
      confirmed-facts pass would have used a flagged bench player instead, BUGS #37) */
   if (s.kind === 'locked' || (x && x.finished && x.mins <= 0)) return 'did not play' + (x && x.fxs.length ? ', ' + fxLabel(x.fxs[0]) + ' finished' : '');

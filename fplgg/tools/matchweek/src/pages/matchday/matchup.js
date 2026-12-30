@@ -238,7 +238,7 @@ function lineVals(T, pos) {
   const g = T.players.filter(x => x.pos === pos);
   return { now: sumOf(g.filter(x => x.started), 'pts'), proj: sumOf(g, 'final') };
 }
-function rowsSum(T, fn) { return T.xiL.reduce((s, p) => { const r = (D.gwsCur || {})[String(p.Code)]; return s + (r && fxStarted(p.Club) ? fn(r, p) : 0); }, 0); }
+function rowsSum(T, fn) { return T.xi.reduce((s, p) => { const r = (D.gwsCur || {})[String(p.Code)]; return s + (r && fxStarted(p.Club) ? fn(r, p) : 0); }, 0); }
 function why(m) {
   const pre = m.ph === 'pre' || m.ph === 'locked', mine = m.mine;
   if (pre && !M.hasProj()) return '';
@@ -261,7 +261,7 @@ function why(m) {
     body += sub('Points by line') + POS.map(([pos, lab]) => cr(lab, lineVals(A, pos).now, lineVals(B, pos).now)).join('');
     body += sub('Where the points came from');
     if (D.hasXP && (A.done.length + B.done.length)) {
-      const ax = T => { const rs = T.xiL.filter(p => fxStarted(p.Club)).map(p => (D.gwsCur || {})[String(p.Code)]).filter(r => r && num(r.Mins) > 0); return { act: rs.reduce((s, r) => s + num(r.Pts) - num(r.Bonus), 0), xp: rs.reduce((s, r) => s + xpOf(r), 0) }; };
+      const ax = T => { const rs = T.xi.filter(p => fxStarted(p.Club)).map(p => (D.gwsCur || {})[String(p.Code)]).filter(r => r && num(r.Mins) > 0); return { act: rs.reduce((s, r) => s + num(r.Pts) - num(r.Bonus), 0), xp: rs.reduce((s, r) => s + xpOf(r), 0) }; };
       const a = ax(A), b = ax(B);
       body += cr('Points before bonus', a.act, b.act) + cr(m.final ? 'xP' : 'xP so far', a.xp, b.xp, d1);
     }

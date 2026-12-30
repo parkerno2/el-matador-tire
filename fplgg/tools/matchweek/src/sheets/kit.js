@@ -49,7 +49,7 @@ export function xiStarted(code) {
   });
   return idx[String(code)] || { xi: 0, bench: 0 };
 }
-export const effXi = team => memo('exi|' + team, () => effXiOf(team));
+export const effXi = team => memo('exi|' + team, () => effXiOf(team, true));
 
 /* ---------- formatting ---------- */
 export const ord = n => (typeof ORD === 'function' ? ORD(n) : n + 'th');

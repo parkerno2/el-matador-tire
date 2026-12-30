@@ -231,14 +231,19 @@ function likelyOut(p){
   if(fxFinished(p.Club)||!flaggedOut(p))return false;
   const r=gwsRow(p.Code);return !r||!num(r.Mins);
 }
-function autoSubs(team,likely){ // likely=true adds the projection tier; default = locked subs only (live score, Analysis)
+function autoSubs(team,likely){ // likely=true adds the projection tier: the eleven every view draws and, since 30 Dec 2026, the one the live score counts; false = the certain swaps only (which of them read "on" and which "likely on")
   const xi=xiOf(team).slice(),bench=benchOf(team);
   /* blank gameweek: no fixture for his club is a certain 0. Locked once the gameweek is under way (deadline passed or a
      fixture kicked off: the XI is fixed and FPL subs him at the end); before that, projection tier like a flagged player.
      No fixtures listed for the GW at all (tab missing) means nobody is blank. */
   const gwFx=(D.cf||[]).filter(x=>num(x.GW)===D.gw),gwOn=D.dlPassed||gwFx.some(x=>fin(x.Started));
   const blank=p=>gwFx.length>0&&!gwFx.some(x=>x.Home===p.Club||x.Away===p.Club);
-  const zeroed=p=>{if(blank(p))return gwOn;const r=gwsRow(p.Code);return fxFinished(p.Club)&&(!r||!num(r.Mins));};
+  /* suspended: he cannot play, so his 0 is as certain as a blank gameweek's and locks at the same moment (30 Dec 2026;
+     Parker, with a suspended starter's cover drawn on the pitch and the score not counting him until FPL marked the
+     match finished: "How do these both say 65 if our app has a sub?"). Only with one match this gameweek: in a double
+     a ban can end before the second. Minutes this week mean the flag is old, and then he is in like anyone. */
+  const banned=p=>gwOn&&String(p.Status||'')==='s'&&gwFx.filter(x=>x.Home===p.Club||x.Away===p.Club).length===1;
+  const zeroed=p=>{if(blank(p))return gwOn;const r=gwsRow(p.Code);return (fxFinished(p.Club)||banned(p))&&(!r||!num(r.Mins));};
   const outKind=p=>zeroed(p)?'locked':(likely&&(likelyOut(p)||blank(p)))?'likely':'';
   const cnt=(l,pos)=>l.reduce((s,x)=>s+(x.Pos===pos?1:0),0);
   const legal=l=>cnt(l,'GKP')===1&&cnt(l,'DEF')>=3&&cnt(l,'MID')>=2&&cnt(l,'FWD')>=1;
@@ -606,20 +611,20 @@ function computeProvBonus(curFx){
   });
   return pb;
 }
-function liveScoreOf(team){return effXiOf(team).reduce((s,p)=>s+num(p['GW pts'])+((D.pbonus||{})[String(p.Code)]||0),0)}
+function liveScoreOf(team){return effXiOf(team,true).reduce((s,p)=>s+num(p['GW pts'])+((D.pbonus||{})[String(p.Code)]||0),0)}
 /* a matchup still open (19 Dec 2026; Parker, with two players sent off in his league: "we don't have a proper system
    for negative points"). The score is the larger of the Sheet's figure and the engine's live sum, as it always was,
    once FPL has written a figure of its own. Until then the Sheet holds a zero, and a zero is not a score: read as one
    it turned a team on -2 into 0. So while the Sheet has nothing, the live sum stands as soon as it has something to
    say (one of the eleven has minutes or points this week), below zero or not. */
-function liveHas(team){const on=t=>effXiOf(t).some(p=>num(p['GW mins'])>0||num(p['GW pts'])!==0);return isAvg(team)?Object.keys(TEAMS).some(on):on(team)}
+function liveHas(team){const on=t=>effXiOf(t,true).some(p=>num(p['GW mins'])>0||num(p['GW pts'])!==0);return isAvg(team)?Object.keys(TEAMS).some(on):on(team)}
 function openPts(raw,team){const live=liveScoreOf(team);return raw<=0&&liveHas(team)?live:Math.max(raw,live)}
 function effPtsOf(f,team){ // a fixture's score for one team, live-corrected exactly like the scoreboard (analysis must agree with it)
   const raw=f.Home===team?num(f['Home pts']):num(f['Away pts']);
   if(num(f.GW)===D.gw&&!fin(f.Finished)&&(D.dlPassed||raw>0))return openPts(raw,team);
   return raw;
 }
-function inEffXi(team,code){return effXiOf(team).some(p=>String(p.Code)===String(code))}
+function inEffXi(team,code){return effXiOf(team,true).some(p=>String(p.Code)===String(code))}
 function seasonTot(p){
   // during GW1 the API's season totals can still hold last season's numbers
   return D.gwsDone===0?Math.round(num(p['GW pts'])):Math.round(num(p['Season pts']));

@@ -77,7 +77,7 @@ export function sideAt(team, g, score) {
   let picked = [], bench = [], subs = [], eff = [], ptsOf, minsOf;
   if (cur) {
     picked = xiOf(team).slice(); bench = benchOf(team).slice();
-    const as = autoSubs(team); eff = as.xi; subs = as.subs.map(s => ({ out: s.out, inn: s.inn }));
+    const as = autoSubs(team, true); eff = as.xi; subs = as.subs.map(s => ({ out: s.out, inn: s.inn })); /* the eleven the score counts (30 Dec 2026) */
     ptsOf = p => num(p['GW pts']) + ((D.pbonus || {})[String(p.Code)] || 0); minsOf = p => num(p['GW mins']);
   } else {
     const rows = (D.gl || []).filter(r => num(r.GW) === g && r.Team === team);

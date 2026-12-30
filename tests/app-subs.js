@@ -26,13 +26,25 @@ check('C3 the Matchup model draws the bench as the bench players not brought on 
 check('C4 the Matchup bench marks a starter going off from T.subs: he sits in the slot of the sub who replaced him, his card with the off mark (out, or outl for a likely one)', /const s = T\.subs\.find\(o => String\(o\.inn\.Code\) === String\(b\.Code\)\);/.test(MATCHUP) && /return s \? \{ x: M\.pl\(s\.out\), mark: s\.kind === 'locked' \? 'out' : 'outl'/.test(MATCHUP));
 check('C5 the Lineup bench shows the starter going off in the slot of the bench player who comes on, from the same subs as the pitch', /L\.as\.subs\.forEach\(s => \{ swap\[s\.inn\.Code\] = s\.out; \}\)/.test(LINEUP) && /const xi = as\.xi\.slice\(\)/.test(LINEUP));
 check('C6 the sub reason says "did not play" for a starter whose match finished without him, whatever the sub\'s kind', /if \(s\.kind === 'locked' \|\| \(x && x\.finished && x\.mins <= 0\)\) return 'did not play'/.test(MODEL));
+check('C7 a suspended player with one match this gameweek and no minutes is a certain absence once the gameweek is under way, in both engine files', [CORE, BASE].every(src => /const banned=p=>gwOn&&String\(p\.Status\|\|''\)==='s'&&gwFx\.filter\(x=>x\.Home===p\.Club\|\|x\.Away===p\.Club\)\.length===1;/.test(lift(src, 'autoSubs')) && /return \(fxFinished\(p\.Club\)\|\|banned\(p\)\)&&\(!r\|\|!num\(r\.Mins\)\);/.test(lift(src, 'autoSubs'))));
+check('C8 the live score, its "has anything happened" test and the XI membership all read the eleven the views draw (the likely tier), in both engine files', [CORE, BASE].every(src => /^function liveScoreOf\(team\)\{return effXiOf\(team,true\)\.reduce\(/m.test(src) && /^function liveHas\(team\)\{const on=t=>effXiOf\(t,true\)\.some\(/m.test(src) && /^function inEffXi\(team,code\)\{return effXiOf\(team,true\)\.some\(/m.test(src)));
+check('C9 no caller counts another eleven: effXiOf and autoSubs are never called without the likely tier outside autoSubs itself and the Matchup model\'s list of certain swaps', (() => {
+  const SRC = MW + 'src/', walk = d => fs.readdirSync(d, { withFileTypes: true }).flatMap(e => (e.isDirectory() ? walk(d + e.name + '/') : /\.js$/.test(e.name) ? [d + e.name] : []));
+  const bad = [];
+  walk(SRC).forEach(f => { const t = fs.readFileSync(f, 'utf8'); if (/pages\/matchday\/past\.js$/.test(f)) return; /* its own autoSubs(m), a finished week's */
+    (t.match(/\b(?:effXiOf|autoSubs)\([^()]+\)/g) || []).forEach(c => { if (!/,\s*(?:true|likely)\)$/.test(c) && c !== 'autoSubs(t, false)') bad.push(f.replace(SRC, '') + ' ' + c); }); }); /* [^()]+ : a bare autoSubs() is a mention in a comment */
+  [CORE, BASE].forEach((src, i) => (src.replace(lift(src, 'autoSubs'), '').match(/\b(?:effXiOf|autoSubs)\([^()]*\)/g) || []).forEach(c => { if (!/,(?:true|likely)\)$/.test(c) && !/^(?:effXiOf|autoSubs)\(team,likely\)$/.test(c)) bad.push((i ? 'base.js ' : 'core.gen.js ') + c); }));
+  return bad;
+})().length === 0);
+check('C10 the sub reason for a suspended starter whose match is not over is the ban', /if \(p\.Status === 's' && x && !\(x\.mins > 0\) && !x\.finished\) return 'suspended';/.test(MODEL));
+check('C11 the Matchup page sums the eleven it draws: the bonus row and the points before bonus read T.xi', /function rowsSum\(T, fn\) \{ return T\.xi\.reduce\(/.test(MATCHUP) && /const ax = T => \{ const rs = T\.xi\.filter\(p => fxStarted\(p\.Club\)\)/.test(MATCHUP));
 
 /* ---------- the engine in a vm ---------- */
 const L = require(MW + 'tools/league.js');
 const ctx = { console, Date, Math, JSON, Set, Map, Object, Array, String, Number, parseFloat, parseInt, isNaN, Promise, setTimeout, clearTimeout, Intl, RegExp, Error, Infinity, NaN,
   window: {}, document: { createElement: () => ({ remove() { } }), head: { appendChild() { } }, body: { getAttribute: () => 'gw' } }, localStorage: { getItem: () => null, setItem() { } }, navigator: {}, location: { search: '' } };
 vm.createContext(ctx);
-vm.runInContext(L.header(L.load()) + CORE + '\nthis.E={get D(){return D},get autoSubs(){return autoSubs},TEAMS,benchOf,xiOf,flaggedOut,fxFinished};', ctx, { filename: 'core.js' });
+vm.runInContext(L.header(L.load()) + CORE + '\nthis.E={get D(){return D},get autoSubs(){return autoSubs},get liveScoreOf(){return liveScoreOf},TEAMS,benchOf,xiOf,flaggedOut,fxFinished};', ctx, { filename: 'core.js' });
 const E = ctx.E, D = E.D;
 const TEAM = Object.keys(E.TEAMS)[0];
 /* what the Matchup model shows: the XI the engine returns and the bench as model.js builds it */
@@ -70,7 +82,7 @@ check('L the snapshot holds the state Parker saw: Tzolis flagged, ARS-LEE finish
 
 console.log('--- K crafted squads');
 let n = 1000;
-const row = (name, pos, club, slot, opt = {}) => ({ Team: TEAM, Player: name, Pos: pos, Club: club, Code: String(++n), 'GW XI': slot <= 11 ? 'XI' : 'BEN', Slot: String(slot), 'Best XI': slot <= 11 ? 'XI' : '', Status: opt.status || 'a', News: opt.news || '', 'GW pts': '0', 'GW mins': String(opt.mins || 0), 'Proj pts': '50' });
+const row = (name, pos, club, slot, opt = {}) => ({ Team: TEAM, Player: name, Pos: pos, Club: club, Code: String(++n), 'GW XI': slot <= 11 ? 'XI' : 'BEN', Slot: String(slot), 'Best XI': slot <= 11 ? 'XI' : '', Status: opt.status || 'a', News: opt.news || '', 'GW pts': String(opt.pts || 0), 'GW mins': String(opt.mins || 0), 'Proj pts': '50' });
 const fx = (Home, Away, started, finished) => ({ GW: '6', Home, Away, 'Kickoff (UTC)': '2026-10-10T14:00:00Z', Started: started ? 'TRUE' : 'FALSE', Finished: finished ? 'TRUE' : 'FALSE', Mins: finished ? '90' : '0' });
 /* clubs: DONE played (finished), LATER has not kicked off */
 const CF = [fx('DON', 'DNE', true, true), fx('LAT', 'LTR', false, false), fx('DN2', 'DN3', true, true)];
@@ -127,5 +139,57 @@ load(squad([
 const K6 = once('K6 one starter on 0 minutes and one flagged, two covers', TEAM);
 check('K6 Dsub for D3 is locked (both passes), Fsub for F2 is likely (the flagged assumption alone)', K6.subs.length === 2 && K6.subs.some(s => s.inn.Player === 'Dsub' && s.out.Player === 'D3 out' && s.kind === 'locked') && K6.subs.some(s => s.inn.Player === 'Fsub' && s.out.Player === 'F2 injured' && s.kind === 'likely'), JSON.stringify(K6.subs.map(s => [s.inn.Player, s.out.Player, s.kind])));
 check('K6 the confirmed-facts pass (likely false) is unchanged: the one locked swap, kind locked', JSON.stringify(E.autoSubs(TEAM, false).subs.map(s => [s.inn.Player, s.out.Player, s.kind])) === '[["Dsub","D3 out","locked"]]');
+
+console.log('--- B a ban, and the score (30 Dec 2026)');
+/* Parker, 30 Dec 2026, GW18: a suspended defender in a 3-4-3 whose club had the last match of the gameweek. The app drew
+   his cover on the pitch from the deadline and the score left the cover's 6 out until FPL marked that match finished
+   ("the app shows kerkez out the whole time but the score 65 which is not adding up correctly"). Two rules since:
+   a ban is a certain absence (locked, "on" and not "likely on"), and the score counts the eleven the page draws. */
+const BAN = { status: 's', news: 'Suspended until 03 Jan' };
+const pts = (m, v) => ({ mins: m, pts: v });
+const NATE = banned => [
+  ['GK1', 'GKP', 'DON', 1, pts(90, 3)], ['D1', 'DEF', 'DON', 2, pts(90, 1)], ['D2', 'DEF', 'DON', 3, pts(90, 6)], ['D3 banned', 'DEF', 'LAT', 4, banned],
+  ['M1', 'MID', 'DON', 5, pts(63, 3)], ['M2', 'MID', 'DON', 6, pts(90, 10)], ['M3', 'MID', 'DON', 7, pts(90, 14)], ['M4', 'MID', 'LAT', 8],
+  ['F1', 'FWD', 'DON', 9, pts(90, 15)], ['F2', 'FWD', 'DON', 10, pts(76, 2)], ['F3', 'FWD', 'DON', 11, pts(72, 7)],
+  ['GK2', 'GKP', 'DON', 12, pts(90, 6)], ['Msub', 'MID', 'DON', 13, pts(76, 7)], ['Dsub', 'DEF', 'DON', 14, pts(63, 6)], ['Dsub2', 'DEF', 'DON', 15]];
+const XI_PTS = 3 + 1 + 6 + 0 + 3 + 10 + 14 + 0 + 15 + 2 + 7;
+const sure = () => JSON.stringify(E.autoSubs(TEAM, false).subs.map(s => [s.inn.Player, s.out.Player, s.kind]));
+const shown = v => JSON.stringify(v.subs.map(s => [s.inn.Player, s.out.Player, s.kind]));
+/* B1: the deadline has passed, his club has not kicked off */
+load(squad(NATE(BAN)));
+const B1 = once('B1 a suspended defender in a 3-4-3, his match still to come', TEAM);
+check('B1 the first bench player who keeps three defenders comes on for him, locked, in the certain pass and in the view alike (the midfielder ahead of him on the bench cannot)', sure() === '[["Dsub","D3 banned","locked"]]' && shown(B1) === '[["Dsub","D3 banned","locked"]]', sure() + ' ' + shown(B1));
+check('B1 the score counts the cover from that moment: ' + XI_PTS + ' and his 6', E.liveScoreOf(TEAM) === XI_PTS + 6, String(E.liveScoreOf(TEAM)));
+/* B2: before the deadline nothing is locked (the manager can still change his eleven) */
+load(Object.assign(squad(NATE(BAN)), { cf: [fx('DON', 'DNE', false, false), fx('LAT', 'LTR', false, false)], dlPassed: false, gws: {} }));
+const B2 = once('B2 the same squad before the deadline', TEAM);
+check('B2 the ban is a likely sub only: nothing in the certain pass, the cover drawn as likely', sure() === '[]' && shown(B2) === '[["Dsub","D3 banned","likely"]]', sure() + ' ' + shown(B2));
+/* B3: a double gameweek. A ban can end before the second match, so it locks nothing */
+load(Object.assign(squad(NATE(BAN)), { cf: CF.concat([fx('LAT', 'DN4', false, false)]) }));
+const B3 = once('B3 the same squad, his club with two matches this gameweek', TEAM);
+check('B3 nothing in the certain pass; the cover is drawn as likely, and the score counts him as the page draws him', sure() === '[]' && shown(B3) === '[["Dsub","D3 banned","likely"]]' && E.liveScoreOf(TEAM) === XI_PTS + 6, sure() + ' ' + shown(B3) + ' ' + E.liveScoreOf(TEAM));
+/* B4: the flag is old: he is on the pitch in a match under way */
+{
+  const sq = squad(NATE(BAN)), r = sq.ro.find(x => x.Player === 'D3 banned');
+  r.Club = 'ONN'; r['GW mins'] = '20'; r['GW pts'] = '1';
+  sq.cf = CF.concat([fx('ONN', 'ONX', true, false)]); sq.gws[r.Code] = { Code: r.Code, Club: 'ONN', Mins: 20, Pts: 1 };
+  load(sq);
+  const B4 = once('B4 flagged suspended with minutes this week', TEAM);
+  check('B4 he plays: no sub in either pass, and the score is the eleven as picked with his point', sure() === '[]' && !B4.subs.length && B4.xi.some(p => p.Player === 'D3 banned') && E.liveScoreOf(TEAM) === XI_PTS + 1, sure() + ' ' + shown(B4) + ' ' + E.liveScoreOf(TEAM));
+}
+/* B5: a suspended bench player holds no place: the next one comes on, locked */
+load(squad([
+  ['GK1', 'GKP', 'DON', 1, pts(90, 3)], ['D1', 'DEF', 'DON', 2, pts(90, 1)], ['D2', 'DEF', 'DON', 3, pts(90, 6)], ['D3 out', 'DEF', 'DON', 4],
+  ['M1', 'MID', 'DON', 5, pts(63, 3)], ['M2', 'MID', 'DON', 6, pts(90, 10)], ['M3', 'MID', 'DON', 7, pts(90, 14)], ['M4', 'MID', 'LAT', 8],
+  ['F1', 'FWD', 'DON', 9, pts(90, 15)], ['F2', 'FWD', 'DON', 10, pts(76, 2)], ['F3', 'FWD', 'DON', 11, pts(72, 7)],
+  ['GK2', 'GKP', 'DON', 12, pts(90, 6)], ['Dsub banned', 'DEF', 'LAT', 13, BAN], ['Dsub2', 'DEF', 'DON', 14, pts(90, 5)], ['Msub', 'MID', 'DON', 15, pts(76, 7)]]));
+const B5 = once('B5 a starter who finished on 0 minutes, a suspended defender first on the bench', TEAM);
+check('B5 the suspended bench player is passed over in the certain pass too: the next defender is on, locked, and counted', sure() === '[["Dsub2","D3 out","locked"]]' && shown(B5) === '[["Dsub2","D3 out","locked"]]' && E.liveScoreOf(TEAM) === XI_PTS + 5, sure() + ' ' + shown(B5) + ' ' + E.liveScoreOf(TEAM));
+/* B6: an injured starter whose match has not begun, his cover already played: a likely sub, and the score counts what
+   the page draws (BUGS #61: the header had left him out while his row and his line counted him) */
+load(squad(NATE(INJ)));
+const B6 = once('B6 an injured defender in a 3-4-3, his match still to come', TEAM);
+check('B6 nothing is certain (he could still play), the cover is drawn as likely, and the score is the drawn eleven\'s: ' + XI_PTS + ' and 6', sure() === '[]' && shown(B6) === '[["Dsub","D3 banned","likely"]]' && E.liveScoreOf(TEAM) === XI_PTS + 6, sure() + ' ' + shown(B6) + ' ' + E.liveScoreOf(TEAM));
+check('B6 the score is the sum of the eleven the engine returns, a likely sub in it or not (every case above)', [NATE(BAN), NATE(INJ), NATE({})].every(spec => { load(squad(spec)); const v = view(TEAM); return E.liveScoreOf(TEAM) === v.xi.reduce((a, p) => a + Number(p['GW pts']), 0); }));
 
 console.log(fails ? fails + ' FAILED' : 'ALL PASS'); process.exit(fails ? 1 : 0);

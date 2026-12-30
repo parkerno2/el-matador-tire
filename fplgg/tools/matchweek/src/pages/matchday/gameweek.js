@@ -94,13 +94,13 @@ function ifEnded() {
 }
 
 /* ---------- Premier League fixtures with each one's league players ---------- */
-/* this gameweek: everyone rostered at a club, the effective XI first (the likely XI before the deadline), then the bench */
+/* this gameweek: everyone rostered at a club, the eleven each score counts first (the likely XI, before the deadline
+   and after it, since 30 Dec 2026), then the bench */
 function clubPlayers(club) {
   return M.memo('clubpl|' + club, () => {
-    const xiSet = new Set(); Object.keys(TEAMS).forEach(t => M.team(t).xiL.forEach(p => xiSet.add(t + '|' + p.Code)));
     const likely = new Set(); Object.keys(TEAMS).forEach(t => M.team(t).xi.forEach(p => likely.add(t + '|' + p.Code)));
     return (D.ro || []).filter(p => p.Club === club && TEAMS[p.Team]).map(p => {
-      const k = p.Team + '|' + p.Code, xi = (D.dlPassed || D.provOver) ? xiSet.has(k) : likely.has(k), x = M.pl(p);
+      const k = p.Team + '|' + p.Code, xi = likely.has(k), x = M.pl(p);
       return { p, team: p.Team, xi, pts: x.pts, proj: x.proj || 0, bubble: M.bubble(x), marks: K.eventMarks(M.events(x)), started: x.started };
     });
   });
