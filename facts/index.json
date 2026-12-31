@@ -54,6 +54,15 @@
    "app": "20261225220728",
    "deadline": "2026-12-29T18:00:00.000Z"
   },
+  "preview-gw19.json": {
+   "kind": "preview",
+   "gw": 19,
+   "at": "2026-12-31T12:23:57Z",
+   "chars": 22382,
+   "md5": "87ceed5ea38928b7b62ee525eb400fb9",
+   "app": "20261230224441",
+   "deadline": "2027-01-01T18:30:00.000Z"
+  },
   "preview-gw6.json": {
    "kind": "preview",
    "gw": 6,
@@ -153,6 +162,15 @@
    "app": "20261230224441",
    "lastKick": "2026-12-27T19:00:00Z"
   },
+  "recap-gw18.json": {
+   "kind": "recap",
+   "gw": 18,
+   "at": "2026-12-31T12:23:57Z",
+   "chars": 21002,
+   "md5": "27db9de10ee2b9af2b5aede0b1ab751e",
+   "app": "20261230224441",
+   "lastKick": "2026-12-30T20:15:00Z"
+  },
   "recap-gw6.json": {
    "kind": "recap",
    "gw": 6,
@@ -190,7 +208,7 @@
    "lastKick": "2026-11-02T20:00:00Z"
   }
  },
- "updated": "2026-12-30T23:42:05Z",
+ "updated": "2026-12-31T12:23:57Z",
  "app": "20261230224441",
  "bot": "Facts bot 1.0"
 }
